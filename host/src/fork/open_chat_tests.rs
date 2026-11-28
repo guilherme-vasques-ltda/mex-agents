@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use super::{
-    CLOSING, MAX_REPLY, RUNNING, Running, Stream, admit_for_test, conversation_slot, drive, notice, routine_thread_key,
-    shutdown, thread_key, ticket_cancel, with_idle_account,
+    CLOSING, MAX_REPLY, RUNNING, Running, Stream, admit_for_test, catalogo::Catalog, drive, drive_input, notice,
+    routine_thread_key, shutdown, thread_key, ticket_cancel, with_idle_account,
 };
 use crate::LockExt;
 use crate::fork::engine_setup::process::Rpc;
@@ -35,7 +35,7 @@ for line in sys.stdin:
             send({"id": message["id"], "method": "item/tool/requestUserInput", "params": {}})
         send({"id": message["id"], "result": {}})
     elif method == "thread/resume":
-        if mode == "resume" or mode.startswith("browser"):
+        if mode in ("resume", "catalog") or mode.startswith("browser"):
             send({"id": message["id"], "result": {"thread": {"id": message["params"]["threadId"]}, **policy}})
         elif mode == "flaky":
             send({"id": message["id"], "error": {"code": -32603, "message": "internal error"}})
@@ -44,8 +44,10 @@ for line in sys.stdin:
             sys.stdout.flush()
         else:
             send({"id": message["id"], "error": {"code": -32600, "message": "unknown thread"}})
+    elif method == "thread/inject_items" and mode == "catalog":
+        send({"id": message["id"], "result": {}})
     elif method == "thread/start":
-        send({"id": message["id"], "result": {"thread": {"id": "thread-1"}, **policy}})
+        send({"id": message["id"], "result": {"thread": {"id": os.environ.get("FAKE_STARTED_THREAD", "thread-1")}, **policy}})
     elif method == "turn/start":
         send({"id": message["id"], "result": {"turn": {"id": "turn-1", "status": "inProgress"}}})
         if mode.startswith("browser"):
@@ -948,22 +950,194 @@ fn navegador_nao_entra_em_aba_extra_nem_na_conversa_de_coordenacao() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
-#[test]
-fn navegador_retomado_preserva_o_historico_mesmo_sem_ponte_no_turno_seguinte() {
-    let (hub, dir) = hub_de_teste("bot-navegador");
-    let key = "conversa";
-    let local = "conversa.hub-v3";
-    let choose = |browser| conversation_slot(&hub.store, key.into(), true, browser).unwrap();
-    assert_eq!(choose(true), (local.into(), None, None));
-    hub.store.kv_set(key, "historico-existente").unwrap();
-    assert_eq!(choose(false), (local.into(), None, None));
-    let (chosen, thread, marker) = choose(true);
-    assert_eq!((chosen.as_str(), thread.as_deref()), (key, Some("historico-existente")));
-    assert!(hub.store.kv_set_if_bot("bot-navegador", &marker.unwrap(), "1").unwrap());
-    assert_eq!(choose(false), (key.into(), Some("historico-existente".into()), None));
-    assert_eq!(choose(true), (key.into(), Some("historico-existente".into()), None));
-    hub.store.kv_set(local, "historico-com-ferramentas").unwrap();
-    assert_eq!(choose(true), (local.into(), Some("historico-com-ferramentas".into()), None));
+#[tokio::test]
+async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
+    use crate::fork::engine_accounts::{Account, AuthorizedScope, Backend, Billing, LaunchReference, Registry, State};
+    use crate::hub::BotStatus;
+    use crate::store::{EntryKind, Lane};
+    use serde_json::json;
+
+    let bot = "bot-catalogo";
+    let (hub, dir) = hub_de_teste(bot);
+    let mut cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    cfg.backend = "codex".into();
+    hub.store.save_bot(&cfg).unwrap();
+    let lane = Lane::main(bot);
+    let [owner_account, other_account] = ["a", "b"].map(|letra| format!("ac_{}", letra.repeat(64)));
+    let mut registry = Registry::load(&hub.store).unwrap();
+    registry.accounts.extend([&owner_account, &other_account].map(|id| Account {
+        id: id.clone(),
+        backend: Backend::Codex,
+        billing: Billing::Subscription,
+        state: State::Connected,
+        launch: LaunchReference::CliProfile { executable: "/fixture/codex".into(), directory: dir.clone() },
+        scope: AuthorizedScope::Owner,
+        quota_identity: None,
+        verified_at: None,
+        subscription_proof: None,
+        models: Vec::new(),
+        hidden_model_ids: Vec::new(),
+        managed: None,
+    }));
+    registry.persist(&hub.store).unwrap();
+    let account = owner_account.as_str();
+
+    let add_turn = |text: &str, reply: &str, caller: &str, account: &str| {
+        let turn = hub.store.alloc_turn(bot).unwrap();
+        let entry = hub
+            .add_entry(
+                &lane,
+                EntryKind::User,
+                turn,
+                &json!({
+                    "text": text, "status": "sent", "contentOrigin": {"ingress": {"caller": caller}}
+                }),
+            )
+            .unwrap();
+        if !reply.is_empty() {
+            hub.add_entry(&lane, EntryKind::Agent, turn, &json!({"text":reply,"final":true,"author":bot})).unwrap();
+        }
+        let mut effective = cfg.clone();
+        effective.fork_editor.engine_account_id = Some(account.into());
+        let mut usage = crate::fork::custo::Pending::begin(&hub.store, &effective, &lane, "thread-antiga", false, None)
+            .unwrap()
+            .with_turn(Some(turn));
+        usage.dispatched(&hub.store).unwrap();
+        usage.finish(&hub.store, None).unwrap();
+        entry
+    };
+    add_turn("Anterior ao corte", "Resposta anterior ao corte", "local", account);
+    let after_cut = add_turn("Pergunta anterior", "", "local", account);
+    crate::chat::memory::save_history_cut_on(&hub.store.db.locked(), &lane, after_cut.seq - 1).unwrap();
+    add_turn("Outra conta", "Resposta de outra conta", "local", other_account.as_str());
+    add_turn("Autoria desconhecida", "Resposta de autoria desconhecida", "bridge", account);
+    let number = hub.store.alloc_turn(bot).unwrap();
+    let current = hub
+        .add_entry(
+            &lane,
+            EntryKind::User,
+            number,
+            &json!({"text":"Pergunta atual","contentOrigin":{"ingress":{"caller":"local"}}}),
+        )
+        .unwrap();
+    hub.add_entry(
+        &lane,
+        EntryKind::Agent,
+        after_cut.turn,
+        &json!({"text":"Resposta anterior","final":true,"author":bot}),
+    )
+    .unwrap();
+    hub.set_runtime(bot, |runtime| {
+        runtime.status = BotStatus::Working;
+        runtime.lane = Some(lane.clone());
+        runtime.message = Some(current.id.clone());
+    });
+    let ticket = admit_for_test(&hub, bot, account).unwrap();
+    let tools =
+        super::super::open_tools::Turn::capture(&hub, &lane, &current.id, number, ticket_cancel(&ticket)).unwrap();
+    let key = thread_key(&lane, account);
+    hub.store.kv_set(&format!("{key}.hub-v3"), "thread-legada").unwrap();
+
+    let baseline = tools.offered_catalog();
+    let mut advertised = Vec::new();
+    let mut scenarios = vec![(account, false, false), ("conta-nova", false, false), (account, true, false)];
+    if crate::environment::Environment::is_open() && cfg!(any(target_os = "linux", target_os = "macos")) {
+        scenarios.extend([(account, false, true), ("conta-nova", false, true)]);
+    }
+    for (selected_account, resume, opt_in) in scenarios {
+        if opt_in {
+            super::super::open_command_settings::update(
+                &hub,
+                &crate::api::devices::Caller::Local,
+                json!({"id":bot,"localCommandsEnabled":true}),
+            )
+            .unwrap();
+        }
+        let catalog = Catalog::read(
+            &hub.store,
+            &thread_key(&lane, selected_account),
+            &lane,
+            &current.id,
+            selected_account,
+            tools.offered_catalog(),
+        )
+        .unwrap();
+        let log = dir.join("log-catalogo");
+        std::fs::write(&log, "").unwrap();
+        let child = tokio::process::Command::new("python3")
+            .args(["-I", "-c", FAKE])
+            .env("FAKE_MODE", "catalog")
+            .env("FAKE_STARTED_THREAD", if opt_in { "thread-2" } else { "thread-1" })
+            .env("FAKE_LOG", &log)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .unwrap();
+        let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
+        drive_input(
+            &mut rpc,
+            catalog.resume(),
+            ("Fixture", None),
+            &BTreeMap::new(),
+            vec![json!({"type":"text","text":"Pergunta atual","text_elements":[]})],
+            Duration::from_secs(15),
+            &mut ticket_cancel(&ticket),
+            |_| Ok(()),
+            || Ok(()),
+            |thread| catalog.save(bot, thread),
+            |_| true,
+            None,
+            Some(&tools),
+            Some(&catalog),
+            !resume,
+            &std::sync::Mutex::default(),
+        )
+        .await
+        .unwrap();
+        rpc.finish().await.unwrap();
+        let calls: Vec<Value> =
+            std::fs::read_to_string(&log).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+        let method = |name| calls.iter().find(|call| call["method"] == name);
+        assert_eq!(method("turn/start").unwrap()["params"]["input"][0]["text"], "Pergunta atual");
+        if resume {
+            assert_eq!(method("thread/resume").unwrap()["params"]["threadId"], "thread-1");
+            assert!(method("thread/start").is_none());
+            assert!(method("thread/inject_items").is_none());
+            continue;
+        }
+        advertised.push(method("thread/start").unwrap()["params"]["dynamicTools"].clone());
+        if selected_account == account {
+            assert_eq!(
+                method("thread/inject_items").unwrap()["params"]["items"],
+                json!([
+                    {"type":"message","role":"user","content":[{"type":"input_text","text":"Pergunta anterior"}]},
+                    {"type":"message","role":"assistant","content":[{"type":"output_text","text":"Resposta anterior"}]}
+                ])
+            );
+        } else {
+            assert!(method("thread/inject_items").is_none());
+        }
+    }
+    assert_eq!(advertised[0], baseline);
+    assert_eq!(advertised[0], advertised[1]);
+    assert!(advertised[0].as_array().unwrap().iter().any(|tool| tool["name"] == "list_connectors"));
+    assert!(!advertised[0].as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"));
+    if advertised.len() == 4 {
+        assert_eq!(advertised[2], advertised[3]);
+        assert!(advertised[2].as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"));
+    }
+    let latest = Catalog::read(&hub.store, &key, &lane, &current.id, account, tools.offered_catalog()).unwrap();
+    let stored = hub.store.kv_read(latest.key()).unwrap().unwrap();
+    assert!(latest.resume().is_some());
+    assert!(!stored.contains("Pergunta anterior"));
+    crate::chat::memory::save_history_cut_on(&hub.store.db.locked(), &lane, i64::MAX - 1).unwrap();
+    assert!(latest.guard(|| panic!("corte vencido não pode enviar histórico")).is_err());
+    let after = Catalog::read(&hub.store, &key, &lane, &current.id, account, tools.offered_catalog()).unwrap();
+    assert_eq!(after.resume(), None);
+    assert_eq!(after.history().unwrap(), [] as [Value; 0]);
+    assert_eq!(hub.store.entry(&current.id).unwrap().session_id, bot);
+    drop(ticket);
     drop(hub);
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -1692,7 +1866,7 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
     let parcial = std::sync::Mutex::<super::Parcial>::default();
     let mut cursor = None;
     let key = format!("{}.usage", thread_key(&lane, "fixture"));
-    let result = super::drive_input(
+    let result = drive_input(
         &mut rpc,
         None,
         ("Fixture instructions", None),
@@ -1715,8 +1889,9 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
             linha.open(&hub.store)?;
             linha.dispatched(&hub.store)
         },
-        || {},
+        |_| Ok(()),
         |_| true,
+        None,
         None,
         None,
         false,

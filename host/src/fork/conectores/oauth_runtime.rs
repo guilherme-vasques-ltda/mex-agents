@@ -115,10 +115,7 @@ impl RuntimeIntent {
         market::contas::exigir_mesmo_space(saved, &bot.space_id)?;
         let tipo = market::contas::tipo_da_conta(saved)?.ok_or_else(denied)?;
         if tipo.tipo == super::catalogo_servicos::Tipo::Local {
-            ensure!(
-                cfg!(target_os = "linux") && super::catalogo_local::da_conta(saved).is_some(),
-                "Artefato MCP local indisponível"
-            );
+            ensure!(super::catalogo_local::disponivel_no_chat(saved), "Artefato MCP local indisponível");
         }
         let connected = match &tipo.auth {
             Auth::Oauth { .. } | Auth::AppProprio { .. } => {

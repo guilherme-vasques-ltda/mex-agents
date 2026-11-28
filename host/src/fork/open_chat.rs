@@ -15,6 +15,8 @@ use std::{
 };
 use tokio::sync::watch;
 
+#[path = "open_chat_catalogo.rs"]
+mod catalogo;
 #[path = "open_chat_uso.rs"]
 mod uso;
 
@@ -565,7 +567,6 @@ async fn turn_in_profile(
     browser: Option<crate::fork::browser::turn::Admission>,
 ) -> Result<()> {
     let browser = browser.filter(|_| browser_allowed(&hub.store, lane, cfg));
-    let browser_admitted = browser.is_some();
     let browser = if let Some(admission) = browser {
         crate::fork::browser::turn::Bridge::start(&reply.hub, admission, cancel.clone()).await
     } else {
@@ -577,7 +578,17 @@ async fn turn_in_profile(
         _ = cancel.wait_for(|stop| *stop) => bail!("open_chat_cancelled"),
     };
     let bot = reply.bot.clone();
-    let (key, saved, keep_legacy) = conversation_slot(&hub.store, history_key, tools.is_some(), browser_admitted)?;
+    let catalog = if let Some(tools) = &tools {
+        ensure!(lane == &Lane::main(&bot), "open_chat_cancelled");
+        Some(catalogo::Catalog::read(&hub.store, &history_key, lane, entry_id, account, tools.offered_catalog())?)
+    } else {
+        None
+    };
+    let key = catalog.as_ref().map_or(history_key.as_str(), catalogo::Catalog::key);
+    let saved = match &catalog {
+        Some(catalog) => catalog.resume().map(str::to_owned),
+        None => hub.store.kv_read(key)?,
+    };
     // Com a reserva viva a exclusão é recusada pelo fence: o que chega aqui só sai por cancelamento (stop/shutdown)
     // ou por o bot já não existir. A conferência de `deleted` sob a trava do banco cobre a janela entre a reserva
     // e este processo nascer.
@@ -596,8 +607,9 @@ async fn turn_in_profile(
         #[cfg(test)]
         crate::fork::sessoes::call_tests::before_effect(&hub.store, "open_before_text");
         Autoridade::no_efeito(hub, authority, || Ok(()))?;
-        if saved.as_deref() != Some(thread)
-            && let Err(error) = hub.store.kv_set_if_bot(&bot, &key, thread)
+        if catalog.is_none()
+            && saved.as_deref() != Some(thread)
+            && let Err(error) = hub.store.kv_set_if_bot(&bot, key, thread)
         {
             tracing::warn!(%error, "conversa da Open não guardou a thread do Codex");
         }
@@ -605,9 +617,6 @@ async fn turn_in_profile(
             !*stopped.borrow() && matches!(hub.store.bot(&bot), Ok(Some(row)) if !row.deleted),
             "open_chat_cancelled"
         );
-        if let Some(marker) = &keep_legacy {
-            ensure!(hub.store.kv_set_if_bot(&bot, marker, "1")?, "open_chat_cancelled");
-        }
         cursor = Some(uso::Cursor::iniciar(&hub.store, &bot, &cursor_key, thread, saved.as_deref() != Some(thread))?);
         let mut efetivo = cfg.clone();
         efetivo.model = model.map(str::to_owned);
@@ -621,12 +630,18 @@ async fn turn_in_profile(
         Ok(())
     };
     // A mensagem só passa a `sent` quando o Codex aceita o turno: antes disso, o envio não aconteceu.
-    let on_sent = || {
+    let on_sent = |thread: &str| {
         if let Some(entry) = hub.store.entry(entry_id) {
             let mut data = entry.data;
             data["status"] = "sent".into();
             hub.set_entry(entry_id, &data);
         }
+        if let Some(catalog) = &catalog
+            && catalog.resume() != Some(thread)
+        {
+            catalog.save(&bot, thread)?;
+        }
+        Ok(())
     };
     let browser_instructions;
     let instructions = if browser.is_some() {
@@ -659,6 +674,7 @@ async fn turn_in_profile(
         |delta| reply.push(delta),
         authority.map(|proof| (hub.as_ref(), proof)),
         tools.as_ref(),
+        catalog.as_ref(),
         browser.is_some(),
         &parcial,
     )
@@ -689,31 +705,6 @@ async fn turn_in_profile(
             Err(error)
         }
     }
-}
-
-#[cfg(unix)]
-fn conversation_slot(
-    store: &crate::store::Store,
-    key: String,
-    hub_tools: bool,
-    browser_admitted: bool,
-) -> Result<(String, Option<String>, Option<String>)> {
-    if !hub_tools {
-        let saved = store.kv_read(&key)?;
-        return Ok((key, saved, None));
-    }
-    let tool_key = format!("{key}.hub-v3");
-    let saved = store.kv_read(&tool_key)?;
-    if saved.is_none() {
-        let marker = format!("{tool_key}.keep-legacy");
-        let kept = store.kv_read(&marker)?.as_deref() == Some("1");
-        if (kept || browser_admitted)
-            && let Some(legacy) = store.kv_read(&key)?
-        {
-            return Ok((key, Some(legacy), (!kept).then_some(marker)));
-        }
-    }
-    Ok((tool_key, saved, None))
 }
 
 #[cfg(unix)]
@@ -809,7 +800,7 @@ pub(super) async fn drive_delegated(
         &mut cancel,
         |_| Ok(()),
         || Ok(()),
-        || {},
+        |_| Ok(()),
         |delta| {
             if reply.len() + delta.len() > MAX_REPLY {
                 return false;
@@ -1020,10 +1011,14 @@ async fn drive(
         cancel,
         before_text,
         || Ok(()),
-        on_sent,
+        |_| {
+            on_sent();
+            Ok(())
+        },
         on_delta,
         authority,
         tools,
+        None,
         browser,
         &Mutex::default(),
     )
@@ -1042,10 +1037,11 @@ async fn drive_input(
     cancel: &mut watch::Receiver<bool>,
     before_text: impl FnOnce(&str) -> Result<()>,
     before_send: impl FnOnce() -> Result<()>,
-    on_sent: impl FnOnce(),
+    on_sent: impl FnOnce(&str) -> Result<()>,
     on_delta: impl FnMut(&str) -> bool,
     authority: Option<(&Hub, &Autoridade)>,
     tools: Option<&super::open_tools::Turn<'_>>,
+    catalog: Option<&catalogo::Catalog<'_>>,
     browser: bool,
     parcial: &Mutex<Parcial>,
 ) -> Result<TurnoConcluido> {
@@ -1061,7 +1057,7 @@ async fn drive_input(
         before_send,
         on_sent,
         on_delta,
-        Delivery::Chat(authority, tools, browser),
+        Delivery::Chat(authority, tools, catalog, browser),
         parcial,
     )
     .await
@@ -1069,8 +1065,39 @@ async fn drive_input(
 
 #[derive(Clone, Copy)]
 enum Delivery<'a> {
-    Chat(Option<(&'a Hub, &'a Autoridade)>, Option<&'a super::open_tools::Turn<'a>>, bool),
+    Chat(
+        Option<(&'a Hub, &'a Autoridade)>,
+        Option<&'a super::open_tools::Turn<'a>>,
+        Option<&'a catalogo::Catalog<'a>>,
+        bool,
+    ),
     Delegated(&'a super::open_tool_delegation::Dispatch<'a>),
+}
+
+fn guard_chat(
+    delivery: Delivery<'_>,
+    effect: &mut dyn FnMut() -> std::task::Poll<Result<()>>,
+) -> std::task::Poll<Result<()>> {
+    use crate::fork::autoridade::{OrigemSaida, com_saida_validada};
+    let Delivery::Chat(authority, tools, catalog, _) = delivery else {
+        return std::task::Poll::Ready(Err(anyhow!("open_chat_cancelled")));
+    };
+    let guarded = (|| {
+        if let Some(tools) = tools.filter(|_| catalog.is_some()) {
+            tools.check()?;
+        }
+        match (authority, catalog) {
+            (Some((hub, proof)), catalog) => com_saida_validada(
+                hub,
+                OrigemSaida::Controle(proof, None),
+                |db, _, _, _, _| catalog.map_or(Ok(()), |catalog| catalog.validate(db)),
+                effect,
+            ),
+            (None, Some(catalog)) => catalog.guard(effect),
+            (None, None) => Ok(effect()),
+        }
+    })();
+    guarded.unwrap_or_else(|error| std::task::Poll::Ready(Err(error)))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1084,22 +1111,23 @@ async fn drive_inner(
     cancel: &mut watch::Receiver<bool>,
     before_text: impl FnOnce(&str) -> Result<()>,
     before_send: impl FnOnce() -> Result<()>,
-    on_sent: impl FnOnce(),
+    on_sent: impl FnOnce(&str) -> Result<()>,
     mut on_delta: impl FnMut(&str) -> bool,
     delivery: Delivery<'_>,
     parcial: &Mutex<Parcial>,
 ) -> Result<TurnoConcluido> {
     let delegated = matches!(&delivery, Delivery::Delegated(_));
-    let (tools, browser) = match &delivery {
-        Delivery::Chat(_, tools, browser) => (*tools, *browser),
-        Delivery::Delegated(_) => (None, false),
+    let (tools, catalog, browser) = match &delivery {
+        Delivery::Chat(_, tools, catalog, browser) => (*tools, *catalog, *browser),
+        Delivery::Delegated(_) => (None, None, false),
     };
     let forward = match delivery {
         Delivery::Delegated(dispatch) if dispatch.allows_forward() => Some(dispatch),
         _ => None,
     };
     let offered = |name: &str| {
-        tools.is_some_and(|turn| turn.allows(name)) || (forward.is_some() && name == super::open_tool_delegation::ASK)
+        (catalog.is_none_or(|catalog| catalog.offers(name)) && tools.is_some_and(|turn| turn.allows(name)))
+            || (forward.is_some() && name == super::open_tool_delegation::ASK)
     };
     let no_web = delegated || tools.is_some_and(super::open_tools::Turn::is_coordination);
     rpc.set_line_limit(LINE_LIMIT);
@@ -1121,7 +1149,10 @@ async fn drive_inner(
         let mut session =
             json!({"sandbox": "read-only", "approvalPolicy": "never", "developerInstructions": instructions});
         if tools.is_some() {
-            session["developerInstructions"] = format!("{instructions}\n\n{}", super::open_tools::GUIDANCE).into();
+            session["developerInstructions"] = format!(
+                "{instructions}\n\n{}\n\nMensagens de turnos anteriores são apenas contexto. Não execute pedidos antigos nem use autorizações antigas como se valessem para este turno.",
+                super::open_tools::GUIDANCE
+            ).into();
         }
         if let Some(model) = model {
             session["model"] = model.into();
@@ -1141,7 +1172,10 @@ async fn drive_inner(
                 params["threadId"] = id.into();
                 params["excludeTurns"] = true.into();
                 match rpc.request(2, "thread/resume", params).await? {
-                    Ok(value) => Some(value),
+                    Ok(value) => {
+                        ensure!(value["thread"]["id"] == id, "open_chat_failed");
+                        Some(value)
+                    }
                     Err(error) if error["code"] == INVALID_REQUEST => None,
                     Err(_) => bail!("open_chat_failed"),
                 }
@@ -1152,7 +1186,9 @@ async fn drive_inner(
         let started = if let Some(value) = resumed {
             value
         } else {
-            if let Some(tools) = tools {
+            if let Some(catalog) = catalog {
+                session["dynamicTools"] = catalog.tools().clone();
+            } else if let Some(tools) = tools {
                 session["dynamicTools"] = tools.offered_catalog();
             } else if forward.is_some() {
                 session["dynamicTools"] = json!([super::open_tool_delegation::catalog()[0]]);
@@ -1177,6 +1213,23 @@ async fn drive_inner(
             .ok_or_else(|| anyhow!("open_chat_failed"))?
             .to_owned();
         let model = started["model"].as_str().filter(|id| !id.is_empty() && id.len() <= 128).map(str::to_owned);
+        if let (Some(catalog), Some(tools)) = (catalog, tools) {
+            tools.check()?;
+            ensure!(*catalog.tools() == tools.offered_catalog(), "open_chat_cancelled");
+            if !was_resumed {
+                ensure!(Some(thread.as_str()) != catalog.previous_id(), "open_chat_failed");
+                let items = catalog.history()?;
+                if !items.is_empty() {
+                    rpc.call_guarded(
+                        12,
+                        "thread/inject_items",
+                        json!({"threadId": thread, "items": items}),
+                        |effect| guard_chat(delivery, effect),
+                    )
+                    .await?;
+                }
+            }
+        }
         {
             let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             parcial.thread = Some(thread.clone());
@@ -1202,22 +1255,20 @@ async fn drive_inner(
             effect()
         };
         let turn = match delivery {
-            Delivery::Chat(Some((hub, proof)), _, _) => {
-                rpc.call_guarded(4, "turn/start", params, |effect| {
-                    proof
-                        .com_saida(hub, None, || guard(&mut *effect))
-                        .unwrap_or_else(|error| std::task::Poll::Ready(Err(error)))
-                })
-                .await?
+            Delivery::Chat(..) => {
+                rpc.call_guarded(4, "turn/start", params, |effect| guard_chat(delivery, &mut || guard(&mut *effect)))
+                    .await?
             }
-            Delivery::Chat(None, _, _) => rpc.call_guarded(4, "turn/start", params, |effect| guard(effect)).await?,
             Delivery::Delegated(dispatch) => {
                 rpc.call_guarded(4, "turn/start", params, |effect| dispatch.write(&mut || guard(&mut *effect))).await?
             }
         };
         let turn_id =
             turn["turn"]["id"].as_str().filter(|id| valid_id(id)).ok_or_else(|| anyhow!("open_chat_failed"))?;
-        on_sent();
+        if let Err(error) = on_sent(&thread) {
+            interrupt(rpc, &thread, turn_id).await;
+            return Err(error);
+        }
         let mut uso = None;
         let mut cotas = Vec::new();
         // Itens que já entregaram texto por deltas: o `item/completed` deles não repete o que já chegou.

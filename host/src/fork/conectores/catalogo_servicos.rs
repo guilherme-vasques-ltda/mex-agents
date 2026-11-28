@@ -266,7 +266,7 @@ pub(crate) fn servico(id: &str) -> Option<&'static Servico> {
         });
         return Some(&FICHA);
     }
-    #[cfg(all(test, target_os = "linux"))]
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
     if id == "fixture-stdio" {
         static FICHA: std::sync::LazyLock<Option<Servico>> = std::sync::LazyLock::new(|| {
             let mut ficha: serde_json::Value =

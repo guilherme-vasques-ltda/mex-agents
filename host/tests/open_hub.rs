@@ -9,6 +9,70 @@ use std::process::Stdio;
 use std::time::Duration;
 use tokio::process::{Child, Command};
 
+#[cfg(target_os = "macos")]
+#[path = "../src/fork/conectores/catalogo_local_mac.rs"]
+#[allow(dead_code, reason = "a entrada do vigia é exercitada pelo binário do Hub")]
+mod catalogo_local_mac;
+
+#[cfg(target_os = "macos")]
+#[test]
+#[ignore = "processo auxiliar criado pelo teste de morte do Hub"]
+fn fixture_mcp_macos_hub() -> anyhow::Result<()> {
+    let vigia = catalogo_local_mac::Vigia::iniciar(Path::new(env!("CARGO_BIN_EXE_donnabot-host")))?;
+    let mut command = std::process::Command::new("/bin/sh");
+    command
+        .args(["-c", "printf 'fixture-mcp-ready\\n'; while :; do /bin/sleep 30; done"])
+        .env_clear()
+        .stdin(Stdio::null());
+    vigia.juntar(&mut command);
+    let mut mcp = command.spawn()?;
+    mcp.wait()?;
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_mcp_catalogo_encerra_o_grupo_ao_soltar_vigia() -> anyhow::Result<()> {
+    let vigia = catalogo_local_mac::Vigia::iniciar(Path::new(env!("CARGO_BIN_EXE_donnabot-host")))?;
+    let mut command = std::process::Command::new("/bin/sleep");
+    command.arg("30").env_clear().stdin(Stdio::null());
+    vigia.juntar(&mut command);
+    let mut mcp = command.spawn()?;
+    drop(vigia);
+    use std::os::unix::process::ExitStatusExt as _;
+    assert_eq!(mcp.wait()?.signal(), Some(libc::SIGKILL));
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn macos_mcp_catalogo_encerra_o_grupo_apos_sigkill_do_hub() -> anyhow::Result<()> {
+    use tokio::io::{AsyncBufReadExt, BufReader};
+
+    let mut hub = Command::new(std::env::current_exe()?)
+        .args(["--ignored", "--exact", "fixture_mcp_macos_hub", "--nocapture"])
+        .env_clear()
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut output =
+        BufReader::new(hub.stdout.take().ok_or_else(|| anyhow::anyhow!("Saída de teste ausente"))?).lines();
+    tokio::time::timeout(Duration::from_secs(8), async {
+        while let Some(line) = output.next_line().await? {
+            if line.contains("fixture-mcp-ready") {
+                return Ok(());
+            }
+        }
+        anyhow::bail!("MCP de teste não iniciou")
+    })
+    .await??;
+    hub.kill().await?;
+    assert!(tokio::time::timeout(Duration::from_secs(5), output.next_line()).await??.is_none());
+    Ok(())
+}
+
 struct Profile(PathBuf);
 
 impl Drop for Profile {
