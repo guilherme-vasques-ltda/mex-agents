@@ -59,6 +59,13 @@ Sem o helper e os pinos válidos, esse modo não oferece acesso à tela nem volt
 legado. A ferramenta só captura a tela principal; a imagem vai ao motor do bot e pode
 chegar ao provedor do modelo, como informa o cartão antes da autorização. O pino vincula Hub e helper ao mesmo pacote ad hoc; não comprova quem o publicou.
 
+O cartão de clique mostra o aplicativo, a janela e o botão solicitados, ainda sem conferir
+o alvo. Ao permitir, volte à janela indicada em até 10 segundos. O helper só então procura
+um botão nativo único na tela principal e reconfere a janela e o botão antes de acionar.
+O macOS não garante checagem e clique no mesmo instante, e o identificador do aplicativo
+não comprova quem o publicou. Sem confirmação do clique, a ferramenta não o repete.
+Ela não ativa janelas, move o ponteiro, digita nem usa atalhos.
+
 ## Antes de gerar
 
 As instruções SSH abaixo atendem à conexão direta da variante principal. Elas não

@@ -37,11 +37,11 @@ test('private Hub waits for explicit installation without touching a legacy serv
   assert.deepEqual(f.calls, [])
 })
 
-for (const { loaded, installed, probeStatus, plistError, reason } of [
-  { loaded: true, installed: false, reason: 'servicoExistente' },
-  { loaded: false, installed: true, reason: 'servicoExistente' },
-  { loaded: false, installed: false, probeStatus: 1, reason: 'servicoIncerto' },
-  { loaded: false, installed: false, plistError: 'EACCES', reason: 'servicoIncerto' },
+for (const { loaded, installed, probeStatus, plistError, code } of [
+  { loaded: true, installed: false, code: 'service_exists' },
+  { loaded: false, installed: true, code: 'service_exists' },
+  { loaded: false, installed: false, probeStatus: 1, code: 'service_unverified' },
+  { loaded: false, installed: false, plistError: 'EACCES', code: 'service_unverified' },
 ]) {
   test(`private Hub leaves the Dev service untouched: ${JSON.stringify({ loaded, installed, probeStatus, plistError })}`, async () => {
     const f = hostUpdateFixture({ environment: 'dev', bundledMacLocalHub: true, installed })
@@ -50,7 +50,8 @@ for (const { loaded, installed, probeStatus, plistError, reason } of [
     assert.deepEqual(f.probes, [['print', 'gui/501/app.donnabot.dev.host']])
     assert.equal(f.host.state.kind, 'failed')
     if (f.host.state.kind === 'failed') assert.match(f.host.state.message, /same identity|mesma identidade/)
-    assert.match(f.errors.join('\n'), new RegExp(reason))
+    assert.deepEqual(f.diagnostics, ['starting', code])
+    assert.deepEqual(f.errors, [])
     assert.deepEqual(f.calls, [])
     assert.deepEqual(f.removed, [])
     assert.deepEqual(f.privateLaunches, [])
@@ -67,8 +68,10 @@ test('private Hub starts only after absence is established and cleans only its s
   const f = hostUpdateFixture({ environment: 'dev', bundledMacLocalHub: true, installed: false, env: { DONNABOT_HOME: '/foreign' } })
   await f.host.install()
   assert.equal(f.host.state.kind, 'running')
+  assert.deepEqual(f.diagnostics, ['starting', 'running'])
   assert.deepEqual(f.privateLaunches, ['donnabot-host'])
   assert.equal(await f.host.uninstall(2), true)
+  assert.deepEqual(f.diagnostics, ['starting', 'running', 'stopped'])
   assert.deepEqual(f.verifiedBundles, ['donnabot-host'])
   assert.deepEqual(f.calls, [['uninstall', '--nivel', '2', '--desktop-socket']])
   assert.equal(f.commandEnvs[0]?.MEXERICA_HOME, f.dataDir)
