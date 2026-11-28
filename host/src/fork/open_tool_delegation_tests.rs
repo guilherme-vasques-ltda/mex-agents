@@ -274,7 +274,16 @@ async fn async_turn_groups_two_requests_after_seal_and_never_replays() {
             .spawn()
             .unwrap();
         let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
-        let text = open_chat::drive_delegated(&mut rpc, &ticket, "Área", "Pedido fixo", &dispatch).await.unwrap();
+        let text = open_chat::drive_delegated(
+            &mut rpc,
+            &ticket,
+            "Área",
+            "Pedido fixo",
+            &dispatch,
+            &std::sync::Mutex::default(),
+        )
+        .await
+        .unwrap();
         rpc.finish().await.unwrap();
         assert_eq!(settle(&dispatch, &entries, Some(text), || false).unwrap().as_deref(), Some(text_expected));
         assert!(hub.store.history(&f.source.lane.chat, i64::MAX, 100).unwrap().iter().all(|e| e.kind != "agent"));
@@ -427,8 +436,16 @@ async fn isolated_reply_is_held_on_commit_failure_and_not_replayed_after_restart
         .spawn()
         .unwrap();
     let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
-    let response =
-        open_chat::drive_delegated(&mut rpc, &ticket, "Perfil do destino", "Pedido fixo", &dispatch).await.unwrap();
+    let response = open_chat::drive_delegated(
+        &mut rpc,
+        &ticket,
+        "Perfil do destino",
+        "Pedido fixo",
+        &dispatch,
+        &std::sync::Mutex::default(),
+    )
+    .await
+    .unwrap();
     rpc.finish().await.unwrap();
     assert_eq!(response, "Resposta isolada");
     assert_eq!(request_state(&f, &receipt.run_id).0, "running");
@@ -517,4 +534,44 @@ async fn returns_only_committed_reply_and_discards_late_output_after_stop_or_tim
         ticket.release(&f.source.hub);
         f.source_ticket.release(&f.source.hub);
     }
+}
+
+#[tokio::test]
+async fn turno_delegado_interrompido_grava_a_ultima_amostra_na_linha_aberta() {
+    if !crate::environment::Environment::is_open() {
+        return;
+    }
+    let f = fixture();
+    let intent = intent(&f);
+    let ticket = open_chat::admit_for_test(&f.source.hub, &f.target, ACCOUNT).unwrap();
+    let a = ApprovedAsk { source: &f.source, intent: &intent, card: approved(&f, &intent).await };
+    let (_entries, receipt) = admit(&a, false).unwrap();
+    let dispatch = Dispatch {
+        source: &f.source,
+        target: ticket.cancel(),
+        receipt: &receipt,
+        deadline: Instant::now() + Duration::from_secs(10),
+        fence: AtomicI64::new(0),
+        usage: std::sync::OnceLock::new(),
+    };
+    assert!(matches!(dispatch.write(&mut || Poll::Ready(Ok(()))), Poll::Ready(Ok(()))));
+    let linha = || {
+        f.source
+            .hub
+            .store
+            .db
+            .locked()
+            .query_row(
+                "SELECT input_tokens,output_tokens FROM donna_turn_usage WHERE id=?1",
+                [dispatch.usage.get().unwrap()],
+                |r| Ok((r.get::<_, Option<i64>>(0)?, r.get::<_, Option<i64>>(1)?)),
+            )
+            .unwrap()
+    };
+    assert_eq!(linha(), (None, None));
+    let parcial = open_chat::parcial_para_teste(95, 10);
+    open_chat::registrar_uso_parcial(&dispatch, ACCOUNT, &parcial);
+    assert_eq!(linha(), (Some(95), Some(10)));
+    ticket.release(&f.source.hub);
+    f.source_ticket.release(&f.source.hub);
 }

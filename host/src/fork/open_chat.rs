@@ -754,11 +754,15 @@ pub(super) async fn delegated_turn(
     };
     let child = crate::fork::motor_exec::start_open_codex(launch).map_err(|_| anyhow!("open_codex_unavailable"))?;
     let mut rpc = Rpc::from_child(child)?;
+    let parcial = Mutex::<Parcial>::default();
     let outcome = tokio::select! {
         biased;
         () = &mut stop => Err(anyhow!("open_chat_cancelled")),
-        result = drive_delegated(&mut rpc, ticket, description, text, dispatch) => result,
+        result = drive_delegated(&mut rpc, ticket, description, text, dispatch, &parcial) => result,
     };
+    if outcome.is_err() {
+        registrar_uso_parcial(dispatch, &ticket.account, &parcial);
+    }
     if outcome.is_ok() {
         let _ = tokio::select! {
             biased;
@@ -770,6 +774,36 @@ pub(super) async fn delegated_turn(
     outcome
 }
 
+#[cfg(all(unix, test))]
+pub(super) fn parcial_para_teste(entrada: u64, saida: u64) -> Mutex<Parcial> {
+    Mutex::new(Parcial { uso: Some(uso::Contagem { entrada, saida, ..Default::default() }), ..Default::default() })
+}
+
+#[cfg(unix)]
+fn uso_fundo(uso: Option<uso::Contagem>) -> Option<crate::fork::custo::UsoFundo> {
+    uso.and_then(|total| total.depois_de(uso::Contagem::default())).map(|usage| crate::fork::custo::UsoFundo {
+        input: usage.entrada_sem_cache,
+        output: usage.saida,
+        read: Some(usage.cache_lido),
+        write: Some(usage.cache_gravado),
+        backend: "codex".into(),
+        ..Default::default()
+    })
+}
+
+/// Grava na linha da delegação a última amostra medida de um turno que não concluiu (erro ou `stop`).
+#[cfg(unix)]
+pub(super) fn registrar_uso_parcial(
+    dispatch: &super::open_tool_delegation::Dispatch<'_>,
+    account: &str,
+    parcial: &Mutex<Parcial>,
+) {
+    let parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(tokens) = uso_fundo(parcial.uso) {
+        dispatch.record_usage(account, &[], parcial.model.as_deref(), Some(tokens));
+    }
+}
+
 #[cfg(unix)]
 pub(super) async fn drive_delegated(
     rpc: &mut Rpc,
@@ -777,6 +811,7 @@ pub(super) async fn drive_delegated(
     description: &str,
     text: &str,
     dispatch: &super::open_tool_delegation::Dispatch<'_>,
+    parcial: &Mutex<Parcial>,
 ) -> Result<String> {
     let mut cancel = ticket.cancel();
     let mut reply = String::new();
@@ -790,8 +825,7 @@ pub(super) async fn drive_delegated(
         crate::fork::berga_delegacao::DELEGATE,
         description.trim()
     );
-    let parcial = Mutex::<Parcial>::default();
-    let outcome = drive_inner(
+    let concluido = drive_inner(
         rpc,
         None,
         (&instructions, ticket.model.as_deref()),
@@ -810,30 +844,10 @@ pub(super) async fn drive_delegated(
             true
         },
         Delivery::Delegated(dispatch),
-        &parcial,
+        parcial,
     )
-    .await;
-    let fundo = |uso: Option<uso::Contagem>| {
-        uso.and_then(|total| total.depois_de(uso::Contagem::default())).map(|usage| crate::fork::custo::UsoFundo {
-            input: usage.entrada_sem_cache,
-            output: usage.saida,
-            read: Some(usage.cache_lido),
-            write: Some(usage.cache_gravado),
-            backend: "codex".into(),
-            ..Default::default()
-        })
-    };
-    let concluido = match outcome {
-        Ok(concluido) => concluido,
-        Err(error) => {
-            let parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            if let Some(tokens) = fundo(parcial.uso) {
-                dispatch.record_usage(&ticket.account, &[], parcial.model.as_deref(), Some(tokens));
-            }
-            return Err(error);
-        }
-    };
-    dispatch.record_usage(&ticket.account, &concluido.cotas, concluido.model.as_deref(), fundo(concluido.uso));
+    .await?;
+    dispatch.record_usage(&ticket.account, &concluido.cotas, concluido.model.as_deref(), uso_fundo(concluido.uso));
     ensure!(
         serde_json::to_string(&reply)?.len() < crate::fork::motor_mexerica::tools::MAX_OUTPUT - 1024,
         "open_chat_too_long"
@@ -960,7 +974,7 @@ impl Stream {
 
 /// O que um turno já informou quando termina antes de concluir: o último total de tokens, a thread e o modelo.
 #[derive(Default)]
-struct Parcial {
+pub(super) struct Parcial {
     uso: Option<uso::Contagem>,
     thread: Option<String>,
     model: Option<String>,
