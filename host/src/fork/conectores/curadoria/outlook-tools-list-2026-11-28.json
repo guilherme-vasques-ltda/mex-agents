@@ -1,0 +1,88 @@
+{
+  "fonte": "Softeria ms-365-mcp-server 0.191.1, stdio tools/list, --read-only",
+  "observadoEm": "2026-11-28",
+  "modo": "pessoal",
+  "conteudo": "Só o nome, o digest da definição e o readOnlyHint devolvidos ou calculados a partir do inventário do pacote fixado, sem o texto do fornecedor.",
+  "tools": [
+    {
+      "name": "get-calendar-event",
+      "digest": "c422ee801e4f01333ed77b5c1d49a2bf75e65274647fb20a3195a339fb4763d3",
+      "readOnlyHint": true
+    },
+    {
+      "name": "get-drive-item",
+      "digest": "e37b8c824ecceb2f2cc4b63d95dd3e8fc17c8a9b88cab8797a565a07282c6f29",
+      "readOnlyHint": true
+    },
+    {
+      "name": "get-drive-root-item",
+      "digest": "756298028fe9c3ebe45902265a4629db7fde54fe6d07552dcb28bb6476a9d577",
+      "readOnlyHint": true
+    },
+    {
+      "name": "get-mail-message",
+      "digest": "8cf8d80306f2c01e9f74b48b392782426748f8c350609d12e414b8109f41a2fb",
+      "readOnlyHint": true
+    },
+    {
+      "name": "get-outlook-contact",
+      "digest": "39f74ce38efe1dc533dfeaa1513611fbc7b255ee277295cfbf2e0ea1d94f87de",
+      "readOnlyHint": true
+    },
+    {
+      "name": "get-todo-task",
+      "digest": "a857337ed0f471e5754453a46bc3a1eef47aa388ab5ab679171e27037b11b2e1",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-calendar-events",
+      "digest": "b5443ccc40397e35a2b07494f874821db2b3042594dc6151e68fc976a55135b9",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-calendars",
+      "digest": "01f591c200fc136243d7b7c9997c09dceba5a0f2e95a2fb831552a1dcc0e7a3d",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-drives",
+      "digest": "de65966d1f72be19e952be66d14583d3eb4ffc783edb5aa4edc06d10508b00a5",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-folder-files",
+      "digest": "c4bfa1ed6f54a2a729e1cfa60657298b7bca4f6bd089d79c7b8721666a061007",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-mail-folder-messages",
+      "digest": "1b66f58270f16f8a372713b89ddf21678d457b311fe7af48c9606c1924aebcbc",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-mail-folders",
+      "digest": "735dcd4bf7ba3675c7452a0091a645dafaed47becb01a042f3117ebffb3dd7a1",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-mail-messages",
+      "digest": "17cb3ae67cdedaaea5632054a910c8dc8ce87c2bd76ed56ae815d4b33495c5c4",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-outlook-contacts",
+      "digest": "d57199c064e89045a36ce6145a24aeb70db9651934b60f5ab33301ab91ff2a1f",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-todo-task-lists",
+      "digest": "fb77df7d64cdf3f19efc8786b01538d79a5897b452b5de930a7ca656f4ecb9e9",
+      "readOnlyHint": true
+    },
+    {
+      "name": "list-todo-tasks",
+      "digest": "9ba2c996f1fc36a8dc1e3037e73bda3113cc3ca041205403a2df415d8f69dd4c",
+      "readOnlyHint": true
+    }
+  ]
+}
