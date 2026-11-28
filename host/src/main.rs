@@ -642,11 +642,20 @@ fn write_token_file(token: &str) -> Result<()> {
 fn main() -> Result<()> {
     #[cfg(target_os = "macos")]
     {
+        use fork::conectores::catalogo_local::mac;
+
         let mut args = std::env::args().skip(1);
-        if args.next().as_deref() == Some(fork::conectores::catalogo_local::mac::MODO) {
-            let pai = args.next().context("PID do Hub ausente")?.parse()?;
-            anyhow::ensure!(args.next().is_none(), "Argumentos do vigia inválidos");
-            return fork::conectores::catalogo_local::mac::vigiar(pai);
+        match args.next().as_deref() {
+            Some(mac::MODO) => {
+                let pai = args.next().context("PID do Hub ausente")?.parse()?;
+                anyhow::ensure!(args.next().is_none(), "Argumentos do vigia inválidos");
+                return mac::vigiar(pai);
+            }
+            Some(mac::ANCORA) => {
+                anyhow::ensure!(args.next().is_none(), "Argumentos da âncora inválidos");
+                return mac::ancorar();
+            }
+            _ => (),
         }
     }
     run()

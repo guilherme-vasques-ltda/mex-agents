@@ -21,7 +21,10 @@ fn fixture_mcp_macos_hub() -> anyhow::Result<()> {
     let vigia = catalogo_local_mac::Vigia::iniciar(Path::new(env!("CARGO_BIN_EXE_donnabot-host")))?;
     let mut command = std::process::Command::new("/bin/sh");
     command
-        .args(["-c", "printf 'fixture-mcp-ready\\n'; while :; do /bin/sleep 30; done"])
+        .args([
+            "-c",
+            "/bin/sh -c 'printf \"fixture-mcp-ready\\n\"; exec /bin/sleep 30' & while :; do /bin/sleep 30; done",
+        ])
         .env_clear()
         .stdin(Stdio::null());
     vigia.juntar(&mut command);
@@ -69,7 +72,10 @@ async fn macos_mcp_catalogo_encerra_o_grupo_apos_sigkill_do_hub() -> anyhow::Res
     })
     .await??;
     hub.kill().await?;
-    assert!(tokio::time::timeout(Duration::from_secs(5), output.next_line()).await??.is_none());
+    let restante = tokio::time::timeout(Duration::from_secs(5), output.next_line())
+        .await
+        .map_err(|_| anyhow::anyhow!("O grupo MCP manteve a saída aberta após o SIGKILL do Hub"))??;
+    assert!(restante.is_none());
     Ok(())
 }
 
