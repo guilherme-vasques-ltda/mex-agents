@@ -5,7 +5,7 @@ import type { TraySummary, WindowCommand } from '../shared/ipc'
 import type { HostController } from './host-controller'
 import type { Updates } from './updates'
 import { updateAction } from '../shared/update-action'
-import { showsComputerAccess } from '../shared/fork-features'
+import { bundledMacLocalHub, showsComputerAccess } from '../shared/fork-features'
 import { setShowInDock, showInDock } from './dock'
 import { identity } from './environment'
 import { islandSupported, type Island } from './island'
@@ -212,7 +212,6 @@ export class Tray {
       { label: tr('sistema.barra.abrirRegistro'), click: () => host.openLog() },
       { type: 'separator' },
       { label: tr('sistema.barra.desinstalarHub'), click: () => void host.uninstall() },
-      { type: 'separator' },
     ]
     const style = s?.usageIconStyle ?? 'character'
     const size = s?.textSize ?? 12
@@ -248,7 +247,10 @@ export class Tray {
       { label: tr('sistema.barra.atualizacoes'), submenu: this.updatesMenu(), visible: this.deps.updates.state.supported },
       { type: 'separator' },
       ...localHostItems,
-      { label: tr('sistema.barra.apagarDados'), click: () => send({ kind: 'confirmReset' }) },
+      ...(!bundledMacLocalHub ? [
+        ...(localHostItems.length ? [{ type: 'separator' as const }] : []),
+        { label: tr('sistema.barra.apagarDados'), click: () => send({ kind: 'confirmReset' }) },
+      ] : []),
     ]
   }
 }
