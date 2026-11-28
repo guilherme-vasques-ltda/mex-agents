@@ -42,8 +42,6 @@ pub(crate) enum Input<'a> {
     Text(&'a str),
     /// Turno de rotina: pode abrir a thread, não mede o contexto da conversa.
     Quiet(&'a str),
-    /// Só vale numa thread retomada: o resumo do /clear nunca roda numa thread vazia.
-    Summary(&'a str),
     Compact,
 }
 
@@ -98,10 +96,6 @@ impl Ticket {
 }
 
 impl Ticket {
-    pub(crate) fn account(&self) -> &str {
-        &self.account
-    }
-
     pub(super) fn cancel(&self) -> watch::Receiver<bool> {
         self.cancel.clone()
     }
@@ -373,8 +367,7 @@ pub(crate) fn saved_thread(hub: &Hub, lane: &Lane, account: &str, bot: &str) -> 
     Ok(saved_thread_key(hub, lane, account, bot)?.map(|(_, thread)| thread))
 }
 
-/// A chave e a thread que a conta tem para esta conversa: o resumo e a exclusão do /clear usam essa mesma chave.
-pub(crate) fn saved_thread_key(hub: &Hub, lane: &Lane, account: &str, bot: &str) -> Result<Option<(String, String)>> {
+fn saved_thread_key(hub: &Hub, lane: &Lane, account: &str, bot: &str) -> Result<Option<(String, String)>> {
     let key = member_thread_key(lane, account, bot);
     for key in [format!("{key}.hub-v4"), format!("{key}.hub-v2"), key] {
         if let Some(thread) = hub.store.kv_read(&key)?.and_then(|raw| thread_of(&key, &raw)) {
@@ -385,7 +378,7 @@ pub(crate) fn saved_thread_key(hub: &Hub, lane: &Lane, account: &str, bot: &str)
 }
 
 /// A thread guardada sob a chave: as chaves das ferramentas do Hub (hub-v4) guardam também a associação à pessoa.
-pub(crate) fn thread_of(key: &str, raw: &str) -> Option<String> {
+fn thread_of(key: &str, raw: &str) -> Option<String> {
     if !key.ends_with(".hub-v4") {
         return Some(raw.to_owned());
     }
@@ -538,42 +531,6 @@ fn instructions(hub: &Hub, cfg: &BotConfig) -> String {
     instructions
 }
 
-/// Devolve a reserva do turno e deixa a fila do bot seguir.
-pub(crate) fn release(hub: &Arc<Hub>, ticket: Ticket) {
-    crate::fork::open_chat_fila::finish(hub, &ticket.bot);
-    drop(ticket.done);
-}
-
-/// Turno interno sem ferramenta e sem entrada na conversa (o resumo do /clear), sob a autoridade que o pediu: devolve
-/// o texto da resposta.
-pub(crate) async fn silent_turn(
-    hub: &Arc<Hub>,
-    ticket: &mut Ticket,
-    cfg: &BotConfig,
-    lane: &Lane,
-    prompt: &str,
-    (timeout, authority): (Duration, &Autoridade),
-) -> Result<String> {
-    let instructions = instructions(hub, cfg);
-    let mut reply = Stream::silent(hub, lane, &ticket.bot);
-    turn_in_profile(
-        hub,
-        &ticket.directory,
-        (&ticket.account, member_thread_key(lane, &ticket.account, &ticket.bot)),
-        (lane, cfg),
-        (&instructions, ticket.model.as_deref()),
-        &ticket.options,
-        (Input::Summary(prompt), timeout, &[]),
-        ("", Some(authority)),
-        &mut ticket.cancel,
-        &mut reply,
-        #[cfg(unix)]
-        None,
-    )
-    .await?;
-    Ok(reply.text)
-}
-
 /// Compacta a thread do Codex em segundo plano, sob a autoridade que pediu. Com a reserva viva o bot fica ocupado (o
 /// app lê `busy`); o desfecho vai para `open_contexto::compacted`, e uma falha vira aviso na conversa.
 pub(crate) fn compact(hub: &Arc<Hub>, ticket: Ticket, cfg: &BotConfig, lane: Lane, authority: Autoridade) {
@@ -710,25 +667,16 @@ async fn turn_in_profile(
     };
     let (key, saved) = match &catalog {
         Some(catalog) => (catalog.key().to_owned(), catalog.resume().map(str::to_owned)),
-        None if matches!(input, Input::Summary(_) | Input::Compact) => {
-            match saved_thread_key(hub, lane, account, &bot)? {
-                Some((key, thread)) => (key, Some(thread)),
-                None => (history_key.clone(), None),
-            }
-        }
+        None if matches!(input, Input::Compact) => match saved_thread_key(hub, lane, account, &bot)? {
+            Some((key, thread)) => (key, Some(thread)),
+            None => (history_key.clone(), None),
+        },
         None => {
             let saved = hub.store.kv_read(&history_key)?;
             (history_key.clone(), saved)
         }
     };
     let key = key.as_str();
-    let summarized =
-        lane.session.is_none().then(|| crate::fork::open_contexto::starting_point(hub, &lane.chat, account));
-    let instructions = match summarized.flatten() {
-        Some(summary) => format!("{instructions}\n\n{summary}"),
-        None => instructions.to_owned(),
-    };
-    let instructions = instructions.as_str();
     // Com a reserva viva a exclusão é recusada pelo fence: o que chega aqui só sai por cancelamento (stop/shutdown)
     // ou por o bot já não existir. A conferência de `deleted` sob a trava do banco cobre a janela entre a reserva
     // e este processo nascer.
@@ -1358,7 +1306,7 @@ async fn drive_inner(
         before_text(&thread)?;
         let (method, mut params) = match input {
             Input::Compact => ("thread/compact/start", json!({"threadId": thread})),
-            Input::Text(text) | Input::Quiet(text) | Input::Summary(text) => {
+            Input::Text(text) | Input::Quiet(text) => {
                 let mut content = vec![json!({"type": "text", "text": text, "text_elements": []})];
                 content.extend(images.iter().map(|path| json!({"type": "localImage", "path": path})));
                 ("turn/start", json!({"threadId": thread, "input": content}))
