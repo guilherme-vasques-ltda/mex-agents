@@ -7,7 +7,7 @@ import { Observable, useModel } from '../../lib/observable'
 import type { BotStore } from '../../store/bot-store'
 import type { InstalledSkillV2 } from '../../store/fork-skills'
 import { ProjecaoSkills } from '../fork/catalogo-skills/consumidores'
-import { LoginEmAndamento, type Login } from '../fork/mercado/login-em-andamento'
+import { LoginAbortado, LoginEmAndamento, type Login } from '../fork/mercado/login-em-andamento'
 import { lerRetornoLogin, type RetornoLogin } from '../fork/meus-mcp/retorno-login'
 import { LeituraConectores, mesmaOrigem, origemDe, resultadoIncerto, type EstadoLista, type Origem } from '../fork/meus-mcp/estado'
 import { errorText, market, needsSignIn, sleep, type InstalledConnector } from './market-models'
@@ -122,14 +122,17 @@ export class Plugins extends Observable {
     return this.write((client) => market.importConnectors(client, config))
   }
 
-  async finishConnectorSignIn(retorno: RetornoLogin, cliente = () => this.store.ready()) {
-    return this.after(market.finishConnectorSignIn(await cliente(), retorno, this.emAndamento.atual?.nonce))
+  /** Com a tentativa, confere de novo depois de obter o cliente e aborta sem chamar o Hub se ela não vale mais. */
+  async finishConnectorSignIn(retorno: RetornoLogin, cliente = () => this.store.ready(), login?: Login) {
+    const c = login ? await this.emAndamento.comCliente(login, cliente) : await cliente()
+    return this.after(market.finishConnectorSignIn(c, retorno, login?.nonce))
   }
 
   /** Waits while the user signs in in the computer's browser (the host catches the return). */
-  async waitForSignIn(id: string, cliente?: () => Promise<HostClient>): Promise<boolean> {
+  async waitForSignIn(id: string, cliente?: () => Promise<HostClient>, login?: Login): Promise<boolean> {
     for (let i = 0; i < 150; i++) {
       await sleep(2000)
+      if (login && !this.emAndamento.vale(login)) return false
       if (cliente) await cliente()
       await this.refresh()
       if (cliente) await cliente()
@@ -159,7 +162,7 @@ export class Plugins extends Observable {
     if (!this.emAndamento.vale(meu)) { if (ouvinte) retorno.fechar(ouvinte.tentativa); return false }
     let plan: Awaited<ReturnType<typeof market.connectorSignIn>>
     try {
-      const c = await (cliente ? cliente() : this.store.ready())
+      const c = await this.emAndamento.comCliente(meu, () => (cliente ? cliente() : this.store.ready()))
       if (!ouvinte && c.transport instanceof LoopbackTransport && c.transport.baseURL === privateHubOrigin) {
         throw new Error(traduzir(idiomaAtual(), 'mercado.retorno.erro.texto'))
       }
@@ -175,21 +178,29 @@ export class Plugins extends Observable {
     const usaOuvinte = ouvinte !== null && plan.callback === 'desktop'
     // Hub antigo (não conhece a porta e responde pelo caminho de antes) ou endereço inválido: o ouvinte não serve.
     if (ouvinte && (!usaOuvinte || !URL.canParse(plan.url))) retorno.fechar(ouvinte.tentativa)
-    if (!URL.canParse(plan.url)) return false
+    if (!URL.canParse(plan.url)) { this.emAndamento.encerrar(meu); return false }
     if (usaOuvinte) return this.finishWithAppListener(meu, ouvinte.tentativa, plan.url, cliente)
-    if (plan.callback !== 'app') {
-      window.codync.app.openExternal(plan.url)
-      return this.waitForSignIn(id, cliente)
-    }
-    let back: string
     try {
-      back = await window.codync.app.authenticate(plan.url, window.codync.appScheme)
-    } catch {
-      return false
+      if (plan.callback !== 'app') {
+        window.codync.app.openExternal(plan.url)
+        return await this.waitForSignIn(id, cliente, meu)
+      }
+      let back: string
+      try {
+        back = await window.codync.app.authenticate(plan.url, window.codync.appScheme)
+      } catch {
+        return false
+      }
+      if (!this.emAndamento.vale(meu)) return false
+      // M3-B: o Hub confere o emissor; aqui só se recusa retorno ambíguo.
+      await this.finishConnectorSignIn(lerRetornoLogin(back), cliente, meu)
+      return true
+    } catch (e) {
+      if (e instanceof LoginAbortado) return false
+      throw e
+    } finally {
+      this.emAndamento.encerrar(meu)
     }
-    // M3-B: o Hub confere o emissor; aqui só se recusa retorno ambíguo.
-    await this.finishConnectorSignIn(lerRetornoLogin(back), cliente)
-    return true
   }
 
   /**
@@ -220,10 +231,11 @@ export class Plugins extends Observable {
     }
     if (!this.emAndamento.vale(login)) { retorno.fechar(tentativa); return false }
     try {
-      const conector = await this.finishConnectorSignIn(lerRetornoLogin(back), cliente)
+      const conector = await this.finishConnectorSignIn(lerRetornoLogin(back), cliente, login)
       retorno.responder(tentativa, { ok: true, nome: conector?.name ?? '' })
       return true
     } catch (e) {
+      if (e instanceof LoginAbortado) { retorno.fechar(tentativa); return false }
       retorno.responder(tentativa, { ok: false, detalhe: errorText(e) })
       throw e
     } finally {

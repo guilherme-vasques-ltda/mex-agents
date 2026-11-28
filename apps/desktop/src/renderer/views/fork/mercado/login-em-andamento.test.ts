@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { LoginEmAndamento } from './login-em-andamento.ts'
+import { LoginAbortado, LoginEmAndamento } from './login-em-andamento.ts'
 
 function porta() {
   let resolver!: () => void
@@ -83,6 +83,77 @@ test('cancelamento antigo que dá certo depois de uma tentativa nova não a ence
   await pedido
   assert.equal(em.atual, nova)
   assert.equal(em.vale(nova), true)
+})
+
+test('a conclusão que termina com o cancelamento por confirmar não limpa a tentativa; o próximo cancelar reenvia e só volta confirmado', async () => {
+  const em = new LoginEmAndamento()
+  const login = em.iniciar('notes', 'nonce-iiiiiiiiiiiiiiii')
+  const primeira = porta()
+  const enviadas: string[] = []
+  const pedido = em.cancelar('notes', (n) => { enviadas.push(n); return primeira.promessa }, () => {})
+  em.encerrar(login)
+  assert.equal(em.atual, login, 'cancelando sem confirmação: o fim da conclusão não limpa')
+  primeira.rejeitar(new Error('hub_fora'))
+  await assert.rejects(pedido)
+  em.encerrar(login)
+  assert.equal(em.atual, login, 'cancelamento falhou: continua pendente depois de a conclusão sair de voo')
+  const segunda = porta()
+  let voltou = false
+  const deNovo = em.cancelar('notes', (n) => { enviadas.push(n); return segunda.promessa }, () => {}).then(() => { voltou = true })
+  await Promise.resolve()
+  assert.equal(voltou, false, 'não devolve verdadeiro antes de o Hub confirmar')
+  segunda.resolver()
+  await deNovo
+  assert.deepEqual(enviadas, ['nonce-iiiiiiiiiiiiiiii', 'nonce-iiiiiiiiiiiiiiii'])
+  assert.equal(login.confirmada, true)
+  assert.equal(em.atual, null)
+})
+
+test('sem cancelamento pendente, o fim da conclusão limpa a tentativa', () => {
+  const em = new LoginEmAndamento()
+  const login = em.iniciar('notes', 'nonce-jjjjjjjjjjjjjjjj')
+  em.encerrar(login)
+  assert.equal(em.atual, null)
+})
+
+test('uma tentativa nova não apaga a marca por confirmar da anterior: o próximo cancelar a reenvia', async () => {
+  const em = new LoginEmAndamento()
+  const velha = em.iniciar('notes', 'nonce-kkkkkkkkkkkkkkkk')
+  await assert.rejects(em.cancelar('notes', async () => { throw new Error('hub_fora') }, () => {}))
+  const nova = em.iniciar('notes', 'nonce-llllllllllllllll')
+  const enviadas: string[] = []
+  await em.cancelar('notes', async (n) => { enviadas.push(n) }, () => {})
+  assert.deepEqual(enviadas.sort(), ['nonce-kkkkkkkkkkkkkkkk', 'nonce-llllllllllllllll'])
+  assert.equal(velha.confirmada && nova.confirmada, true)
+  assert.equal(em.atual, null)
+})
+
+test('cancelar enquanto o cliente é obtido aborta antes de qualquer chamada ao Hub', async () => {
+  const em = new LoginEmAndamento()
+  const login = em.iniciar('notes', 'nonce-mmmmmmmmmmmmmmmm')
+  const cliente = porta()
+  let chamouHub = false
+  const rpc = em.comCliente(login, () => cliente.promessa.then(() => 'cliente')).then(() => { chamouHub = true })
+  void em.cancelar('notes', async () => {}, () => {})
+  cliente.resolver()
+  await assert.rejects(rpc, LoginAbortado)
+  assert.equal(chamouHub, false)
+})
+
+test('uma tentativa trocada enquanto o cliente é obtido também aborta', async () => {
+  const em = new LoginEmAndamento()
+  const velha = em.iniciar('notes', 'nonce-nnnnnnnnnnnnnnnn')
+  const cliente = porta()
+  const rpc = em.comCliente(velha, () => cliente.promessa.then(() => 'cliente'))
+  em.iniciar('notes', 'nonce-oooooooooooooooo')
+  cliente.resolver()
+  await assert.rejects(rpc, LoginAbortado)
+})
+
+test('com a tentativa viva o cliente passa', async () => {
+  const em = new LoginEmAndamento()
+  const login = em.iniciar('notes', 'nonce-pppppppppppppppp')
+  assert.equal(await em.comCliente(login, async () => 'cliente'), 'cliente')
 })
 
 test('cancelar de outro conector ou sem tentativa não faz nada', async () => {
