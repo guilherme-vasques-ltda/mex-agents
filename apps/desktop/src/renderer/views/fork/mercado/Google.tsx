@@ -25,7 +25,7 @@ const abrirLink = (url: string) => { if (URL.canParse(url) && new URL(url).proto
 export function Google({ fluxo, aoSair, aoConcluir }: { fluxo: FluxoGoogle; aoSair: () => void; aoConcluir: () => void }) {
   useModel(fluxo)
   const t = useT()
-  const sair = () => { void fluxo.cancelar().finally(aoSair) }
+  const sair = () => { void fluxo.cancelar().then((saiu) => { if (saiu) aoSair() }) }
   return (
     <div className="mercado">
       <div className="mercado-topo">

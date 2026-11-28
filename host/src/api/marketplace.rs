@@ -146,6 +146,12 @@ pub(super) async fn call(
             json!({"connector": c})
         }
         "connectorSignInFinish" => {
+            if crate::fork::conectores::oauth_tentativa::e_cancelamento(&b) {
+                let tentativa = crate::fork::conectores::oauth_tentativa::do_pedido(&b)?
+                    .ok_or_else(|| anyhow!("A tentativa de login a cancelar não foi informada."))?;
+                market::oauth::cancelar_tentativa(&tentativa);
+                return Ok(ControlFlow::Break(json!({})));
+            }
             let c = market::oauth::finish(
                 hub,
                 Some(caller),

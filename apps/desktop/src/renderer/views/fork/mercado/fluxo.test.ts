@@ -13,6 +13,7 @@ function montar(responder: (c: Chamada) => unknown, extra: Partial<Dependencias>
   const deps: Dependencias = {
     cliente: async () => cliente as never,
     entrar: async (id) => { eventos.push(`entrar:${id}`); return true },
+    cancelarLogin: async (id) => { eventos.push(`cancelarLogin:${id}`) },
     verificar: async (id) => { eventos.push(`verificar:${id}`); return { status: 'ready' } },
     guardarChave: async (id, campos) => { eventos.push(`chave:${id}:${Object.keys(campos)[0]}`) },
     reler: async () => { eventos.push('reler') },
@@ -76,6 +77,39 @@ test('Microsoft cancela o desafio anterior antes de tentar novamente após falha
     ['start', undefined], ['status', 'fixture-1'], ['cancel', 'fixture-1'], ['start', undefined], ['status', 'fixture-2'],
   ])
   assert.equal(f.passo, 'pronto')
+})
+
+test('Microsoft mantém o ticket se cancelar falhar e preserva a conta existente', async () => {
+  const s = servico('outlook', 'Outlook', { tipos: [tipo([grupo('ler', { padrao: true })], { tipo: 'local', id: 'outlook.local' })] })
+  let avisarConsulta!: () => void
+  const pediuStatus = new Promise<void>((resolve) => { avisarConsulta = resolve })
+  let autorizar!: (status: { status: 'authorized' }) => void
+  const status = new Promise<{ status: 'authorized' }>((resolve) => { autorizar = resolve })
+  let podeCancelar = false
+  const { chamadas, deps, eventos } = montar(({ metodo, corpo }) => {
+    assert.equal(metodo, 'marketMicrosoftLogin')
+    if (corpo.action === 'start') return { callback: 'device_code', url: 'https://microsoft.com/devicelogin', deviceCode: 'TEST-0000', deviceTicket: 'fixture' }
+    if (corpo.action === 'cancel') {
+      if (!podeCancelar) throw new Error('consulta indisponível')
+      return { status: 'cancelled' }
+    }
+    avisarConsulta()
+    return status
+  })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  const entrou = f.reentrar(conta('a', 'Outlook', s.id))
+  await pediuStatus
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.codigoDispositivo, null)
+  assert.equal(f.conta?.id, 'a')
+  podeCancelar = true
+  assert.equal(await f.cancelar(), true)
+  autorizar({ status: 'authorized' })
+  await entrou
+  assert.notEqual(f.passo, 'pronto')
+  assert.equal(f.conta, null)
+  assert.deepEqual(chamadas.filter(({ corpo }) => corpo.action === 'cancel').map(({ corpo }) => corpo.ticket), ['fixture', 'fixture'])
+  assert.deepEqual(eventos, ['reler'])
 })
 
 test('app próprio usa o cofre da ficha e não manda a chave no pedido de conexão', async () => {
@@ -327,4 +361,63 @@ test('aviso do Hub depois de gravar a chave aparece no fluxo sem virar erro de g
   assert.equal(f.passo, 'salva')
   assert.equal(f.aviso, 'bot_nao_atualizado')
   assert.equal(f.falhaDeEntrada, null)
+})
+
+test('cancelar fecha o login antes de tentar apagar a conta, e apagar falhar não desfaz isso', async () => {
+  const s = ficha([])
+  const ordem: string[] = []
+  let soltar: () => void = () => {}
+  const liberar = new Promise<void>((r) => { soltar = r })
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-8', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    ordem.push('desconectar')
+    throw new Error('core_StoreBusy')
+  }, { entrar: async () => false, cancelarLogin: async (id) => { await liberar; ordem.push('login:' + id) } })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  const fim = f.cancelar()
+  await new Promise((r) => setImmediate(r))
+  assert.deepEqual(ordem, [])
+  soltar()
+  await fim
+  assert.deepEqual(ordem, ['login:stripe-8', 'desconectar', 'desconectar'])
+})
+
+test('cancelar com a marca que não chegou ao Hub é falha visível: a conta fica e nada é apagado', async () => {
+  const s = ficha([])
+  const ordem: string[] = []
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-9', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    ordem.push('desconectar')
+    return {}
+  }, { entrar: async () => false, cancelarLogin: async () => { throw new Error('marca_nao_entregue') } })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.falhaDeEntrada, 'marca_nao_entregue')
+  assert.deepEqual(ordem, [], 'sem a marca no Hub nada é apagado')
+  assert.equal(f.conta !== null, true, 'a conta fica para tentar cancelar de novo')
+})
+
+test('o login venceu e o cancelamento chegou tarde: se apagar a conta falha, a falha de limpeza aparece e um novo cancelar tenta de novo', async () => {
+  const s = ficha([])
+  let apagando = false
+  let apagadas = 0
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-10', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    if (!apagando) throw new Error('core_StoreBusy')
+    apagadas++
+    return {}
+  }, { entrar: async () => false })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.limpezaFalhou, true)
+  assert.equal(f.falhaDeEntrada, 'core_StoreBusy')
+  assert.equal(f.conta !== null, true)
+  apagando = true
+  assert.equal(await f.cancelar(), true)
+  assert.equal(f.limpezaFalhou, false)
+  assert.equal(f.conta, null)
+  assert.equal(apagadas, 1)
 })

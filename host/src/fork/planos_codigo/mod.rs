@@ -32,6 +32,7 @@ use zeroize::Zeroizing;
 pub(crate) const METHODS: [&str; 4] = ["planosCodigo", "planoCodigoTestar", "planoCodigoSalvar", "planoCodigoRemover"];
 
 /// Um plano de código que o OpenCode conduz com a chave colada.
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct Plano {
     pub(crate) id: &'static str,
     pub(crate) nome: &'static str,
@@ -61,6 +62,9 @@ pub(crate) struct Plano {
     /// Chave de API de um fornecedor que o OpenCode também atende com o login do próprio dono: sem chave guardada, o
     /// modelo segue o caminho de sempre; com chave, só o perfil isolado do plano vale (fecha por padrão).
     pub(crate) opcional: bool,
+    /// O OpenCode não conhece o provedor (não consta no catálogo dele): o perfil isolado o declara como provedor
+    /// compatível com a `OpenAI`, com os modelos da última lista conferida, e a chave segue só pelo repasse.
+    pub(crate) personalizado: bool,
 }
 
 /// O plano está oferecido neste Hub? Um plano `sob_consulta` só depois de liberado: não existe método para liberar, é
@@ -94,6 +98,7 @@ pub(crate) const PLANOS: &[Plano] = &[
         autenticacao: Autenticacao::Bearer,
         formato: Formato::Dados,
         opcional: false,
+        personalizado: false,
     },
     Plano {
         id: "kimi-code",
@@ -116,6 +121,7 @@ pub(crate) const PLANOS: &[Plano] = &[
         autenticacao: Autenticacao::Bearer,
         formato: Formato::Dados,
         opcional: false,
+        personalizado: false,
     },
     Plano {
         id: "glm-coding-plan",
@@ -131,6 +137,7 @@ pub(crate) const PLANOS: &[Plano] = &[
         autenticacao: Autenticacao::Bearer,
         formato: Formato::Dados,
         opcional: false,
+        personalizado: false,
     },
     Plano {
         id: "openai-chave",
@@ -149,6 +156,7 @@ pub(crate) const PLANOS: &[Plano] = &[
         autenticacao: Autenticacao::Bearer,
         formato: Formato::DadosOpenai,
         opcional: true,
+        personalizado: false,
     },
     Plano {
         id: "anthropic-chave",
@@ -164,6 +172,7 @@ pub(crate) const PLANOS: &[Plano] = &[
         autenticacao: Autenticacao::XApiKey,
         formato: Formato::DadosAnthropic,
         opcional: true,
+        personalizado: false,
     },
     Plano {
         id: "google-chave",
@@ -185,6 +194,7 @@ pub(crate) const PLANOS: &[Plano] = &[
         autenticacao: Autenticacao::XGoogApiKey,
         formato: Formato::Google,
         opcional: true,
+        personalizado: false,
     },
     Plano {
         id: "openrouter-chave",
@@ -200,6 +210,23 @@ pub(crate) const PLANOS: &[Plano] = &[
         autenticacao: Autenticacao::Bearer,
         formato: Formato::DadosAninhados,
         opcional: true,
+        personalizado: false,
+    },
+    Plano {
+        id: "maritaca",
+        nome: "Maritaca AI",
+        provedor: "maritaca",
+        variavel: "MARITACA_API_KEY",
+        lista: Some("https://chat.maritaca.ai/api/models"),
+        modelos: &[],
+        rotas: &[("chat/completions", "https://chat.maritaca.ai/api/chat/completions")],
+        avisos: &["cobranca_por_uso"],
+        so_conversa: false,
+        sob_consulta: false,
+        autenticacao: Autenticacao::Bearer,
+        formato: Formato::Dados,
+        opcional: false,
+        personalizado: true,
     },
 ];
 

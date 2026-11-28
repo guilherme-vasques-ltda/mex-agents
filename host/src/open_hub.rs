@@ -135,6 +135,8 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "marketAppProprioRemover"
         | "marketMicrosoftLogin"
         | "connectors"
+        | "connectorSignIn"
+        | "connectorSignInFinish"
         | "credentialUpdateConnector"
         | "removeConnector"
         | "marketBotContas"
@@ -490,7 +492,7 @@ mod tests {
         }
     }
 
-    const CONECTORES: [&str; 24] = [
+    const CONECTORES: [&str; 26] = [
         "marketPersonalizado",
         "marketServico",
         "marketContas",
@@ -504,6 +506,8 @@ mod tests {
         "marketAppProprioRemover",
         "marketMicrosoftLogin",
         "connectors",
+        "connectorSignIn",
+        "connectorSignInFinish",
         "credentialUpdateConnector",
         "installConnector",
         "marketBotContas",
@@ -534,15 +538,9 @@ mod tests {
                 assert!(!open_allows(&Caller::Local, method, &body), "{method} por comando é shell: {body}");
             }
         }
-        for method in [
-            "importConnectors",
-            "connectorTarget",
-            "connectorCall",
-            "connectorVerify",
-            "connectorSignIn",
-            "connectorSignInFinish",
-            "credentialSetOnePassword",
-        ] {
+        for method in
+            ["importConnectors", "connectorTarget", "connectorCall", "connectorVerify", "credentialSetOnePassword"]
+        {
             assert!(!open_allows(&Caller::Local, method, &json!({})), "{method} continua fechado");
         }
     }

@@ -9,6 +9,7 @@ import { open } from './isolation'
 import { launchPrivateHub } from '../fork-private-hub'
 import { postProvado, streamProvado } from '../fork-proved-loopback'
 import { beforeDeviceLogin, createCodexPreparer, CodexPreparationError } from './fork-codex-provision'
+import { descartarPlano, guardarPlano } from './plano-login'
 import { isLoginPageURL, isMicrosoftLoginPageURL, openApiPath, loginPageDeadline, microsoftLoginDeadline, openStreamPath, readOpenEventData, readOpenResponse } from './hub-transport'
 
 const origin = `http://127.0.0.1:${open.port}`
@@ -105,6 +106,8 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
     if (!allowed(event) || !path || baseURL !== origin || !target || typeof timeout !== 'number' || !Number.isSafeInteger(timeout) || timeout < 1) {
       return { ok: false, error: unavailable }
     }
+    if (method === 'connectorSignInFinish') descartarPlano(body)
+    if (method === 'connectorSignIn') descartarPlano(body)
     const microsoftAction = method === 'marketMicrosoftLogin' && body !== null && typeof body === 'object' && 'action' in body ? body.action : null
     if (microsoftAction === 'start' || microsoftAction === 'cancel') {
       microsoftDeadline = 0
@@ -125,6 +128,7 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
       if (microsoftAction === 'start' && attempt === microsoftAttempt && connection === target && allowed(event)) {
         microsoftDeadline = microsoftLoginDeadline(value, Date.now())
       }
+      if (!target.signal.aborted && method === 'connectorSignIn') guardarPlano(value, body)
       return { ok: true, value }
     } catch (error) {
       if (error instanceof CodexPreparationError) return { ok: false, error: { status: 422, code: error.code, message: error.code } satisfies CallError }

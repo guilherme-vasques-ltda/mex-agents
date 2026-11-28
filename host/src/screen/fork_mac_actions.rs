@@ -7,6 +7,7 @@ use crate::{
     store::{Entry, EntryKind, Lane, Store},
 };
 use anyhow::{Context, Result, ensure};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,
@@ -18,6 +19,7 @@ use tokio::{
 };
 
 pub(crate) const CARD: &str = "mac_local_screen_action";
+pub(crate) const CLICK_CARD: &str = "mac_local_screen_click";
 const DENIED: &str = "A ação de tela não foi autorizada para este turno.";
 const WAIT: Duration = Duration::from_secs(120);
 
@@ -42,6 +44,68 @@ fn capture_request(name: &str, args: &Value) -> Result<()> {
     Ok(())
 }
 
+const RETURN_WINDOW: Duration = Duration::from_secs(10);
+const CLICK_LEASE_NS: u64 = 500_000_000;
+const CLICK_UNCONFIRMED: &str = "O clique não foi confirmado. Não repita o pedido automaticamente.";
+
+enum ClickOutcome {
+    Denied,
+    Pressed,
+    Refused,
+    Unknown,
+}
+
+impl ClickOutcome {
+    fn tool_response(&self) -> Value {
+        let text = match self {
+            Self::Pressed => "O botão aprovado foi acionado.",
+            Self::Denied | Self::Refused | Self::Unknown => CLICK_UNCONFIRMED,
+        };
+        json!({"content":[{"type":"text","text":text}]})
+    }
+}
+
+async fn after_click_approval(answer: &Value, inspect: impl Future<Output = Result<ClickOutcome>>) -> ClickOutcome {
+    if answer["status"] != "answered" || answer["selected"] != "allow" {
+        return ClickOutcome::Denied;
+    }
+    inspect.await.unwrap_or(ClickOutcome::Refused)
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ClickTarget {
+    bundle_id: String,
+    window: String,
+    button: String,
+}
+
+impl ClickTarget {
+    fn parse(args: Value) -> Result<Self> {
+        let target: Self = serde_json::from_value(args).context("Informe app, janela e botão exatos.")?;
+        ensure!(
+            target.bundle_id.len() <= 120
+                && target.bundle_id.split('.').count() >= 2
+                && target
+                    .bundle_id
+                    .split('.')
+                    .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
+                && label(&target.window)
+                && label(&target.button),
+            "O aplicativo, a janela ou o botão não têm uma identificação válida."
+        );
+        Ok(target)
+    }
+}
+
+fn label(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 120
+        && value.trim() == value
+        && !value.chars().any(|c| c.is_control()
+            || matches!(c, '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}' | '‹' | '›'))
+}
+
 pub(crate) async fn catalog(hub: &Arc<Hub>, caller: &Caller) -> Value {
     let Caller::Ponte { bot, sessao, .. } = caller else { return json!({"tools":[]}) };
     let allowed = || -> Result<()> {
@@ -61,7 +125,10 @@ pub(crate) async fn catalog(hub: &Arc<Hub>, caller: &Caller) -> Value {
 
     json!({"tools": [
         {"name":"screenshot","description":"Capture the main display, with the local owner's approval. Returns an image and the logical display size in points.",
-         "inputSchema":{"type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":true}}
+         "inputSchema":{"type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+        {"name":"click","description":"Ask the local owner to verify and press one native button on the main display. Only after approval does the helper look for the requested app, window and button. No coordinate or keyboard input.",
+         "inputSchema":{"type":"object","properties":{"bundleId":{"type":"string","maxLength":120},"window":{"type":"string","maxLength":120},"button":{"type":"string","maxLength":120}},
+                        "required":["bundleId","window","button"],"additionalProperties":false}}
     ]})
 }
 
@@ -70,7 +137,7 @@ struct Waiting {
     attempt: Arc<Attempt>,
     card: Entry,
     deadline_ns: u64,
-    answer: oneshot::Sender<Entry>,
+    answer: oneshot::Sender<(Entry, u64)>,
 }
 static PENDING: LazyLock<Mutex<HashMap<String, Waiting>>> = LazyLock::new(Mutex::default);
 
@@ -160,6 +227,7 @@ pub(crate) fn respond(
         pending.remove(&entry.id).context(DENIED)?
     };
     let saved = (|| {
+        let answered_at = monotonic_ns()?;
         if option == Some("allow") {
             waiting.attempt.check_waiting()?;
         }
@@ -170,6 +238,7 @@ pub(crate) fn respond(
             }
             Ok(())
         })
+        .map(|saved| (saved, answered_at))
     })();
     let saved = match saved {
         Ok(saved) => saved,
@@ -198,10 +267,15 @@ async fn helper_target(xpc: &Xpc) -> Result<(String, u32)> {
 }
 
 pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Value) -> Result<Value> {
-    capture_request(name, &args)?;
+    let click = if name == "click" {
+        Some(ClickTarget::parse(args)?)
+    } else {
+        capture_request(name, &args)?;
+        None
+    };
     let xpc = hub.screen.mac_xpc.get().context("O helper autenticado não está disponível.")?;
     ensure!(attempt.private_consent.is_some(), DENIED);
-    let (instance, display) = helper_target(xpc).await?;
+    let capture = if click.is_none() { Some(helper_target(xpc).await?) } else { None };
     let attempt = Arc::new(attempt);
     let (anchor, lane) = attempt.with_private_screen_send(
         |_| Ok(()),
@@ -218,6 +292,12 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
     let (send, receive) = oneshot::channel();
     let deadline = Instant::now() + WAIT;
     let deadline_ns = monotonic_ns()?.checked_add(u64::try_from(WAIT.as_nanos())?).context(DENIED)?;
+    let (kind, title) = if let Some(target) = &click {
+        (CLICK_CARD, format!("{}\n{}\n{}", target.bundle_id, target.window, target.button))
+    } else {
+        let (_, display) = capture.as_ref().context(DENIED)?;
+        (CARD, format!("screenshot(display={display})"))
+    };
     let card = {
         let mut pending = PENDING.locked();
         let (card, _) = hub.add_entry_once(
@@ -226,7 +306,7 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
             EntryKind::Permission,
             turn,
             &json!({
-                "toolKind": CARD, "author": attempt.bot, "title": format!("screenshot(display={display})"),
+                "toolKind": kind, "author": attempt.bot, "title": title,
                 "status":"pending",
                 "options":[
                     {"optionId":"allow","kind":"allow_once","name":"Allow once"},
@@ -247,8 +327,36 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
         card
     };
     let _cancel = Cancel(hub, &card);
-    let approved = tokio::time::timeout_at(deadline, receive).await??;
+    let answer = tokio::time::timeout_at(deadline, receive).await;
+    if let Some(target) = click {
+        let Ok(Ok((approved, answered_at))) = answer else {
+            return Ok(ClickOutcome::Denied.tool_response());
+        };
+        let limit = deadline_ns.min(answered_at.checked_add(RETURN_WINDOW.as_nanos() as u64).context(DENIED)?);
+        let outcome =
+            after_click_approval(&approved.data, inspect_and_click(hub, xpc, &attempt, &approved, target, limit)).await;
+        let notice = match outcome {
+            ClickOutcome::Pressed | ClickOutcome::Denied => None,
+            ClickOutcome::Refused => {
+                Some("Clique não realizado. Não foi possível confirmar o alvo e a autorização dentro do prazo.")
+            }
+            ClickOutcome::Unknown => {
+                Some("Não foi possível confirmar se o botão foi acionado. O clique não será repetido.")
+            }
+        };
+        if let Some(text) = notice {
+            hub.add_entry(&lane, EntryKind::Notice, turn, &json!({"text":text}));
+        }
+        if !matches!(outcome, ClickOutcome::Pressed)
+            && let Ok(now) = monotonic_ns()
+        {
+            tokio::time::sleep(Duration::from_nanos(limit.saturating_sub(now))).await;
+        }
+        return Ok(outcome.tool_response());
+    }
+    let (approved, _) = answer??;
     ensure!(approved.data["status"] == "answered" && approved.data["selected"] == "allow", DENIED);
+    let (instance, display) = capture.context(DENIED)?;
     let request = json!({
         "method":"screenshot","instance":instance,"display":display,"deadlineNs":deadline_ns.to_string()
     });
@@ -276,6 +384,61 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
     })
 }
 
+async fn inspect_and_click(
+    hub: &Hub,
+    xpc: &Xpc,
+    attempt: &Attempt,
+    approved: &Entry,
+    target: ClickTarget,
+    limit: u64,
+) -> Result<ClickOutcome> {
+    let start = monotonic_ns()?;
+    ensure!(start < limit, DENIED);
+    let stop = Instant::now() + Duration::from_nanos(limit - start);
+    let check = |db: &rusqlite::Connection| {
+        before_deadline(limit)?;
+        ensure!(hub.screen.enabled(), DENIED);
+        check_card(db, approved)?;
+        check_turn(db, attempt)?;
+        Ok(())
+    };
+    attempt.with_private_screen_send(check, || Ok(()))?;
+    let (instance, display) = tokio::time::timeout_at(stop, helper_target(xpc)).await??;
+    let prepare = json!({
+        "method":"clickPrepare","instance":instance,"display":display,"deadlineNs":limit.to_string(),
+        "bundleId":target.bundle_id,"window":target.window,"button":target.button,
+    });
+    let token = loop {
+        let pending = attempt.with_private_screen_send(check, || xpc.send(&prepare))?;
+        let reply = tokio::time::timeout_at(stop, tokio::task::spawn_blocking(move || pending.wait(1))).await???;
+        let result = &reply["result"];
+        if result["state"] == "waiting" {
+            tokio::time::sleep_until(stop.min(Instant::now() + Duration::from_millis(125))).await;
+        } else {
+            break result["token"].as_str().and_then(|token| uuid::Uuid::parse_str(token).ok()).context(DENIED)?;
+        }
+    };
+    let pending = attempt.with_private_screen_send(check, || {
+        let now = monotonic_ns()?;
+        ensure!(now < limit, DENIED);
+        let lease = limit.min(now.checked_add(CLICK_LEASE_NS).context(DENIED)?);
+        xpc.send(&json!({
+            "method":"clickCommit","instance":instance,"display":display,"token":token.to_string(),
+            "deadlineNs":lease.to_string()
+        }))
+    })?;
+    let reply = tokio::time::timeout_at(stop, tokio::task::spawn_blocking(move || pending.wait(2)))
+        .await
+        .ok()
+        .and_then(Result::ok)
+        .and_then(Result::ok);
+    Ok(match reply.as_ref().and_then(|reply| reply["result"]["state"].as_str()) {
+        Some("pressed") => ClickOutcome::Pressed,
+        Some("refused") => ClickOutcome::Refused,
+        _ => ClickOutcome::Unknown,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -284,12 +447,38 @@ mod tests {
     fn only_capture_without_arguments_is_supported() {
         assert!(capture_request("screenshot", &json!({})).is_ok());
         assert!(capture_request("screenshot", &json!({"display": 1})).is_err());
-        assert!(capture_request("click", &json!({"x": 1, "y": 1})).is_err());
+        assert!(ClickTarget::parse(json!({"x": 1, "y": 1})).is_err());
+        assert!(
+            ClickTarget::parse(json!({"bundleId":"app.example.invalid", "window":"Janela", "button":"Ok"})).is_ok()
+        );
+        assert!(
+            ClickTarget::parse(json!({"bundleId":"app.example.invalid", "window":"Janela", "button":"Ok › Não"}))
+                .is_err()
+        );
     }
 
     #[test]
     fn capture_admission_rejects_expired_deadlines() {
         assert!(before_deadline(monotonic_ns().unwrap()).is_err());
         assert!(before_deadline(monotonic_ns().unwrap() + 1_000_000_000).is_ok());
+    }
+
+    #[tokio::test]
+    async fn only_allow_inspects_the_target_and_refusal_uses_the_same_response_as_a_mismatch() {
+        let refused = ClickOutcome::Refused.tool_response();
+        for answer in [
+            json!({"status":"pending"}),
+            json!({"status":"answered","selected":"deny"}),
+            json!({"status":"cancelled","selected":"allow"}),
+        ] {
+            let outcome = after_click_approval(&answer, async { panic!("inspection without approval") }).await;
+            assert_eq!(outcome.tool_response(), refused);
+        }
+        let allowed = json!({"status":"answered","selected":"allow"});
+        let outcome = after_click_approval(&allowed, async { Ok(ClickOutcome::Pressed) }).await;
+        assert_ne!(outcome.tool_response(), refused);
+        let outcome = after_click_approval(&allowed, async { anyhow::bail!("target mismatch") }).await;
+        assert_eq!(outcome.tool_response(), refused);
+        assert_eq!(ClickOutcome::Unknown.tool_response(), refused);
     }
 }

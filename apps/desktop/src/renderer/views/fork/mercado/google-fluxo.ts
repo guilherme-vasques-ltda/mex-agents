@@ -150,7 +150,9 @@ export class FluxoGoogle extends Observable {
   }
 
   /** Desistir antes do fim: as contas criadas pela metade saem (só o registro delas); as prontas ficam. */
-  async cancelar(): Promise<void> {
-    await Promise.all([...this.fluxos.values()].map((f) => f.cancelar()))
+  async cancelar(): Promise<boolean> {
+    const feitos = await Promise.all([...this.fluxos.values()].map((f) => f.cancelar()))
+    this.changed()
+    return feitos.every(Boolean)
   }
 }

@@ -354,6 +354,12 @@ async fn route(
     if matches!(method, "connectorCall" | "routineCall" | "teamCall") {
         crate::fork::sessoes::call_tests::before_effect(&hub.store, "api_origin");
     }
+    if method == "connectorSignIn"
+        && crate::environment::Environment::is_open()
+        && crate::fork::conectores::oauth_desktop::do_pedido(&b)?.is_none()
+    {
+        anyhow::bail!("login_sem_ouvinte: o retorno do login só chega pelo ouvinte do app neste computador.");
+    }
     let oauth_intent = if method == "connectorSignIn" {
         Some(crate::fork::conectores::oauth_binding::StartIntent::capture(hub, caller, str_arg(&b, "id")?)?)
     } else {
@@ -367,6 +373,11 @@ async fn route(
     // com o cofre trancado; o finish continua exigindo o cofre pelo finish_requires_vault.
     let connector_needs_vault = match method {
         "connectorRequestGet" => false,
+        _ if method == crate::fork::conectores::oauth_tentativa::FINISH
+            && crate::fork::conectores::oauth_tentativa::e_cancelamento(&b) =>
+        {
+            false
+        }
         "connectorRequestFinish" => market::requests::finish_requires_vault(hub, &b)?,
         _ => true,
     };
@@ -406,7 +417,8 @@ async fn route(
             (_, None) => market::oauth::Callback::App,
             (_, Some(_)) => anyhow::bail!(crate::fork::conectores::oauth_desktop::RECUSA),
         };
-        return market::oauth::start(hub, intent, callback).await;
+        let tentativa = crate::fork::conectores::oauth_tentativa::do_pedido(&b)?;
+        return market::oauth::start(hub, intent, callback, tentativa).await;
     }
     if method == "readFile" {
         return files::read(hub, &b).await;

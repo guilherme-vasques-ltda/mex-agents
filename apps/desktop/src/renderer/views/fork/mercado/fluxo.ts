@@ -12,6 +12,8 @@ export interface Dependencias {
   cliente(): Promise<import('../../../client/host-client').HostClient>
   /** O login do navegador (`connectorSignIn` → `connectorSignInFinish`); true só com o fim confirmado pelo Hub; desistir volta false. */
   entrar(id: string): Promise<boolean>
+  /** Desiste do login em andamento: fecha o ouvinte e invalida a tentativa antes de qualquer outra coisa. */
+  cancelarLogin(id: string): Promise<void>
   /** `connectorVerify`: devolve o estado que o Hub achou. */
   verificar(id: string): Promise<{ status: string }>
   /** `credentialUpdateConnector`: guarda a chave no cofre do Hub (nunca na tela); verified: false é chave só guardada. */
@@ -52,6 +54,8 @@ export class FluxoConectar extends Observable {
   erro: ErroDoFluxo | null = null
   /** A chave que o fornecedor recusou, ou o login que falhou: o passo de "Entrar" fala disso. */
   falhaDeEntrada: string | null = null
+  /** O cancelamento não conseguiu apagar a conta: ela continua conectada e a tela precisa dizer isso. */
+  limpezaFalhou = false
   conta: Conta | null = null
   /** A chave ficou salva, mas o Hub não conseguiu avisar algum bot: a tela diz isso em vez de falhar. */
   aviso: string | null = null
@@ -183,7 +187,7 @@ export class FluxoConectar extends Observable {
 
   async entrar(): Promise<void> {
     if (!this.conta) return
-    this.passo = 'entrando'; this.falhaDeEntrada = null; this.changed()
+    this.passo = 'entrando'; this.falhaDeEntrada = null; this.limpezaFalhou = false; this.changed()
     const tentativa = ++this.tentativaDispositivo
     try {
       if (this.execucaoLocal) {
@@ -273,20 +277,42 @@ export class FluxoConectar extends Observable {
   }
 
   /** Desistir antes do fim: a conta criada pela metade sai (só o registro dela), sem deixar conta fantasma. */
-  async cancelar(): Promise<void> {
+  async cancelar(): Promise<boolean> {
     const conta = this.conta
-    if (!conta || this.passo === 'pronto' || this.passo === 'salva') return
-    this.conta = null
-    this.tentativaDispositivo++
-    this.codigoDispositivo = null
-    const ticket = this.ticketDispositivo
-    this.ticketDispositivo = null
-    if (ticket) await this.deps.cliente().then((c) => mercadoApi.cancelarLoginDispositivo(c, ticket)).catch(() => undefined)
-    if (this.contaExistente) { await this.deps.reler(); return }
-    // Hub ocupado ou link caído: uma segunda tentativa; se ainda assim falhar, a conta aparece em Minhas contas.
-    for (let tentativa = 0; tentativa < 2; tentativa++) {
-      try { await mercadoApi.desconectar(await this.deps.cliente(), conta.id); break } catch { /* tenta de novo; a leitura abaixo mostra o que ficou */ }
+    if (!conta || this.passo === 'pronto' || this.passo === 'salva') return true
+    try {
+      if (this.execucaoLocal) {
+        this.tentativaDispositivo++
+        this.codigoDispositivo = null
+        this.changed()
+        if (this.ticketDispositivo) {
+          await mercadoApi.cancelarLoginDispositivo(await this.deps.cliente(), this.ticketDispositivo)
+          this.ticketDispositivo = null
+        }
+      } else {
+        await this.deps.cancelarLogin(conta.id)
+      }
+    } catch (e) {
+      this.falhaDeEntrada = mensagem(e); this.changed()
+      return false
+    }
+    if (this.contaExistente) {
+      await this.deps.reler()
+      this.conta = null
+      return true
+    }
+    // Hub ocupado ou link caído: uma segunda tentativa; se ainda assim falhar, a conta segue conectada e a falha aparece.
+    let falha: unknown = null
+    for (let tentativa = 0; tentativa < 2 && (tentativa === 0 || falha !== null); tentativa++) {
+      try { await mercadoApi.desconectar(await this.deps.cliente(), conta.id); falha = null } catch (e) { falha = e }
     }
     await this.deps.reler()
+    if (falha !== null) {
+      this.falhaDeEntrada = mensagem(falha); this.limpezaFalhou = true; this.changed()
+      return false
+    }
+    this.conta = null
+    this.limpezaFalhou = false
+    return true
   }
 }
