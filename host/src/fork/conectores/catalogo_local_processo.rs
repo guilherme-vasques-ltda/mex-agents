@@ -22,7 +22,7 @@ pub(crate) struct Preparado {
 }
 
 impl Preparado {
-    pub(crate) fn spawn(self) -> Result<Processo> {
+    pub(crate) fn spawn(self, revalidar: impl FnOnce() -> Result<()>) -> Result<Processo> {
         let Self { dir, mut command } = self;
         command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
         #[cfg(target_os = "macos")]
@@ -51,6 +51,7 @@ impl Preparado {
                 });
             }
         }
+        revalidar()?;
         let child = command.spawn()?;
         Ok(Processo {
             #[cfg(target_os = "linux")]
@@ -128,7 +129,7 @@ mod tests {
         let root = std::path::Path::new(&root);
         let artifact = super::super::da_ficha("fixture-stdio", "fixture-stdio.local").context("fixture")?;
         let (dir, command) = artifact.preparar_em(root).await?;
-        let mut process = Processo::lancar(dir, command, Preparado::spawn).await?;
+        let mut process = Processo::lancar(dir, command, |preparado| preparado.spawn(|| Ok(()))).await?;
         let (mut input, output) = process.pipes()?;
         input.write_all(b"fixture-home\n").await?;
         let mut ready = String::new();
@@ -201,7 +202,7 @@ mod tests {
         let artifact = super::super::da_ficha("fixture-stdio", "fixture-stdio.local").context("fixture")?;
         let (dir, command) = artifact.preparar_em(root.path()).await?;
         let home = dir.path().to_string_lossy().into_owned();
-        let mut process = Processo::lancar(dir, command, Preparado::spawn).await?;
+        let mut process = Processo::lancar(dir, command, |preparado| preparado.spawn(|| Ok(()))).await?;
         let (mut input, output) = process.pipes()?;
         input.write_all(b"fixture-home\n").await?;
         let mut output = BufReader::new(output);

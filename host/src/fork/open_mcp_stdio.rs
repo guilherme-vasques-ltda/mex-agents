@@ -60,7 +60,9 @@ impl<'a> Session<'a> {
                     },
                     |db, current| {
                         proof.check(db, current)?;
-                        prepared.spawn().context("Não foi possível iniciar o MCP do catálogo")
+                        prepared
+                            .spawn(|| proof.check(db, current))
+                            .context("Não foi possível iniciar o MCP do catálogo")
                     },
                 )
             },
