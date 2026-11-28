@@ -3,6 +3,7 @@ use crate::{
     LockExt,
     fork::{
         conectores::{catalogo_local::Processo, mcp_version::Perfil},
+        microsoft_graph::Bridge,
         spaces::connector_forward,
     },
     guard_hub::mcp::{
@@ -14,7 +15,7 @@ use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use std::{
     future::poll_fn,
-    sync::Arc,
+    sync::{Arc, atomic::Ordering},
     task::{Poll, ready},
     time::Duration,
 };
@@ -36,6 +37,7 @@ pub(super) struct Session<'a> {
     pub(super) mediation: OpenMediation<'a>,
     input: ChildStdin,
     output: Frames<ChildStdout>,
+    bridge: Option<Box<Bridge>>,
     _process: Processo,
 }
 
@@ -45,6 +47,45 @@ impl<'a> Session<'a> {
         let intent = mediation.intent.clone();
         let expected = mediation.saved.clone();
         let proof = approval.clone();
+        let bridge = if let Some(tipo) = crate::market::microsoft_device::Conta::de(&expected) {
+            let hub = hub.clone();
+            let intent = intent.clone();
+            let expected = expected.clone();
+            let proof = proof.clone();
+            let call = approval.call.as_ref().map(|(params, _)| params);
+            Some(
+                Bridge::start(
+                    call,
+                    matches!(tipo, crate::market::microsoft_device::Conta::Trabalho),
+                    move |use_token| {
+                        intent.with_open_preflight(
+                            &hub,
+                            &expected,
+                            || {
+                                let boundary = hub.store.memory_boundary.locked();
+                                let (params, _) = proof.call.as_ref().context("Chamada Microsoft não aprovada")?;
+                                rule(&hub, &proof.card.bot_id, &expected.id, params)?;
+                                Ok(boundary)
+                            },
+                            |db, current| {
+                                proof.check(db, current)?;
+                                ensure!(current.oauth == expected.oauth, "Credencial Microsoft mudou durante a sessão");
+                                crate::market::microsoft_device::conferir_prazo(current)?;
+                                let oauth = current.oauth.as_ref().context("Login Microsoft ausente")?;
+                                use_token(&oauth.access_token);
+                                Ok(())
+                            },
+                        )
+                    },
+                    #[cfg(test)]
+                    mediation.endpoint.clone(),
+                )
+                .await?,
+            )
+        } else {
+            None
+        };
+        let child_bridge = bridge.as_ref().map(|b| (b.url.clone(), b.key.clone(), b.stop.clone()));
         let mut process = Processo::iniciar(
             &mediation.saved,
             move |prepared| {
@@ -61,8 +102,10 @@ impl<'a> Session<'a> {
                     |db, current| {
                         proof.check(db, current)?;
                         let prepared = if let Some(tipo) = crate::market::microsoft_device::Conta::de(current) {
+                            let (url, key, stop) = child_bridge.as_ref().context("Ponte Microsoft ausente")?;
                             ensure!(current.oauth == expected.oauth, "Credencial Microsoft mudou antes da sessão");
-                            prepared.microsoft(current, tipo)?
+                            hub.store.microsoft_graph.register(&current.id, stop);
+                            prepared.microsoft(current, tipo, url, key)?
                         } else {
                             prepared
                         };
@@ -81,13 +124,17 @@ impl<'a> Session<'a> {
         .await?;
         mediation.local_start = Some(approval);
         mediation.secret(&process.home().to_string_lossy());
+        if let Some(bridge) = &bridge {
+            mediation.secret(&bridge.key);
+            mediation.secret(&bridge.url);
+        }
         let (input, output) = process.pipes()?;
         let output = if crate::market::microsoft_device::Conta::de(&mediation.saved).is_some() {
             Frames::with_limit(output, crate::guard_hub::mcp::MICROSOFT_LIST_LIMIT)
         } else {
             Frames::new(output)
         };
-        Ok(Self { mediation, input, output, _process: process })
+        Ok(Self { mediation, input, output, bridge: bridge.map(Box::new), _process: process })
     }
 
     pub(super) async fn exchange(&mut self, mut frame: Value) -> Result<Option<Value>> {
@@ -103,8 +150,16 @@ impl<'a> Session<'a> {
         tokio::time::timeout(
             Duration::from_secs(30),
             poll_fn(|cx| {
-                let (generation, sent) = mediation
-                    .authorize_send(&frame, &mcp_method, || connector_forward::poll_commit(input, cx, &wire))?;
+                let (generation, sent) = mediation.authorize_send(&frame, &mcp_method, || {
+                    let sent = connector_forward::poll_commit(input, cx, &wire);
+                    if matches!(sent, Poll::Ready(Ok(())))
+                        && mcp_method == "tools/call"
+                        && let Some(bridge) = &self.bridge
+                    {
+                        bridge.armed.store(true, Ordering::Release);
+                    }
+                    sent
+                })?;
                 ready!(sent)?;
                 mediation.record_send(&mcp_method, generation);
                 Poll::Ready(Ok::<(), anyhow::Error>(()))
@@ -115,7 +170,17 @@ impl<'a> Session<'a> {
             return Ok(None);
         }
         let ids = [serde_json::to_string(&id)?];
-        let response = match tokio::time::timeout(Duration::from_secs(60), self.output.read(&ids)).await?? {
+        let read = tokio::time::timeout(Duration::from_secs(60), self.output.read(&ids));
+        let read = if let Some(bridge) = &self.bridge {
+            tokio::select! {
+                biased;
+                () = bridge.stopped() => anyhow::bail!("Ponte Microsoft desconectada"),
+                read = read => read,
+            }
+        } else {
+            read.await
+        };
+        let response = match read?? {
             Some(Frame::Message(response))
                 if response["jsonrpc"] == "2.0"
                     && response["id"] == id

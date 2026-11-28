@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
     fs::{File, OpenOptions},
-    io::{Read, Write},
+    io::{self, Read, Write},
     os::unix::fs::{OpenOptionsExt, PermissionsExt},
     path::{Component, Path, PathBuf},
 };
@@ -23,6 +23,14 @@ struct Pin {
 
 pub(super) async fn preparar(raiz: PathBuf) -> Result<(tempfile::TempDir, tokio::process::Command)> {
     tokio::task::spawn_blocking(move || preparar_em(&raiz)).await?
+}
+
+pub(crate) async fn verificar_instalacao() -> Result<()> {
+    verificar_instalacao_em(raiz_instalada()?).await
+}
+
+pub(crate) async fn verificar_instalacao_em(raiz: PathBuf) -> Result<()> {
+    tokio::task::spawn_blocking(move || verificar_em(&raiz)).await?
 }
 
 fn arquivos(raiz: &Path) -> Result<(PathBuf, PathBuf, Pin, String)> {
@@ -45,21 +53,31 @@ fn arquivos(raiz: &Path) -> Result<(PathBuf, PathBuf, Pin, String)> {
 }
 
 pub(crate) fn instalado() -> Result<()> {
-    let exe = std::env::current_exe()?;
-    let raiz = exe.parent().context("Instalação MCP indisponível")?.join("mcp-artifacts");
-    let (runtime, pacote, _, _) = arquivos(&raiz)?;
+    let (runtime, pacote, _, _) = arquivos(&raiz_instalada()?)?;
     abrir(&runtime)?;
     abrir(&pacote)?;
     Ok(())
+}
+
+fn raiz_instalada() -> Result<PathBuf> {
+    let exe = std::env::current_exe()?;
+    Ok(exe.parent().context("Instalação MCP indisponível")?.join("mcp-artifacts"))
+}
+
+fn verificar_em(raiz: &Path) -> Result<()> {
+    let (runtime, pacote, pin, node) = arquivos(raiz)?;
+    verificar(flate2::read::GzDecoder::new(abrir(&runtime)?), &node, io::sink())?;
+    verificar(abrir(&pacote)?, &pin.bundle_sha256, io::sink())
 }
 
 fn preparar_em(raiz: &Path) -> Result<(tempfile::TempDir, tokio::process::Command)> {
     let (runtime, pacote, pin, node) = arquivos(raiz)?;
     let dir = tempfile::Builder::new().permissions(std::fs::Permissions::from_mode(0o700)).tempdir_in("/tmp")?;
     let exe = dir.path().join("node");
-    verificar(flate2::read::GzDecoder::new(abrir(&runtime)?), &node, Some(&exe))?;
-    let zip =
-        verificar(abrir(&pacote)?, &pin.bundle_sha256, None)?.ok_or_else(|| anyhow!("Pacote do Softeria ausente"))?;
+    let copia = OpenOptions::new().write(true).create_new(true).mode(0o500).open(&exe)?;
+    verificar(flate2::read::GzDecoder::new(abrir(&runtime)?), &node, copia)?;
+    let mut zip = Vec::new();
+    verificar(abrir(&pacote)?, &pin.bundle_sha256, &mut zip)?;
     let app = dir.path().join("app");
     std::fs::create_dir(&app)?;
     desempacotar(&zip, &app)?;
@@ -85,10 +103,7 @@ fn abrir(origem: &Path) -> Result<File> {
     Ok(origem)
 }
 
-fn verificar(mut origem: impl Read, esperado: &str, destino: Option<&Path>) -> Result<Option<Vec<u8>>> {
-    let mut arquivo: Option<File> =
-        destino.map(|p| OpenOptions::new().write(true).create_new(true).mode(0o500).open(p)).transpose()?;
-    let mut bytes = destino.is_none().then(Vec::new);
+fn verificar(mut origem: impl Read, esperado: &str, mut destino: impl Write) -> Result<()> {
     let mut hash = Sha256::new();
     let mut bloco = vec![0; 64 * 1024];
     let mut total = 0_u64;
@@ -100,12 +115,7 @@ fn verificar(mut origem: impl Read, esperado: &str, destino: Option<&Path>) -> R
         total += n as u64;
         ensure!(total <= MAX_BYTES, "Artefato Softeria acima do limite");
         hash.update(&bloco[..n]);
-        if let Some(arquivo) = &mut arquivo {
-            arquivo.write_all(&bloco[..n])?;
-        }
-        if let Some(bytes) = &mut bytes {
-            bytes.extend_from_slice(&bloco[..n]);
-        }
+        destino.write_all(&bloco[..n])?;
     }
     let hex = b"0123456789abcdef";
     let real = hash
@@ -114,7 +124,7 @@ fn verificar(mut origem: impl Read, esperado: &str, destino: Option<&Path>) -> R
         .flat_map(|byte| [char::from(hex[usize::from(byte >> 4)]), char::from(hex[usize::from(byte & 0xf)])])
         .collect::<String>();
     ensure!(real == esperado, "Integridade do Softeria inválida");
-    Ok(bytes)
+    Ok(())
 }
 
 fn desempacotar(zip: &[u8], app: &Path) -> Result<()> {
@@ -139,7 +149,7 @@ fn desempacotar(zip: &[u8], app: &Path) -> Result<()> {
             let pai = destino.parent().ok_or_else(|| anyhow!("Destino Softeria inválido"))?;
             std::fs::create_dir_all(pai)?;
             let mut file = OpenOptions::new().write(true).create_new(true).mode(0o600).open(destino)?;
-            std::io::copy(&mut item, &mut file)?;
+            io::copy(&mut item, &mut file)?;
         }
     }
     Ok(())
@@ -157,10 +167,10 @@ mod tests {
         let copia = dir.path().join("copy");
         std::fs::write(&arquivo, b"fixture-soft")?;
         let sha = crate::agent::registry::sha256_hex(b"fixture-soft");
-        assert!(verificar(abrir(&arquivo)?, &"f".repeat(64), None).is_err());
+        assert!(verificar(abrir(&arquivo)?, &"f".repeat(64), io::sink()).is_err());
         std::os::unix::fs::symlink(&arquivo, &link)?;
         assert!(abrir(&link).is_err());
-        verificar(abrir(&arquivo)?, &sha, Some(&copia))?;
+        verificar(abrir(&arquivo)?, &sha, File::create(&copia)?)?;
         std::fs::write(&arquivo, b"alterado")?;
         assert_eq!(std::fs::read(copia)?, b"fixture-soft");
         Ok(())
@@ -171,7 +181,9 @@ mod tests {
         let dir = tempfile::tempdir()?;
         assert!(preparar(dir.path().to_owned()).await.is_err());
         if let Some(pasta) = std::env::var_os("MEXERICA_SOFTERIA_FIXTURE_ARTIFACTS") {
-            let (_private, mut command) = preparar(pasta.into()).await?;
+            let pasta = PathBuf::from(pasta);
+            verificar_instalacao_em(pasta.clone()).await?;
+            let (_private, mut command) = preparar(pasta).await?;
             assert_eq!(command.as_std().get_envs().count(), 1);
             let result = command.arg("--version").output().await?;
             assert!(result.status.success());

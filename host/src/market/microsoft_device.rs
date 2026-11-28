@@ -177,6 +177,25 @@ pub(crate) fn instalado() -> Result<()> {
 }
 
 pub(crate) async fn rpc(hub: &Arc<Hub>, caller: &Caller, body: &Value) -> Result<Value> {
+    rpc_com_verificador(hub, caller, body, async {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            crate::fork::conectores::microsoft_artifact::verificar_instalacao().await
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        {
+            instalado()
+        }
+    })
+    .await
+}
+
+async fn rpc_com_verificador(
+    hub: &Arc<Hub>,
+    caller: &Caller,
+    body: &Value,
+    verificar: impl Future<Output = Result<()>>,
+) -> Result<Value> {
     if !dono_local(caller) {
         return Err(crate::api::devices::Forbidden.into());
     }
@@ -185,7 +204,7 @@ pub(crate) async fn rpc(hub: &Arc<Hub>, caller: &Caller, body: &Value) -> Result
         Some("status") => hub.microsoft_logins.status(caller, texto("ticket")?),
         Some("cancel") => hub.microsoft_logins.cancelar(caller, texto("ticket")?),
         Some("start") => {
-            instalado()?;
+            verificar.await?;
             let intent = StartIntent::capture(hub, caller, texto("id")?)?;
             super::vault::unlock_para(hub.clone(), caller).await?;
             let (origem, conta) = intent.begin_checked(hub, |c| {
@@ -389,8 +408,43 @@ fn escopos_validos(resposta: &Value, autorizados: &BTreeSet<String>, exigir_refr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use anyhow::Context;
     use reqwest::StatusCode;
     use serde_json::json;
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[tokio::test]
+    async fn microsoft_login_recusa_hash_errado_antes_de_abrir_o_cofre() -> Result<()> {
+        use std::{io::Write, sync::atomic::Ordering};
+
+        if !crate::environment::Environment::is_open() {
+            return Ok(());
+        }
+        let dir = tempfile::tempdir()?;
+        let pin: Value = serde_json::from_str(include_str!("../../../packaging/softeria/pin.json"))?;
+        let sistema = if cfg!(target_os = "macos") { "darwin" } else { "linux" };
+        let arch = if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" };
+        let node = pin["nodeVersion"].as_str().context("Versão Node ausente")?;
+        let bundle = pin["version"].as_str().context("Versão Softeria ausente")?;
+        let runtime = std::fs::File::create(dir.path().join(format!("node-v{node}-{sistema}-{arch}.gz")))?;
+        let mut gzip = flate2::write::GzEncoder::new(runtime, flate2::Compression::default());
+        gzip.write_all(b"runtime ficticio com hash divergente")?;
+        gzip.finish()?;
+        std::fs::write(dir.path().join(format!("softeria-{bundle}.tar.gz")), b"fixture")?;
+        let hub = oauth_binding::tests::hub();
+        let error = rpc_com_verificador(
+            &hub,
+            &Caller::Local,
+            &json!({"action":"start","id":"fixture-microsoft"}),
+            crate::fork::conectores::microsoft_artifact::verificar_instalacao_em(dir.path().to_owned()),
+        )
+        .await
+        .expect_err("Login aceitou hash incorreto");
+        assert_eq!(error.to_string(), "Integridade do Softeria inválida");
+        assert_eq!(hub.store.vault_unlock_attempts.load(Ordering::SeqCst), 0);
+        assert!(hub.microsoft_logins.0.locked().is_empty());
+        Ok(())
+    }
 
     #[tokio::test]
     async fn microsoft_cancelamento_pertence_ao_dono_e_interrompe_espera() {

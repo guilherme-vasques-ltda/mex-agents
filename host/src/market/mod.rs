@@ -286,6 +286,12 @@ pub(crate) fn update_connectors_com<T>(
     oauth_binding::lifecycle(&before, &mut all)?;
     oauth_binding::persist_locked(store, &before, &all, |tx| extra(tx, &result))?;
     for old in &before {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if microsoft_device::Conta::de(old).is_some()
+            && !all.iter().any(|c| oauth_binding::same_target(c, old) && c.oauth == old.oauth)
+        {
+            store.microsoft_graph.revoke(&old.id);
+        }
         if !all.iter().any(|c| oauth_binding::same_target(c, old)) {
             oauth::invalidate(old);
         }
