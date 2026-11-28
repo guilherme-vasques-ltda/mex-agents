@@ -362,7 +362,10 @@ impl Fixture {
         self.install().await;
     }
     async fn start(&self) -> String {
-        let (status, body) = self.rpc("connectorSignIn", json!({"id":"notes"})).await;
+        self.start_com(None).await
+    }
+    async fn start_com(&self, tentativa: Option<&str>) -> String {
+        let (status, body) = self.rpc("connectorSignIn", json!({"id":"notes","tentativa":tentativa})).await;
         assert_eq!(status, StatusCode::OK, "{body}");
         reqwest::Url::parse(body["url"].as_str().unwrap())
             .unwrap()
@@ -468,6 +471,115 @@ async fn upstream02_removal_before_callback_and_after_token_response_leaves_no_r
         assert_eq!(market::connectors(&f.hub.store).unwrap(), Vec::<market::Connector>::new());
     }
 }
+#[tokio::test]
+async fn upstream02_cancelar_invalida_a_tentativa_e_o_retorno_depois_nao_conclui() {
+    let f = Fixture::new().await;
+    let state = f.start().await;
+    let (_, _) = f.rpc("connectorSignInFinish", json!({"state": state, "error": "cancelado"})).await;
+    let before = f.saved();
+    assert!(!f.callback(&state).await.contains("notes conectado"));
+    assert_eq!(f.saved(), before);
+}
+
+#[tokio::test]
+async fn upstream02_cancelar_antes_do_registro_nao_deixa_a_tentativa_nascer() {
+    let f = Fixture::new().await;
+    let tentativa = "cancelada-antes-do-registro-0001";
+    let (status, _) = f.rpc("connectorSignInFinish", json!({"tentativa": tentativa, "error": "cancelado"})).await;
+    assert_eq!(status, StatusCode::OK);
+    let before = f.saved();
+    let (status, _) = f.rpc("connectorSignIn", json!({"id":"notes","tentativa":tentativa})).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(f.saved(), before);
+}
+
+#[tokio::test]
+async fn upstream02_cancelar_depois_do_callback_vale_ate_a_gravacao_sem_depender_da_exclusao() {
+    let f = Fixture::new().await;
+    let tentativa = "cancelada-depois-do-callback-02";
+    let state = f.start_com(Some(tentativa)).await;
+    let before = f.saved();
+    f.token.arm();
+    let call = {
+        let f = f.clone();
+        tokio::spawn(async move { f.callback(&state).await })
+    };
+    f.token.wait().await;
+    crate::fork::conectores::oauth_tentativa::cancelar(tentativa);
+    f.token.open();
+    assert!(!call.await.unwrap().contains("notes conectado"));
+    assert_eq!(f.saved(), before);
+}
+
+#[tokio::test]
+async fn upstream02_cancelar_durante_a_gravacao_espera_a_gravacao_e_nunca_a_deixa_pela_metade() {
+    use crate::fork::conectores::oauth_tentativa as marca;
+    let f = Fixture::new().await;
+    let tentativa = "cancelada-durante-a-gravacao-03";
+    let state = f.start_com(Some(tentativa)).await;
+    let trava = marca::Trava::default();
+    marca::viva_travando(Some(tentativa), &trava).unwrap();
+    let cancelou = Arc::new(AtomicBool::new(false));
+    let fio = {
+        let cancelou = cancelou.clone();
+        std::thread::spawn(move || {
+            marca::cancelar(tentativa);
+            cancelou.store(true, Ordering::SeqCst);
+        })
+    };
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    assert!(!cancelou.load(Ordering::SeqCst), "cancelar passou por cima de quem estava gravando");
+    drop(trava);
+    fio.join().unwrap();
+    let before = f.saved();
+    assert!(!f.callback(&state).await.contains("notes conectado"));
+    assert_eq!(f.saved(), before);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn upstream02_ordem_das_travas_cancelar_concluir_e_iniciar_juntos_nao_travam() {
+    let f = Fixture::new().await;
+    let trabalho = async {
+        for i in 0..12 {
+            let a = format!("ordem-das-travas-a-{i:04}-0000");
+            let b = format!("ordem-das-travas-b-{i:04}-0000");
+            let state = f.start_com(Some(&a)).await;
+            let concluir = {
+                let f = f.clone();
+                tokio::spawn(async move { f.callback(&state).await })
+            };
+            let cancelar = {
+                let f = f.clone();
+                let a = a.clone();
+                tokio::spawn(async move {
+                    f.rpc("connectorSignInFinish", json!({"tentativa": a, "error": "cancelado"})).await
+                })
+            };
+            let iniciar = {
+                let f = f.clone();
+                tokio::spawn(async move { f.rpc("connectorSignIn", json!({"id":"notes","tentativa":b})).await })
+            };
+            concluir.await.unwrap();
+            assert_eq!(cancelar.await.unwrap().0, StatusCode::OK);
+            iniciar.await.unwrap();
+        }
+    };
+    tokio::time::timeout(std::time::Duration::from_secs(60), trabalho)
+        .await
+        .expect("cancelar, concluir e iniciar ficaram presos entre si");
+}
+
+#[tokio::test]
+async fn upstream02_nova_tentativa_invalida_a_anterior_e_so_a_atual_conclui() {
+    let f = Fixture::new().await;
+    let antiga = f.start_com(Some("tentativa-antiga-00000000001")).await;
+    let atual = f.start_com(Some("tentativa-atual-000000000002")).await;
+    let before = f.saved();
+    assert!(!f.callback(&antiga).await.contains("notes conectado"));
+    assert_eq!(f.saved(), before);
+    assert!(f.callback(&atual).await.contains("notes conectado"));
+}
+
 #[tokio::test]
 async fn upstream02_new_grant_wins_over_old_callback_and_state_is_one_use() {
     let f = Fixture::new().await;
