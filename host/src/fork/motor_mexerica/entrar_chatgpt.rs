@@ -421,7 +421,16 @@ async fn gravar(hub: &Arc<Hub>, tentativa: &Tentativa, client_id: &str, troca: T
         _ => true,
     };
     crate::market::vault::unlock(hub.clone()).await?;
-    gravar_conta(&hub.store, &conta)?;
+    {
+        // Conferência e gravação sob a guarda da tentativa, sem `await` no meio: um segundo login (que
+        // troca o identificador sob a mesma guarda) ou o «Sair» que chegou durante a revogação ou o
+        // desbloqueio não deixa esta conclusão gravar por cima.
+        let _guarda = TENTATIVA.locked();
+        if SESSAO.load(Ordering::SeqCst) != tentativa.geracao || ID_TENTATIVA.load(Ordering::SeqCst) != tentativa.id {
+            return Ok(json!({"ok": false, "erro": "sessao_encerrada"}));
+        }
+        gravar_conta(&hub.store, &conta)?;
+    }
     let mut resposta = resposta;
     if !anterior_revogado {
         resposta["avisoAnteriorSemConfirmacao"] = Value::Bool(true);
