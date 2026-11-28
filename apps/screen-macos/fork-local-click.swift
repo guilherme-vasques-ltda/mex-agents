@@ -115,7 +115,12 @@ final class ForkLocalClick {
                 selections.markReady(token)
                 return ["state": "ready"]
             }
-            guard Self.setTimeout(button) else { throw HelperError(Self.changed) }
+            guard Self.setTimeout(button),
+                  let focused = Self.focusedWindow(app), CFEqual(focused, currentWindow),
+                  !app.isTerminated,
+                  NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else {
+                throw HelperError(Self.changed)
+            }
             try Self.checkTime(deadline)
             return ["state": AXUIElementPerformAction(button, kAXPressAction as CFString) == .success ? "pressed" : "unknown"]
         } catch {
@@ -131,13 +136,16 @@ final class ForkLocalClick {
 
     private static func findWindow(_ app: NSRunningApplication, _ name: String, _ display: CGDirectDisplayID) throws
         -> (AXUIElement, CGRect) {
-        let root = AXUIElementCreateApplication(app.processIdentifier)
-        guard let window: AXUIElement = read(root, kAXFocusedWindowAttribute),
+        guard let window = focusedWindow(app),
               (read(window, kAXRoleAttribute) as String?) == kAXWindowRole,
               (read(window, kAXTitleAttribute) as String?)?.utf8.elementsEqual(name.utf8) == true,
               (read(window, kAXMinimizedAttribute) as Bool?) == false,
               let area = bounds(window), CGDisplayBounds(display).contains(area) else { throw HelperError(changed) }
         return (window, area)
+    }
+
+    private static func focusedWindow(_ app: NSRunningApplication) -> AXUIElement? {
+        read(AXUIElementCreateApplication(app.processIdentifier), kAXFocusedWindowAttribute)
     }
 
     private static func findButton(_ window: AXUIElement, _ name: String, _ area: CGRect, _ deadline: UInt64) throws
