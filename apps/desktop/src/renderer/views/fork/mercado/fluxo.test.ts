@@ -289,3 +289,19 @@ test('cancelar fecha o login antes de tentar apagar a conta, e apagar falhar nã
   await f.cancelar()
   assert.deepEqual(ordem, ['login:stripe-8', 'desconectar', 'desconectar'])
 })
+
+test('cancelar com a marca que não chegou ao Hub é falha visível: a conta fica e nada é apagado', async () => {
+  const s = ficha([])
+  const ordem: string[] = []
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-9', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    ordem.push('desconectar')
+    return {}
+  }, { entrar: async () => false, cancelarLogin: async () => { throw new Error('marca_nao_entregue') } })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.falhaDeEntrada, 'marca_nao_entregue')
+  assert.deepEqual(ordem, [], 'sem a marca no Hub nada é apagado')
+  assert.equal(f.conta !== null, true, 'a conta fica para tentar cancelar de novo')
+})

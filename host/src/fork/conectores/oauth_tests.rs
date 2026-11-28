@@ -536,6 +536,39 @@ async fn upstream02_cancelar_durante_a_gravacao_espera_a_gravacao_e_nunca_a_deix
     assert_eq!(f.saved(), before);
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn upstream02_ordem_das_travas_cancelar_concluir_e_iniciar_juntos_nao_travam() {
+    let f = Fixture::new().await;
+    let trabalho = async {
+        for i in 0..12 {
+            let a = format!("ordem-das-travas-a-{i:04}-0000");
+            let b = format!("ordem-das-travas-b-{i:04}-0000");
+            let state = f.start_com(Some(&a)).await;
+            let concluir = {
+                let f = f.clone();
+                tokio::spawn(async move { f.callback(&state).await })
+            };
+            let cancelar = {
+                let f = f.clone();
+                let a = a.clone();
+                tokio::spawn(async move {
+                    f.rpc("connectorSignInFinish", json!({"tentativa": a, "error": "cancelado"})).await
+                })
+            };
+            let iniciar = {
+                let f = f.clone();
+                tokio::spawn(async move { f.rpc("connectorSignIn", json!({"id":"notes","tentativa":b})).await })
+            };
+            concluir.await.unwrap();
+            assert_eq!(cancelar.await.unwrap().0, StatusCode::OK);
+            iniciar.await.unwrap();
+        }
+    };
+    tokio::time::timeout(std::time::Duration::from_secs(60), trabalho)
+        .await
+        .expect("cancelar, concluir e iniciar ficaram presos entre si");
+}
+
 #[tokio::test]
 async fn upstream02_nova_tentativa_invalida_a_anterior_e_so_a_atual_conclui() {
     let f = Fixture::new().await;

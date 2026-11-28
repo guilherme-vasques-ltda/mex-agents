@@ -348,6 +348,11 @@ async fn route(
     // com o cofre trancado; o finish continua exigindo o cofre pelo finish_requires_vault.
     let connector_needs_vault = match method {
         "connectorRequestGet" => false,
+        _ if method == crate::fork::conectores::oauth_tentativa::FINISH
+            && crate::fork::conectores::oauth_tentativa::e_cancelamento(&b) =>
+        {
+            false
+        }
         "connectorRequestFinish" => market::requests::finish_requires_vault(hub, &b)?,
         _ => true,
     };

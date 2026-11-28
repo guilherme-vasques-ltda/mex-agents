@@ -121,13 +121,20 @@ struct Pending {
 }
 
 impl Pending {
-    fn viva(&self) -> Result<()> {
+    fn ainda_vale(&self) -> Result<()> {
         anyhow::ensure!(self.started.elapsed() < PENDING_FOR, "Este login expirou. Inicie o login de novo.");
+        Ok(())
+    }
+
+    fn viva(&self) -> Result<()> {
+        self.ainda_vale()?;
         oauth_tentativa::viva(self.tentativa.as_deref())
     }
 
+    /// Ordem das travas: `connector_lock` antes da lista de marcas, nunca o contrário. A marca só fica travada dentro
+    /// de `binding::change` (que já segura o `connector_lock`) e é solta ao sair dele.
     fn viva_travando(&self, trava: &oauth_tentativa::Trava) -> Result<()> {
-        anyhow::ensure!(self.started.elapsed() < PENDING_FOR, "Este login expirou. Inicie o login de novo.");
+        self.ainda_vale()?;
         oauth_tentativa::viva_travando(self.tentativa.as_deref(), trava)
     }
 }
@@ -665,12 +672,11 @@ pub(crate) async fn finish(
             Ok(())
         },
     )?;
-    let concluido = binding::check(store, &saved, Some((hub, &p.origin)), || {
-        p.viva_travando(&trava)?;
-        Ok(saved.clone())
-    });
     drop(trava);
-    concluido
+    binding::check(store, &saved, Some((hub, &p.origin)), || {
+        p.ainda_vale()?;
+        Ok(saved.clone())
+    })
 }
 
 /// Transporte separado da classificação OAuth; erros não carregam URL/query ou corpo externo.

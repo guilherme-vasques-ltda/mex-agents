@@ -28,7 +28,7 @@ export function Conectar({ fluxo, contaViva, usarNosBots, aoVoltar, aoConcluir }
 }) {
   useModel(fluxo)
   const t = useT()
-  const cancelar = () => { void fluxo.cancelar().finally(aoVoltar) }
+  const cancelar = () => { void fluxo.cancelar().then((saiu) => { if (saiu) aoVoltar() }) }
   return (
     <div className="mercado">
       <div className="mercado-topo">

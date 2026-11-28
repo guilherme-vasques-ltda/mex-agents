@@ -19,13 +19,14 @@ export function guardarPlano(resposta: unknown, pedido: unknown) {
   const r = typeof resposta === 'object' && resposta !== null ? resposta as { url?: unknown; callback?: unknown } : {}
   const tentativa = tentativaDe(pedido)
   const vale = tentativa !== null && ouvinteVivo() === tentativa && r.callback === 'desktop' && typeof r.url === 'string'
-  plano = vale ? { tentativa, url: r.url as string } : null
+  if (vale) plano = { tentativa, url: r.url as string }
+  else if (tentativa !== null && plano?.tentativa === tentativa) plano = null
 }
 
-/** Sem `tentativa` no pedido, descarta qualquer plano; com ela, só o plano daquela tentativa. */
+/** Só o plano da própria tentativa cai: resposta ou pedido de outra tentativa (ou sem identificador) não mexe no plano atual. */
 export function descartarPlano(pedido: unknown) {
   const tentativa = tentativaDe(pedido)
-  if (tentativa === null || plano?.tentativa === tentativa) plano = null
+  if (tentativa !== null && plano?.tentativa === tentativa) plano = null
 }
 
 /** O plano só vale para o ouvinte vivo da tentativa que o pediu: `nonce` é o identificador desse ouvinte. */

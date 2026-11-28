@@ -218,15 +218,21 @@ export class FluxoConectar extends Observable {
   }
 
   /** Desistir antes do fim: a conta criada pela metade sai (só o registro dela), sem deixar conta fantasma. */
-  async cancelar(): Promise<void> {
+  async cancelar(): Promise<boolean> {
     const conta = this.conta
-    if (!conta || this.passo === 'pronto' || this.passo === 'salva') return
+    if (!conta || this.passo === 'pronto' || this.passo === 'salva') return true
+    try {
+      await this.deps.cancelarLogin(conta.id)
+    } catch (e) {
+      this.falhaDeEntrada = mensagem(e); this.changed()
+      return false
+    }
     this.conta = null
-    await this.deps.cancelarLogin(conta.id).catch(() => undefined)
     // Hub ocupado ou link caído: uma segunda tentativa; se ainda assim falhar, a conta aparece em Minhas contas.
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       try { await mercadoApi.desconectar(await this.deps.cliente(), conta.id); break } catch { /* tenta de novo; a leitura abaixo mostra o que ficou */ }
     }
     await this.deps.reler()
+    return true
   }
 }

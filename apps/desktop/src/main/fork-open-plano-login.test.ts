@@ -57,7 +57,17 @@ test('cancelar ou concluir a tentativa descarta o plano dela, e só o dela', () 
   assert.equal(consumirPlano(url, 't2'), true, 'cancelar uma tentativa velha não derruba a atual')
   guardarPlano(desktop, { tentativa: 't2' })
   descartarPlano({})
-  assert.equal(consumirPlano(url, 't2'), false)
+  descartarPlano(null)
+  assert.equal(consumirPlano(url, 't2'), true, 'pedido sem identificador não derruba o plano de ninguém')
+})
+
+test('resposta antiga que não vale mais não limpa o plano da tentativa nova', () => {
+  vivo = 't2'
+  guardarPlano(desktop, { tentativa: 't2' })
+  guardarPlano(desktop, { tentativa: 't1' })
+  guardarPlano({ url, callback: 'host' }, { tentativa: 't1' })
+  guardarPlano(null, { tentativa: 't1' })
+  assert.equal(consumirPlano(url, 't2'), true)
 })
 
 test('uma tentativa nova invalida o plano da anterior', () => {

@@ -200,9 +200,14 @@ export class Plugins extends Observable {
     const login = this.login
     if (!login || login.id !== id) return
     this.login = null
-    const marca = (async () => market.cancelConnectorSignIn(await (cliente ? cliente() : this.store.ready()), login.nonce))().catch(() => {})
+    const marca = (async () => market.cancelConnectorSignIn(await (cliente ? cliente() : this.store.ready()), login.nonce))()
     if (login.tentativa !== null) window.codync.app.loginRetorno.fechar(login.tentativa)
-    await marca
+    try {
+      await marca
+    } catch {
+      this.login = login
+      throw new Error(traduzir(idiomaAtual(), 'mercado.retorno.erro.texto'))
+    }
   }
 
   /** O navegador volta ao ouvinte do app; o Hub confere state, PKCE e emissor, e o navegador vê o desfecho. */

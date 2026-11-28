@@ -11,6 +11,14 @@ use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+/// O método que conclui ou cancela um login; o cancelamento por tentativa não depende do cofre.
+pub(crate) const FINISH: &str = "connectorSignInFinish";
+
+/// Pedido só de cancelamento: sem `state`, com `error: "cancelado"`. Vale só para o método `FINISH`.
+pub(crate) fn e_cancelamento(b: &Value) -> bool {
+    b.get("state").is_none_or(Value::is_null) && b["error"] == "cancelado"
+}
+
 pub(crate) const CANCELADA: &str = "Este login foi cancelado. Inicie o login de novo.";
 const RECUSA: &str = "O identificador da tentativa de login é inválido.";
 const VALE_POR: Duration = Duration::from_secs(30 * 60);
@@ -78,6 +86,15 @@ mod tests {
         {
             assert_eq!(do_pedido(&json!({"tentativa": ruim})).unwrap_err().to_string(), RECUSA);
         }
+    }
+
+    #[test]
+    fn so_o_pedido_sem_state_e_com_cancelado_dispensa_o_cofre() {
+        assert!(e_cancelamento(&json!({"tentativa": "x", "error": "cancelado"})));
+        assert!(e_cancelamento(&json!({"state": null, "error": "cancelado"})));
+        assert!(!e_cancelamento(&json!({"state": "s", "error": "cancelado"})));
+        assert!(!e_cancelamento(&json!({"error": "outro"})));
+        assert!(!e_cancelamento(&json!({"state": "s", "code": "c"})));
     }
 
     #[test]
