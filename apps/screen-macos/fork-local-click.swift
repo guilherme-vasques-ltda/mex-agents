@@ -53,7 +53,9 @@ final class ForkLocalClick {
                 return ["state": "waiting"]
             }
             guard let launched = app.launchDate else { throw HelperError(Self.changed) }
-            let (window, windowBounds) = try Self.findWindow(app, windowName, display)
+            guard let (window, windowBounds) = try Self.findWindow(app, windowName, display) else {
+                return ["state": "waiting"]
+            }
             let (button, buttonBounds) = try Self.findButton(window, buttonName, windowBounds, deadline)
             try Self.checkTime(deadline)
             guard NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else {
@@ -79,13 +81,13 @@ final class ForkLocalClick {
             return ["state": "refused"]
         }
         do {
-            let (window, windowBounds) = try Self.findWindow(app, selected.windowName, display)
-            guard CFEqual(window, selected.window), windowBounds == selected.windowBounds else {
+            guard let (window, windowBounds) = try Self.findWindow(app, selected.windowName, display),
+                  CFEqual(window, selected.window), windowBounds == selected.windowBounds else {
                 throw HelperError(Self.changed)
             }
             let (button, bounds) = try Self.findButton(window, selected.buttonName, windowBounds, deadline)
-            let (currentWindow, currentBounds) = try Self.findWindow(app, selected.windowName, display)
-            guard CFEqual(button, selected.button), bounds == selected.buttonBounds,
+            guard let (currentWindow, currentBounds) = try Self.findWindow(app, selected.windowName, display),
+                  CFEqual(button, selected.button), bounds == selected.buttonBounds,
                   CFEqual(currentWindow, window), currentBounds == windowBounds,
                   let buttonWindow: AXUIElement = Self.read(button, kAXWindowAttribute),
                   CFEqual(buttonWindow, currentWindow), Self.bounds(button) == bounds,
@@ -114,10 +116,11 @@ final class ForkLocalClick {
     }
 
     private static func findWindow(_ app: NSRunningApplication, _ name: String, _ display: CGDirectDisplayID) throws
-        -> (AXUIElement, CGRect) {
-        guard let window = focusedWindow(app),
-              (read(window, kAXRoleAttribute) as String?) == kAXWindowRole,
-              (read(window, kAXTitleAttribute) as String?)?.utf8.elementsEqual(name.utf8) == true,
+        -> (AXUIElement, CGRect)? {
+        guard let window = focusedWindow(app) else { return nil }
+        guard let title: String = read(window, kAXTitleAttribute) else { throw HelperError(changed) }
+        guard title.utf8.elementsEqual(name.utf8) else { return nil }
+        guard (read(window, kAXRoleAttribute) as String?) == kAXWindowRole,
               (read(window, kAXMinimizedAttribute) as Bool?) == false,
               let area = bounds(window), CGDisplayBounds(display).contains(area) else { throw HelperError(changed) }
         return (window, area)
