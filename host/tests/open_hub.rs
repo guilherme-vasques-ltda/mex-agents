@@ -31,6 +31,20 @@ fn fixture_mcp_macos_hub() -> anyhow::Result<()> {
 }
 
 #[cfg(target_os = "macos")]
+#[test]
+fn macos_mcp_catalogo_encerra_o_grupo_ao_soltar_vigia() -> anyhow::Result<()> {
+    let vigia = catalogo_local_mac::Vigia::iniciar(Path::new(env!("CARGO_BIN_EXE_donnabot-host")))?;
+    let mut command = std::process::Command::new("/bin/sleep");
+    command.arg("30").env_clear().stdin(Stdio::null());
+    vigia.juntar(&mut command);
+    let mut mcp = command.spawn()?;
+    drop(vigia);
+    use std::os::unix::process::ExitStatusExt as _;
+    assert_eq!(mcp.wait()?.signal(), Some(libc::SIGKILL));
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
 #[tokio::test]
 async fn macos_mcp_catalogo_encerra_o_grupo_apos_sigkill_do_hub() -> anyhow::Result<()> {
     use tokio::io::{AsyncBufReadExt, BufReader};

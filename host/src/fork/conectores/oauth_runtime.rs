@@ -116,7 +116,7 @@ impl RuntimeIntent {
         let tipo = market::contas::tipo_da_conta(saved)?.ok_or_else(denied)?;
         if tipo.tipo == super::catalogo_servicos::Tipo::Local {
             ensure!(
-                cfg!(target_os = "linux") && super::catalogo_local::da_conta(saved).is_some(),
+                cfg!(any(target_os = "linux", target_os = "macos")) && super::catalogo_local::da_conta(saved).is_some(),
                 "Artefato MCP local indisponível"
             );
         }
