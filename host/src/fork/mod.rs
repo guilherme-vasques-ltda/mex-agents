@@ -2,11 +2,13 @@
 pub(crate) mod anthropic_automation;
 pub(crate) mod antigravity;
 pub mod autoridade;
+pub(crate) mod berga_delegacao;
 pub mod bootstrap;
 pub(crate) mod bridge_http;
 pub(crate) mod cadeias;
 #[cfg(unix)]
 pub(crate) mod desktop_socket;
+pub(crate) mod open_access;
 pub(crate) mod open_canal;
 pub(crate) mod open_chat;
 pub(crate) mod open_chat_anexos;
@@ -210,6 +212,8 @@ pub(crate) fn migrate(store: &crate::store::Store) -> anyhow::Result<()> {
 /// Invocado dentro da transação de exclusão, inclusive nos caminhos de gestão.
 pub fn on_bot_deleted(c: &rusqlite::Connection, id: &str) -> anyhow::Result<()> {
     open_command_settings::on_bot_deleted(c, id)?;
+    #[cfg(target_os = "macos")]
+    crate::screen::fork_mac_consent::set_on(c, id, false)?;
     routine_creation::external_grant::delete_bot(c, id)?;
     nunca_fazer::on_bot_deleted(c, id)?;
     usage_limits::on_bot_deleted(c, id)?;

@@ -73,6 +73,9 @@ html[data-wallpaper] .approval-card {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.approval-click-target dd {
+  white-space: pre-wrap;
+}
 /* Auditoria D249, F3: Detalhes is a 28 px target, not the 13 px line of its text. */
 .approval-card .disclosure-label {
   min-height: 28px;

@@ -94,7 +94,7 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
       return { ok: false, error: unavailable }
     }
     if (method === 'connectorSignInFinish') descartarPlano(body)
-    if (method === 'connectorSignIn') descartarPlano(null)
+    if (method === 'connectorSignIn') descartarPlano(body)
     try {
       await beforeDeviceLogin(method, body, target.signal, prepareCodex)
       if (!allowed(event) || connection !== target) return { ok: false, error: unavailable }

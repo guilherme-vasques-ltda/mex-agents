@@ -639,8 +639,30 @@ fn write_token_file(token: &str) -> Result<()> {
     Ok(())
 }
 
+fn main() -> Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        use fork::conectores::catalogo_local::mac;
+
+        let mut args = std::env::args().skip(1);
+        match args.next().as_deref() {
+            Some(mac::MODO) => {
+                let pai = args.next().context("PID do Hub ausente")?.parse()?;
+                anyhow::ensure!(args.next().is_none(), "Argumentos do vigia inválidos");
+                return mac::vigiar(pai);
+            }
+            Some(mac::ANCORA) => {
+                anyhow::ensure!(args.next().is_none(), "Argumentos da âncora inválidos");
+                return mac::ancorar();
+            }
+            _ => (),
+        }
+    }
+    run()
+}
+
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn run() -> Result<()> {
     // Ponte interna do navegador: roda dentro do namespace, só copia bytes ao proxy.
     let raw_args: Vec<String> = std::env::args().skip(1).collect();
     if raw_args.first().map(String::as_str) == Some("__browser-bridge") {

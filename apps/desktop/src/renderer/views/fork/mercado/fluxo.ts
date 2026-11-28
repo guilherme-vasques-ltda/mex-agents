@@ -54,6 +54,8 @@ export class FluxoConectar extends Observable {
   erro: ErroDoFluxo | null = null
   /** A chave que o fornecedor recusou, ou o login que falhou: o passo de "Entrar" fala disso. */
   falhaDeEntrada: string | null = null
+  /** O cancelamento não conseguiu apagar a conta: ela continua conectada e a tela precisa dizer isso. */
+  limpezaFalhou = false
   conta: Conta | null = null
   /** A chave ficou salva, mas o Hub não conseguiu avisar algum bot: a tela diz isso em vez de falhar. */
   aviso: string | null = null
@@ -168,7 +170,7 @@ export class FluxoConectar extends Observable {
 
   async entrar(): Promise<void> {
     if (!this.conta) return
-    this.passo = 'entrando'; this.falhaDeEntrada = null; this.changed()
+    this.passo = 'entrando'; this.falhaDeEntrada = null; this.limpezaFalhou = false; this.changed()
     try {
       if (!(await this.deps.entrar(this.conta.id))) { this.changed(); return }
     } catch (e) {
@@ -218,15 +220,27 @@ export class FluxoConectar extends Observable {
   }
 
   /** Desistir antes do fim: a conta criada pela metade sai (só o registro dela), sem deixar conta fantasma. */
-  async cancelar(): Promise<void> {
+  async cancelar(): Promise<boolean> {
     const conta = this.conta
-    if (!conta || this.passo === 'pronto' || this.passo === 'salva') return
-    this.conta = null
-    await this.deps.cancelarLogin(conta.id).catch(() => undefined)
-    // Hub ocupado ou link caído: uma segunda tentativa; se ainda assim falhar, a conta aparece em Minhas contas.
-    for (let tentativa = 0; tentativa < 2; tentativa++) {
-      try { await mercadoApi.desconectar(await this.deps.cliente(), conta.id); break } catch { /* tenta de novo; a leitura abaixo mostra o que ficou */ }
+    if (!conta || this.passo === 'pronto' || this.passo === 'salva') return true
+    try {
+      await this.deps.cancelarLogin(conta.id)
+    } catch (e) {
+      this.falhaDeEntrada = mensagem(e); this.changed()
+      return false
+    }
+    // Hub ocupado ou link caído: uma segunda tentativa; se ainda assim falhar, a conta segue conectada e a falha aparece.
+    let falha: unknown = null
+    for (let tentativa = 0; tentativa < 2 && (tentativa === 0 || falha !== null); tentativa++) {
+      try { await mercadoApi.desconectar(await this.deps.cliente(), conta.id); falha = null } catch (e) { falha = e }
     }
     await this.deps.reler()
+    if (falha !== null) {
+      this.falhaDeEntrada = mensagem(falha); this.limpezaFalhou = true; this.changed()
+      return false
+    }
+    this.conta = null
+    this.limpezaFalhou = false
+    return true
   }
 }

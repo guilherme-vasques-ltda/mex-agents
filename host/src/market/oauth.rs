@@ -121,9 +121,21 @@ struct Pending {
 }
 
 impl Pending {
-    fn viva(&self) -> Result<()> {
+    fn ainda_vale(&self) -> Result<()> {
         anyhow::ensure!(self.started.elapsed() < PENDING_FOR, "Este login expirou. Inicie o login de novo.");
+        Ok(())
+    }
+
+    fn viva(&self) -> Result<()> {
+        self.ainda_vale()?;
         oauth_tentativa::viva(self.tentativa.as_deref())
+    }
+
+    /// Ordem das travas: `connector_lock` antes da lista de marcas, nunca o contrário. A marca só fica travada dentro
+    /// de `binding::change` (que já segura o `connector_lock`) e é solta ao sair dele.
+    fn viva_travando(&self, trava: &oauth_tentativa::Trava) -> Result<()> {
+        self.ainda_vale()?;
+        oauth_tentativa::viva_travando(self.tentativa.as_deref(), trava)
     }
 }
 
@@ -596,16 +608,16 @@ async fn iniciar(
             q.append_pair("scope", &scopes.join(" "));
         }
     }
+    let mut anteriores = Vec::new();
     binding::check(store, &c, Some((hub, &origin)), || {
         let mut pending = PENDING.locked();
         let map = pending.get_or_insert_with(HashMap::new);
-        oauth_tentativa::viva(tentativa.as_deref())?;
         map.retain(|_, p| p.started.elapsed() < PENDING_FOR);
         if tentativa.is_some() {
             map.retain(|_, p| {
                 let anterior = p.tentativa.is_some() && p.tentativa != tentativa && p.snapshot.id == c.id;
-                if anterior && let Some(velha) = p.tentativa.as_deref() {
-                    oauth_tentativa::cancelar(velha);
+                if anterior && let Some(velha) = p.tentativa.clone() {
+                    anteriores.push(velha);
                 }
                 !anterior
             });
@@ -627,6 +639,9 @@ async fn iniciar(
         );
         Ok(())
     })?;
+    for anterior in &anteriores {
+        oauth_tentativa::cancelar(anterior);
+    }
     let callback = match callback {
         Callback::Host => "host",
         Callback::App => "app",
@@ -703,22 +718,21 @@ pub(crate) async fn finish(
     if renewal != oauth_refresh::Renewal::Renewed {
         bail!("Não foi possível concluir a conexão. Inicie o login novamente.");
     }
+    let trava = oauth_tentativa::Trava::default();
     let (saved, ()) = binding::change(
         store,
         &p.snapshot,
         Some((hub, &p.origin)),
-        || {
-            p.viva()?;
-            Ok(())
-        },
+        || p.viva_travando(&trava),
         |c| {
             c.oauth_binding.as_mut().ok_or_else(|| anyhow!("Vínculo ausente"))?.validate_login_scopes(&v)?;
             store_tokens(c, &v);
             Ok(())
         },
     )?;
+    drop(trava);
     binding::check(store, &saved, Some((hub, &p.origin)), || {
-        p.viva()?;
+        p.ainda_vale()?;
         Ok(saved.clone())
     })
 }
