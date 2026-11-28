@@ -58,6 +58,10 @@ pub(crate) fn da_conta(conta: &Connector) -> Option<&'static Artefato> {
     da_ficha(servico, tipo)
 }
 
+pub(crate) fn disponivel_no_chat(conta: &Connector) -> bool {
+    cfg!(any(target_os = "linux", target_os = "macos")) && da_conta(conta).is_some()
+}
+
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
