@@ -152,7 +152,8 @@ pesquisa:
 - **Para quem mantém:** fica no repositório e na tela, mas não vai para o modelo. O cache, por exemplo, é feito pelo
   Hub e pelo motor (a identidade de cache já existe em `motor/mexerica/src/cache.ts`); o bot não precisa saber disso.
   Os números (janela, preço) só aparecem como referência; o valor de verdade vem dos dados do modelo.
-- **`pesquisa`:** campos para o `/deep-research` (seção 6). São orientação, nunca permissão.
+- **`pesquisa`:** campos para o `/deep-research` (seção 6). São orientação, nunca permissão. O Hub os escreve como
+  uma linha curta no fim do trecho «Para o bot» (seção 4.3), que conta dentro do teto de tamanho.
 - **Camadas:** `<provedor>/_provedor.md` (o que vale para todo modelo do provedor) e `<provedor>/<familia>.md`. O
   OpenRouter tem uma camada própria (roteamento fixo para manter o cache e raciocínio normalizado), somada à do
   modelo de origem.
@@ -179,6 +180,9 @@ pesquisa:
 4. O trecho «Para o bot» entra no perfil da conversa (`<bot-profile>`), guardado por sessão e época de compactação.
    Trocar de modelo vale no próximo turno humano e chega uma vez como atualização do perfil, como já acontece com
    nome e skills. Assim o cache do prompt não quebra no meio da conversa.
+   Quando o guia tem `pesquisa`, o Hub acrescenta ao fim desse trecho uma linha gerada a partir dos campos (por
+   exemplo, «Research limits: up to 4 parallel tracks, 10 steps per track…»). É assim que a skill recebe os limites:
+   ela lê o perfil da conversa, como já lê o resto do contexto, sem canal novo.
 5. Vale para todos os motores: Motor Mexerica, Claude Code, Codex e Gemini. Nos motores nativos, o guia não repete o
    que o motor já faz sozinho (ferramentas de edição, planejamento); fala só do modelo.
 
@@ -231,8 +235,8 @@ automática de modelo a partir do guia.
 
 O plano do `/deep-research` fica como está. A ligação é uma dependência deste plano, para quando a skill existir:
 
-- a skill ganha uma frase: «se a conversa tiver guia do modelo, siga os limites de `pesquisa` para dividir as trilhas;
-  sem guia, siga os da skill»;
+- a skill ganha uma frase: «se o perfil da conversa trouxer a linha de limites de pesquisa do guia do modelo, siga
+  esses limites para dividir as trilhas; sem ela, siga os da skill». A linha chega pelo perfil, como diz a seção 4.3;
 - os campos de `pesquisa`, combinados com o plano do `/deep-research`:
   - `trilhas_max`: quantas trilhas paralelas o modelo aguenta (substitui o «2 a 3 em modelos lentos» da skill);
   - `passos_por_trilha`: teto de buscas ou passos por trilha;
