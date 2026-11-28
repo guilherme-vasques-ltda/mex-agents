@@ -142,7 +142,11 @@ impl Logins {
 
     fn cancelar(&self, caller: &Caller, ticket: &str) -> Result<Value> {
         let mut logins = self.0.locked();
-        let entry = logins.get_mut(ticket).filter(|p| p.origem.matches(caller)).ok_or_else(invalido)?;
+        let Some(entry) = logins.get_mut(ticket) else {
+            ensure!(matches!(caller, Caller::Local), "Origem de login Microsoft inválida");
+            return Ok(json!({"status": "cancelled"}));
+        };
+        ensure!(entry.origem.matches(caller), "Origem de login Microsoft inválida");
         if entry.status == "pending" {
             entry.status = "cancelled";
             entry.cancelar.send_replace(true);
@@ -407,6 +411,10 @@ mod tests {
         assert_eq!(logins.cancelar(&Caller::Local, "fixture").unwrap()["status"], "cancelled");
         assert!(*espera.wait_for(|cancelada| *cancelada).await.unwrap());
         assert_eq!(logins.status(&Caller::Local, "fixture").unwrap()["status"], "cancelled");
+        let reiniciado = Logins::default();
+        assert!(reiniciado.status(&Caller::Local, "fixture").is_err());
+        assert!(reiniciado.cancelar(&aparelho, "fixture").is_err());
+        assert_eq!(reiniciado.cancelar(&Caller::Local, "fixture").unwrap()["status"], "cancelled");
     }
 
     fn desafio() -> Value {
