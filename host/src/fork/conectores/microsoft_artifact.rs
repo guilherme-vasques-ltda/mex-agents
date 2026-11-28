@@ -243,6 +243,10 @@ mod tests {
                 .collect();
             assert_eq!(tools.len(), total);
             assert_eq!(medidas.iter().map(|(n, d)| (n.as_str(), d.as_str())).collect::<BTreeMap<_, _>>(), aprovadas);
+            let mediada = crate::guard_hub::mcp::mediar_lista_microsoft_para_teste(&saida)
+                .context("O Guard reteve a lista do Softeria")?;
+            let entregues = mediada["result"]["tools"].as_array().context("Lista MCP não mediada")?;
+            assert_eq!(entregues.len(), total);
         }
         Ok(())
     }

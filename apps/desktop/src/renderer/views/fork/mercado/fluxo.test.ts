@@ -54,6 +54,30 @@ test('Microsoft confirma o código sem iniciar o conector durante a configuraç�
   assert.deepEqual(eventos, ['reler', 'reler'])
 })
 
+test('Microsoft cancela o desafio anterior antes de tentar novamente após falha na consulta', async () => {
+  const s = servico('outlook', 'Outlook', { tipos: [tipo([grupo('ler', { padrao: true })], { tipo: 'local', id: 'outlook.local' })] })
+  let inicio = 0
+  const { chamadas, deps } = montar(({ metodo, corpo }) => {
+    assert.equal(metodo, 'marketMicrosoftLogin')
+    if (corpo.action === 'start') {
+      inicio++
+      return { callback: 'device_code', url: 'https://microsoft.com/devicelogin', deviceCode: 'TEST-0000', deviceTicket: `fixture-${inicio}` }
+    }
+    if (corpo.action === 'cancel') return { status: 'cancelled' }
+    if (inicio === 1) throw new Error('consulta indisponível')
+    return { status: 'authorized' }
+  })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.reentrar(conta('a', 'Outlook', s.id))
+  assert.notEqual(f.falhaDeEntrada, null)
+  assert.equal(f.codigoDispositivo, null)
+  await f.entrar()
+  assert.deepEqual(chamadas.map(({ corpo }) => [corpo.action, corpo.ticket]), [
+    ['start', undefined], ['status', 'fixture-1'], ['cancel', 'fixture-1'], ['start', undefined], ['status', 'fixture-2'],
+  ])
+  assert.equal(f.passo, 'pronto')
+})
+
 test('app próprio usa o cofre da ficha e não manda a chave no pedido de conexão', async () => {
   const s = ficha([])
   const jeito = { ...s.tipos[0], auth: {

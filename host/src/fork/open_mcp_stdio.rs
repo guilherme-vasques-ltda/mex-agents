@@ -83,7 +83,7 @@ impl<'a> Session<'a> {
         mediation.secret(&process.home().to_string_lossy());
         let (input, output) = process.pipes()?;
         let output = if crate::market::microsoft_device::Conta::de(&mediation.saved).is_some() {
-            Frames::with_limit(output, 128 * 1024)
+            Frames::with_limit(output, crate::guard_hub::mcp::MICROSOFT_LIST_LIMIT)
         } else {
             Frames::new(output)
         };

@@ -4,7 +4,7 @@ import type { textos as fonte } from '../pt-BR/mercado.ts'
 // Marketplace de conectores (fatia 1b): Extensões → Conectores e Contas no bot. Chaves completas; docs/guides/idiomas.md.
 export const textos: Traducao<typeof fonte> = {
   "mercado.microsoft.cadastro": "在 Microsoft Entra 中启用公共客户端流程，并复制应用程序（客户端）ID。请勿创建客户端密码。",
-  "mercado.microsoft.avisoLocal": "连接器将在运行 Hub 的电脑上运行，拥有与电脑所有者相同的访问权限。我了解并愿意继续。",
+  "mercado.microsoft.avisoLocal": "连接器在运行 Hub 的电脑上运行，拥有与运行 Hub 的用户账户相同的访问权限。我了解并愿意继续。",
   "mercado.microsoft.codigo": "打开 Microsoft 网站并输入此代码以登录。",
   "mercado.microsoft.abrirLogin": "打开 Microsoft 登录页面",
   "mercado.microsoft.autorizada": "登录已获授权。首次批准在聊天中使用时，将验证工具。",

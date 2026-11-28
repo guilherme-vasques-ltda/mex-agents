@@ -90,8 +90,12 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
     if ((now < loginDeadline && isLoginPageURL(url)) || url === 'https://entra.microsoft.com/') {
       void shell.openExternal(url).catch(() => {})
     } else if (now < microsoftDeadline && isMicrosoftLoginPageURL(url)) {
+      const deadline = microsoftDeadline
+      const attempt = microsoftAttempt
       microsoftDeadline = 0
-      void shell.openExternal(url).catch(() => {})
+      void shell.openExternal(url).catch(() => {
+        if (attempt === microsoftAttempt && Date.now() < deadline) microsoftDeadline = deadline
+      })
     }
   })
   ipcMain.on('host:restart', (event) => { if (allowed(event) && snapshot.state.kind === 'failed') void start() })

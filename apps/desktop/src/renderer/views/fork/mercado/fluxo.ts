@@ -190,6 +190,11 @@ export class FluxoConectar extends Observable {
         const cliente = await this.deps.cliente()
         const id = this.conta?.id
         if (!id || tentativa !== this.tentativaDispositivo) return
+        if (this.ticketDispositivo) {
+          await mercadoApi.cancelarLoginDispositivo(cliente, this.ticketDispositivo)
+          if (tentativa !== this.tentativaDispositivo || !this.conta) return
+          this.ticketDispositivo = null
+        }
         const plano = await mercadoApi.iniciarLoginDispositivo(cliente, id)
         if (tentativa !== this.tentativaDispositivo || !this.conta) {
           await mercadoApi.cancelarLoginDispositivo(cliente, plano.deviceTicket).catch(() => undefined)
@@ -203,6 +208,7 @@ export class FluxoConectar extends Observable {
         while (tentativa === this.tentativaDispositivo && this.conta) {
           const { status } = await mercadoApi.estadoLoginDispositivo(await this.deps.cliente(), plano.deviceTicket)
           if (tentativa !== this.tentativaDispositivo || !this.conta) return
+          if (status !== 'pending') this.ticketDispositivo = null
           if (status === 'authorized') break
           if (status !== 'pending') throw new Error('microsoft_device_login')
           await new Promise((resolve) => setTimeout(resolve, 1500))
@@ -221,7 +227,6 @@ export class FluxoConectar extends Observable {
       return
     } finally {
       if (tentativa === this.tentativaDispositivo) {
-        this.ticketDispositivo = null
         this.codigoDispositivo = null; this.changed()
       }
     }
