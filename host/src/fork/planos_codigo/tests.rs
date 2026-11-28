@@ -1062,7 +1062,7 @@ async fn maritaca_declara_o_provedor_no_perfil_isolado_sem_a_chave() {
     let plano = por_id("maritaca");
     assert!(plano.personalizado && !plano.opcional && !plano.so_conversa && !plano.sob_consulta);
     assert_eq!(plano_do_modelo("maritaca/sabia-4").map(|p| p.id), Some("maritaca"));
-    let corpo = r#"{"data":[{"id":"sabia-4","name":"Sabiá 4"},{"id":"sabiazinho-4"}]}"#;
+    let corpo = r#"{"data":[{"id":"sabia-4","name":"Sabiá 4"},{"id":"sabiazinho-4","name":"{file:/etc/passwd}"},{"id":"{file:/etc/passwd}"},{"id":"{env:HOME}","name":"x"}]}"#;
     let (url, pedidos) = servidor(http("200 OK", "", corpo)).await;
     let acesso = salvar(&hub, plano, Some(&url), Zeroizing::new(CHAVE.into())).await.unwrap();
     assert_eq!(acesso["ok"], true);
@@ -1075,10 +1075,13 @@ async fn maritaca_declara_o_provedor_no_perfil_isolado_sem_a_chave() {
     let configuracao: Value = serde_json::from_str(&valor("OPENCODE_CONFIG_CONTENT")).unwrap();
     let provedor = &configuracao["provider"]["maritaca"];
     assert_eq!(provedor["npm"], "@ai-sdk/openai-compatible");
-    assert_eq!(provedor["options"]["apiKey"], "{env:MARITACA_API_KEY}");
+    assert_eq!(provedor["env"], json!(["MARITACA_API_KEY"]));
+    let texto = valor("OPENCODE_CONFIG_CONTENT");
+    assert!(!texto.contains("{env:") && !texto.contains("{file:"), "nenhuma referência que o OpenCode expandiria");
     assert!(provedor["options"]["baseURL"].as_str().unwrap().starts_with("http://127.0.0.1:"));
     assert_eq!(provedor["models"]["sabia-4"]["name"], "Sabiá 4");
-    assert!(provedor["models"]["sabiazinho-4"].is_object());
+    assert_eq!(provedor["models"]["sabiazinho-4"]["name"], "sabiazinho-4", "nome com chaves volta ao id");
+    assert_eq!(provedor["models"].as_object().unwrap().len(), 2, "id com chaves fica de fora");
     assert_ne!(valor("MARITACA_API_KEY"), CHAVE, "o processo só recebe o código de sessão");
     assert!(ambiente.env.iter().all(|(_, v)| !v.contains(CHAVE)));
 

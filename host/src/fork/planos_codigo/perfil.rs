@@ -104,6 +104,8 @@ pub(crate) async fn ambiente_do_bot(hub: &Arc<Hub>, cfg: &BotConfig, uso: Uso) -
     })?;
     let home = casa(&hub.store, plano)?;
     let pasta = |relativo: &str| home.join(relativo).to_string_lossy().into_owned();
+    // O OpenCode expande \`{env:...}\` e \`{file:...}\` no texto da configuração antes de ler o JSON: nada vindo do
+    // fornecedor (id, nome) entra com chave ou chaves.
     let mut provedor = serde_json::json!({"options": {"baseURL": concessao.base()}});
     if plano.personalizado {
         let modelos: serde_json::Map<String, serde_json::Value> = modelos_guardados(&hub.store, plano)?
@@ -112,12 +114,14 @@ pub(crate) async fn ambiente_do_bot(hub: &Arc<Hub>, cfg: &BotConfig, uso: Uso) -
             .iter()
             .filter_map(|modelo| {
                 let id = modelo["id"].as_str()?.strip_prefix(plano.provedor)?.strip_prefix('/')?;
-                Some((id.to_owned(), serde_json::json!({"name": modelo["name"]})))
+                let literal = |texto: &str| !texto.contains(['{', '}']);
+                let nome = modelo["name"].as_str().filter(|nome| literal(nome)).unwrap_or(id);
+                literal(id).then(|| (id.to_owned(), serde_json::json!({"name": nome})))
             })
             .collect();
         provedor["npm"] = "@ai-sdk/openai-compatible".into();
         provedor["name"] = plano.nome.into();
-        provedor["options"]["apiKey"] = format!("{{env:{}}}", plano.variavel).into();
+        provedor["env"] = serde_json::json!([plano.variavel]);
         provedor["models"] = modelos.into();
     }
     let configuracao = serde_json::json!({"provider": {plano.provedor: provedor}});
