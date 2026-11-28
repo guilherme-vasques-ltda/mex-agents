@@ -114,9 +114,8 @@ impl<'a> Catalog<'a> {
     pub(super) fn history(&self) -> Result<Vec<Value>> {
         let db = self.store.db.locked();
         self.validate(&db)?;
-        let current = Store::entry_on(&db, self.entry_id)?.ok_or_else(|| anyhow::anyhow!("open_chat_cancelled"))?;
         let entries =
-            crate::store::history_in_session_on(&db, &self.lane.chat, Some(self.lane.session_id()), current.seq, 200)?;
+            crate::store::history_in_session_on(&db, &self.lane.chat, Some(self.lane.session_id()), i64::MAX, 200)?;
         let mut account_proof = db.prepare_cached(
             "SELECT COUNT(*) = 1 AND MAX(account_id) = ?5
              FROM donna_turn_usage WHERE bot_id=?1 AND chat_id=?2 AND session_id=?3 AND turn=?4",
@@ -124,6 +123,9 @@ impl<'a> Catalog<'a> {
         let mut items = Vec::new();
         let mut remaining = 64 * 1024;
         for entry in entries.into_iter().rev().take_while(|entry| entry.seq >= self.binding.cutoff) {
+            if entry.id == self.entry_id {
+                continue;
+            }
             let Some(text) = entry.data["text"].as_str().filter(|text| !text.is_empty()) else { continue };
             let (role, content) = match entry.kind.as_str() {
                 "user"

@@ -991,7 +991,9 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
                 }),
             )
             .unwrap();
-        hub.add_entry(&lane, EntryKind::Agent, turn, &json!({"text":reply,"final":true,"author":bot})).unwrap();
+        if !reply.is_empty() {
+            hub.add_entry(&lane, EntryKind::Agent, turn, &json!({"text":reply,"final":true,"author":bot})).unwrap();
+        }
         let mut effective = cfg.clone();
         effective.fork_editor.engine_account_id = Some(account.into());
         let mut usage = crate::fork::custo::Pending::begin(&hub.store, &effective, &lane, "thread-antiga", false, None)
@@ -1002,7 +1004,7 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
         entry
     };
     add_turn("Anterior ao corte", "Resposta anterior ao corte", "local", account);
-    let after_cut = add_turn("Pergunta anterior", "Resposta anterior", "local", account);
+    let after_cut = add_turn("Pergunta anterior", "", "local", account);
     crate::chat::memory::save_history_cut_on(&hub.store.db.locked(), &lane, after_cut.seq - 1).unwrap();
     add_turn("Outra conta", "Resposta de outra conta", "local", other_account.as_str());
     add_turn("Autoria desconhecida", "Resposta de autoria desconhecida", "bridge", account);
@@ -1015,6 +1017,13 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
             &json!({"text":"Pergunta atual","contentOrigin":{"ingress":{"caller":"local"}}}),
         )
         .unwrap();
+    hub.add_entry(
+        &lane,
+        EntryKind::Agent,
+        after_cut.turn,
+        &json!({"text":"Resposta anterior","final":true,"author":bot}),
+    )
+    .unwrap();
     hub.set_runtime(bot, |runtime| {
         runtime.status = BotStatus::Working;
         runtime.lane = Some(lane.clone());
@@ -1117,7 +1126,7 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
     let stored = hub.store.kv_read(latest.key()).unwrap().unwrap();
     assert!(latest.resume().is_some());
     assert!(!stored.contains("Pergunta anterior"));
-    crate::chat::memory::save_history_cut_on(&hub.store.db.locked(), &lane, current.seq).unwrap();
+    crate::chat::memory::save_history_cut_on(&hub.store.db.locked(), &lane, i64::MAX - 1).unwrap();
     assert!(latest.guard(|| panic!("corte vencido não pode enviar histórico")).is_err());
     let after = Catalog::read(&hub.store, &key, &lane, &current.id, account, tools.offered_catalog()).unwrap();
     assert_eq!(after.resume(), None);
