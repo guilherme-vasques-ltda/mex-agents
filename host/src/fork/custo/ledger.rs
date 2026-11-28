@@ -326,6 +326,37 @@ impl Pending {
         self
     }
 
+    pub(crate) fn with_model(mut self, model: Option<String>) -> Self {
+        self.model = model;
+        self
+    }
+
+    pub(crate) fn sent(&self) -> bool {
+        self.sent
+    }
+
+    /// Evidência do ENVIO: a linha nasce antes de o pedido sair, com tokens NULL (uso não conferido). `finish`
+    /// reconcilia a mesma linha com o uso medido; sem ele, ela segue indeterminada e o teto a conta como tal.
+    pub(crate) fn open(&self, store: &Store) -> Result<()> {
+        store.db.locked().execute(
+            "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,parent_session_id,account_id,model,at,
+             input_tokens,cached_read_tokens,cached_write_tokens,output_tokens,amount,currency,source,turn)
+             VALUES(?1,?2,?3,?4,?5,?6,?7,?8,NULL,NULL,NULL,NULL,NULL,NULL,'sem preço',?9)",
+            params![
+                self.id,
+                self.bot,
+                self.lane.chat,
+                self.lane.session.as_deref().unwrap_or(&self.lane.chat),
+                self.parent,
+                self.account,
+                self.model,
+                now_ms(),
+                self.turn
+            ],
+        )?;
+        Ok(())
+    }
+
     pub(crate) fn dispatched(&mut self, store: &Store) -> Result<()> {
         // Consumir sem commit de finish (Shutdown, crash ou erro SQL) é uma lacuna.
         // A pré-imagem deste turno fica em memória, mas o próximo nunca pode herdá-la.
@@ -407,6 +438,7 @@ impl Pending {
                     priced.as_ref().map(|(c, _)| &c.currency)
                 ],
             )?;
+            tx.execute("DELETE FROM donna_turn_usage WHERE id=?1", [&self.id])?;
             tx.commit()?;
             return Ok(());
         }
@@ -426,7 +458,11 @@ impl Pending {
             tx.execute(
                 "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,parent_session_id,account_id,model,at,
                 input_tokens,cached_read_tokens,cached_write_tokens,output_tokens,amount,currency,source,turn)
-                VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)",
+                VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)
+                ON CONFLICT(id) DO UPDATE SET model=excluded.model,input_tokens=excluded.input_tokens,
+                cached_read_tokens=excluded.cached_read_tokens,cached_write_tokens=excluded.cached_write_tokens,
+                output_tokens=excluded.output_tokens,amount=excluded.amount,currency=excluded.currency,
+                source=excluded.source",
                 params![
                     self.id,
                     self.bot,

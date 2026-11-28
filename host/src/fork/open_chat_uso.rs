@@ -1,4 +1,4 @@
-use crate::store::{BotConfig, Lane, Store};
+use crate::store::Store;
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -55,9 +55,8 @@ impl<'a> Cursor<'a> {
     pub(super) fn gravar(
         self,
         store: &Store,
-        cfg: &BotConfig,
-        lane: &Lane,
-        turno: i64,
+        bot: &str,
+        pendente: crate::fork::custo::Pending,
         thread: String,
         total: Option<Contagem>,
     ) -> Result<()> {
@@ -79,12 +78,9 @@ impl<'a> Cursor<'a> {
             "outputTokens": uso.saida,
         } })
         });
-        let mut pendente =
-            crate::fork::custo::Pending::begin(store, cfg, lane, &thread, false, None)?.with_turn(Some(turno));
-        pendente.dispatched(store)?;
         pendente.finish(store, recibo.as_ref())?;
         if let Some(total) = atual.filter(|_| self.anterior.is_none() || recibo.is_some()) {
-            store.kv_set_if_bot(&cfg.id, self.chave, &serde_json::to_string(&Amostra { thread, total })?)?;
+            store.kv_set_if_bot(bot, self.chave, &serde_json::to_string(&Amostra { thread, total })?)?;
         }
         Ok(())
     }

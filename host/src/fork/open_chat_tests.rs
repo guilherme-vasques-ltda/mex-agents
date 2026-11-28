@@ -299,16 +299,14 @@ fn custo_local_separa_turnos_contas_e_lacunas() {
     let conta_b = format!("{}.usage", thread_key(&lane, &id_b));
     let mut gravar = |chave: &str, conta: &str, turno, nova, entrada, saida| {
         cfg.fork_editor.engine_account_id = Some(conta.into());
-        Cursor::iniciar(&hub.store, bot, chave, "thread-1", nova)
+        let cursor = Cursor::iniciar(&hub.store, bot, chave, "thread-1", nova).unwrap();
+        let mut linha = crate::fork::custo::Pending::begin(&hub.store, &cfg, &lane, "thread-1", false, None)
             .unwrap()
-            .gravar(
-                &hub.store,
-                &cfg,
-                &lane,
-                turno,
-                "thread-1".into(),
-                Some(Contagem { entrada, saida, ..Contagem::default() }),
-            )
+            .with_turn(Some(turno));
+        linha.open(&hub.store).unwrap();
+        linha.dispatched(&hub.store).unwrap();
+        cursor
+            .gravar(&hub.store, bot, linha, "thread-1".into(), Some(Contagem { entrada, saida, ..Contagem::default() }))
             .unwrap();
     };
     gravar(&conta_a, &id_a, 1, true, 100, 20);
@@ -1704,7 +1702,18 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
         &mut cancel,
         |id| {
             cursor = Some(super::uso::Cursor::iniciar(&hub.store, bot, &key, id, true)?);
+            let mut efetivo = cfg.clone();
+            efetivo.fork_editor.engine_account_id = Some("fixture".into());
+            let linha =
+                crate::fork::custo::Pending::begin(&hub.store, &efetivo, &lane, id, false, None)?.with_turn(Some(1));
+            parcial.lock().unwrap().linha = Some(linha);
             Ok(())
+        },
+        || {
+            let mut parcial = parcial.lock().unwrap();
+            let linha = parcial.linha.as_mut().unwrap();
+            linha.open(&hub.store)?;
+            linha.dispatched(&hub.store)
         },
         || {},
         |_| true,
@@ -1715,7 +1724,7 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
     )
     .await;
     assert!(result.unwrap_err().to_string().starts_with("open_chat_tool_refused"));
-    super::gravar_parcial(&hub, &cfg, "fixture", &lane, 1, cursor.unwrap(), &parcial);
+    super::gravar_parcial(&hub, bot, cursor.unwrap(), &parcial);
     assert!(crate::fork::teto::conversation_gate(&hub).is_err());
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::remove_dir_all(root).unwrap();
@@ -1753,5 +1762,96 @@ async fn o_teto_atingido_barra_rotina_e_delegacao_mesmo_sem_aplicar_as_conversas
         .await
         .unwrap_err();
     assert_eq!(error.to_string(), "open_chat_ceiling");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[cfg(unix)]
+fn teto_de_tokens(hub: &crate::hub::Hub) {
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &serde_json::json!({"enabled": true, "tokens": 100, "applyToConversations": true}).to_string(),
+        )
+        .unwrap();
+}
+
+#[cfg(unix)]
+fn linha_do_turno(hub: &crate::hub::Hub, bot: &str, enviar: bool) -> std::sync::Mutex<super::Parcial> {
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let linha = crate::fork::custo::Pending::begin(&hub.store, &cfg, &crate::store::Lane::main(bot), "t", false, None)
+        .unwrap()
+        .with_turn(Some(1));
+    let mut parcial = super::Parcial { linha: Some(linha), ..Default::default() };
+    if enviar {
+        let linha = parcial.linha.as_mut().unwrap();
+        linha.open(&hub.store).unwrap();
+        linha.dispatched(&hub.store).unwrap();
+    }
+    std::sync::Mutex::new(parcial)
+}
+
+#[cfg(unix)]
+fn linhas_de_uso(hub: &crate::hub::Hub) -> i64 {
+    hub.store.db.locked().query_row("SELECT COUNT(*) FROM donna_turn_usage", [], |r| r.get(0)).unwrap()
+}
+
+#[test]
+fn a_linha_indeterminada_existe_antes_do_envio_e_barra_o_proximo_turno() {
+    let bot = "open-fixture-linha-aberta";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
+    let _parcial = linha_do_turno(&hub, bot, true);
+    let (tokens, fonte): (Option<i64>, String) = hub
+        .store
+        .db
+        .locked()
+        .query_row("SELECT input_tokens,source FROM donna_turn_usage", [], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap();
+    assert_eq!((tokens, fonte.as_str()), (None, "sem preço"));
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn cancelar_antes_da_primeira_amostra_deixa_a_linha_indeterminada_e_barra() {
+    let bot = "open-fixture-cancelado";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    let parcial = linha_do_turno(&hub, bot, true);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", true).unwrap();
+    super::gravar_parcial(&hub, bot, cursor, &parcial);
+    assert_eq!(linhas_de_uso(&hub), 1);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn falha_antes_do_envio_nao_deixa_linha_e_nao_barra() {
+    let bot = "open-fixture-sem-envio";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    let parcial = linha_do_turno(&hub, bot, false);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", true).unwrap();
+    super::gravar_parcial(&hub, bot, cursor, &parcial);
+    assert_eq!(linhas_de_uso(&hub), 0);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_linha_indeterminada_continua_barrando_depois_de_reiniciar_o_hub() {
+    let bot = "open-fixture-reinicio";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    drop(linha_do_turno(&hub, bot, true));
+    drop(hub);
+    let store = crate::store::Store::open(&root.join("hub.db")).unwrap();
+    let identidade = crate::remote::identity::Identity::load_or_create(&root).unwrap();
+    let hub = crate::hub::Hub::new(store, "fixture".into(), identidade, "fixture".into(), 0);
+    assert_eq!(linhas_de_uso(&hub), 1);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
     std::fs::remove_dir_all(root).unwrap();
 }
