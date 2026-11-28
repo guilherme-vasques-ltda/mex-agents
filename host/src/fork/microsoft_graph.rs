@@ -392,7 +392,12 @@ impl Permit {
     fn expand(&self, value: &str) -> bool {
         let approved = self.approved("$expand").as_deref() == Some(value);
         match (self.tool.as_str(), value) {
-            ("get-todo-task", "linkedResources") | ("list-sharepoint-site-list-items", "fields") => approved,
+            ("get-todo-task", "linkedResources")
+            | ("list-sharepoint-site-list-items", "fields")
+            | (
+                "get-mail-message" | "list-mail-messages" | "list-mail-folder-messages",
+                "singleValueExtendedProperties",
+            ) => approved,
             ("list-sharepoint-site-list-items", value) if approved => value
                 .strip_prefix("fields(")
                 .and_then(|s| s.strip_suffix(')'))
@@ -405,10 +410,6 @@ impl Permit {
             ("get-calendar-event" | "list-calendar-events", "singleValueExtendedProperties") => {
                 approved || self.args["expandExtendedProperties"] == true
             }
-            (
-                "get-mail-message" | "list-mail-messages" | "list-mail-folder-messages",
-                "singleValueExtendedProperties",
-            ) => approved,
             _ => false,
         }
     }
@@ -538,7 +539,7 @@ mod tests {
                 "/v1.0/drives/fixture/items/approved",
                 get({
                     let sent = sent.clone();
-                    move |headers: axum::http::HeaderMap| async move {
+                    move |headers: HeaderMap| async move {
                         assert!(headers.get("authorization").is_some_and(|h| h == "Bearer fixture-upstream-only"));
                         assert!(!headers.contains_key("cookie") && !headers.contains_key("x-private"));
                         sent.fetch_add(1, Ordering::SeqCst);
