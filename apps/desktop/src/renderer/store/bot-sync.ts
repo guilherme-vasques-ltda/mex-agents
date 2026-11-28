@@ -17,7 +17,7 @@ import { EmptyRosterWatch } from './fork-empty-roster'
 import { TimesRoster } from './fork-times-roster'
 import { ChatSessionsModel } from './fork-sessions'
 import { acompanharIdioma, enviarIdioma } from './fork-idioma-hub'
-import { restoDepoisDoCorte } from '../views/fork/contexto/limpar'
+import { restoDepoisDoCorte } from '../../shared/fork-limpar-corte'
 
 declare const __REMOTE_WEB_RENDERER__: boolean | undefined
 
@@ -536,13 +536,13 @@ export class BotSync extends BotMirror {
   }
 
   private async refillDeletedWindow(chatId: string) {
-    const client = this.connectedClient, epoch = this.sessions.epoch
+    const client = this.connectedClient, epoch = this.sessions.epoch, cleared = this.clearedGeneration(chatId)
     if (!client) return
     this.historyComplete.delete(chatId)
     this.floors.delete(chatId)
     try {
       const entries = await client.history(chatId, Number.MAX_SAFE_INTEGER, 200)
-      if (this.connectedClient !== client || this.sessions.epoch !== epoch) return
+      if (this.connectedClient !== client || this.sessions.epoch !== epoch || this.clearedGeneration(chatId) !== cleared) return
       for (const entry of entries) this.upsert(entry)
       if (entries.length < 200) this.historyComplete.add(chatId)
       this.changed()

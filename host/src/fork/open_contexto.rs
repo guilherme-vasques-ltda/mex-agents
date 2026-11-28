@@ -13,23 +13,22 @@ use crate::{
     hub::Hub,
     store::{BotConfig, Lane, Store, now_ms},
 };
-use anyhow::{Result, anyhow, bail, ensure};
-use codync_mem::store::{self as mem, New, Writer};
+use anyhow::{Result, anyhow, ensure};
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{sync::Arc, time::Duration};
+use std::{
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 pub(crate) const METHODS: &[&str] = &["donnaContext", "donnaContextCompact"];
 pub(crate) const CLEAR_METHOD: &str = "donnaOpenClear";
 
 const SUMMARY_LIMIT: Duration = Duration::from_secs(180);
 const MAX_SUMMARY: usize = 6_000;
-const MAX_FACTS: usize = 5;
-const MAX_FACT: usize = 300;
 const SUMMARY_PROMPT: &str = "Vou limpar esta conversa. Resuma-a para que ela continue de onde parou, sem ferramentas, \
-neste formato exato:\nRESUMO:\n<até 25 linhas: assunto, decisões, pendências e o que foi combinado>\nMEMORIA:\n- <um fato \
-duradouro sobre a pessoa ou o trabalho por linha, no máximo 5; escreva só \"-\" se não houver nenhum>\nNão inclua senhas, \
+neste formato exato:\nRESUMO:\n<até 25 linhas: assunto, decisões, pendências e o que foi combinado>\nNão inclua senhas, \
 chaves, códigos nem dados de pagamento.";
 
 #[derive(Default, Serialize, Deserialize)]
@@ -275,8 +274,8 @@ struct ClearBody {
     confirm: bool,
 }
 
-/// /clear: resume a conversa e a aba atuais (a principal) da conta atual, grava os fatos na memória do bot e só então
-/// apaga o que foi resumido, deixando o resumo como ponto de partida daquela conta. Sem a confirmação do dono, sem
+/// /clear: resume a conversa e a aba atuais (a principal) da conta atual e só então apaga o que foi resumido,
+/// deixando o resumo como ponto de partida daquela conta. Nada vai para a memória do bot. Sem a confirmação do dono, sem
 /// resumo, sem provar que a conversa é só dessa conta ou com a conta trocada no meio, nada é apagado.
 pub(crate) async fn clear(hub: &Arc<Hub>, caller: &Caller, body: Value) -> Result<Value> {
     ensure!(matches!(caller, Caller::Local), "not_allowed");
@@ -293,28 +292,36 @@ pub(crate) async fn clear(hub: &Arc<Hub>, caller: &Caller, body: Value) -> Resul
     };
     let chat = resolve(hub, &read)?;
     open_chat::precheck(hub, &chat.cfg, "")?;
-    let (mut ticket, cutoff, target) = {
+    let (mut ticket, cutoff, targets, binding) = {
         let _ordem = crate::fork::open_chat_fila::ordem();
         let ticket = open_chat::admit_locked(&mut RUNNING.locked(), hub, &chat.cfg)?;
         match prepare(hub, &chat, &ticket) {
-            Ok((cutoff, target)) => (ticket, cutoff, target),
+            Ok((cutoff, targets, binding)) => (ticket, cutoff, targets, binding),
             Err(error) => {
                 open_chat::release(hub, ticket);
                 return Err(error);
             }
         }
     };
-    let result = clear_chat(hub, &authority, &mut ticket, &chat, (cutoff, target)).await;
+    let result = clear_chat(hub, &authority, &mut ticket, &chat, (cutoff, targets, binding)).await;
     open_chat::release(hub, ticket);
     result
 }
 
 /// Com a reserva viva nenhum turno muda a conta nem a thread: confere que são as mesmas que a leitura inicial viu e
 /// que a conversa é só desta conta. O corte vale só para a aba principal.
-fn prepare(hub: &Hub, chat: &Chat, ticket: &open_chat::Ticket) -> Result<(i64, Vec<(String, String)>)> {
+type Prepared = (i64, Vec<(String, String)>, Option<Value>);
+
+fn prepare(hub: &Hub, chat: &Chat, ticket: &open_chat::Ticket) -> Result<Prepared> {
     ensure!(ticket.account() == chat.account, "clear_account_changed");
     let targets = open_chat::saved_threads(hub, &Lane::main(&chat.id), &chat.account, &chat.bot)?;
     ensure!(targets.first().map(|(_, thread)| thread) == chat.thread.as_ref(), "clear_thread_changed");
+    let mut binding = None;
+    if let Some((key, _)) = targets.iter().find(|(key, _)| key.ends_with(".hub-v4")) {
+        let raw = hub.store.kv_read(key)?.unwrap_or_default();
+        binding = serde_json::from_str::<Value>(&raw).ok().map(|session| session["binding"].clone());
+        ensure!(binding.as_ref().is_some_and(|bound| !bound.is_null()), "clear_thread_changed");
+    }
     let db = hub.store.db.locked();
     ensure!(!other_account_threads(&db, &chat.id, &chat.account)?, "clear_other_account");
     let cutoff: i64 = db.query_row(
@@ -322,7 +329,7 @@ fn prepare(hub: &Hub, chat: &Chat, ticket: &open_chat::Ticket) -> Result<(i64, V
         [&chat.id],
         |row| row.get(0),
     )?;
-    Ok((cutoff, targets))
+    Ok((cutoff, targets, binding))
 }
 
 /// Outra conta tem thread na aba principal desta conversa: o histórico dela não é só da conta atual.
@@ -349,9 +356,10 @@ async fn clear_chat(
     authority: &Autoridade,
     ticket: &mut open_chat::Ticket,
     chat: &Chat,
-    (cutoff, targets): (i64, Vec<(String, String)>),
+    (cutoff, targets, binding): (i64, Vec<(String, String)>, Option<Value>),
 ) -> Result<Value> {
     let lane = Lane::main(&chat.id);
+    let deadline = Instant::now() + SUMMARY_LIMIT;
     let mut summaries = Vec::new();
     let mut seen = Vec::new();
     for (key, thread) in &targets {
@@ -359,54 +367,49 @@ async fn clear_chat(
             continue;
         }
         seen.push(thread);
+        let left = deadline.saturating_duration_since(Instant::now());
+        ensure!(!left.is_zero(), "clear_summary_failed");
         let prompt = (key.clone(), SUMMARY_PROMPT);
-        let text = open_chat::silent_turn(hub, ticket, &chat.cfg, &lane, prompt, (SUMMARY_LIMIT, authority))
-            .await
-            .map_err(|error| {
+        let text = open_chat::silent_turn(hub, ticket, &chat.cfg, &lane, prompt, (left, authority)).await.map_err(
+            |error| {
                 tracing::warn!(%error, "o resumo do /clear da Open falhou");
                 anyhow!("clear_summary_failed")
-            })?;
+            },
+        )?;
         summaries.push(parse_summary(&text)?);
     }
-    let summary = (!summaries.is_empty()).then(|| join_summaries(summaries));
-    apply_clear(hub, authority, chat, cutoff, (&targets, summary.as_ref()))
+    let summary = (!summaries.is_empty()).then(|| summaries.join("\n\n"));
+    ensure!(summary.as_ref().is_none_or(|text| text.chars().count() <= MAX_SUMMARY), "clear_summary_too_long");
+    apply_clear(hub, authority, chat, cutoff, (&targets, binding, summary.as_deref()))
 }
-
-fn join_summaries(summaries: Vec<Summary>) -> Summary {
-    let (texts, facts): (Vec<_>, Vec<_>) = summaries.into_iter().unzip();
-    let text = texts.join("\n\n");
-    (text.chars().take(MAX_SUMMARY).collect(), facts.into_iter().flatten().take(MAX_FACTS).collect())
-}
-
-type Summary = (String, Vec<String>);
 
 /// Só sai o que foi resumido: as entradas da aba principal até o corte e as chaves da thread desta conta, todas
-/// resumidas antes. As outras abas e contas ficam como estão. Fatos, histórico, threads e resumo mudam numa transação
-/// só; se alguma chave mudou, ganhou thread nova ou tem conteúdo que o resumo não leu, nada é apagado.
+/// resumidas por inteiro antes. As outras abas e contas ficam como estão. Histórico, threads e resumo mudam numa
+/// transação só; se alguma chave mudou, ganhou thread nova, mudou de vínculo ou o resumo não coube, nada é apagado.
+/// O resumo herda o vínculo da thread `hub-v4`, quando há uma, e só volta a quem tem o mesmo vínculo.
 fn apply_clear(
     hub: &Arc<Hub>,
     authority: &Autoridade,
     chat: &Chat,
     cutoff: i64,
-    (targets, summary): (&[(String, String)], Option<&Summary>),
+    (targets, binding, summary): (&[(String, String)], Option<Value>, Option<&str>),
 ) -> Result<Value> {
     ensure!(targets.is_empty() != summary.is_some(), "clear_summary_failed");
     let lane = Lane::main(&chat.id);
     let base = open_chat::member_thread_key(&lane, &chat.account, &chat.bot);
     let (emit, write) = (hub.emit_lock.locked(), hub.memory_write()?);
-    let (rev, saved) = authority.with_db(hub, None, |tx| {
-        ensure!(matches!(Store::bot_on(tx, &chat.id)?, Some(row) if !row.deleted), "bot_not_found");
+    let rev = authority.with_db(hub, None, |tx| {
+        ensure!(matches!(Store::bot_on(tx, &chat.bot)?, Some(row) if !row.deleted), "bot_not_found");
         ensure!(!other_account_threads(tx, &chat.id, &chat.account)?, "clear_other_account");
         let keys = [base.clone(), format!("{base}.hub-v2"), format!("{base}.hub-v4")];
-        let mut binding = None;
         for (key, thread) in targets {
             let raw: Option<String> =
                 tx.query_row("SELECT v FROM kv WHERE k = ?1", [key], |row| row.get(0)).optional()?;
             let raw = raw.unwrap_or_default();
             ensure!(open_chat::thread_of(key, &raw).as_deref() == Some(thread.as_str()), "clear_thread_changed");
             if key.ends_with(".hub-v4") {
-                binding = serde_json::from_str::<Value>(&raw).ok().map(|session| session["binding"].clone());
-                ensure!(binding.as_ref().is_some_and(|bound| !bound.is_null()), "clear_thread_changed");
+                let current = serde_json::from_str::<Value>(&raw).ok().map(|session| session["binding"].clone());
+                ensure!(current.is_some() && current == binding, "clear_thread_changed");
             }
         }
         let existing: i64 = tx.query_row(
@@ -430,10 +433,8 @@ fn apply_clear(
         for key in keys.iter().chain([&state_key(&chat.id, &chat.account)]) {
             tx.execute("DELETE FROM kv WHERE k = ?1", [key])?;
         }
-        let mut saved = 0;
-        if let Some((text, facts)) = summary {
-            saved = add_facts(tx, &chat.cfg, facts)?;
-            let record = serde_json::to_string(&Resumo { text: text.clone(), binding })?;
+        if let Some(text) = summary {
+            let record = serde_json::to_string(&Resumo { text: text.to_owned(), binding })?;
             tx.execute(
                 "INSERT INTO kv(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
                 [&summary_key(&chat.id, &chat.account), &record],
@@ -445,55 +446,19 @@ fn apply_clear(
             "INSERT INTO kv(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
             [&cleared_key(&chat.id), &json!({"rev": rev, "cutoff": cutoff}).to_string()],
         )?;
-        Ok((rev, saved))
+        Ok(rev)
     })?;
     let _ = hub.events.send(chat_cleared(&chat.id, rev, cutoff));
     drop((emit, write));
-    if saved > 0 {
-        crate::chat::memory::changed(hub, Some(&chat.cfg.id));
-    }
     hub.emit_bot(&chat.id);
-    Ok(json!({"cleared": true, "summarized": summary.is_some(), "memorySaved": saved}))
+    Ok(json!({"cleared": true, "summarized": summary.is_some()}))
 }
 
-fn parse_summary(text: &str) -> Result<(String, Vec<String>)> {
-    let (head, tail) = text.split_once("MEMORIA:").unwrap_or((text, ""));
-    let summary = head.split_once("RESUMO:").map_or("", |(_, summary)| summary.trim());
+fn parse_summary(text: &str) -> Result<String> {
+    let summary = text.split_once("RESUMO:").map_or("", |(_, summary)| summary.trim());
     ensure!(!summary.is_empty(), "clear_summary_failed");
-    let facts = tail
-        .lines()
-        .filter_map(|line| line.trim().strip_prefix("- "))
-        .map(str::trim)
-        .filter(|fact| !fact.is_empty() && fact.chars().count() <= MAX_FACT)
-        .take(MAX_FACTS)
-        .map(str::to_owned)
-        .collect();
-    Ok((summary.chars().take(MAX_SUMMARY).collect(), facts))
-}
-
-/// Grava os fatos na camada do bot pelo mesmo crate de memória, na transação do /clear (o verificador de texto e
-/// segredos continua valendo). Fato que o verificador recusa fica só no resumo; erro de gravação desfaz o /clear.
-fn add_facts(tx: &Connection, cfg: &BotConfig, facts: &[String]) -> Result<usize> {
-    let mut saved = 0;
-    for text in facts {
-        let rev = crate::store::next_rev(tx)?;
-        let new = New { bot: Some(cfg.memory_id()), text, room: None, evidence: &[] };
-        match mem::add(tx, Writer::Bot(&cfg.id), new, now_ms(), rev) {
-            Ok(_) => {
-                tx.execute(
-                    "INSERT INTO kv(k,v) VALUES('memory.rev',?1) ON CONFLICT(k) DO UPDATE SET v=excluded.v",
-                    [rev],
-                )?;
-                saved += 1;
-            }
-            Err(mem::Error::Refused(reason)) => tracing::info!(?reason, "fato do /clear não entrou na memória"),
-            Err(error) => {
-                tracing::warn!(%error, "gravação do /clear na memória falhou");
-                bail!("clear_memory_failed");
-            }
-        }
-    }
-    Ok(saved)
+    ensure!(summary.chars().count() <= MAX_SUMMARY, "clear_summary_too_long");
+    Ok(summary.to_owned())
 }
 
 #[cfg(test)]

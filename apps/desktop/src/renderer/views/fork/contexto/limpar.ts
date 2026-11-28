@@ -2,7 +2,7 @@
 // e mostra o resultado. Aqui ficam o comando do menu `/` e a leitura do código de falha.
 import { isOpenDesktop } from '../../../../shared/fork-capacidades.ts'
 import type { AppLanguage } from '../../../../shared/fork-idioma.ts'
-import type { Bot, Entry } from '../../../../shared/models.ts'
+import type { Bot } from '../../../../shared/models.ts'
 import { traduzir } from '../../../lib/fork-i18n/index.ts'
 import type { SlashCommand } from '../../thread/slash-commands.ts'
 
@@ -14,18 +14,13 @@ export function comandoLimpar(bot: Bot, idioma: AppLanguage): SlashCommand[] {
   return [{ name: 'clear', icon: 'trash', title: traduzir(idioma, 'contexto.limpar.comando'), detail: traduzir(idioma, 'contexto.limpar.detalhe'), warning: false, action: { kind: 'clear' } }]
 }
 
-/** O corte do /clear vale só para a aba principal: as entradas de outras abas ficam, mesmo com `seq` até o corte. */
-export function restoDepoisDoCorte(entradas: Entry[], conversa: string, corte: number): Entry[] {
-  return entradas.filter((e) => e.seq > corte || (e.sessionId !== undefined && e.sessionId !== conversa))
-}
+export type FalhaLimpar = 'resumo' | 'ocupada' | 'generico' | 'incerto'
 
-export type FalhaLimpar = 'resumo' | 'memoria' | 'ocupada' | 'generico'
-
-/** Código estável do Hub vira a falha que a tela traduz; qualquer outra coisa é genérica (nada foi apagado). */
+/** Só o código que o Hub devolve antes de apagar garante que nada foi apagado; timeout, queda ou erro sem código é resultado incerto. */
 export function falhaLimpar(erro: unknown): FalhaLimpar {
   const bruto = String((erro as { message?: unknown })?.message ?? erro)
-  if (bruto.includes('clear_summary_failed')) return 'resumo'
-  if (bruto.includes('clear_memory_failed')) return 'memoria'
+  if (bruto.includes('clear_summary')) return 'resumo'
   if (/open_chat_busy|context_busy/.test(bruto)) return 'ocupada'
-  return 'generico'
+  if (/clear_[a-z_]+|bot_not_found|not_allowed|invalid_clear_request/.test(bruto)) return 'generico'
+  return 'incerto'
 }

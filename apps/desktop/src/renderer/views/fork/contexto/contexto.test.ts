@@ -3,7 +3,8 @@ import test from 'node:test'
 import { ROUTING_PERSONAL } from '../../../../shared/fork-roteamento.ts'
 import { avisoSemSuporte, cheio, codigoRecusa, conferirContexto, hora, ModeloContexto, motivoBloqueio, percentual, porcento, resumidaEm, tokensCurtos, vistaBalao, VALIDADE_MS, type EntradaVista, type Origem } from './estado.ts'
 import { CATALOGOS, traduzir } from '../../../lib/fork-i18n/index.ts'
-import { restoDepoisDoCorte } from './limpar.ts'
+import { falhaLimpar } from './limpar.ts'
+import { restoDepoisDoCorte } from '../../../../shared/fork-limpar-corte.ts'
 import type { Entry } from '../../../../shared/models.ts'
 
 const ctx = (over: Record<string, unknown> = {}) => ({ used: 84_000, size: 200_000, updatedAt: 1, trigger: 180_000, canCompact: true, busy: false, contextId: 'c1', ...over })
@@ -686,4 +687,14 @@ test('/clear: o corte do app vale só para a aba principal da conversa', () => {
   const lista = [entrada('p1', 1, 'a'), entrada('x1', 2, 's2'), entrada('p2', 3), entrada('p3', 6, 'a'), entrada('x2', 7, 's2')]
   assert.deepEqual(restoDepoisDoCorte(lista, 'a', 5).map((e) => e.id), ['x1', 'p3', 'x2'])
   assert.deepEqual(restoDepoisDoCorte(lista, 'a', 0).map((e) => e.id), lista.map((e) => e.id))
+})
+
+test('/clear: só o código do Hub garante que nada foi apagado; timeout e queda são resultado incerto', () => {
+  assert.equal(falhaLimpar(new Error('clear_summary_failed')), 'resumo')
+  assert.equal(falhaLimpar(new Error('clear_summary_too_long')), 'resumo')
+  assert.equal(falhaLimpar(new Error('context_busy')), 'ocupada')
+  assert.equal(falhaLimpar(new Error('clear_thread_changed')), 'generico')
+  assert.equal(falhaLimpar(new Error('timeout')), 'incerto')
+  assert.equal(falhaLimpar(new Error('connection lost')), 'incerto')
+  for (const lang of Object.keys(CATALOGOS)) assert.ok(traduzir(lang as never, 'contexto.limpar.erro.incerto'), lang)
 })

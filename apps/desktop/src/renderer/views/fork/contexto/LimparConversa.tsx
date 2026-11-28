@@ -20,7 +20,8 @@ export function useLimparConversa(botId: string) {
 
   const confirmar = async () => {
     const client = store.connectedClient
-    if (!client || ativo.current) return setFase({ id: 'falha', falha: 'generico' })
+    if (ativo.current) return
+    if (!client) return setFase({ id: 'falha', falha: 'generico' })
     ativo.current = true
     setFase({ id: 'andamento' })
     try {
@@ -47,5 +48,5 @@ export function useLimparConversa(botId: string) {
       )}
     </>
   )
-  return { pedir: () => setFase({ id: 'confirmando' }), ocupado: fase.id === 'andamento', elemento }
+  return { pedir: () => { if (!ativo.current) setFase({ id: 'confirmando' }) }, ocupado: fase.id === 'andamento', elemento }
 }

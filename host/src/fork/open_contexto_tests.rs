@@ -62,8 +62,18 @@ fn clear_as(hub: &Arc<Hub>, account: &str, summary: bool) -> Result<Value> {
         .unwrap();
     let targets = open_chat::saved_threads(hub, &Lane::main("bot-a"), account, "bot-a").unwrap();
     let authority = Autoridade::capturar(hub, &Caller::Local).unwrap();
-    let resumo = ("resumo".to_owned(), vec![]);
-    apply_clear(hub, &authority, &chat, cutoff, (&targets, (summary && !targets.is_empty()).then_some(&resumo)))
+    apply_clear(
+        hub,
+        &authority,
+        &chat,
+        cutoff,
+        (&targets, vinculo(hub, &targets), (summary && !targets.is_empty()).then_some("resumo")),
+    )
+}
+
+fn vinculo(hub: &Hub, targets: &[(String, String)]) -> Option<Value> {
+    let (key, _) = targets.iter().find(|(key, _)| key.ends_with(".hub-v4"))?;
+    serde_json::from_str::<Value>(&kv(hub, key)?).ok().map(|session| session["binding"].clone())
 }
 
 fn resumo_de(hub: &Hub, account: &str) -> Option<Resumo> {
@@ -127,8 +137,7 @@ fn clear_recusa_se_a_thread_mudou_no_meio() {
     let targets = open_chat::saved_threads(&hub, &Lane::main("bot-a"), "conta-a", "bot-a").unwrap();
     hub.store.kv_set(&main_a, "t-nova").unwrap();
     let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
-    let resumo = ("resumo".to_owned(), vec![]);
-    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, Some(&resumo))).unwrap_err().to_string();
+    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, None, Some("resumo"))).unwrap_err().to_string();
     assert_eq!(error, "clear_thread_changed");
     assert_eq!(count(&hub, None), 1);
     assert_eq!(kv(&hub, &main_a).as_deref(), Some("t-nova"));
@@ -183,8 +192,7 @@ fn clear_apaga_todas_as_chaves_resumidas_e_recusa_chave_nova() {
         .kv_set(&format!("{base}.hub-v4"), r#"{"thread":"t-v4","fingerprint":"f","binding":{"person":"p","cutoff":0}}"#)
         .unwrap();
     let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
-    let resumo = ("resumo".to_owned(), vec![]);
-    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, Some(&resumo))).unwrap_err().to_string();
+    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, None, Some("resumo"))).unwrap_err().to_string();
     assert_eq!(error, "clear_thread_changed", "thread que apareceu depois do resumo não é apagada");
     assert_eq!(count(&hub, None), 1);
     assert_eq!(kv(&hub, &base).as_deref(), Some("t-base"));
@@ -194,4 +202,47 @@ fn clear_apaga_todas_as_chaves_resumidas_e_recusa_chave_nova() {
     assert_eq!(kv(&hub, &format!("{base}.hub-v2")), None);
     assert_eq!(kv(&hub, &base), None);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn clear_recusa_se_o_vinculo_da_thread_das_ferramentas_mudou() {
+    let (hub, dir) = hub_de_teste();
+    let base = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
+    let ferramentas = format!("{base}.hub-v4");
+    hub.store
+        .kv_set(&ferramentas, r#"{"thread":"t-hub","fingerprint":"f","binding":{"person":"p","cutoff":0}}"#)
+        .unwrap();
+    entries(&hub, None);
+    let chat = chat(&hub, "conta-a");
+    let targets = open_chat::saved_threads(&hub, &Lane::main("bot-a"), "conta-a", "bot-a").unwrap();
+    let lido = vinculo(&hub, &targets);
+    hub.store
+        .kv_set(&ferramentas, r#"{"thread":"t-hub","fingerprint":"f","binding":{"person":"q","cutoff":0}}"#)
+        .unwrap();
+    let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
+    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, lido, Some("resumo"))).unwrap_err().to_string();
+    assert_eq!(error, "clear_thread_changed");
+    assert_eq!(count(&hub, None), 1);
+    assert!(kv(&hub, &ferramentas).is_some());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn clear_confere_o_bot_dono_e_nao_o_id_da_conversa() {
+    let (hub, dir) = hub_de_teste();
+    let mut chat = chat(&hub, "conta-a");
+    chat.id = "conversa-x".into();
+    let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
+    assert!(apply_clear(&hub, &authority, &chat, 0, (&[], None, None)).is_ok());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn resumo_grande_demais_e_recusado_sem_truncar() {
+    assert_eq!(
+        parse_summary(&format!("RESUMO:\n{}", "a".repeat(MAX_SUMMARY + 1))).unwrap_err().to_string(),
+        "clear_summary_too_long"
+    );
+    assert_eq!(parse_summary("RESUMO:\nok\n").unwrap(), "ok");
+    assert!(parse_summary("sem formato").is_err());
 }
