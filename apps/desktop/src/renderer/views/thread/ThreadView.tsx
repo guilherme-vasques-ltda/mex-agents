@@ -385,7 +385,7 @@ export const ThreadView = memo(function ThreadView({ botId, panelScope }: { botI
           ) : (
             <>
               {failure ? <SessionFailureBanner notice={failure} onDismiss={() => store.sessions.dismiss(botId)} /> : null}
-              <PendingQuestionBar bot={bot ?? null} chatId={botId} sessionId={openSession} onAnswer={() => root.current?.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus({ preventScroll: true })} />
+              <PendingQuestionBar askers={bot ? [bot, ...(isGroup(bot) ? store.members(bot) : [])] : []} chatId={botId} sessionId={openSession} onAnswer={() => root.current?.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus({ preventScroll: true })} />
               <Composer
                 botId={botId}
                 sessionId={openSession}

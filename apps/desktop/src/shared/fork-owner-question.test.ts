@@ -64,11 +64,12 @@ test('MIRROR_SCHEMA 16+: cache do schema 15 (sem pendingQuestions) não é atual
   assert.deepEqual(old.pendingQuestions, [])
 })
 
-test('a faixa só vê perguntas da conversa e da sessão abertas', () => {
+test('a faixa só vê perguntas da conversa e da sessão abertas, inclusive as dos membros do grupo', () => {
   const extra = { ...question(2), sessionId: 's1' }
   const outra = { ...question(3), chatId: 'outro' }
-  const todas = [question(1), extra, outra]
-  assert.deepEqual(pendingQuestionsFor(todas, 'bot', null), [question(1)])
-  assert.deepEqual(pendingQuestionsFor(todas, 'bot', 's1'), [extra])
-  assert.deepEqual(pendingQuestionsFor(undefined, 'bot', null), [])
+  const dono = { id: 'bot', pendingQuestions: [question(1), extra, outra] }
+  const membro = { id: 'membro', pendingQuestions: [question(4)] }
+  assert.deepEqual(pendingQuestionsFor([dono, membro], 'bot', null), [{ asker: dono, question: question(1) }, { asker: membro, question: question(4) }])
+  assert.deepEqual(pendingQuestionsFor([dono, membro], 'bot', 's1'), [{ asker: dono, question: extra }])
+  assert.deepEqual(pendingQuestionsFor([], 'bot', null), [])
 })
