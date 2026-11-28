@@ -548,9 +548,7 @@ async fn turn_in_profile(
     let bot = reply.bot.clone();
     let key = member_thread_key(lane, account, &bot);
     let hub_v2 = format!("{key}.hub-v2");
-    let key = if tools.is_some()
-        || (matches!(input, Input::Compact) && hub.store.kv_read(&hub_v2)?.is_some())
-    {
+    let key = if tools.is_some() || (matches!(input, Input::Compact) && hub.store.kv_read(&hub_v2)?.is_some()) {
         hub_v2
     } else {
         key
@@ -1048,7 +1046,9 @@ async fn drive_inner(
             if let Some(tools) = tools {
                 session["dynamicTools"] = tools.catalog();
             }
-            send(rpc, delivery, 3, "thread/start", session).await?.map_err(|_| anyhow!("auth_capability_unavailable"))?
+            send(rpc, delivery, 3, "thread/start", session)
+                .await?
+                .map_err(|_| anyhow!("auth_capability_unavailable"))?
         };
         if started["approvalPolicy"] != "never" || started["sandbox"]["type"] != "readOnly" {
             tracing::warn!(approval = %started["approvalPolicy"], sandbox = %started["sandbox"]["type"], "conversa da Open recusada pela política do Codex");

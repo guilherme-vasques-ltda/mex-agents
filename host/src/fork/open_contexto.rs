@@ -45,6 +45,10 @@ fn state_key(chat: &str, account: &str) -> String {
     format!("open_chat.thread.{chat}.ctx.{account}")
 }
 
+fn load(hub: &Hub, chat: &str, account: &str) -> State {
+    hub.store.kv_get(&state_key(chat, account)).and_then(|raw| serde_json::from_str(&raw).ok()).unwrap_or_default()
+}
+
 /// Grava a medida sob a autoridade que a pediu, na mesma transação que a confere; sem autoridade (rotinas), direto.
 fn update(
     hub: &Hub,
