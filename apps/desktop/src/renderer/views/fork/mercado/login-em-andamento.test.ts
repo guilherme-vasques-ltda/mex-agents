@@ -133,7 +133,7 @@ test('cancelar enquanto o cliente é obtido aborta antes de qualquer chamada ao 
   const login = em.iniciar('notes', 'nonce-mmmmmmmmmmmmmmmm')
   const cliente = porta()
   let chamouHub = false
-  const rpc = em.comCliente(login, () => cliente.promessa.then(() => 'cliente')).then(() => { chamouHub = true })
+  const rpc = em.comCliente(login, () => cliente.promessa.then(() => 'cliente'), () => { chamouHub = true })
   void em.cancelar('notes', async () => {}, () => {})
   cliente.resolver()
   await assert.rejects(rpc, LoginAbortado)
@@ -144,7 +144,7 @@ test('uma tentativa trocada enquanto o cliente é obtido também aborta', async 
   const em = new LoginEmAndamento()
   const velha = em.iniciar('notes', 'nonce-nnnnnnnnnnnnnnnn')
   const cliente = porta()
-  const rpc = em.comCliente(velha, () => cliente.promessa.then(() => 'cliente'))
+  const rpc = em.comCliente(velha, () => cliente.promessa.then(() => 'cliente'), () => 'rpc')
   em.iniciar('notes', 'nonce-oooooooooooooooo')
   cliente.resolver()
   await assert.rejects(rpc, LoginAbortado)
@@ -153,7 +153,17 @@ test('uma tentativa trocada enquanto o cliente é obtido também aborta', async 
 test('com a tentativa viva o cliente passa', async () => {
   const em = new LoginEmAndamento()
   const login = em.iniciar('notes', 'nonce-pppppppppppppppp')
-  assert.equal(await em.comCliente(login, async () => 'cliente'), 'cliente')
+  assert.equal(await em.comCliente(login, async () => 'cliente', (c) => c + ':rpc'), 'cliente:rpc')
+})
+
+test('nenhuma microtarefa entre a conferência e o despacho: um cancelar injetado depois do cliente não chega antes do RPC', async () => {
+  const em = new LoginEmAndamento()
+  const login = em.iniciar('notes', 'nonce-qqqqqqqqqqqqqqqq')
+  let valiaNoDespacho: boolean | null = null
+  const rpc = em.comCliente(login, async () => 'cliente', () => { valiaNoDespacho = em.vale(login); return 'rpc' })
+  void Promise.resolve().then(() => Promise.resolve()).then(() => { login.cancelando = true })
+  assert.equal(await rpc, 'rpc')
+  assert.equal(valiaNoDespacho, true)
 })
 
 test('cancelar de outro conector ou sem tentativa não faz nada', async () => {

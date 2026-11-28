@@ -311,3 +311,26 @@ test('cancelar com a marca que não chegou ao Hub é falha visível: a conta fic
   assert.deepEqual(ordem, [], 'sem a marca no Hub nada é apagado')
   assert.equal(f.conta !== null, true, 'a conta fica para tentar cancelar de novo')
 })
+
+test('o login venceu e o cancelamento chegou tarde: se apagar a conta falha, a falha de limpeza aparece e um novo cancelar tenta de novo', async () => {
+  const s = ficha([])
+  let apagando = false
+  let apagadas = 0
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-10', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    if (!apagando) throw new Error('core_StoreBusy')
+    apagadas++
+    return {}
+  }, { entrar: async () => false })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.limpezaFalhou, true)
+  assert.equal(f.falhaDeEntrada, 'core_StoreBusy')
+  assert.equal(f.conta !== null, true)
+  apagando = true
+  assert.equal(await f.cancelar(), true)
+  assert.equal(f.limpezaFalhou, false)
+  assert.equal(f.conta, null)
+  assert.equal(apagadas, 1)
+})

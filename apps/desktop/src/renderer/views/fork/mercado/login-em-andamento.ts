@@ -7,7 +7,9 @@
 // - uma tentativa cancelada e ainda sem a marca confirmada nunca sai do estado por outro caminho (conclusão, erro ou
 //   tentativa nova): ela fica pendente até a marca ser confirmada, e o próximo cancelar a reenvia;
 // - uma resposta velha nunca mexe numa tentativa nova;
-// - depois de cada espera por cliente e antes de cada chamada ao Hub, comCliente confere que a tentativa ainda vale.
+// - depois de cada espera por cliente, comCliente confere que a tentativa ainda vale e despacha a chamada ao Hub na
+//   mesma fatia síncrona;
+// - antes do commit no Hub a marca de cancelado manda; depois dele o commit manda e o cancelar faz a limpeza.
 
 export interface Login {
   id: string
@@ -53,11 +55,14 @@ export class LoginEmAndamento {
     this.atual = null
   }
 
-  /** Espera o cliente e confere de novo a tentativa: se não vale mais, aborta sem que o chamador toque no Hub. */
-  async comCliente<T>(login: Login, obter: () => Promise<T>): Promise<T> {
+  /**
+   * Espera o cliente, confere a tentativa e despacha a chamada ao Hub na mesma fatia síncrona, sem await entre a
+   * conferência e o despacho: se a tentativa não vale mais, aborta sem que `chamar` rode.
+   */
+  async comCliente<T, R>(login: Login, obter: () => Promise<T>, chamar: (cliente: T) => R | Promise<R>): Promise<R> {
     const cliente = await obter()
     if (!this.vale(login)) throw new LoginAbortado()
-    return cliente
+    return chamar(cliente)
   }
 
   /**

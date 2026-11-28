@@ -124,10 +124,8 @@ export class Plugins extends Observable {
 
   /** Com a tentativa, confere de novo depois de obter o cliente e aborta sem chamar o Hub se ela não vale mais. */
   async finishConnectorSignIn(retorno: RetornoLogin, cliente = () => this.store.ready(), login?: Login) {
-    const c = login ? await this.emAndamento.comCliente(login, cliente) : await cliente()
-    const resultado = await this.after(market.finishConnectorSignIn(c, retorno, login?.nonce))
-    if (login && !this.emAndamento.vale(login)) throw new LoginAbortado()
-    return resultado
+    if (!login) return this.after(market.finishConnectorSignIn(await cliente(), retorno))
+    return this.emAndamento.comCliente(login, cliente, (c) => this.after(market.finishConnectorSignIn(c, retorno, login.nonce)))
   }
 
   /** Waits while the user signs in in the computer's browser (the host catches the return). */
@@ -136,6 +134,7 @@ export class Plugins extends Observable {
       await sleep(2000)
       if (login && !this.emAndamento.vale(login)) return false
       if (cliente) await cliente()
+      if (login && !this.emAndamento.vale(login)) return false
       await this.refresh()
       if (cliente) await cliente()
       if (login && !this.emAndamento.vale(login)) return false
@@ -165,11 +164,12 @@ export class Plugins extends Observable {
     if (!this.emAndamento.vale(meu)) { if (ouvinte) retorno.fechar(ouvinte.tentativa); return false }
     let plan: Awaited<ReturnType<typeof market.connectorSignIn>>
     try {
-      const c = await this.emAndamento.comCliente(meu, () => (cliente ? cliente() : this.store.ready()))
-      if (!ouvinte && c.transport instanceof LoopbackTransport && c.transport.baseURL === privateHubOrigin) {
-        throw new Error(traduzir(idiomaAtual(), 'mercado.retorno.erro.texto'))
-      }
-      plan = await market.connectorSignIn(c, id, meu.nonce, ouvinte?.porta)
+      plan = await this.emAndamento.comCliente(meu, () => (cliente ? cliente() : this.store.ready()), (c) => {
+        if (!ouvinte && c.transport instanceof LoopbackTransport && c.transport.baseURL === privateHubOrigin) {
+          throw new Error(traduzir(idiomaAtual(), 'mercado.retorno.erro.texto'))
+        }
+        return market.connectorSignIn(c, id, meu.nonce, ouvinte?.porta)
+      })
       if (cliente) await cliente()
     } catch (e) {
       if (ouvinte) retorno.fechar(ouvinte.tentativa)
@@ -197,7 +197,7 @@ export class Plugins extends Observable {
       if (!this.emAndamento.vale(meu)) return false
       // M3-B: o Hub confere o emissor; aqui só se recusa retorno ambíguo.
       await this.finishConnectorSignIn(lerRetornoLogin(back), cliente, meu)
-      return true
+      return this.emAndamento.vale(meu)
     } catch (e) {
       if (e instanceof LoginAbortado) return false
       throw e
@@ -236,7 +236,7 @@ export class Plugins extends Observable {
     try {
       const conector = await this.finishConnectorSignIn(lerRetornoLogin(back), cliente, login)
       retorno.responder(tentativa, { ok: true, nome: conector?.name ?? '' })
-      return true
+      return this.emAndamento.vale(login)
     } catch (e) {
       if (e instanceof LoginAbortado) { retorno.fechar(tentativa); return false }
       retorno.responder(tentativa, { ok: false, detalhe: errorText(e) })
