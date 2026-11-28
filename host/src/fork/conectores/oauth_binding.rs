@@ -444,17 +444,43 @@ impl StartIntent {
         let sealed = Zeroizing::new(market::vault::seal(store, "connectors", &plain)?);
         #[cfg(test)]
         tests::before_start_write(hub);
-        self.origin.with_db(hub, |db| {
+        let soltos = self.origin.with_db(hub, |db| {
             // CAS do raw e `Origin` revalidados na MESMA tx que grava/limpa/invalida.
             self.require_raw(db)?;
             market::vault::write_sealed(db, "connectors", &sealed)?;
-            invalidate_runtime(db, &before, &all)
+            invalidate_runtime(db, &before, &all)?;
+            soltar_dos_bots(db, &self.connector)
         })?;
         if saved.oauth_binding != original.oauth_binding {
             market::oauth::invalidate(&original);
         }
+        for bot in &soltos {
+            hub.emit_bot(bot);
+            if let Err(error) = hub.send_cmd(bot, crate::agent::bot::Cmd::RefreshTools) {
+                tracing::warn!(%error, bot, "conta tirada do bot no login; atualização das ferramentas pendente");
+            }
+        }
         Ok((self.origin, saved))
     }
+}
+
+/// Garantia de segurança: entrar de novo pode trazer credenciais de outra conta do fornecedor, que o Hub não tem como
+/// conferir. Na mesma transação que limpa os tokens, a conta sai de todos os bots (e com ela o padrão) e perde o
+/// inventário, as liberações de ferramenta e as confirmações pendentes; o dono liga de novo no app. Todo início de
+/// login de conta existente passa por aqui. Devolve os bots que a usavam.
+pub(crate) fn soltar_dos_bots(db: &Connection, conector: &str) -> Result<Vec<String>> {
+    let ids = db
+        .prepare("SELECT b.id FROM bots b, json_each(b.config, '$.connectors') c WHERE b.deleted = 0 AND c.value = ?1")?
+        .query_map([conector], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for id in &ids {
+        let mut cfg = Store::bot_on(db, id)?.ok_or_else(|| anyhow!("unknown bot"))?.config;
+        cfg.connectors.retain(|c| c != conector);
+        cfg.conta_padrao.retain(|_, conta| conta != conector);
+        crate::store::bots::save_bot(db, &cfg)?;
+    }
+    market::ferramentas::esquecer_conta(db, conector)?;
+    Ok(ids)
 }
 
 /// Compara e grava o par de tokens + binding juntos; erro preserva o ciphertext anterior.
@@ -1056,6 +1082,58 @@ pub(crate) mod tests {
         assert_eq!(snapshot(&hub.store, "notes").unwrap(), c);
         assert!(Context::resolve(&hub.store, &context.id, "notes").is_ok());
         assert!(setup_exists(&hub.store, &setup.id));
+        assert_eq!(hub.store.bot("selected").unwrap().unwrap().config.connectors, vec!["notes".to_owned()]);
+    }
+
+    #[test]
+    fn reconexao_com_outra_conta_nao_herda_liberacao_do_bot() {
+        let hub = hub();
+        let conta = |id: &str| -> Connector {
+            serde_json::from_value(serde_json::json!({"id":id,"name":id,"url":"https://fixture.invalid","oauth":{"accessToken":"conta-a","refreshToken":"conta-a-refresh"}})).unwrap()
+        };
+        market::save_connectors(&hub.store, &[conta("notes"), conta("outra")]).unwrap();
+        let cfg = serde_json::from_value(serde_json::json!({"id":"selected","name":"selected","connectors":["notes","outra"],"contaPadrao":{"notes":"notes","outra":"outra"}})).unwrap();
+        hub.store.save_bot(&cfg).unwrap();
+        hub.store
+            .db
+            .locked()
+            .execute_batch(
+                "INSERT INTO mexerica_ferramenta_liberacoes(bot,conta,nome,digest,em) VALUES('selected','notes','search','d',0);
+                 INSERT INTO mexerica_conta_inventario(conta,completo) VALUES('notes',1);",
+            )
+            .unwrap();
+        let (_, c) = StartIntent::capture(&hub, &Caller::Local, "notes").unwrap().begin(&hub).unwrap();
+        change(
+            &hub.store,
+            &c,
+            None,
+            || Ok(()),
+            |c| {
+                let o = c.oauth.as_mut().unwrap();
+                o.access_token = "conta-b".into();
+                o.refresh_token = Some("conta-b-refresh".into());
+                Ok(())
+            },
+        )
+        .unwrap();
+        let bot = hub.store.bot("selected").unwrap().unwrap().config;
+        assert_eq!(bot.connectors, vec!["outra".to_owned()]);
+        assert_eq!(bot.conta_padrao.get("notes"), None);
+        assert_eq!(bot.conta_padrao.get("outra").map(String::as_str), Some("outra"));
+        let liberacoes: i64 = hub
+            .store
+            .db
+            .locked()
+            .query_row("SELECT COUNT(*) FROM mexerica_ferramenta_liberacoes WHERE conta='notes'", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(liberacoes, 0);
+        let inventario_completo: i64 = hub
+            .store
+            .db
+            .locked()
+            .query_row("SELECT completo FROM mexerica_conta_inventario WHERE conta='notes'", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(inventario_completo, 0);
     }
 
     #[test]
