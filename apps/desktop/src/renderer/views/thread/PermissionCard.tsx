@@ -101,8 +101,9 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
   }
   const folder = d.cwd ? d.cwd.split('/').filter(Boolean).pop() ?? d.cwd : null
   const result = pending ? null : outcome(t, entry)
-  const allowed = (!screen || d.screenAccess?.effect === true) && !pending && d.status === 'answered' && !!d.options?.find((o) => o.optionId === d.selected)?.kind.startsWith('allow')
-  const refused = !pending && d.status === 'answered' && !allowed
+  const allowOption = !!d.options?.find((o) => o.optionId === d.selected)?.kind.startsWith('allow')
+  const allowed = (!screen || d.screenAccess?.effect === true) && (!d.access || d.access.state === 'granted') && !pending && d.status === 'answered' && allowOption
+  const refused = !pending && d.status === 'answered' && !allowed && !(d.access && allowOption)
   const title = screen ? t('conversa.aprovacao.tela.titulo') : permissionTitle(t, d.toolKind, d.author ? store.bots.get(d.author)?.name : null)
   const captureNote = capturePermissionNote(t, d.toolKind)
   const memoryNote = memoryPermissionNote(t, d.toolKind)

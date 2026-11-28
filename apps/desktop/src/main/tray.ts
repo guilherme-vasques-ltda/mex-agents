@@ -1,6 +1,6 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
 import { join } from 'node:path'
-import { app, Menu, nativeImage, shell, Tray as ElectronTray } from 'electron'
+import { app, Menu, nativeImage, Tray as ElectronTray } from 'electron'
 import type { TraySummary, WindowCommand } from '../shared/ipc'
 import type { HostController } from './host-controller'
 import type { Updates } from './updates'
@@ -123,7 +123,7 @@ export class Tray {
       case 'failed':
         items.push({ label: state.message, enabled: false })
         items.push({ label: tr('sistema.barra.reiniciarHub'), click: () => host.restart() })
-        items.push({ label: tr('sistema.barra.abrirRegistro'), click: () => void shell.openPath(host.logPath) })
+        items.push({ label: tr('sistema.barra.abrirRegistro'), click: () => host.openLog() })
         break
       // D76: sem host local, o menu segue os bots dos computadores SSH (o Hub).
       case 'disabled':
@@ -209,7 +209,7 @@ export class Tray {
     const s = this.summary
     const localHostItems: Electron.MenuItemConstructorOptions[] = host.state.kind === 'disabled' ? [] : [
       { label: tr('sistema.barra.reiniciarHub'), click: () => host.restart() },
-      { label: tr('sistema.barra.abrirRegistro'), click: () => void shell.openPath(host.logPath) },
+      { label: tr('sistema.barra.abrirRegistro'), click: () => host.openLog() },
       { type: 'separator' },
       { label: tr('sistema.barra.desinstalarHub'), click: () => void host.uninstall() },
       { type: 'separator' },
