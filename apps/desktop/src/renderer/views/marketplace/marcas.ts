@@ -13,6 +13,7 @@ import browserUse from '../../assets/marcas/browser-use.svg'
 import calCom from '../../assets/marcas/cal-com.svg'
 import calendly from '../../assets/marcas/calendly.svg'
 import camtasia from '../../assets/marcas/camtasia.svg'
+import canva from '../../assets/marcas/canva.svg'
 import clerk from '../../assets/marcas/clerk.svg'
 import clickup from '../../assets/marcas/clickup.svg'
 import cloudflare from '../../assets/marcas/cloudflare.svg'
@@ -83,6 +84,7 @@ export const MARCAS: Readonly<Record<string, string>> = {
   'cal-com': calCom,
   calendly,
   camtasia,
+  canva,
   clerk,
   clickup,
   cloudflare,
