@@ -3,6 +3,8 @@ import test from 'node:test'
 import { ROUTING_PERSONAL } from '../../../../shared/fork-roteamento.ts'
 import { avisoSemSuporte, cheio, codigoRecusa, conferirContexto, hora, ModeloContexto, motivoBloqueio, percentual, porcento, resumidaEm, tokensCurtos, vistaBalao, VALIDADE_MS, type EntradaVista, type Origem } from './estado.ts'
 import { CATALOGOS, traduzir } from '../../../lib/fork-i18n/index.ts'
+import { restoDepoisDoCorte } from './limpar.ts'
+import type { Entry } from '../../../../shared/models.ts'
 
 const ctx = (over: Record<string, unknown> = {}) => ({ used: 84_000, size: 200_000, updatedAt: 1, trigger: 180_000, canCompact: true, busy: false, contextId: 'c1', ...over })
 /** O Intl separa número e unidade com espaço não separável (U+00A0/U+202F); a comparação usa espaço comum. */
@@ -290,7 +292,7 @@ test('UI01: principal medida → extra sem medida oculta → principal continua 
 
 test('DON-903: todo contexto.* existe nos seis catálogos, sem vazio, e o texto segue o idioma', () => {
   const chaves = Object.keys(CATALOGOS['pt-BR']).filter((k) => k.startsWith('contexto.') && !k.startsWith('contexto.custo.'))
-  assert.equal(chaves.length, 111)
+  assert.equal(chaves.length, 124)
   for (const [idioma, cat] of Object.entries(CATALOGOS)) for (const k of chaves) assert.ok((cat as Record<string, string>)[k]?.trim(), `${idioma} ${k}`)
   assert.equal(sp(traduzir('pt-BR', 'contexto.detalhes.espacoValor', { usado: tokensCurtos('pt-BR', 84_000), total: tokensCurtos('pt-BR', 200_000) })), '84 mil de 200 mil tokens')
   assert.equal(sp(traduzir('en', 'contexto.detalhes.espacoValor', { usado: tokensCurtos('en', 84_000), total: tokensCurtos('en', 200_000) })), '84K of 200K tokens')
@@ -677,4 +679,11 @@ test('partes do contexto conferidas; o que o motor não informa nunca ganha núm
   for (const ruim of [{ ...bruto, items: bruto.items.slice(1) }, { ...bruto, items: [...bruto.items].reverse() }, { ...bruto, charsPerToken: 0 }, { ...bruto, items: [parte('fixo', -1), ...bruto.items.slice(1)] }, { ...bruto, items: [parte('fixo', 1.5), ...bruto.items.slice(1)] }, { ...bruto, items: [parte('fixo', 5, 'medido'), ...bruto.items.slice(1)] }, 'texto', null]) {
     assert.equal(conferirContexto(resp('a', { context: ctx({ parts: ruim }) }), pedido('a'))?.leitura?.partes, null, JSON.stringify(ruim))
   }
+})
+
+test('/clear: o corte do app vale só para a aba principal da conversa', () => {
+  const entrada = (id: string, seq: number, sessionId?: string) => ({ id, seq, botId: 'a', sessionId }) as Entry
+  const lista = [entrada('p1', 1, 'a'), entrada('x1', 2, 's2'), entrada('p2', 3), entrada('p3', 6, 'a'), entrada('x2', 7, 's2')]
+  assert.deepEqual(restoDepoisDoCorte(lista, 'a', 5).map((e) => e.id), ['x1', 'p3', 'x2'])
+  assert.deepEqual(restoDepoisDoCorte(lista, 'a', 0).map((e) => e.id), lista.map((e) => e.id))
 })

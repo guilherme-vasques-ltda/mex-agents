@@ -67,6 +67,10 @@ impl<'a> Catalog<'a> {
         Ok(Self { store, lane, entry_id, account, key, tools, fingerprint, binding, previous })
     }
 
+    pub(super) fn binding(&self) -> Value {
+        json!(self.binding)
+    }
+
     pub(super) fn key(&self) -> &str {
         &self.key
     }
