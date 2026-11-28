@@ -184,7 +184,7 @@ async fn mcp_open_microsoft_softeria_envia_leitura_ao_graph_do_hub_e_desconecta(
         return Ok(());
     }
     let Some(artifacts) = std::env::var_os("MEXERICA_SOFTERIA_FIXTURE_ARTIFACTS") else { return Ok(()) };
-    let artifacts = std::path::PathBuf::from(artifacts);
+    let artifacts = std::fs::canonicalize(artifacts)?;
     let root = tempfile::tempdir()?;
     std::os::unix::fs::symlink(&artifacts, root.path().join("mcp-artifacts"))?;
     let connector: Connector = serde_json::from_value(json!({

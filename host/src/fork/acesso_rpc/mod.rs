@@ -125,6 +125,7 @@ pub(crate) const ROTAS_HTTP: &[(&str, &str, Guarda)] = &[
     ("fork/whatsapp/inbox.rs", "/whatsapp/{bot}", Guarda::Propria("shared.accept(")),
     ("fork/browser/turn.rs", "/mcp", Guarda::Propria("state.token.as_bytes()")),
     ("fork/claude_ponte/permissao.rs", "/mcp", Guarda::Propria("estado.segredo")),
+    ("fork/microsoft_graph.rs", "fallback", Guarda::Propria("!state.chave_da_sessao(request.headers())")),
     ("fork/planos_codigo/repasse.rs", "fallback", Guarda::Propria("repasse.encaminhar(")),
 ];
 

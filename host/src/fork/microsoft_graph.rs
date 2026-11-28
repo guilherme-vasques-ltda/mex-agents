@@ -3,7 +3,7 @@ use anyhow::{Context, Result, ensure};
 use axum::{
     Json, Router,
     extract::{Request, State},
-    http::{Method, StatusCode, header},
+    http::{HeaderMap, Method, StatusCode, header},
     response::{IntoResponse, Response},
 };
 use reqwest::{Client, Url};
@@ -120,9 +120,7 @@ struct Gateway {
 }
 
 async fn handle(State(state): State<Arc<Gateway>>, request: Request) -> Response {
-    let mut authorization = request.headers().get_all(header::AUTHORIZATION).iter();
-    let valid_key = authorization.next().is_some_and(|key| Sha256::digest(key.as_bytes())[..] == state.expected_key);
-    if request.method() != Method::GET || !valid_key || authorization.next().is_some() || *state.stop.borrow() {
+    if request.method() != Method::GET || !state.chave_da_sessao(request.headers()) || *state.stop.borrow() {
         return StatusCode::FORBIDDEN.into_response();
     }
     let Some(permit) = &state.permit else {
@@ -142,6 +140,12 @@ async fn handle(State(state): State<Arc<Gateway>>, request: Request) -> Response
 }
 
 impl Gateway {
+    fn chave_da_sessao(&self, headers: &HeaderMap) -> bool {
+        let mut authorization = headers.get_all(header::AUTHORIZATION).iter();
+        authorization.next().is_some_and(|key| Sha256::digest(key.as_bytes())[..] == self.expected_key)
+            && authorization.next().is_none()
+    }
+
     async fn fetch(&self, target: Url, prefer: &str) -> std::result::Result<Value, ()> {
         let eventual = target.query_pairs().any(|(key, _)| key == "$search" || key == "$count");
         let mut request =
@@ -355,34 +359,17 @@ impl Permit {
                 {
                     return None;
                 }
-                link.query_pairs()
-                    .find(|(key, _)| key == "$skiptoken" || key == "$skip")
-                    .map(|(key, value)| (key.into_owned(), value.into_owned()))
+                let query = link.query()?;
+                cursor_param(query, "$skiptoken")
+                    .map(|value| ("$skiptoken", value))
+                    .or_else(|| cursor_param(query, "$skip").map(|value| ("$skip", value)))
             } else {
-                Some(("$skiptoken".into(), decode(trimmed)?))
+                let token = cursor_param(trimmed, "$skiptoken").or_else(|| decode(trimmed))?;
+                Some(("$skiptoken", token))
             }
         };
         match key {
-            "$expand" => {
-                let fields = self.tool == "list-sharepoint-site-list-items";
-                let extended = matches!(
-                    self.tool.as_str(),
-                    "get-mail-message"
-                        | "list-mail-messages"
-                        | "list-mail-folder-messages"
-                        | "get-calendar-event"
-                        | "list-calendar-events"
-                );
-                value.split(',').all(|field| match field {
-                    "fields" => fields && approved(key).as_deref() == Some(value),
-                    "singleValueExtendedProperties" => {
-                        extended
-                            && (self.args["expandExtendedProperties"] == true
-                                || approved(key).as_deref() == Some(value))
-                    }
-                    _ => false,
-                })
-            }
+            "$expand" => self.expand(value),
             "$search" if matches!(self.tool.as_str(), "list-mail-messages" | "list-mail-folder-messages") => {
                 approved(key).is_some_and(|raw| {
                     raw.trim() == value
@@ -401,6 +388,38 @@ impl Permit {
             _ => false,
         }
     }
+
+    fn expand(&self, value: &str) -> bool {
+        let approved = self.approved("$expand").as_deref() == Some(value);
+        match (self.tool.as_str(), value) {
+            ("get-todo-task", "linkedResources") | ("list-sharepoint-site-list-items", "fields") => approved,
+            ("list-sharepoint-site-list-items", value) if approved => value
+                .strip_prefix("fields(")
+                .and_then(|s| s.strip_suffix(')'))
+                .and_then(|s| s.strip_prefix("$select=").or_else(|| s.strip_prefix("select=")))
+                .is_some_and(|columns| {
+                    columns.split(',').all(|column| {
+                        !column.is_empty() && column.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    })
+                }),
+            ("get-calendar-event" | "list-calendar-events", "singleValueExtendedProperties") => {
+                approved || self.args["expandExtendedProperties"] == true
+            }
+            (
+                "get-mail-message" | "list-mail-messages" | "list-mail-folder-messages",
+                "singleValueExtendedProperties",
+            ) => approved,
+            _ => false,
+        }
+    }
+}
+
+fn cursor_param(query: &str, name: &str) -> Option<String> {
+    query
+        .trim_start_matches('?')
+        .split('&')
+        .filter_map(|part| part.split_once('='))
+        .find_map(|(key, value)| if decode(key)?.eq_ignore_ascii_case(name) { decode(value) } else { None })
 }
 
 fn decode(text: &str) -> Option<String> {
@@ -470,6 +489,43 @@ mod tests {
             "/v1.0/me/messages?$top=1&$skiptoken=fixture%2B%3D&broken",
         ] {
             assert!(permit.target(&base, &disallowed.parse()?).is_err());
+        }
+        for cursor in [
+            "$skiptoken=fixture%2B%3D",
+            "?%24skiptoken=fixture%2B%3D",
+            "fixture%2B%3D",
+            "https://graph.microsoft.com/v1.0/me/messages?$skiptoken=fixture+=",
+        ] {
+            let permit = Permit::new(&json!({"name":"list-mail-messages","arguments":{"skiptoken":cursor}}), false)?;
+            assert!(permit.target(&base, &"/v1.0/me/messages?$skiptoken=fixture%2B%3D".parse()?).is_ok());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn microsoft_graph_limita_as_expansoes_de_leitura() -> Result<()> {
+        let todo = Permit::new(
+            &json!({"name":"get-todo-task","arguments":{
+                "todoTaskListId":"fixture-list", "todoTaskId":"fixture-item","expand":"linkedResources"
+            }}),
+            false,
+        )?;
+        assert!(todo.query("$expand", "linkedResources"));
+        assert!(!todo.query("$expand", "attachments"));
+        for (expansion, accepted) in [
+            ("fields", true),
+            ("fields(select=Name,Color_1)", true),
+            ("fields($select=Name,Color_1)", true),
+            ("fields($select=Name;$expand=attachments)", false),
+            ("fields(select=Name),attachments", false),
+        ] {
+            let list = Permit::new(
+                &json!({"name":"list-sharepoint-site-list-items","arguments":{
+                    "siteId":"fixture-site","listId":"fixture-list","expand":expansion
+                }}),
+                true,
+            )?;
+            assert_eq!(list.query("$expand", expansion), accepted);
         }
         Ok(())
     }
