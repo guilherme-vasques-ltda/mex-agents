@@ -163,7 +163,7 @@ pub(crate) fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, body: Value) -
     let Some(usage) = state.usage.as_ref().filter(|u| u.size > 0 && u.epoch == state.epoch) else { return Ok(answer) };
     let mut context = json!({"used": usage.used, "size": usage.size, "updatedAt": usage.updated_at,
         "trigger": 0, "canCompact": chat.thread.is_some() && !state.cannot_compact(),
-        "busy": !open_chat::open_busy(&[chat.id.as_str()]).is_empty(),
+        "busy": !open_chat::open_busy(&[chat.cfg.id.as_str()]).is_empty(),
         "contextId": context_id(hub, &chat, state.epoch)?, "automaticPaused": false, "automaticFailures": 0});
     if let Some(last) = state.last_compaction {
         context["lastCompaction"] = serde_json::to_value(last)?;

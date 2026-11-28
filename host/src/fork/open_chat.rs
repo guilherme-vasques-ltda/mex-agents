@@ -747,7 +747,7 @@ async fn turn_in_profile(
         |delta| reply.push(delta),
         |used, size| {
             measured = Some((used, size));
-            if matches!(input, Input::Text(_)) {
+            if matches!(input, Input::Text(_)) && lane.session.is_none() {
                 crate::fork::open_contexto::record(hub, (&cfg.id, lane), account, (used, size), authority);
             }
         },
