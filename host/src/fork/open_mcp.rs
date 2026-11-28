@@ -540,7 +540,7 @@ impl Mediation for OpenMediation<'_> {
         let mut observed = mcp::observe_checked(
             Observation::Open {
                 turn: self.turn,
-                transport: if crate::market::microsoft_device::Conta::de(&self.saved).is_some() {
+                transport: if market::microsoft_device::Conta::de(&self.saved).is_some() {
                     mcp::OpenTransport::Microsoft
                 } else if super::conectores::catalogo_local::da_conta(&self.saved).is_some() {
                     mcp::OpenTransport::CatalogLocal
