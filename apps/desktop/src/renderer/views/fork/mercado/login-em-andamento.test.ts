@@ -161,7 +161,7 @@ test('nenhuma microtarefa entre a conferência e o despacho: um cancelar injetad
   const login = em.iniciar('notes', 'nonce-qqqqqqqqqqqqqqqq')
   let valiaNoDespacho: boolean | null = null
   const rpc = em.comCliente(login, async () => 'cliente', () => { valiaNoDespacho = em.vale(login); return 'rpc' })
-  void Promise.resolve().then(() => Promise.resolve()).then(() => { login.cancelando = true })
+  void Promise.resolve().then(() => { login.cancelando = true })
   assert.equal(await rpc, 'rpc')
   assert.equal(valiaNoDespacho, true)
 })
