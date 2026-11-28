@@ -146,7 +146,7 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
           {!pending && d.screenAccess?.effect === false ? <p className="approval-note">{t('conversa.aprovacao.tela.semEfeito')}</p> : null}
         </> : null}
         {alvoVisivel && alvo ? (
-          <dl className="approval-facts">
+          <dl className="approval-facts approval-click-target">
             <dt>{t('conversa.aprovacao.clique.app')}</dt><dd><bdi>{alvo[0]}</bdi></dd>
             <dt>{t('conversa.aprovacao.clique.janela')}</dt><dd><bdi>{alvo[1]}</bdi></dd>
             <dt>{t('conversa.aprovacao.clique.botao')}</dt><dd><bdi>{alvo[2]}</bdi></dd>

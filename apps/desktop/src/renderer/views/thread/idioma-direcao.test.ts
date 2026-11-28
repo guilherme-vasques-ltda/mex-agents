@@ -128,8 +128,8 @@ test('o cartão de clique só oferece aprovação com aplicativo, janela e botã
   const store = { bots: new Map([['b', { name: 'Berga' }]]), connection: { kind: 'online' } }
   const render = (title: string) => htmlPt(h(m.StoreContext.Provider, { value: store },
     h(m.PermissionCard, { entry: { ...entry, data: { ...entry.data, title } }, hostName: 'Mac', answering: null, respond() {} })))
-  const card = render('app.example.invalid\nJanela de teste\nBotão de teste')
-  assert.match(card, /Aplicativo.*app.example.invalid.*Janela de teste.*Botão de teste.*volte à janela.*10 segundos/)
+  const card = render('app.example.invalid\nJanela  de teste\nBotão  de teste')
+  assert.match(card, /approval-click-target.*Aplicativo.*app\.example\.invalid.*<bdi>Janela  de teste<\/bdi>.*<bdi>Botão  de teste<\/bdi>.*volte à janela.*10 segundos/)
   assert.match(card, /Permitir uma vez/)
   const incomplete = render('app.example.invalid\nJanela de teste')
   assert.doesNotMatch(incomplete, /Permitir uma vez/)
