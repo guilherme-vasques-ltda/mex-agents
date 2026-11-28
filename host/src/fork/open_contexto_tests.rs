@@ -136,3 +136,19 @@ fn clear_sem_thread_e_com_historico_nao_apaga() {
     assert_eq!(count(&hub, None), 1);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn clear_le_a_thread_das_ferramentas_do_hub_e_apaga_a_chave() {
+    let (hub, dir) = hub_de_teste();
+    let main_a = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
+    let ferramentas = format!("{main_a}.hub-v4");
+    hub.store
+        .kv_set(&ferramentas, r#"{"thread":"t-hub","fingerprint":"f","binding":{"person":"p","cutoff":0}}"#)
+        .unwrap();
+    entries(&hub, None);
+
+    clear_as(&hub, "conta-a", true).unwrap();
+    assert_eq!(count(&hub, None), 0);
+    assert_eq!(kv(&hub, &ferramentas), None);
+    let _ = std::fs::remove_dir_all(dir);
+}

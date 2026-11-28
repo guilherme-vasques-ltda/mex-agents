@@ -366,6 +366,7 @@ fn apply_clear(
         if let Some((key, thread)) = target {
             let current: Option<String> =
                 tx.query_row("SELECT v FROM kv WHERE k = ?1", [key], |row| row.get(0)).optional()?;
+            let current = current.and_then(|raw| open_chat::thread_of(key, &raw));
             ensure!(current.as_deref() == Some(thread.as_str()), "clear_thread_changed");
         } else {
             let pending: i64 = tx.query_row(
@@ -379,7 +380,9 @@ fn apply_clear(
             "DELETE FROM entries WHERE bot_id = ?1 AND session IS NULL AND seq <= ?2",
             rusqlite::params![&chat.id, cutoff],
         )?;
-        for key in [base.clone(), format!("{base}.hub-v2"), state_key(&chat.id, &chat.account)] {
+        for key in
+            [base.clone(), format!("{base}.hub-v2"), format!("{base}.hub-v4"), state_key(&chat.id, &chat.account)]
+        {
             tx.execute("DELETE FROM kv WHERE k = ?1", [key])?;
         }
         let mut saved = 0;
