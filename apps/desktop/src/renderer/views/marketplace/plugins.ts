@@ -125,7 +125,9 @@ export class Plugins extends Observable {
   /** Com a tentativa, confere de novo depois de obter o cliente e aborta sem chamar o Hub se ela não vale mais. */
   async finishConnectorSignIn(retorno: RetornoLogin, cliente = () => this.store.ready(), login?: Login) {
     const c = login ? await this.emAndamento.comCliente(login, cliente) : await cliente()
-    return this.after(market.finishConnectorSignIn(c, retorno, login?.nonce))
+    const resultado = await this.after(market.finishConnectorSignIn(c, retorno, login?.nonce))
+    if (login && !this.emAndamento.vale(login)) throw new LoginAbortado()
+    return resultado
   }
 
   /** Waits while the user signs in in the computer's browser (the host catches the return). */
@@ -136,6 +138,7 @@ export class Plugins extends Observable {
       if (cliente) await cliente()
       await this.refresh()
       if (cliente) await cliente()
+      if (login && !this.emAndamento.vale(login)) return false
       const c = this.installedConnectors.find((c) => c.id === id)
       if (c && !needsSignIn(c)) return true
     }

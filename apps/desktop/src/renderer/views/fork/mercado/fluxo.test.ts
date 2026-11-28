@@ -279,14 +279,20 @@ test('aviso do Hub depois de gravar a chave aparece no fluxo sem virar erro de g
 test('cancelar fecha o login antes de tentar apagar a conta, e apagar falhar não desfaz isso', async () => {
   const s = ficha([])
   const ordem: string[] = []
+  let soltar: () => void = () => {}
+  const liberar = new Promise<void>((r) => { soltar = r })
   const { deps } = montar((c) => {
     if (c.metodo === 'marketConectar') return { connector: conta('stripe-8', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
     ordem.push('desconectar')
     throw new Error('core_StoreBusy')
-  }, { entrar: async () => false, cancelarLogin: async (id) => { ordem.push('login:' + id) } })
+  }, { entrar: async () => false, cancelarLogin: async (id) => { await liberar; ordem.push('login:' + id) } })
   const f = new FluxoConectar(s, s.tipos[0], deps)
   await f.confirmar()
-  await f.cancelar()
+  const fim = f.cancelar()
+  await new Promise((r) => setImmediate(r))
+  assert.deepEqual(ordem, [])
+  soltar()
+  await fim
   assert.deepEqual(ordem, ['login:stripe-8', 'desconectar', 'desconectar'])
 })
 

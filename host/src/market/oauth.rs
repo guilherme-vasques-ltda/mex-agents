@@ -674,7 +674,7 @@ pub(crate) async fn finish(
     )?;
     drop(trava);
     binding::check(store, &saved, Some((hub, &p.origin)), || {
-        p.ainda_vale()?;
+        p.viva()?;
         Ok(saved.clone())
     })
 }
