@@ -68,6 +68,7 @@ impl Drop for PhoneClientGuard {
 /// Event types only this computer's own apps receive.
 const LOCAL_EVENTS: &[&str] = &["accessRequests", "cloud"];
 
+mod fork_web_chat;
 #[cfg(test)]
 mod tests;
 
@@ -115,12 +116,6 @@ pub fn scoped_events_stream_at(
     }
     for e in hub.store.entries_since_in_space(&space, since, CATCH_UP_PER_BOT)? {
         catch_up.push(json!({"type": "entry", "rev": e.rev, "entry": e}));
-    }
-    for event in crate::fork::open_contexto::cleared_since(hub, since) {
-        let chat = event["chatId"].as_str().unwrap_or_default();
-        if crate::fork::spaces::chat_space(hub, chat).ok().as_deref() == Some(space.as_str()) {
-            catch_up.push(event);
-        }
     }
     catch_up.extend(crate::fork::sessoes::excluir::catch_up(&hub.store.db.locked(), &space, since)?);
     catch_up.sort_by_key(|v| v["rev"].as_i64().unwrap_or(0));
@@ -198,5 +193,9 @@ pub fn scoped_events_stream_at(
             },
         )
     });
-    Ok(crate::fork::workspace::cortar(hub, &retrato, head.chain(tail)))
+    let web = matches!(caller, Caller::Device { scopes, .. } if scopes.contains(&crate::store::Scope::WebChat));
+    let events = head
+        .chain(tail)
+        .filter_map(move |event| std::future::ready(if web { fork_web_chat::project(event) } else { Some(event) }));
+    Ok(crate::fork::workspace::cortar(hub, &retrato, events))
 }

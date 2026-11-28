@@ -188,16 +188,13 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "donnaConversationHistory"
         | "donnaConversationRead"
         | "donnaContext"
-        | "donnaContextCompact"
         | "sessions"
         | "sessionCreate"
         | "stop"
         | "deleteBot"
         | "reorderBots" => true,
-        // Limpar apaga a conversa: só o dono deste computador, com a confirmação do app no corpo.
-        crate::fork::open_contexto::CLEAR_METHOD => {
-            matches!(caller, Caller::Local) && body.get("confirm").and_then(Value::as_bool) == Some(true)
-        }
+        // Compactar gasta a conta do motor e muda a thread: só o dono deste computador.
+        "donnaContextCompact" => matches!(caller, Caller::Local),
         "createBot" | "updateBot" => {
             body.get("cwd").is_none_or(|cwd| cwd.as_str() == Some(""))
                 && (matches!(caller, Caller::Local)

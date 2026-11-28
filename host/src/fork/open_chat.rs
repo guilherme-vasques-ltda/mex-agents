@@ -33,15 +33,13 @@ dados privados nas consultas. Só use ferramentas que o Hub anunciar para este t
 geração de imagens, login em serviços nem acesso ao computador.";
 const ALLOWED_ITEMS: [&str; 6] = ["userMessage", "agentMessage", "reasoning", "plan", "contextCompaction", "webSearch"];
 
-/// O que o turno entrega ao Codex: uma mensagem, o pedido de compactar a thread (thread/compact/start) ou um turno interno.
+/// O que o turno entrega ao Codex: uma mensagem ou o pedido de compactar a thread (thread/compact/start).
 #[derive(Clone, Copy)]
 pub(crate) enum Input<'a> {
     /// Mensagem da conversa: mede o contexto.
     Text(&'a str),
     /// Turno de rotina: pode abrir a thread, não mede o contexto da conversa.
     Quiet(&'a str),
-    /// Só vale numa thread retomada: o resumo do /clear nunca roda numa thread vazia.
-    Summary(&'a str),
     Compact,
 }
 
@@ -434,38 +432,6 @@ fn instructions(hub: &Hub, cfg: &BotConfig) -> String {
     instructions
 }
 
-/// Devolve a reserva do turno e deixa a fila do bot seguir.
-pub(crate) fn release(hub: &Arc<Hub>, ticket: Ticket) {
-    crate::fork::open_chat_fila::finish(hub, &ticket.bot);
-    drop(ticket.done);
-}
-
-/// Turno interno sem ferramenta e sem entrada na conversa (o resumo do /clear): devolve o texto da resposta.
-pub(crate) async fn silent_turn(
-    hub: &Arc<Hub>,
-    ticket: &mut Ticket,
-    cfg: &BotConfig,
-    lane: &Lane,
-    prompt: &str,
-    (timeout, authority): (Duration, &Autoridade),
-) -> Result<String> {
-    let instructions = instructions(hub, cfg);
-    let mut reply = Stream::silent(hub, lane, &ticket.bot);
-    turn_in_profile(
-        hub,
-        &ticket.directory,
-        &ticket.account,
-        (lane, cfg),
-        (&instructions, ticket.model.as_deref()),
-        (Input::Summary(prompt), timeout, &[]),
-        ("", Some(authority)),
-        &mut ticket.cancel,
-        &mut reply,
-    )
-    .await?;
-    Ok(reply.text)
-}
-
 /// Compacta a thread do Codex em segundo plano, sob a autoridade que pediu. Com a reserva viva o bot fica ocupado (o
 /// app lê `busy`); o desfecho vai para `open_contexto::compacted`, e uma falha vira aviso na conversa.
 pub(crate) fn compact(hub: &Arc<Hub>, ticket: Ticket, cfg: &BotConfig, lane: Lane, authority: Autoridade) {
@@ -583,22 +549,13 @@ async fn turn_in_profile(
     let key = member_thread_key(lane, account, &bot);
     let hub_v2 = format!("{key}.hub-v2");
     let key = if tools.is_some()
-        || (matches!(input, Input::Summary(_) | Input::Compact) && hub.store.kv_read(&hub_v2)?.is_some())
+        || (matches!(input, Input::Compact) && hub.store.kv_read(&hub_v2)?.is_some())
     {
         hub_v2
     } else {
         key
     };
     let saved = hub.store.kv_read(&key)?;
-    let instructions = match crate::fork::open_contexto::starting_point(hub, &lane.chat, account) {
-        Some(summary) => format!(
-            "{instructions}
-
-{summary}"
-        ),
-        None => instructions.to_owned(),
-    };
-    let instructions = instructions.as_str();
     // Com a reserva viva a exclusão é recusada pelo fence: o que chega aqui só sai por cancelamento (stop/shutdown)
     // ou por o bot já não existir. A conferência de `deleted` sob a trava do banco cobre a janela entre a reserva
     // e este processo nascer.
@@ -863,7 +820,7 @@ struct Stream {
     entry: Option<String>,
     text: String,
     flushed: Instant,
-    /// Turno interno (resumo do /clear, compactação): o texto só é acumulado, nada entra na conversa.
+    /// Turno interno (compactação): o texto só é acumulado, nada entra na conversa.
     silent: bool,
 }
 
@@ -996,9 +953,32 @@ async fn drive_usage(
     .await
 }
 
+#[derive(Clone, Copy)]
 enum Delivery<'a> {
     Chat(Option<(&'a Hub, &'a Autoridade)>, Option<&'a super::open_tools::Turn<'a>>),
     Delegated(&'a super::open_tool_delegation::Dispatch<'a>),
+}
+
+/// Todo pedido que leva instruções ou prompt ao Codex passa pela guarda da autoridade que o originou.
+async fn send(
+    rpc: &mut Rpc,
+    delivery: Delivery<'_>,
+    id: u64,
+    method: &str,
+    params: Value,
+) -> Result<Result<Value, Value>> {
+    match delivery {
+        Delivery::Chat(Some((hub, proof)), _) => {
+            rpc.request_guarded(id, method, params, |effect| {
+                proof.com_saida(hub, None, effect).unwrap_or_else(|error| std::task::Poll::Ready(Err(error)))
+            })
+            .await
+        }
+        Delivery::Delegated(dispatch) if method == "turn/start" => {
+            rpc.request_guarded(id, method, params, |effect| dispatch.write(effect)).await
+        }
+        Delivery::Chat(None, _) | Delivery::Delegated(_) => rpc.request(id, method, params).await,
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1053,7 +1033,7 @@ async fn drive_inner(
                 let mut params = session.clone();
                 params["threadId"] = id.into();
                 params["excludeTurns"] = true.into();
-                match rpc.request(2, "thread/resume", params).await? {
+                match send(rpc, delivery, 2, "thread/resume", params).await? {
                     Ok(value) => Some(value),
                     Err(error) if error["code"] == INVALID_REQUEST => None,
                     Err(_) => bail!("open_chat_failed"),
@@ -1068,7 +1048,7 @@ async fn drive_inner(
             if let Some(tools) = tools {
                 session["dynamicTools"] = tools.catalog();
             }
-            rpc.call(3, "thread/start", session).await?
+            send(rpc, delivery, 3, "thread/start", session).await?.map_err(|_| anyhow!("auth_capability_unavailable"))?
         };
         if started["approvalPolicy"] != "never" || started["sandbox"]["type"] != "readOnly" {
             tracing::warn!(approval = %started["approvalPolicy"], sandbox = %started["sandbox"]["type"], "conversa da Open recusada pela política do Codex");
@@ -1091,24 +1071,13 @@ async fn drive_inner(
         before_text(&thread)?;
         let (method, params) = match input {
             Input::Compact => ("thread/compact/start", json!({"threadId": thread})),
-            Input::Text(text) | Input::Quiet(text) | Input::Summary(text) => {
+            Input::Text(text) | Input::Quiet(text) => {
                 let mut content = vec![json!({"type": "text", "text": text, "text_elements": []})];
                 content.extend(images.iter().map(|path| json!({"type": "localImage", "path": path})));
                 ("turn/start", json!({"threadId": thread, "input": content}))
             }
         };
-        let answer = match delivery {
-            Delivery::Chat(Some((hub, proof)), _) => {
-                rpc.request_guarded(4, method, params, |effect| {
-                    proof.com_saida(hub, None, effect).unwrap_or_else(|error| std::task::Poll::Ready(Err(error)))
-                })
-                .await?
-            }
-            Delivery::Chat(None, _) => rpc.request(4, method, params).await?,
-            Delivery::Delegated(dispatch) => {
-                rpc.request_guarded(4, method, params, |effect| dispatch.write(effect)).await?
-            }
-        };
+        let answer = send(rpc, delivery, 4, method, params).await?;
         let turn_id = if matches!(input, Input::Compact) {
             match answer {
                 Ok(_) => String::new(),
