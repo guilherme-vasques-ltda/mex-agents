@@ -207,9 +207,9 @@ async fn entrar(hub: &Arc<Hub>, origem: Origin, conta: Connector, tipo: Conta) -
     let login = tipo.iniciar(&app.client_id, &escopos).await?;
     oauth_binding::check(&hub.store, &conta, Some((hub, &origem)), || Ok(()))?;
     let ticket = uuid::Uuid::new_v4().to_string();
-    let validade = login.vence.saturating_duration_since(Instant::now()).as_millis() as u64;
+    let validade = i64::try_from(login.vence.saturating_duration_since(Instant::now()).as_millis())?;
     let result = json!({"callback":"device_code","url":login.url,"deviceCode":login.codigo,
-        "deviceTicket":ticket,"expiresAt":crate::store::now_ms().saturating_add(validade as i64)});
+        "deviceTicket":ticket,"expiresAt":crate::store::now_ms().saturating_add(validade)});
     let (cancelar, mut cancelado) = tokio::sync::watch::channel(false);
     {
         let mut pendentes = hub.microsoft_logins.0.locked();

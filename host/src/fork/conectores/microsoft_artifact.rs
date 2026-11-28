@@ -107,7 +107,12 @@ fn verificar(mut origem: impl Read, esperado: &str, destino: Option<&Path>) -> R
             bytes.extend_from_slice(&bloco[..n]);
         }
     }
-    let real = hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let hex = b"0123456789abcdef";
+    let real = hash
+        .finalize()
+        .iter()
+        .flat_map(|byte| [char::from(hex[usize::from(byte >> 4)]), char::from(hex[usize::from(byte & 0xf)])])
+        .collect::<String>();
     ensure!(real == esperado, "Integridade do Softeria inválida");
     Ok(bytes)
 }
@@ -214,7 +219,7 @@ mod tests {
                     let resposta = loop {
                         match frames.read(&[]).await? {
                             Some(crate::guard_hub::mcp::stdio::Frame::Message(val)) if val["id"] == numero => break val,
-                            Some(_) => continue,
+                            Some(_) => (),
                             None => anyhow::bail!("Fixture terminou antes da resposta"),
                         }
                     };
