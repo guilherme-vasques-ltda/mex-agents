@@ -172,16 +172,25 @@ pub(crate) fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, body: Value) -
     Ok(answer)
 }
 
-fn compact(hub: &Arc<Hub>, chat: &Chat, state: &State, context: Option<&str>, authority: Autoridade) -> Result<Value> {
+fn can_compact(hub: &Hub, chat: &Chat, state: &State, context: Option<&str>) -> Result<()> {
     ensure!(!state.cannot_compact(), "context_cannot_compact");
     ensure!(chat.thread.is_some(), "context_unavailable");
     ensure!(state.usage.as_ref().is_some_and(|u| u.size > 0 && u.epoch == state.epoch), "context_unavailable");
     ensure!(context == Some(context_id(hub, chat, state.epoch)?.as_str()), "context_engine_changed");
+    Ok(())
+}
+
+fn compact(hub: &Arc<Hub>, chat: &Chat, state: &State, context: Option<&str>, authority: Autoridade) -> Result<Value> {
+    can_compact(hub, chat, state, context)?;
     open_chat::precheck(hub, &chat.cfg, "")?;
     Autoridade::no_efeito(hub, Some(&authority), || Ok(()))?;
-    let ticket = open_chat::admit_locked(&mut RUNNING.locked(), hub, &chat.cfg).map_err(|error| {
+    let mut running = RUNNING.locked();
+    let ticket = open_chat::admit_locked(&mut running, hub, &chat.cfg).map_err(|error| {
         if error.to_string().starts_with("open_chat_busy") { anyhow!("context_busy") } else { error }
     })?;
+    let current = load(hub, &chat.id, &chat.account);
+    drop(running);
+    can_compact(hub, chat, &current, context)?;
     open_chat::compact(hub, ticket, &chat.cfg, Lane::main(&chat.id), authority);
     Ok(json!({"accepted": true}))
 }
