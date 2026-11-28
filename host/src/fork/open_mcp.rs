@@ -26,7 +26,7 @@ use std::{
 use tokio::time::Instant;
 use zeroize::Zeroizing;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[path = "open_mcp_stdio.rs"]
 mod stdio;
 
@@ -80,7 +80,7 @@ pub(super) async fn call(hub: &Arc<Hub>, turn: &LocalTurn, name: &str, args: &Va
         args,
         #[cfg(test)]
         None,
-        #[cfg(all(test, target_os = "linux"))]
+        #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
         None,
     )
     .await
@@ -92,7 +92,7 @@ async fn run(
     name: &str,
     args: &Value,
     #[cfg(test)] endpoint: Option<Url>,
-    #[cfg(all(test, target_os = "linux"))] artifact_root: Option<&std::path::Path>,
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))] artifact_root: Option<&std::path::Path>,
 ) -> Result<Value> {
     let mut cancel = turn.delegation_parts().2.clone();
     let admitted = AtomicBool::new(false);
@@ -106,7 +106,7 @@ async fn run(
             hub, turn, name, args, &admitted,
             #[cfg(test)]
             endpoint,
-            #[cfg(all(test, target_os = "linux"))]
+            #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
             artifact_root,
         )) => result,
     }
@@ -119,7 +119,7 @@ async fn run_live(
     args: &Value,
     admitted: &AtomicBool,
     #[cfg(test)] endpoint: Option<Url>,
-    #[cfg(all(test, target_os = "linux"))] artifact_root: Option<&std::path::Path>,
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))] artifact_root: Option<&std::path::Path>,
 ) -> Result<Value> {
     let props = args.as_object().context("Argumentos MCP inválidos")?;
     let account = args["account"].as_str().filter(|s| !s.is_empty() && s.len() <= 128).context("Conta MCP inválida")?;
@@ -154,7 +154,7 @@ async fn run_live(
         delivers_list: params.is_none(),
         #[cfg(test)]
         endpoint,
-        #[cfg(all(test, target_os = "linux"))]
+        #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
         artifact_root,
     };
     if let Some(params) = &params {
@@ -162,7 +162,7 @@ async fn run_live(
         ensure!(params.to_string().encode_utf16().count() <= 1600, "Pedido MCP grande demais para autorização");
     }
     let mut session = match transport {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         "stdio" => {
             let mut mediation = mediation;
             mediation.account_secrets(&mediation.saved.clone());
@@ -251,7 +251,7 @@ async fn run_live(
 
 enum OpenSession<'a> {
     Http(Session<OpenMediation<'a>>),
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     Stdio(stdio::Session<'a>),
 }
 
@@ -259,7 +259,7 @@ impl<'a> OpenSession<'a> {
     fn mediation_mut(&mut self) -> &mut OpenMediation<'a> {
         match self {
             Self::Http(session) => session.mediation_mut(),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
             Self::Stdio(session) => &mut session.mediation,
         }
     }
@@ -268,7 +268,7 @@ impl<'a> OpenSession<'a> {
 async fn exchange(session: &mut OpenSession<'_>, frame: Value) -> Result<Value> {
     let result = match session {
         OpenSession::Http(session) => session.exchange(frame).await.map_err(|_| ()),
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         OpenSession::Stdio(session) => session.exchange(frame).await.map_err(|_| ()),
     };
     result.map(Option::unwrap_or_default).map_err(|()| anyhow!("Sessão MCP indisponível"))
@@ -318,12 +318,12 @@ struct OpenMediation<'a> {
     delivers_list: bool,
     #[cfg(test)]
     endpoint: Option<Url>,
-    #[cfg(all(test, target_os = "linux"))]
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
     artifact_root: Option<&'a std::path::Path>,
 }
 
 impl OpenMediation<'_> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     async fn approve_local_start(&self, hub: &Arc<Hub>, params: Option<&Value>) -> Result<LocalStart> {
         let detail = if let Some(params) = params {
             stdio::validate_call_size(rpc(3, "tools/call", params.clone()))?;

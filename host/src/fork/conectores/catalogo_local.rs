@@ -1,10 +1,13 @@
 use crate::market::Connector;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[path = "catalogo_local_processo.rs"]
 mod processo;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) use processo::Processo;
+#[cfg(target_os = "macos")]
+#[path = "catalogo_local_mac.rs"]
+pub(crate) mod mac;
 
 pub(crate) struct Artefato {
     id: &'static str,
@@ -22,7 +25,7 @@ const ARTEFATOS: &[Artefato] = &[
             0x0a, 0xe4, 0xff, 0xc2, 0xd0, 0xa6, 0xbe, 0xef, 0xaf, 0xbe, 0xf7, 0x05, 0x8b, 0x97,
         ],
     },
-    #[cfg(all(test, target_os = "linux"))]
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
     Artefato {
         id: "fixture-stdio.local",
         arquivo: "fixture-stdio",
@@ -53,6 +56,10 @@ pub(crate) fn da_conta(conta: &Connector) -> Option<&'static Artefato> {
         return None;
     }
     da_ficha(servico, tipo)
+}
+
+pub(crate) fn disponivel_no_chat(conta: &Connector) -> bool {
+    cfg!(any(target_os = "linux", target_os = "macos")) && da_conta(conta).is_some()
 }
 
 #[cfg(all(test, unix))]

@@ -209,7 +209,7 @@ impl<'a> Turn<'a> {
                         c.space == cfg.space_id
                             && cfg.connectors.contains(&c.id)
                             && if catalogo_local::reservado(c) {
-                                cfg!(target_os = "linux") && catalogo_local::da_conta(c).is_some()
+                                catalogo_local::disponivel_no_chat(c)
                             } else {
                                 c.command.is_none()
                             }
