@@ -12,6 +12,7 @@ export interface Dependencias {
   cliente(): Promise<import('../../../client/host-client').HostClient>
   /** O login do navegador (`connectorSignIn` → `connectorSignInFinish`); true só com o fim confirmado pelo Hub; desistir volta false. */
   entrar(id: string): Promise<boolean>
+  abrirNoNavegador(url: string): void
   /** Desiste do login em andamento: fecha o ouvinte e invalida a tentativa antes de qualquer outra coisa. */
   cancelarLogin(id: string): Promise<void>
   /** `connectorVerify`: devolve o estado que o Hub achou. */
@@ -101,6 +102,11 @@ export class FluxoConectar extends Observable {
   }
 
   aceitarExecucaoLocal(aceita: boolean) { this.aceitaExecucaoLocal = aceita; this.changed() }
+
+  abrirLoginDispositivo(): void {
+    if (this.passo !== 'entrando' || this.falhaDeEntrada || !this.ticketDispositivo || !this.codigoDispositivo) return
+    this.deps.abrirNoNavegador(this.codigoDispositivo.url)
+  }
 
   /** Dá para confirmar a configuração: ao menos uma liberação e os nomes que a regra pede preenchidos. */
   get podeContinuar(): boolean {

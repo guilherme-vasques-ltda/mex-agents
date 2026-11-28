@@ -322,7 +322,7 @@ function Entrando({ fluxo, aoCancelar }: { fluxo: FluxoConectar; aoCancelar: () 
         </div>
         <div className="mercado-acoes">
           {fluxo.codigoDispositivo && !falhou ? (
-            <Button onClick={() => { if (fluxo.codigoDispositivo) window.codync.app.openExternal(fluxo.codigoDispositivo.url) }}>
+            <Button onClick={() => fluxo.abrirLoginDispositivo()}>
               {t('mercado.microsoft.abrirLogin')}
             </Button>
           ) : null}

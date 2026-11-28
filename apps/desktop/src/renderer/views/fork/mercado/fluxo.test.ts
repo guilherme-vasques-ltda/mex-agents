@@ -13,6 +13,7 @@ function montar(responder: (c: Chamada) => unknown, extra: Partial<Dependencias>
   const deps: Dependencias = {
     cliente: async () => cliente as never,
     entrar: async (id) => { eventos.push(`entrar:${id}`); return true },
+    abrirNoNavegador: (url) => { eventos.push(`abrir:${url}`) },
     cancelarLogin: async (id) => { eventos.push(`cancelarLogin:${id}`) },
     verificar: async (id) => { eventos.push(`verificar:${id}`); return { status: 'ready' } },
     guardarChave: async (id, campos) => { eventos.push(`chave:${id}:${Object.keys(campos)[0]}`) },
@@ -39,6 +40,8 @@ test('Microsoft confirma o código sem iniciar o conector durante a configuraç�
     return status
   })
   const f = new FluxoConectar(s, s.tipos[0], deps)
+  f.abrirLoginDispositivo()
+  assert.deepEqual(eventos, [])
   await f.confirmar()
   assert.equal(chamadas.length, 0)
   f.aceitarExecucaoLocal(true)
@@ -48,11 +51,14 @@ test('Microsoft confirma o código sem iniciar o conector durante a configuraç�
   assert.deepEqual(chamadas[2].corpo, { action: 'status', ticket: 'fixture' })
   assert.equal(f.codigoDispositivo?.codigo, 'TEST-0000')
   assert.deepEqual(eventos, ['reler'])
+  f.abrirLoginDispositivo()
+  assert.deepEqual(eventos, ['reler', 'abrir:https://microsoft.com/devicelogin'])
   autorizar({ status: 'authorized' })
   await concluido
   assert.equal(f.codigoDispositivo, null)
   assert.equal(f.passo, 'pronto')
-  assert.deepEqual(eventos, ['reler', 'reler'])
+  f.abrirLoginDispositivo()
+  assert.deepEqual(eventos, ['reler', 'abrir:https://microsoft.com/devicelogin', 'reler'])
 })
 
 test('Microsoft cancela o desafio anterior antes de tentar novamente após falha na consulta', async () => {
