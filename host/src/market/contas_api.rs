@@ -137,6 +137,8 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
     let store = &hub.store;
     let space = contas::space_do_pedido(store, b)?;
     let hoje = catalogo::hoje();
+    let microsoft = super::microsoft_device::dono_local(caller) && super::microsoft_device::instalado().is_ok();
+    let exibir = |s: &catalogo::Servico| !super::microsoft_device::ficha(s.id) || microsoft;
     Ok(Some(match method {
         // O catálogo é dado público; a lista de contas do Space só aparece com o cofre aberto.
         "marketCatalogo" => {
@@ -144,7 +146,7 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
             let catalogo = catalogo::publico();
             let mut apps = Map::new();
             apps.insert("google".into(), json!(super::google_app::publico(store, &space)));
-            for ficha in catalogo.servicos {
+            for ficha in catalogo.servicos.iter().filter(|s| exibir(s)) {
                 for tipo in ficha.tipos.iter().filter(|t| t.conectavel()) {
                     if let Some(app) = AppDaFicha::novo(ficha, tipo) {
                         apps.insert(tipo.id.into(), json!(app.publico(store, &space)));
@@ -163,11 +165,14 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
                     std::iter::once(hub.port).chain(crate::fork::conectores::oauth_desktop::PORTAS)
                         .map(super::oauth::loopback_uri).collect::<Vec<_>>()
                 } else { Vec::new() },
-                "servicos": catalogo.servicos.iter().map(|s| ficha(s, hoje, todas.as_deref(), &space, open)).collect::<Vec<_>>(),
+                "servicos": catalogo.servicos.iter().filter(|s| exibir(s))
+                    .map(|s| ficha(s, hoje, todas.as_deref(), &space, open)).collect::<Vec<_>>(),
             })
         }
         "marketServico" => {
-            let servico = catalogo::servico(texto(b, "id")?).ok_or_else(|| anyhow!("servico_desconhecido"))?;
+            let servico = catalogo::servico(texto(b, "id")?)
+                .filter(|s| exibir(s))
+                .ok_or_else(|| anyhow!("servico_desconhecido"))?;
             let todas = super::connectors(store).ok();
             json!({"servico": ficha(servico, hoje, todas.as_deref(), &space, open), "spaceId": space})
         }
@@ -225,7 +230,12 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
         "marketAppProprioSalvar" | "marketAppProprioRemover" => {
             let app = AppDaFicha::resolver(texto(b, "servico")?, texto(b, "tipo")?)?;
             let dados = if method == "marketAppProprioSalvar" {
-                Some((texto(b, "clientId")?, texto(b, "clientSecret")?))
+                let chave = if app.cliente_publico() {
+                    texto_opcional(b, "clientSecret")?.unwrap_or_default()
+                } else {
+                    texto(b, "clientSecret")?
+                };
+                Some((texto(b, "clientId")?, chave))
             } else {
                 None
             };

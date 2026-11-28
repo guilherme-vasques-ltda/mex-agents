@@ -488,6 +488,7 @@ conferir a política do titular. Ver também [TRADEMARK.md](TRADEMARK.md).
 | Google Drive | `google-drive.png` | https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/web-64dp/logo_drive_2020q4_color_2x_web_64dp.png (logo de produto publicado pelo Google) | `11d3364e146a17cedd74c6a76d70f0b33b1d74a9136525e042d86d53acc56918` |
 | Google Agenda | `google-agenda.png` | https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v13/web-64dp/logo_calendar_2020q4_color_2x_web_64dp.png (logo de produto publicado pelo Google) | `3834801ccb9e2fccaf81912e3fb46772b94673ff60624f340ba30ede23805f2c` |
 | Outlook | `outlook.png` | https://res.cdn.office.net/assets/mail/pwa/v1/pngs/apple-touch-icon.png (ícone do Outlook na web, servido pela Microsoft) | `2344bf99eba344e5340c3a4ffca47a65ca036e7d5764e4f1fbcb8179d0fc11d4` |
+| Microsoft 365 | `microsoft-365.png` | https://www.microsoft.com/favicon.ico?v2 (marca da página oficial, extraída do ICO para PNG) | `1c23ade6432a13866957ed9d0184039a8201963cdbbc7536bb4de7f1abe895b7` |
 | Instagram | `instagram.webp` | https://static.cdninstagram.com/rsrc.php/yr/r/rzWiSjZRxk5.webp (ícone do site oficial, declarado no <link rel="icon"> de https://www.instagram.com/) | `5ea73220ab5bda046e21d3f0cba26eafadeb3cc2bbd07a91978774048c84b6ee` |
 | Context7 | `context7.svg` | https://context7.com/brand (kit de marca/imprensa do fornecedor). Regra de uso: Página Brand Assets do Context7; sem regra escrita além dos arquivos. | `e057ac467afe0d9177a0ca6393226368dea8fdea427e52a82f20286070a2b84a` |
 | Exa | `exa.svg` | https://exa.ai/brand (kit de marca/imprensa do fornecedor). Regra de uso: Brand Guidelines da Exa; usar o logo azul sem alterações. | `a59e80ffefefffe15172857ac631b4e5b710c1946045fa4b5ddbf2d42d3d2bcf` |
@@ -591,6 +592,10 @@ real, antes de distribuir. Licenças permissivas (MIT, Apache-2.0,
 BSD, ISC, Zlib, Unicode) são a grande maioria. Pontos de atenção: o crate `option-ext` (MPL-2.0, licença de arquivo: os arquivos do
 crate são usados sem modificação e seu código-fonte está público em crates.io) e o pacote `argparse` 2.0.1 (Python-2.0, licença permissiva da Python Software Foundation,
 dependência de produção do app Electron). Os crates `r-efi` oferecem MIT ou Apache-2.0 além de LGPL; vale a opção permissiva.
+
+### MCP Microsoft 365 (Softeria)
+
+O [ms-365-mcp-server](https://github.com/Softeria/ms-365-mcp-server) v0.191.1 (commit `0b67243ca95d49cc699c625f8b7eda508bcd89a9`, MIT, conferido em 27/11/2026) e a árvore npm de produção sem opcionais são empacotados sem alteração pelo script em `packaging/softeria/`. A árvore inclui dependências sob MIT, Apache-2.0, BSD, ISC e Python-2.0; os textos de licença seguem no pacote com os módulos. O [Node.js](https://nodejs.org/dist/v24.22.3/) v24.22.3, MIT com avisos de terceiros, acompanha o pacote como executável oficial verificado; o arquivo `LICENSE` da distribuição segue ao lado do executável.
 
 ### Helper de tela do Linux (apps/screen-linux)
 

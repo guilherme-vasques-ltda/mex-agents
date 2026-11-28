@@ -35,6 +35,7 @@ pub(super) const FICHAS: &[&str] = &[
     include_str!("fichas/short-io.json"),
     include_str!("fichas/composio.json"),
     include_str!("fichas/outlook.json"),
+    include_str!("fichas/microsoft-365.json"),
     include_str!("fichas/slack.json"),
     include_str!("fichas/instagram.json"),
     include_str!("fichas/airtable.json"),

@@ -15,6 +15,20 @@ export function loginPageDeadline(result: unknown, now: number): number {
   return kind === 'device_code' && isLoginPageURL(url) ? expiresAt : 0
 }
 
+export function isMicrosoftLoginPageURL(url: unknown): url is string {
+  return url === 'https://microsoft.com/devicelogin'
+}
+
+export function microsoftLoginDeadline(result: unknown, now: number): number {
+  if (!result || typeof result !== 'object') return 0
+  const { callback, expiresAt, url, deviceCode, deviceTicket } = result as Record<string, unknown>
+  if (callback !== 'device_code' || !isMicrosoftLoginPageURL(url) ||
+      typeof deviceCode !== 'string' || !/^[A-Z0-9-]{4,24}$/.test(deviceCode) ||
+      typeof deviceTicket !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(deviceTicket) ||
+      typeof expiresAt !== 'number' || !Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + 900_000) return 0
+  return expiresAt
+}
+
 export function openApiPath(method: unknown) {
   return typeof method === 'string' && /^[A-Za-z][A-Za-z0-9]{0,79}(?![\s\S])/.test(method) ? `/api/${method}` : null
 }

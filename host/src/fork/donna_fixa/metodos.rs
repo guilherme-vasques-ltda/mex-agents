@@ -208,6 +208,7 @@ pub(crate) const METODOS: &[(&str, Classe)] = &[
     ("marketGoogleAppSalvar", Dono),
     ("marketAppProprioRemover", Dono),
     ("marketAppProprioSalvar", Dono),
+    ("marketMicrosoftLogin", LocalOnly),
     ("marketConectar", Dono),
     ("marketConnectors", Leitura),
     ("marketContaDesconectar", Dono),

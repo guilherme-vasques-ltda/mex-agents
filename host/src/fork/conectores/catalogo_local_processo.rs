@@ -1,4 +1,3 @@
-use super::Artefato;
 use crate::market::Connector;
 use anyhow::{Context, Result};
 #[cfg(target_os = "linux")]
@@ -22,6 +21,29 @@ pub(crate) struct Preparado {
 }
 
 impl Preparado {
+    pub(crate) fn microsoft(mut self, conta: &Connector, tipo: crate::market::microsoft_device::Conta) -> Result<Self> {
+        use crate::market::{contas, microsoft_device};
+        use anyhow::ensure;
+
+        microsoft_device::conferir_prazo(conta)?;
+        let oauth = conta.oauth.as_ref().filter(|o| o.signed_in()).context("Login Microsoft ausente")?;
+        let nomes = contas::ferramentas_da_conta(conta)?.context("Ficha Microsoft ausente")?;
+        ensure!(!nomes.is_empty(), "A conta Microsoft não tem ferramentas autorizadas");
+        ensure!(
+            nomes.iter().all(|n| n.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')),
+            "Nome de ferramenta Microsoft inválido"
+        );
+        let nomes = nomes.into_iter().collect::<Vec<_>>().join("|");
+        self.command
+            .env("MS365_MCP_OAUTH_TOKEN", &oauth.access_token)
+            .arg("--enabled-tools")
+            .arg(format!("^({nomes})$"));
+        if matches!(tipo, microsoft_device::Conta::Trabalho) {
+            self.command.arg("--org-mode");
+        }
+        Ok(self)
+    }
+
     pub(crate) fn spawn(self, revalidar: impl FnOnce() -> Result<()>) -> Result<Processo> {
         let Self { dir, mut command } = self;
         command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
@@ -77,10 +99,10 @@ impl Processo {
             if let Some(raiz) = raiz {
                 artefato.preparar_em(raiz).await?
             } else {
-                Artefato::preparar(artefato.id()).await?
+                artefato.preparar_chat().await?
             }
             #[cfg(not(test))]
-            Artefato::preparar(artefato.id()).await?
+            artefato.preparar_chat().await?
         };
         Self::lancar(dir, command, spawn).await
     }

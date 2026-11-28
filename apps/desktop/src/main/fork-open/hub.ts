@@ -9,7 +9,7 @@ import { open } from './isolation'
 import { launchPrivateHub } from '../fork-private-hub'
 import { postProvado, streamProvado } from '../fork-proved-loopback'
 import { beforeDeviceLogin, createCodexPreparer, CodexPreparationError } from './fork-codex-provision'
-import { isLoginPageURL, openApiPath, loginPageDeadline, openStreamPath, readOpenEventData, readOpenResponse } from './hub-transport'
+import { isLoginPageURL, isMicrosoftLoginPageURL, openApiPath, loginPageDeadline, microsoftLoginDeadline, openStreamPath, readOpenEventData, readOpenResponse } from './hub-transport'
 
 const origin = `http://127.0.0.1:${open.port}`
 const unavailable: CallError = { status: 0, message: traduzir(SOURCE_LANGUAGE, 'navegacao.janela.hub.parado') }
@@ -18,6 +18,8 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
   let snapshot: HostSnapshot = { state: { kind: 'starting' }, local: null, dev: false, logPath: '' }
   let connection: Awaited<ReturnType<typeof launchPrivateHub>['ready']> | null = null
   let loginDeadline = 0
+  let microsoftDeadline = 0
+  let microsoftAttempt = 0
   let lifetime: ReturnType<typeof launchPrivateHub> | null = null
   let closing = false
   const streams = new Map<string, AbortController>()
@@ -46,6 +48,8 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
   async function stop(child: NonNullable<typeof lifetime>) {
     connection = null
     loginDeadline = 0
+    microsoftDeadline = 0
+    microsoftAttempt++
     try {
       await child.stop()
       if (lifetime === child) lifetime = null
@@ -81,7 +85,12 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
 
   ipcMain.handle('host:snapshot', (event) => allowed(event) ? snapshot : null)
   ipcMain.on('app:openExternal', (event, url: unknown) => {
-    if (allowed(event) && connection && Date.now() < loginDeadline && isLoginPageURL(url)) {
+    if (!allowed(event) || !connection) return
+    const now = Date.now()
+    if ((now < loginDeadline && isLoginPageURL(url)) || url === 'https://entra.microsoft.com/') {
+      void shell.openExternal(url).catch(() => {})
+    } else if (now < microsoftDeadline && isMicrosoftLoginPageURL(url)) {
+      microsoftDeadline = 0
       void shell.openExternal(url).catch(() => {})
     }
   })
@@ -92,6 +101,12 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
     if (!allowed(event) || !path || baseURL !== origin || !target || typeof timeout !== 'number' || !Number.isSafeInteger(timeout) || timeout < 1) {
       return { ok: false, error: unavailable }
     }
+    const microsoftAction = method === 'marketMicrosoftLogin' && body !== null && typeof body === 'object' && 'action' in body ? body.action : null
+    if (microsoftAction === 'start' || microsoftAction === 'cancel') {
+      microsoftDeadline = 0
+      microsoftAttempt++
+    }
+    const attempt = microsoftAttempt
     try {
       await beforeDeviceLogin(method, body, target.signal, prepareCodex)
       if (!allowed(event) || connection !== target) return { ok: false, error: unavailable }
@@ -102,6 +117,9 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
       const value: unknown = text ? JSON.parse(text) : {}
       if (!target.signal.aborted && (method === 'donnaEngineSetupStart' || method === 'donnaEngineSetupAction')) {
         loginDeadline = loginPageDeadline(value, Date.now())
+      }
+      if (microsoftAction === 'start' && attempt === microsoftAttempt && connection === target && allowed(event)) {
+        microsoftDeadline = microsoftLoginDeadline(value, Date.now())
       }
       return { ok: true, value }
     } catch (error) {

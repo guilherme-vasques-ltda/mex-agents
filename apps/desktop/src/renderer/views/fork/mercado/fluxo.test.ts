@@ -24,6 +24,36 @@ function montar(responder: (c: Chamada) => unknown, extra: Partial<Dependencias>
 const ficha = (contas: { id: string; name: string; identidade: null }[]) =>
   servico('stripe', 'Stripe', { contas, tipos: [tipo([grupo('ler', { padrao: true }), grupo('faturas')])] })
 
+test('Microsoft confirma o código sem iniciar o conector durante a configuração', async () => {
+  const s = servico('outlook', 'Outlook', { tipos: [tipo([grupo('ler', { padrao: true })], { tipo: 'local', id: 'outlook.local' })] })
+  let autorizar!: (status: { status: 'authorized' }) => void
+  const status = new Promise<{ status: 'authorized' }>((resolve) => { autorizar = resolve })
+  let avisarConsulta!: () => void
+  const pediuStatus = new Promise<void>((resolve) => { avisarConsulta = resolve })
+  const { chamadas, eventos, deps } = montar(({ metodo, corpo }) => {
+    if (metodo === 'marketConectar') return { connector: conta('a', 'Outlook', s.id), proximoPasso: 'entrar' }
+    assert.equal(metodo, 'marketMicrosoftLogin')
+    if (corpo.action === 'start') return { callback: 'device_code', url: 'https://microsoft.com/devicelogin', deviceCode: 'TEST-0000', deviceTicket: 'fixture' }
+    avisarConsulta()
+    return status
+  })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(chamadas.length, 0)
+  f.aceitarExecucaoLocal(true)
+  const concluido = f.confirmar()
+  await pediuStatus
+  assert.equal(chamadas[0].corpo.aceitaExecucaoLocal, true)
+  assert.deepEqual(chamadas[2].corpo, { action: 'status', ticket: 'fixture' })
+  assert.equal(f.codigoDispositivo?.codigo, 'TEST-0000')
+  assert.deepEqual(eventos, ['reler'])
+  autorizar({ status: 'authorized' })
+  await concluido
+  assert.equal(f.codigoDispositivo, null)
+  assert.equal(f.passo, 'pronto')
+  assert.deepEqual(eventos, ['reler', 'reler'])
+})
+
 test('app próprio usa o cofre da ficha e não manda a chave no pedido de conexão', async () => {
   const s = ficha([])
   const jeito = { ...s.tipos[0], auth: {

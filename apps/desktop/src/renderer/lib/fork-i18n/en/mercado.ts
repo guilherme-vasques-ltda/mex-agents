@@ -3,6 +3,11 @@ import type { textos as fonte } from '../pt-BR/mercado.ts'
 
 // Marketplace de conectores (fatia 1b): Extensões → Conectores e Contas no bot. Chaves completas; docs/guides/idiomas.md.
 export const textos: Traducao<typeof fonte> = {
+  "mercado.microsoft.cadastro": "In Microsoft Entra, enable public client flows and copy the application (client) ID. Do not create a client secret.",
+  "mercado.microsoft.avisoLocal": "The connector runs on the computer hosting the Hub, with the same access as its owner. I understand and want to continue.",
+  "mercado.microsoft.codigo": "Open the Microsoft site and enter this code to sign in.",
+  "mercado.microsoft.abrirLogin": "Open Microsoft sign-in",
+  "mercado.microsoft.autorizada": "Sign-in authorized. Tools are checked on the first approved use in chat.",
   "mercado.appProprio.titulo": "Your OAuth app",
   "mercado.appProprio.salvar": "Save app to vault",
   "mercado.appProprio.editar": "Configure app",

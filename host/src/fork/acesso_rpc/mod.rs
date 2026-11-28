@@ -482,6 +482,7 @@ pub(crate) const CONTROLE: &[&str] = &[
     "marketGoogleAppSalvar",
     "marketAppProprioRemover",
     "marketAppProprioSalvar",
+    "marketMicrosoftLogin",
     "marketPersonalizado",
     "marketServico",
     "marketSkills",

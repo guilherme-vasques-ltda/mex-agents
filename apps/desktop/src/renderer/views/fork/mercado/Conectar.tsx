@@ -111,6 +111,7 @@ function CartaoAppProprio({ fluxo, cadastro }: { fluxo: FluxoConectar; cadastro:
   const [id, setId] = useState('')
   const [chave, setChave] = useState('')
   const salvo = fluxo.appProprio?.configurado === true
+  const entra = fluxo.execucaoLocal
   const escrever = (remover: boolean) => {
     const dados = remover ? undefined : { id, chave }
     setId(''); setChave('')
@@ -118,7 +119,7 @@ function CartaoAppProprio({ fluxo, cadastro }: { fluxo: FluxoConectar; cadastro:
   }
   return (
     <section className="mercado-secao">
-      <Titulo titulo={t('mercado.appProprio.titulo')} sub={t('google.cartao.texto')} />
+      <Titulo titulo={t('mercado.appProprio.titulo')} sub={t(entra ? 'mercado.microsoft.cadastro' : 'google.cartao.texto')} />
       {fluxo.appProprio === null ? <Aviso>{t('mercado.appProprio.indisponivel')}</Aviso> :
         salvo && !editar ? (
           <Button kind="secondary" onClick={() => setEditar(true)} disabled={fluxo.ocupado}>{t('mercado.appProprio.editar')}</Button>
@@ -129,19 +130,19 @@ function CartaoAppProprio({ fluxo, cadastro }: { fluxo: FluxoConectar; cadastro:
                 if (URL.canParse(cadastro) && new URL(cadastro).protocol === 'https:') window.codync.app.openExternal(cadastro)
               }}>{t('mercado.appProprio.portal')}</Button>
             </div>
-            <Text size="callout" tone="secondary">{t('mercado.appProprio.redirect')}</Text>
-            {fluxo.cadastro?.redirects.map((url) => <Text key={url} as="div" size="caption" mono className="mercado-mono" dir="ltr">{url}</Text>)}
+            {!entra ? <Text size="callout" tone="secondary">{t('mercado.appProprio.redirect')}</Text> : null}
+            {!entra ? fluxo.cadastro?.redirects.map((url) => <Text key={url} as="div" size="caption" mono className="mercado-mono" dir="ltr">{url}</Text>) : null}
             {salvo ? <Aviso alerta>{t('mercado.appProprio.aviso')}</Aviso> : null}
             <label>
               <Text as="div" size="caption" weight="semibold">{t('google.cartao.id')}</Text>
               <input className="mercado-campo" value={id} autoComplete="off" spellCheck={false} disabled={fluxo.ocupado} onChange={(e) => setId(e.target.value)} />
             </label>
-            <label>
+            {!entra ? <label>
               <Text as="div" size="caption" weight="semibold">{t('google.cartao.chave')}</Text>
               <input className="mercado-campo" type="password" value={chave} autoComplete="off" spellCheck={false} disabled={fluxo.ocupado} onChange={(e) => setChave(e.target.value)} />
-            </label>
+            </label> : null}
             <div className="mercado-acoes">
-              <Button onClick={() => escrever(false)} disabled={fluxo.ocupado || !id.trim() || !chave.trim()}>{t('mercado.appProprio.salvar')}</Button>
+              <Button onClick={() => escrever(false)} disabled={fluxo.ocupado || !id.trim() || (!entra && !chave.trim())}>{t('mercado.appProprio.salvar')}</Button>
               {salvo ? <Button kind="secondary" onClick={() => escrever(true)} disabled={fluxo.ocupado}>{t('mercado.appProprio.remover')}</Button> : null}
             </div>
           </div>
@@ -172,6 +173,14 @@ function Configurar({ fluxo, aoCancelar }: { fluxo: FluxoConectar; aoCancelar: (
       <div className="mercado-conectar">
         <div className="mercado-ficha-principal">
           {cadastro ? <CartaoAppProprio fluxo={fluxo} cadastro={cadastro} /> : null}
+          {fluxo.execucaoLocal ? (
+            <Aviso alerta icon="exclamationmark.triangle">
+              <label>
+                <input type="checkbox" checked={fluxo.aceitaExecucaoLocal} onChange={(e) => fluxo.aceitarExecucaoLocal(e.target.checked)} />
+                {t('mercado.microsoft.avisoLocal')}
+              </label>
+            </Aviso>
+          ) : null}
           <section className="mercado-secao">
             <Titulo titulo={t(nomes.pedeNomeDaNova ? 'mercado.nomes.titulo.dois' : 'mercado.nomes.titulo.um')} sub={nomes.pedeNomeDaNova ? t('mercado.nomes.sub', { servico: fluxo.servico.nome }) : undefined} />
             {nomes.pedeNomeDaNova ? (
@@ -305,10 +314,18 @@ function Entrando({ fluxo, aoCancelar }: { fluxo: FluxoConectar; aoCancelar: () 
           {falhou ? <Icon name="xmark.circle" size={22} /> : <Spinner size={20} />}
           <VStack gap={4} shrink>
             <Text as="h3" size="headline" weight="semibold" tone="text">{t(falhou ? 'mercado.entrando.falhou.titulo' : 'mercado.entrando.titulo', { servico: fluxo.servico.nome })}</Text>
-            <Text size="callout" tone="secondary">{t(falhou ? 'mercado.entrando.falhou.texto' : 'mercado.entrando.texto', { servico: fluxo.servico.nome })}</Text>
+            <Text size="callout" tone="secondary">{t(falhou ? 'mercado.entrando.falhou.texto' : fluxo.codigoDispositivo ? 'mercado.microsoft.codigo' : 'mercado.entrando.texto', { servico: fluxo.servico.nome })}</Text>
+            {fluxo.codigoDispositivo ? (
+              <Text size="headline" mono dir="ltr">{fluxo.codigoDispositivo.codigo}</Text>
+            ) : null}
           </VStack>
         </div>
         <div className="mercado-acoes">
+          {fluxo.codigoDispositivo && !falhou ? (
+            <Button onClick={() => { if (fluxo.codigoDispositivo) window.codync.app.openExternal(fluxo.codigoDispositivo.url) }}>
+              {t('mercado.microsoft.abrirLogin')}
+            </Button>
+          ) : null}
           {falhou ? <Button onClick={() => void fluxo.entrar()}>{t('mercado.entrando.tentar')}</Button> : null}
           <button className="mercado-botao-texto" onClick={aoCancelar}><Text size="body" weight="medium">{t('mercado.entrando.cancelar')}</Text></button>
           {falhou ? <button className="mercado-link discreto" aria-expanded={detalhes} onClick={() => setDetalhes(!detalhes)}><Text size="callout">{t('mercado.erro.detalhes')}</Text></button> : null}
@@ -399,7 +416,7 @@ function Pronto({ fluxo, conta, usarNosBots, aoConcluir }: { fluxo: FluxoConecta
             <Icon name="checkmark.circle.fill" size={30} color="var(--success)" />
             <VStack gap={2} shrink>
               <Text as="h2" size="title3" weight="semibold" tone="text">{t('mercado.pronto.titulo', { conta: nome })}</Text>
-              <Text size="callout" tone="secondary">{conta?.identidade ? t('mercado.pronto.sub', { identidade: conta.identidade }) : t('mercado.pronto.subSem')}</Text>
+              <Text size="callout" tone="secondary">{fluxo.execucaoLocal ? t('mercado.microsoft.autorizada') : conta?.identidade ? t('mercado.pronto.sub', { identidade: conta.identidade }) : t('mercado.pronto.subSem')}</Text>
             </VStack>
           </div>
           {fluxo.aviso ? <Aviso>{t('mercado.aviso.botNaoAtualizado')}</Aviso> : null}

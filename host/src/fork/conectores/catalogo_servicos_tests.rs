@@ -59,7 +59,17 @@ fn o_catalogo_nao_tem_segredo_nem_duplicata_e_as_fichas_tem_fonte_oficial() {
         assert!(ficha.links.privacidade.starts_with("https://") && ficha.links.termos.starts_with("https://"));
         assert!(ficha.fontes.iter().all(|f| f.starts_with("https://") || f.starts_with("docs/")));
         for tipo in ficha.tipos {
-            assert!(tipo.id.starts_with(ficha.id) && tipo.url.starts_with("https://"), "{}", tipo.id);
+            assert!(tipo.id.starts_with(ficha.id), "{}", tipo.id);
+            if tipo.tipo == Tipo::Local {
+                assert!(tipo.url.is_empty(), "{} não pode ter endereço de rede", tipo.id);
+                assert!(
+                    super::catalogo_local::da_ficha(ficha.id, tipo.id).is_some(),
+                    "{} sem artefato fixado",
+                    tipo.id
+                );
+            } else {
+                assert!(tipo.url.starts_with("https://"), "{}", tipo.id);
+            }
             assert!(tipo.grupos.iter().any(|g| g.padrao), "{} sem grupo padrão", tipo.id);
             let ids: Vec<_> = tipo.grupos.iter().map(|g| g.id).collect();
             assert_eq!(ids.iter().collect::<std::collections::BTreeSet<_>>().len(), ids.len());
@@ -94,6 +104,8 @@ const CONECTAVEIS: &[&str] = &[
     "clickup",
     "firecrawl",
     "render",
+    "outlook",
+    "microsoft-365",
     "airtable",
     "atlassian",
     "cal-com",
@@ -135,7 +147,7 @@ fn so_conectam_as_fichas_listadas() {
     esperadas.extend(GOOGLE.iter().map(|s| (*s).to_owned()));
     esperadas.extend(GOOGLE_NOVOS.iter().map(|(id, ..)| (*id).to_owned()));
     assert_eq!(conectaveis, esperadas, "ficha nova só conecta de propósito: inclua o id em CONECTAVEIS");
-    for id in ["outlook", "slack", "instagram"] {
+    for id in ["slack", "instagram"] {
         let ficha = servico(id).unwrap();
         assert!(ficha.tipos.is_empty() && ficha.em_breve.is_some(), "{id} deve ser só \"em breve\"");
     }

@@ -1,23 +1,192 @@
 {
   "id": "outlook",
-  "nome": "Outlook",
+  "nome": "Outlook.com",
   "categoria": "Comunicação",
-  "descricao": "Leia e organize os e-mails da sua conta do Outlook.",
+  "descricao": "Consulte e-mails, calendário, OneDrive, tarefas e contatos, sem alterar dados.",
   "exemplos": [
     "Resuma os e-mails de hoje",
-    "Quais e-mails ainda não respondi?"
+    "Quais eventos tenho amanhã?"
   ],
   "site": "https://www.microsoft.com/microsoft-365/outlook",
-  "docs": "https://learn.microsoft.com/graph/mcp-server/overview",
+  "docs": "https://learn.microsoft.com/entra/identity-platform/v2-oauth2-device-code",
   "links": {
     "privacidade": "https://privacy.microsoft.com/privacystatement",
     "termos": "https://www.microsoft.com/servicesagreement"
   },
-  "conferidaEm": "2026-11-16",
+  "conferidaEm": "2026-11-27",
   "fontes": [
-    "docs/propostas/marketplace-20261113/servicos-do-dono.md",
-    "https://learn.microsoft.com/graph/mcp-server/overview"
+    "https://github.com/Softeria/ms-365-mcp-server/releases/tag/v0.191.1",
+    "https://learn.microsoft.com/graph/permissions-reference"
   ],
-  "tipos": [],
-  "emBreve": "Sem conector oficial para conta pessoal da Microsoft."
+  "tipos": [
+    {
+      "id": "outlook.local",
+      "tipo": "local",
+      "rotulo": "Entrar com conta pessoal",
+      "mantidoPor": "Softeria",
+      "url": "",
+      "auth": {
+        "modo": "app_proprio",
+        "emissor": "https://login.microsoftonline.com/consumers/v2.0",
+        "cadastro": "https://entra.microsoft.com/",
+        "recurso": "https://graph.microsoft.com",
+        "autorizacao": "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode",
+        "token": "https://login.microsoftonline.com/consumers/oauth2/v2.0/token"
+      },
+      "grupos": [
+        {
+          "id": "email",
+          "rotulo": "Ler e-mails",
+          "escopos": [
+            "Mail.Read"
+          ],
+          "ferramentas": [
+            "list-mail-messages",
+            "get-mail-message",
+            "list-mail-folders",
+            "list-mail-folder-messages"
+          ],
+          "curadas": [
+            {
+              "ferramenta": "list-mail-messages",
+              "digest": "17cb3ae67cdedaaea5632054a910c8dc8ce87c2bd76ed56ae815d4b33495c5c4"
+            },
+            {
+              "ferramenta": "get-mail-message",
+              "digest": "8cf8d80306f2c01e9f74b48b392782426748f8c350609d12e414b8109f41a2fb"
+            },
+            {
+              "ferramenta": "list-mail-folders",
+              "digest": "735dcd4bf7ba3675c7452a0091a645dafaed47becb01a042f3117ebffb3dd7a1"
+            },
+            {
+              "ferramenta": "list-mail-folder-messages",
+              "digest": "1b66f58270f16f8a372713b89ddf21678d457b311fe7af48c9606c1924aebcbc"
+            }
+          ],
+          "padrao": true,
+          "disponivel": true,
+          "imposicao": "escopo"
+        },
+        {
+          "id": "calendario",
+          "rotulo": "Ler calendário",
+          "escopos": [
+            "Calendars.Read"
+          ],
+          "ferramentas": [
+            "list-calendar-events",
+            "get-calendar-event",
+            "list-calendars"
+          ],
+          "curadas": [
+            {
+              "ferramenta": "list-calendar-events",
+              "digest": "b5443ccc40397e35a2b07494f874821db2b3042594dc6151e68fc976a55135b9"
+            },
+            {
+              "ferramenta": "get-calendar-event",
+              "digest": "c422ee801e4f01333ed77b5c1d49a2bf75e65274647fb20a3195a339fb4763d3"
+            },
+            {
+              "ferramenta": "list-calendars",
+              "digest": "01f591c200fc136243d7b7c9997c09dceba5a0f2e95a2fb831552a1dcc0e7a3d"
+            }
+          ],
+          "padrao": true,
+          "disponivel": true,
+          "imposicao": "escopo"
+        },
+        {
+          "id": "arquivos",
+          "rotulo": "Ler arquivos do OneDrive",
+          "escopos": [
+            "Files.Read"
+          ],
+          "ferramentas": [
+            "list-drives",
+            "get-drive-root-item",
+            "list-folder-files",
+            "get-drive-item"
+          ],
+          "curadas": [
+            {
+              "ferramenta": "list-drives",
+              "digest": "de65966d1f72be19e952be66d14583d3eb4ffc783edb5aa4edc06d10508b00a5"
+            },
+            {
+              "ferramenta": "get-drive-root-item",
+              "digest": "756298028fe9c3ebe45902265a4629db7fde54fe6d07552dcb28bb6476a9d577"
+            },
+            {
+              "ferramenta": "list-folder-files",
+              "digest": "c4bfa1ed6f54a2a729e1cfa60657298b7bca4f6bd089d79c7b8721666a061007"
+            },
+            {
+              "ferramenta": "get-drive-item",
+              "digest": "e37b8c824ecceb2f2cc4b63d95dd3e8fc17c8a9b88cab8797a565a07282c6f29"
+            }
+          ],
+          "padrao": true,
+          "disponivel": true,
+          "imposicao": "escopo"
+        },
+        {
+          "id": "tarefas",
+          "rotulo": "Ler tarefas do Microsoft To Do",
+          "escopos": [
+            "Tasks.Read"
+          ],
+          "ferramentas": [
+            "list-todo-task-lists",
+            "list-todo-tasks",
+            "get-todo-task"
+          ],
+          "curadas": [
+            {
+              "ferramenta": "list-todo-task-lists",
+              "digest": "fb77df7d64cdf3f19efc8786b01538d79a5897b452b5de930a7ca656f4ecb9e9"
+            },
+            {
+              "ferramenta": "list-todo-tasks",
+              "digest": "9ba2c996f1fc36a8dc1e3037e73bda3113cc3ca041205403a2df415d8f69dd4c"
+            },
+            {
+              "ferramenta": "get-todo-task",
+              "digest": "a857337ed0f471e5754453a46bc3a1eef47aa388ab5ab679171e27037b11b2e1"
+            }
+          ],
+          "padrao": true,
+          "disponivel": true,
+          "imposicao": "escopo"
+        },
+        {
+          "id": "contatos",
+          "rotulo": "Ler contatos",
+          "escopos": [
+            "Contacts.Read"
+          ],
+          "ferramentas": [
+            "list-outlook-contacts",
+            "get-outlook-contact"
+          ],
+          "curadas": [
+            {
+              "ferramenta": "list-outlook-contacts",
+              "digest": "d57199c064e89045a36ce6145a24aeb70db9651934b60f5ab33301ab91ff2a1f"
+            },
+            {
+              "ferramenta": "get-outlook-contact",
+              "digest": "39f74ce38efe1dc533dfeaa1513611fbc7b255ee277295cfbf2e0ea1d94f87de"
+            }
+          ],
+          "padrao": true,
+          "disponivel": true,
+          "imposicao": "escopo"
+        }
+      ],
+      "recomendado": true,
+      "disponivel": true
+    }
+  ]
 }

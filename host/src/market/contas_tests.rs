@@ -803,7 +803,7 @@ async fn api_do_marketplace_catalogo_ficha_contas_e_renomear() {
     let por_id = |id: &str| cat["servicos"].as_array().unwrap().iter().find(|s| s["id"] == id).unwrap().clone();
     assert_eq!(por_id("linear")["conectavel"], true);
     assert_eq!(por_id("linear")["tipos"][0]["grupos"][0]["id"], "ler");
-    for em_breve in ["outlook", "slack", "instagram", "composio"] {
+    for em_breve in ["slack", "instagram", "composio"] {
         assert_eq!(por_id(em_breve)["conectavel"], false, "{em_breve}");
     }
     // O Google conecta com o app da própria pessoa: a ficha avisa o jeito, e o catálogo só diz se há app (nunca a chave).

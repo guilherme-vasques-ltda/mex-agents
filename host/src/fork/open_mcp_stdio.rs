@@ -60,8 +60,17 @@ impl<'a> Session<'a> {
                     },
                     |db, current| {
                         proof.check(db, current)?;
+                        let prepared = if let Some(tipo) = crate::market::microsoft_device::Conta::de(current) {
+                            ensure!(current.oauth == expected.oauth, "Credencial Microsoft mudou antes da sessão");
+                            prepared.microsoft(current, tipo)?
+                        } else {
+                            prepared
+                        };
                         prepared
-                            .spawn(|| proof.check(db, current))
+                            .spawn(|| {
+                                proof.check(db, current)?;
+                                crate::market::microsoft_device::conferir_prazo(current)
+                            })
                             .context("Não foi possível iniciar o MCP do catálogo")
                     },
                 )
@@ -73,7 +82,12 @@ impl<'a> Session<'a> {
         mediation.local_start = Some(approval);
         mediation.secret(&process.home().to_string_lossy());
         let (input, output) = process.pipes()?;
-        Ok(Self { mediation, input, output: Frames::new(output), _process: process })
+        let output = if crate::market::microsoft_device::Conta::de(&mediation.saved).is_some() {
+            Frames::with_limit(output, 128 * 1024)
+        } else {
+            Frames::new(output)
+        };
+        Ok(Self { mediation, input, output, _process: process })
     }
 
     pub(super) async fn exchange(&mut self, mut frame: Value) -> Result<Option<Value>> {

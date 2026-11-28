@@ -56,6 +56,11 @@ export class FluxoConectar extends Observable {
   /** A chave ficou salva, mas o Hub não conseguiu avisar algum bot: a tela diz isso em vez de falhar. */
   aviso: string | null = null
   ocupado = false
+  aceitaExecucaoLocal = false
+  codigoDispositivo: { codigo: string; url: string } | null = null
+  private tentativaDispositivo = 0
+  private ticketDispositivo: string | null = null
+  private contaExistente = false
   appProprio: AppProprio | null = null
   erroAppProprio = false
   private proximo: ProximoPasso | null = null
@@ -83,9 +88,20 @@ export class FluxoConectar extends Observable {
     return this.tipo.grupos.some((g) => g.imposicao === 'filtro' && this.escolhidos.includes(g.id))
   }
 
+  get execucaoLocal(): boolean { return this.tipo.id === 'outlook.local' || this.tipo.id === 'microsoft-365.local' }
+
+  reentrar(conta: Conta): Promise<void> {
+    this.contaExistente = true
+    this.conta = conta
+    return this.entrar()
+  }
+
+  aceitarExecucaoLocal(aceita: boolean) { this.aceitaExecucaoLocal = aceita; this.changed() }
+
   /** Dá para confirmar a configuração: ao menos uma liberação e os nomes que a regra pede preenchidos. */
   get podeContinuar(): boolean {
     if (this.ocupado || this.escolhidos.length === 0) return false
+    if (this.execucaoLocal && !this.aceitaExecucaoLocal) return false
     if (this.tipo.auth.modo === 'app_proprio' && this.tipo.auth.configuracao && !this.appProprio?.configurado) return false
     const n = this.nomes
     if (n.pedeNomeDaNova && this.nomeDaNova.trim() === '') return false
@@ -142,6 +158,7 @@ export class FluxoConectar extends Observable {
         servico: this.servico.id, tipo: this.tipo.id, liberacoes: this.escolhidos,
         ...(this.cadastro ? { spaceId: this.cadastro.spaceId } : {}),
         ...(this.credencialComEscrita ? { aceitaCredencialComEscrita: true } : {}),
+        ...(this.execucaoLocal && this.aceitaExecucaoLocal ? { aceitaExecucaoLocal: true } : {}),
         ...(n.pedeNomeDaNova ? { nome: this.nomeDaNova.trim() } : {}),
         ...(n.pedeNomeDaPrimeira ? { nomePrimeira: this.nomeDaPrimeira.trim() } : {}),
       }
@@ -167,11 +184,46 @@ export class FluxoConectar extends Observable {
   async entrar(): Promise<void> {
     if (!this.conta) return
     this.passo = 'entrando'; this.falhaDeEntrada = null; this.changed()
+    const tentativa = ++this.tentativaDispositivo
     try {
-      if (!(await this.deps.entrar(this.conta.id))) { this.changed(); return }
+      if (this.execucaoLocal) {
+        const cliente = await this.deps.cliente()
+        const id = this.conta?.id
+        if (!id || tentativa !== this.tentativaDispositivo) return
+        const plano = await mercadoApi.iniciarLoginDispositivo(cliente, id)
+        if (tentativa !== this.tentativaDispositivo || !this.conta) {
+          await mercadoApi.cancelarLoginDispositivo(cliente, plano.deviceTicket).catch(() => undefined)
+          return
+        }
+        if (plano.callback !== 'device_code' || plano.url !== 'https://microsoft.com/devicelogin' || !plano.deviceCode || !plano.deviceTicket) {
+          throw new Error('microsoft_device_login')
+        }
+        this.ticketDispositivo = plano.deviceTicket
+        this.codigoDispositivo = { codigo: plano.deviceCode, url: plano.url }; this.changed()
+        while (tentativa === this.tentativaDispositivo && this.conta) {
+          const { status } = await mercadoApi.estadoLoginDispositivo(await this.deps.cliente(), plano.deviceTicket)
+          if (tentativa !== this.tentativaDispositivo || !this.conta) return
+          if (status === 'authorized') break
+          if (status !== 'pending') throw new Error('microsoft_device_login')
+          await new Promise((resolve) => setTimeout(resolve, 1500))
+        }
+        if (tentativa !== this.tentativaDispositivo || !this.conta) return
+        await this.deps.reler()
+        if (tentativa !== this.tentativaDispositivo || !this.conta) return
+        this.passo = 'pronto'
+        return
+      } else if (!(await this.deps.entrar(this.conta.id))) {
+        this.changed(); return
+      }
     } catch (e) {
+      if (tentativa !== this.tentativaDispositivo || !this.conta) return
       this.falhaDeEntrada = mensagem(e); this.changed()
       return
+    } finally {
+      if (tentativa === this.tentativaDispositivo) {
+        this.ticketDispositivo = null
+        this.codigoDispositivo = null; this.changed()
+      }
     }
     await this.conferir()
   }
@@ -220,6 +272,12 @@ export class FluxoConectar extends Observable {
     const conta = this.conta
     if (!conta || this.passo === 'pronto' || this.passo === 'salva') return
     this.conta = null
+    this.tentativaDispositivo++
+    this.codigoDispositivo = null
+    const ticket = this.ticketDispositivo
+    this.ticketDispositivo = null
+    if (ticket) await this.deps.cliente().then((c) => mercadoApi.cancelarLoginDispositivo(c, ticket)).catch(() => undefined)
+    if (this.contaExistente) { await this.deps.reler(); return }
     // Hub ocupado ou link caído: uma segunda tentativa; se ainda assim falhar, a conta aparece em Minhas contas.
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       try { await mercadoApi.desconectar(await this.deps.cliente(), conta.id); break } catch { /* tenta de novo; a leitura abaixo mostra o que ficou */ }
