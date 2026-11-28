@@ -185,6 +185,8 @@ enum ModoRenovacao {
 #[derive(Clone, Copy)]
 enum ModoRevogacao {
     Confirma,
+    /// Espera o sinal antes de confirmar: abre a janela entre a conferência e a gravação.
+    Pausa,
     Falha(u16),
 }
 
@@ -275,8 +277,13 @@ async fn servidor_de_mentira(registros: Arc<Ficho>) -> String {
         axum::extract::Form(form): axum::extract::Form<std::collections::HashMap<String, String>>,
     ) -> impl IntoResponse {
         registros.revogacoes.lock().unwrap().push(serde_json::to_value(&form).unwrap());
-        match *registros.revogacao.lock().unwrap() {
+        let modo = *registros.revogacao.lock().unwrap();
+        match modo {
             ModoRevogacao::Confirma => StatusCode::OK.into_response(),
+            ModoRevogacao::Pausa => {
+                registros.soltar.notified().await;
+                StatusCode::OK.into_response()
+            }
             ModoRevogacao::Falha(status) => StatusCode::from_u16(status).unwrap().into_response(),
         }
     }
@@ -1267,6 +1274,48 @@ async fn segundo_login_durante_a_troca_anula_a_conclusao_do_primeiro() {
     let resposta = tarefa.await.unwrap();
     assert_eq!(resposta, json!({"ok": false, "erro": "sessao_encerrada"}), "{resposta}");
     assert!(hub.store.kv_read(login::SLOT_CONTA).unwrap().is_none(), "o primeiro login gravou por cima");
+    *login::BASE_EM_TESTE.locked() = None;
+}
+
+/// Um segundo login que chega durante a revogação da conta anterior (depois da primeira conferência): a
+/// conclusão do primeiro perde a corrida e não grava nada por cima.
+#[tokio::test]
+async fn segundo_login_durante_a_revogacao_anula_a_gravacao_do_primeiro() {
+    let _serie = SERIE.lock().await;
+    let hub = hub_de_prova();
+    let registros = ficho();
+    let base = servidor_de_mentira(registros.clone()).await;
+    *login::BASE_EM_TESTE.locked() = Some(base);
+    semear_conta(&hub, &conta_conectada(agora() + 3600));
+    let antes = conta_guardada(&hub);
+    *registros.revogacao.lock().unwrap() = ModoRevogacao::Pausa;
+    login::entrar(&hub, &json!({"loopbackPort": 19424, "novaConta": true, "spaceId": crate::fork::spaces::PERSONAL}))
+        .await
+        .unwrap();
+    let (state, nonce, _) = tentativa_atual();
+    *registros.resposta_troca.lock().unwrap() = RespostaTroca::Corpo(json!({
+        "access_token": ACCESS,
+        "refresh_token": REFRESH,
+        "id_token": id_token_de_prova(&cabecalho_de_prova(), &afirmacoes_de_prova(&nonce, SUB)),
+        "expires_in": 3600,
+        "scope": ESCOPO_CHEIO,
+    }));
+    let pedido =
+        json!({"spaceId": crate::fork::spaces::PERSONAL, "state": state, "code": CODIGO, "client_id": CLIENTE});
+    let tarefa = tokio::spawn({
+        let hub = hub.clone();
+        async move { login::concluir(&hub, &pedido).await.unwrap() }
+    });
+    let prazo = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while registros.revogacoes.lock().unwrap().is_empty() {
+        assert!(std::time::Instant::now() < prazo, "a revogação não chegou ao servidor de mentira");
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    login::entrar(&hub, &json!({"loopbackPort": 19425, "spaceId": crate::fork::spaces::PERSONAL})).await.unwrap();
+    registros.soltar.notify_waiters();
+    let resposta = tarefa.await.unwrap();
+    assert_eq!(resposta, json!({"ok": false, "erro": "sessao_encerrada"}), "{resposta}");
+    assert_eq!(conta_guardada(&hub), antes, "o primeiro login gravou por cima do registro");
     *login::BASE_EM_TESTE.locked() = None;
 }
 
