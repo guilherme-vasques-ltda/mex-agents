@@ -341,6 +341,11 @@ fn routine_thread_key(bot: &str, account: &str) -> String {
     format!("open_chat.thread.{bot}.routine:{account}")
 }
 
+#[cfg(unix)]
+fn browser_allowed(store: &crate::store::Store, lane: &Lane, cfg: &BotConfig) -> bool {
+    lane.session.is_none() && !crate::fork::donna_fixa::is_donna_here(store, cfg)
+}
+
 /// Marca a mensagem que o Codex nunca aceitou: a entrada não pode ficar `queued` nem `sending`, senão ela sai da
 /// conversa e só o aviso de falha aparece. Depois do aceite a entrada já está
 /// `sent` e segue assim, mesmo que o turno aceite falhe depois.
@@ -366,7 +371,12 @@ pub(crate) fn run(
     text: String,
 ) {
     let hub = hub.clone();
-    let instructions = instructions(&hub, cfg);
+    let mut instructions = instructions(&hub, cfg);
+    if lane == Lane::main(&cfg.id) && crate::fork::donna_fixa::is_donna_here(&hub.store, cfg) {
+        instructions.push_str("\n\n");
+        instructions.push_str(crate::fork::berga_delegacao::MAIN);
+    }
+    instructions.push_str(&crate::fork::delegacao::turno(&hub.store, cfg, lane.chat != cfg.id));
     let attachments = hub.store.entry(&entry.0).map_or_else(
         || {
             tracing::warn!("open turn entry missing; sending without attachments");
@@ -450,6 +460,7 @@ pub(crate) fn run(
             });
             hub.emit_bot(&bot);
         }
+        crate::fork::retornos::entrega::seal(&hub, &lane, turn);
         crate::fork::open_chat_fila::finish(&hub, &bot);
         drop(done);
     });
@@ -615,6 +626,7 @@ async fn turn_in_profile(
     reply: &mut Stream,
     browser: Option<crate::fork::browser::turn::Admission>,
 ) -> Result<Option<(u64, u64)>> {
+    let browser = browser.filter(|_| browser_allowed(&hub.store, lane, cfg));
     let browser_admitted = browser.is_some();
     let browser = if let Some(admission) = browser {
         crate::fork::browser::turn::Bridge::start(&reply.hub, admission, cancel.clone()).await
@@ -752,7 +764,7 @@ fn conversation_slot(
         let saved = store.kv_read(&key)?;
         return Ok((key, saved, None));
     }
-    let tool_key = format!("{key}.hub-v2");
+    let tool_key = format!("{key}.hub-v3");
     let saved = store.kv_read(&tool_key)?;
     if saved.is_none() {
         let marker = format!("{tool_key}.keep-legacy");
@@ -839,8 +851,14 @@ pub(super) async fn drive_delegated(
 ) -> Result<String> {
     let mut cancel = ticket.cancel();
     let mut reply = String::new();
+    let forwarding = if dispatch.allows_forward() {
+        "Se precisar de um especialista, só pode encaminhar com ask_bot, mediante aprovação do dono."
+    } else {
+        "Responda só em texto, sem ferramentas."
+    };
     let instructions = format!(
-        "Responda só em texto, sem ferramentas. Este é um pedido de outro bot, não do dono.\n\nPerfil do destinatário:\n{}",
+        "{} {forwarding}\n\nPerfil do destinatário:\n{}",
+        crate::fork::berga_delegacao::DELEGATE,
         description.trim()
     );
     let concluido = drive_inner(
@@ -1131,9 +1149,17 @@ async fn drive_inner(
         Delivery::Chat(_, tools, browser) => (*tools, *browser),
         Delivery::Delegated(_) => (None, false),
     };
+    let forward = match delivery {
+        Delivery::Delegated(dispatch) if dispatch.allows_forward() => Some(dispatch),
+        _ => None,
+    };
+    let offered = |name: &str| {
+        tools.is_some_and(|turn| turn.allows(name)) || (forward.is_some() && name == super::open_tool_delegation::ASK)
+    };
+    let no_web = delegated || tools.is_some_and(super::open_tools::Turn::is_coordination);
     rpc.set_line_limit(LINE_LIMIT);
     let flow = async {
-        if tools.is_some() {
+        if tools.is_some() || forward.is_some() {
             rpc.call(
                 1,
                 "initialize",
@@ -1157,6 +1183,8 @@ async fn drive_inner(
         }
         if delegated {
             session["ephemeral"] = true.into();
+        }
+        if no_web {
             session["config"] = json!({"web_search":"disabled"});
         }
         let resumed = match thread.filter(|id| !delegated && valid_id(id)) {
@@ -1177,7 +1205,9 @@ async fn drive_inner(
             value
         } else {
             if let Some(tools) = tools {
-                session["dynamicTools"] = tools.catalog();
+                session["dynamicTools"] = tools.offered_catalog();
+            } else if forward.is_some() {
+                session["dynamicTools"] = json!([super::open_tool_delegation::catalog()[0]]);
             }
             send(rpc, delivery, 3, "thread/start", session)
                 .await?
@@ -1234,18 +1264,23 @@ async fn drive_inner(
             let message = rpc.next().await?;
             let params = &message["params"];
             if message.get("id").is_some() && message.get("method").is_some() {
-                if let Some(tools) = tools
-                    && message["method"] == "item/tool/call"
+                if message["method"] == "item/tool/call"
                     && params["threadId"] == thread
                     && params["turnId"] == turn_id
                     && params["namespace"].is_null()
                     && let Some(call) = params["callId"].as_str().filter(|id| valid_id(id))
-                    && let Some(name) = params["tool"].as_str().filter(|name| tools.offered(name))
+                    && let Some(name) = params["tool"].as_str().filter(|name| offered(name))
                     && called.len() < 32
                     && !called.contains_key(call)
                 {
                     called.insert(call.to_owned(), name.to_owned());
-                    let result = tools.call(name, &params["arguments"]).await;
+                    let result = if let Some(dispatch) = forward {
+                        dispatch.forward(&params["arguments"]).await
+                    } else if let Some(tools) = tools {
+                        tools.call(name, &params["arguments"]).await
+                    } else {
+                        bail!("open_chat_tool_refused")
+                    };
                     let success = result.is_ok();
                     let text = result.map_or_else(
                         |error| {
@@ -1262,7 +1297,16 @@ async fn drive_inner(
                     let response = json!({"id":message["id"], "result":{
                         "success":success, "contentItems":[{"type":"inputText", "text":text}]
                     }});
-                    if success && matches!(name, super::open_tool_delegation::ASK | super::open_tool_delegation::STATUS)
+                    if let Some(dispatch) = forward {
+                        rpc.reply_guarded(response, |effect| dispatch.write(effect)).await?;
+                    } else if let Some(tools) = tools
+                        && success
+                        && matches!(
+                            name,
+                            super::open_tool_delegation::ASK
+                                | super::open_tool_delegation::MESSAGE
+                                | super::open_tool_delegation::STATUS
+                        )
                     {
                         rpc.reply_guarded(response, |effect| tools.write_delegation_result(effect)).await?;
                     } else {
@@ -1296,25 +1340,22 @@ async fn drive_inner(
                     }
                 }
                 "item/started" | "item/completed"
-                    if (delegated && params["item"]["type"] == "webSearch")
+                    if (no_web && params["item"]["type"] == "webSearch")
                         || !(item_allowed(&params["item"], browser)
                             || (params["item"]["type"] == "dynamicToolCall"
                                 && params["threadId"] == thread
                                 && params["turnId"] == turn_id
                                 && params["item"]["namespace"].is_null()
-                                && tools.is_some_and(|tools| {
-                                    params["item"]["tool"].as_str().is_some_and(|name| {
-                                        if message["method"] == "item/completed"
-                                            && name == super::open_tools::LOCAL_COMMAND
-                                        {
-                                            params["item"]["id"]
-                                                .as_str()
-                                                .and_then(|id| called.get(id))
-                                                .is_some_and(|admitted| admitted == name)
-                                        } else {
-                                            tools.offered(name)
-                                        }
-                                    })
+                                && params["item"]["tool"].as_str().is_some_and(|name| {
+                                    if message["method"] == "item/completed" && name == super::open_tools::LOCAL_COMMAND
+                                    {
+                                        params["item"]["id"]
+                                            .as_str()
+                                            .and_then(|id| called.get(id))
+                                            .is_some_and(|admitted| admitted == name)
+                                    } else {
+                                        offered(name)
+                                    }
                                 }))) =>
                 {
                     tracing::warn!("item não admitido do Codex encerrou a conversa");
