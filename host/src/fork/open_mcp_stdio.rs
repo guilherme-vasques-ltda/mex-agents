@@ -20,9 +20,6 @@ use std::{
 };
 use tokio::process::{ChildStdin, ChildStdout};
 
-// Linux garante escrita não bloqueante inteira ou EAGAIN até PIPE_BUF no pipe do filho.
-const PIPE_BUF_LINUX: usize = 4096;
-
 pub(super) fn validate_call_size(mut frame: Value) -> Result<()> {
     frame["id"] = Value::String(uuid::Uuid::nil().to_string());
     wire_bytes(&frame).map(|_| ())
@@ -31,7 +28,7 @@ pub(super) fn validate_call_size(mut frame: Value) -> Result<()> {
 fn wire_bytes(frame: &Value) -> Result<Vec<u8>> {
     let mut wire = serde_json::to_vec(frame)?;
     wire.push(b'\n');
-    ensure!(wire.len() <= PIPE_BUF_LINUX, "Pedido MCP acima do limite atômico");
+    ensure!(wire.len() <= libc::PIPE_BUF, "Pedido MCP acima do limite atômico");
     Ok(wire)
 }
 
@@ -50,7 +47,7 @@ impl<'a> Session<'a> {
         let proof = approval.clone();
         let mut process = Processo::iniciar(
             &mediation.saved,
-            move |command| {
+            move |prepared| {
                 intent.with_open_preflight(
                     &hub,
                     &expected,
@@ -63,7 +60,7 @@ impl<'a> Session<'a> {
                     },
                     |db, current| {
                         proof.check(db, current)?;
-                        command.spawn().context("Não foi possível iniciar o MCP do catálogo")
+                        prepared.spawn().context("Não foi possível iniciar o MCP do catálogo")
                     },
                 )
             },

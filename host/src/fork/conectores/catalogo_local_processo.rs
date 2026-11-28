@@ -1,20 +1,72 @@
 use super::Artefato;
 use crate::market::Connector;
 use anyhow::{Context, Result};
-use std::{io, process::Stdio};
+#[cfg(target_os = "linux")]
+use std::io;
+use std::process::Stdio;
 use tempfile::TempDir;
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
 pub(crate) struct Processo {
     child: Child,
+    #[cfg(target_os = "linux")]
     grupo: i32,
+    #[cfg(target_os = "macos")]
+    _vigia: super::mac::Vigia,
     dir: TempDir,
+}
+
+pub(crate) struct Preparado {
+    dir: TempDir,
+    command: Command,
+}
+
+impl Preparado {
+    pub(crate) fn spawn(self) -> Result<Processo> {
+        let Self { dir, mut command } = self;
+        command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
+        #[cfg(target_os = "macos")]
+        let vigia = {
+            #[cfg(test)]
+            let vigia = super::mac::Vigia::iniciar_teste()?;
+            #[cfg(not(test))]
+            let vigia = super::mac::Vigia::iniciar(&std::env::current_exe()?)?;
+            vigia.juntar(command.as_std_mut());
+            vigia
+        };
+        #[cfg(target_os = "linux")]
+        {
+            let pai = i32::try_from(std::process::id()).context("PID do Hub inválido")?;
+            command.process_group(0);
+            // SAFETY: entre fork e exec só há syscalls sem alocação; a thread criadora vive enquanto o Hub vive.
+            unsafe {
+                command.pre_exec(move || {
+                    if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL, 0, 0, 0) != 0 {
+                        return Err(io::Error::last_os_error());
+                    }
+                    if libc::getppid() != pai {
+                        return Err(io::Error::from_raw_os_error(libc::ECHILD));
+                    }
+                    Ok(())
+                });
+            }
+        }
+        let child = command.spawn()?;
+        Ok(Processo {
+            #[cfg(target_os = "linux")]
+            grupo: child.id().and_then(|id| i32::try_from(id).ok()).context("MCP do catálogo sem PID")?,
+            #[cfg(target_os = "macos")]
+            _vigia: vigia,
+            child,
+            dir,
+        })
+    }
 }
 
 impl Processo {
     pub(crate) async fn iniciar(
         conta: &Connector,
-        spawn: impl FnOnce(&mut Command) -> Result<Child> + Send + 'static,
+        spawn: impl FnOnce(Preparado) -> Result<Self> + Send + 'static,
         #[cfg(test)] raiz: Option<&std::path::Path>,
     ) -> Result<Self> {
         crate::fork::motor_exec::refuse("MCP local do catálogo")?;
@@ -34,32 +86,10 @@ impl Processo {
 
     async fn lancar(
         dir: TempDir,
-        mut command: Command,
-        spawn: impl FnOnce(&mut Command) -> Result<Child> + Send + 'static,
+        command: Command,
+        spawn: impl FnOnce(Preparado) -> Result<Self> + Send + 'static,
     ) -> Result<Self> {
-        let pai = i32::try_from(std::process::id()).context("PID do Hub inválido")?;
-        command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).process_group(0).kill_on_drop(true);
-        // SAFETY: entre fork e exec só há syscalls sem alocação; a thread criadora vive enquanto o Hub vive.
-        unsafe {
-            command.pre_exec(move || {
-                if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL, 0, 0, 0) != 0 {
-                    return Err(io::Error::last_os_error());
-                }
-                if libc::getppid() != pai {
-                    return Err(io::Error::from_raw_os_error(libc::ECHILD));
-                }
-                Ok(())
-            });
-        }
-        crate::fork::motor_exec::criador::criar(
-            move || {
-                let child = spawn(&mut command)?;
-                let grupo = child.id().and_then(|id| i32::try_from(id).ok()).context("MCP do catálogo sem PID")?;
-                Ok(Self { child, grupo, dir })
-            },
-            drop,
-        )
-        .await?
+        crate::fork::motor_exec::criador::criar(move || spawn(Preparado { dir, command }), drop).await?
     }
 
     pub(crate) fn pipes(&mut self) -> Result<(ChildStdin, ChildStdout)> {
@@ -73,6 +103,7 @@ impl Processo {
     }
 }
 
+#[cfg(target_os = "linux")]
 impl Drop for Processo {
     fn drop(&mut self) {
         // SAFETY: este spawn criou o grupo, e não espera nem recolhe o líder antes de sinalizá-lo.
@@ -80,7 +111,7 @@ impl Drop for Processo {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
     use tokio::{
@@ -97,7 +128,7 @@ mod tests {
         let root = std::path::Path::new(&root);
         let artifact = super::super::da_ficha("fixture-stdio", "fixture-stdio.local").context("fixture")?;
         let (dir, command) = artifact.preparar_em(root).await?;
-        let mut process = Processo::lancar(dir, command, |command| Ok(command.spawn()?)).await?;
+        let mut process = Processo::lancar(dir, command, Preparado::spawn).await?;
         let (mut input, output) = process.pipes()?;
         input.write_all(b"fixture-home\n").await?;
         let mut ready = String::new();
@@ -170,7 +201,7 @@ mod tests {
         let artifact = super::super::da_ficha("fixture-stdio", "fixture-stdio.local").context("fixture")?;
         let (dir, command) = artifact.preparar_em(root.path()).await?;
         let home = dir.path().to_string_lossy().into_owned();
-        let mut process = Processo::lancar(dir, command, |command| Ok(command.spawn()?)).await?;
+        let mut process = Processo::lancar(dir, command, Preparado::spawn).await?;
         let (mut input, output) = process.pipes()?;
         input.write_all(b"fixture-home\n").await?;
         let mut output = BufReader::new(output);

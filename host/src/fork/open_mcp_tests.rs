@@ -142,7 +142,7 @@ fn answer(hub: &Arc<Hub>, card: &Entry, option: &str) {
         .unwrap();
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 async fn catalog_list(
     hub: &Arc<Hub>,
     proof: &LocalTurn,
@@ -216,7 +216,7 @@ async fn mcp_open_planetscale_nao_tenta_sse_legado() {
         CALL,
         &json!({"account":ACCOUNT,"tool":"planetscale_run_sql","arguments":{}}),
         Some(endpoint.clone()),
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         None,
     )
     .await
@@ -231,7 +231,7 @@ async fn mcp_open_planetscale_nao_tenta_sse_legado() {
         LIST,
         &json!({"account":ACCOUNT}),
         Some(endpoint),
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         None,
     )
     .await;
@@ -274,7 +274,7 @@ async fn mcp_open_stale_discovery_cannot_replace_or_invalidate_newer_inventory()
     assert_eq!(list["ferramentas"][0]["digest"], expected);
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test]
 async fn mcp_open_catalog_stdio_requires_owner_approval_and_records_receipt() {
     use crate::fork::conectores::catalogo_local::da_conta;
@@ -385,7 +385,7 @@ async fn mcp_open_refreshes_and_sends_approved_call_once_with_mediated_return() 
         LIST,
         &args_list,
         Some(remote.url.clone()),
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         None,
     )
     .await
@@ -398,7 +398,7 @@ async fn mcp_open_refreshes_and_sends_approved_call_once_with_mediated_return() 
         LIST,
         &args_list,
         Some(remote.url.clone()),
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         None,
     )
     .await
@@ -420,7 +420,7 @@ async fn mcp_open_refreshes_and_sends_approved_call_once_with_mediated_return() 
             CALL,
             &args,
             Some(remote.url.clone()),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
             None
         ),
         async {
@@ -467,7 +467,7 @@ async fn mcp_open_denies_wrong_origin_space_grant_and_revoked_card() {
             LIST,
             &json!({"account":ACCOUNT}),
             Some(remote.url.clone()),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
             None
         )
         .await
@@ -484,7 +484,7 @@ async fn mcp_open_denies_wrong_origin_space_grant_and_revoked_card() {
             CALL,
             &denied,
             Some(remote.url.clone()),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
             None
         )
         .await
@@ -501,7 +501,7 @@ async fn mcp_open_denies_wrong_origin_space_grant_and_revoked_card() {
                 CALL,
                 &denied,
                 Some(remote.url.clone()),
-                #[cfg(target_os = "linux")]
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
                 None
             ),
             async {
