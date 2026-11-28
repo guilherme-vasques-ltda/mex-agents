@@ -42,8 +42,8 @@ impl Vigia {
             .args(args)
             .env_clear()
             .stdin(Stdio::null())
-            .stdout(Stdio::from(sinal))
-            .stderr(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::from(sinal))
             .process_group(0)
             .spawn()
             .context("Vigia do MCP do catálogo indisponível")?;
@@ -106,8 +106,8 @@ fn esperar_pai(pai: i32) -> io::Result<()> {
         return Err(io::Error::last_os_error());
     }
     conferir_pai(pai)?;
-    std::io::stdout().write_all(b"1")?;
-    std::io::stdout().flush()?;
+    std::io::stderr().write_all(b"1")?;
+    std::io::stderr().flush()?;
     let mut saida = MaybeUninit::<libc::kevent>::uninit();
     loop {
         // SAFETY: espera um evento em buffer válido, sem ler a saída.
