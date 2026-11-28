@@ -148,6 +148,7 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "credentialRemoveLogin"
         | "sessionCreate"
         | "donnaTaskProposals"
+        | "undoAccessGrant"
         | "donnaTimes"
         | crate::fork::pedidos_time::METHOD
         | crate::fork::browser::METHOD
