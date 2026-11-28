@@ -21,7 +21,7 @@ const bundle = await build({
   alias: { '@shared': fileURLToPath(new URL('../../../shared', import.meta.url)) },
   plugins: [{ name: 'icone', setup(b) {
     b.onResolve({ filter: /\/components\/Icon$/ }, () => ({ path: 'icone', namespace: 'icone' }))
-    b.onLoad({ filter: /.*/, namespace: 'icone' }, () => ({ contents: 'export function Icon() { return null }', loader: 'js' }))
+    b.onLoad({ filter: /.*/, namespace: 'icone' }, () => ({ contents: "import { createElement } from 'react'\nexport function Icon(p) { return createElement('i', { 'data-icon': p.name }) }", loader: 'js' }))
     b.onResolve({ filter: /\/lib\/observable$/ }, () => ({ path: 'observavel', namespace: 'observavel' }))
     b.onLoad({ filter: /.*/, namespace: 'observavel' }, () => ({ contents: 'export class Observable { changed() {} subscribe = () => () => {}; getVersion = () => 0 }\nexport const useModel = (m) => m\nexport const useModels = () => {}\nexport const useSelector = (m, select) => select(m)\nexport const listEqual = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]))\nexport const useSelectMany = (ms, f) => f()\nexport const SubscriptionPaused = { Provider: (p) => p.children }', loader: 'js' }))
     const real = createRequire(import.meta.url).resolve('react')
@@ -100,9 +100,11 @@ test('ícone do recibo de acesso segue o efeito: positivo só concedido, neutro 
     Object.assign(entry.data, { status: 'answered', selected: 'allow-once', access: { kind: 'browser', path: null, asUser: false, state } })
     return html(h(m.StoreContext.Provider, { value: store }, h(m.PermissionCard, { entry, hostName: 'Mac', answering: null, respond() {} })))
   }
-  assert.match(recibo('granted'), /approval-badge allowed/)
+  assert.match(recibo('granted'), /approval-badge allowed"><i data-icon="checkmark">/)
   for (const state of ['undone', 'pending']) {
-    assert.doesNotMatch(recibo(state), /approval-badge allowed/)
-    assert.match(recibo(state), /class="approval-badge"/)
+    const card = recibo(state)
+    assert.doesNotMatch(card, /approval-badge allowed/)
+    assert.match(card, /class="approval-badge"/)
+    assert.doesNotMatch(card, /class="approval-badge"><i data-icon=/, 'recibo neutro, sem check nem X')
   }
 })
