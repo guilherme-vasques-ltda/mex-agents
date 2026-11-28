@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
 use super::{
-    CLOSING, MAX_REPLY, RUNNING, Running, Stream, admit_for_test, catalogo::Catalog, drive, drive_input, notice,
+    CLOSING, Input, MAX_REPLY, RUNNING, Running, Stream, admit_for_test, catalogo::Catalog, drive, drive_usage, notice,
     routine_thread_key, shutdown, thread_key, ticket_cancel, with_idle_account,
 };
 use crate::LockExt;
@@ -1075,18 +1075,19 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
             .spawn()
             .unwrap();
         let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
-        drive_input(
+        drive_usage(
             &mut rpc,
             catalog.resume(),
             ("Fixture", None),
             &BTreeMap::new(),
-            vec![json!({"type":"text","text":"Pergunta atual","text_elements":[]})],
+            (Input::Text("Pergunta atual"), &[]),
             Duration::from_secs(15),
             &mut ticket_cancel(&ticket),
             |_| Ok(()),
             || Ok(()),
             |thread| catalog.save(bot, thread),
             |_| true,
+            |_, _| {},
             None,
             Some(&tools),
             Some(&catalog),
@@ -1866,12 +1867,12 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
     let parcial = std::sync::Mutex::<super::Parcial>::default();
     let mut cursor = None;
     let key = format!("{}.usage", thread_key(&lane, "fixture"));
-    let result = drive_input(
+    let result = drive_usage(
         &mut rpc,
         None,
         ("Fixture instructions", None),
         &BTreeMap::new(),
-        vec![json!({"type": "text", "text": "Oi", "text_elements": []})],
+        (Input::Text("Oi"), &[]),
         Duration::from_secs(600),
         &mut cancel,
         |id| {
@@ -1891,6 +1892,7 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
         },
         |_| Ok(()),
         |_| true,
+        |_, _| {},
         None,
         None,
         None,

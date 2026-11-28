@@ -233,6 +233,7 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "donnaConversations"
         | "donnaConversationHistory"
         | "donnaConversationRead"
+        | "donnaContext"
         | "stop"
         | "deleteBot"
         | "reorderBots" => true,
@@ -242,7 +243,8 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
                     || ["skills", "skillSelection", crate::fork::open_command_settings::FIELD]
                         .iter().all(|key| body.get(key).is_none()))
         }
-        "upload" => matches!(caller, Caller::Local),
+        // Compactar gasta a conta do motor e muda a thread: só o dono deste computador.
+        "upload" | "donnaContextCompact" => matches!(caller, Caller::Local),
         // Sessão extra só do dono local e sem anexos; o Hub confere bot e estado.
         "send" => {
             let no_attachments = body.get("attachments").is_none_or(|a| a.is_null() || a.as_array().is_some_and(Vec::is_empty));
