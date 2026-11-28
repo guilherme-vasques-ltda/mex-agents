@@ -93,3 +93,16 @@ test('recibo do cartão de acesso mostra o estado real da concessão, não "uma 
   assert.match(recibo('pending'), /Acesso não concedido/)
   for (const state of ['granted', 'pending', 'undone']) assert.doesNotMatch(recibo(state), /Permitido uma vez/)
 })
+
+test('ícone do recibo de acesso segue o efeito: positivo só concedido, neutro se desfeito ou não concedido', () => {
+  const recibo = (state: string) => {
+    const entry = entrada('Permite usar o navegador integrado da Mexerica. Vale até você desfazer.')
+    Object.assign(entry.data, { status: 'answered', selected: 'allow-once', access: { kind: 'browser', path: null, asUser: false, state } })
+    return html(h(m.StoreContext.Provider, { value: store }, h(m.PermissionCard, { entry, hostName: 'Mac', answering: null, respond() {} })))
+  }
+  assert.match(recibo('granted'), /approval-badge allowed/)
+  for (const state of ['undone', 'pending']) {
+    assert.doesNotMatch(recibo(state), /approval-badge allowed/)
+    assert.match(recibo(state), /class="approval-badge"/)
+  }
+})
