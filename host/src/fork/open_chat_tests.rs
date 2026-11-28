@@ -1900,6 +1900,15 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
     .await;
     assert!(result.unwrap_err().to_string().starts_with("open_chat_tool_refused"));
     super::gravar_parcial(&hub, bot, cursor.unwrap(), &parcial);
+    let (entrada, saida): (Option<i64>, Option<i64>) = hub
+        .store
+        .db
+        .locked()
+        .query_row("SELECT input_tokens,output_tokens FROM donna_ceiling_detached_usage", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .unwrap();
+    assert_eq!((entrada, saida), (Some(95), Some(10)));
     assert!(crate::fork::teto::conversation_gate(&hub).is_err());
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::remove_dir_all(root).unwrap();
@@ -2028,5 +2037,25 @@ fn a_linha_indeterminada_continua_barrando_depois_de_reiniciar_o_hub() {
     let hub = crate::hub::Hub::new(store, "fixture".into(), identidade, "fixture".into(), 0);
     assert_eq!(linhas_de_uso(&hub), 1);
     assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn pedido_que_nao_saiu_apaga_a_linha_e_devolve_a_amostra_anterior() {
+    let bot = "open-fixture-nao-saiu";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    let amostra = serde_json::json!({"thread": "t", "total": {"inputTokens": 5, "cachedInputTokens": 0, "outputTokens": 1, "reasoningOutputTokens": 0}});
+    hub.store.kv_set(&key, &amostra.to_string()).unwrap();
+    let antes = hub.store.kv_read(&key).unwrap();
+    let parcial = linha_do_turno(&hub, bot, true);
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", false).unwrap();
+    assert_eq!(linhas_de_uso(&hub), 1);
+    parcial.lock().unwrap().linha.as_mut().unwrap().unsent();
+    super::gravar_parcial(&hub, bot, cursor, &parcial);
+    assert_eq!(linhas_de_uso(&hub), 0);
+    assert_eq!(hub.store.kv_read(&key).unwrap(), antes);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
     std::fs::remove_dir_all(root).unwrap();
 }

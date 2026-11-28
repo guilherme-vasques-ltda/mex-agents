@@ -35,21 +35,29 @@ struct Amostra {
 pub(super) struct Cursor<'a> {
     chave: &'a str,
     anterior: Option<Contagem>,
+    salvo: Option<String>,
 }
 
 impl<'a> Cursor<'a> {
     pub(super) fn iniciar(store: &Store, bot: &str, chave: &'a str, thread: &str, nova: bool) -> Result<Self> {
+        let salvo = store.kv_read(chave)?;
         let anterior = if nova {
             Some(Contagem::default())
         } else {
-            store
-                .kv_read(chave)?
-                .and_then(|json| serde_json::from_str::<Amostra>(&json).ok())
+            salvo
+                .as_deref()
+                .and_then(|json| serde_json::from_str::<Amostra>(json).ok())
                 .filter(|amostra| amostra.thread == thread)
                 .map(|amostra| amostra.total)
         };
         ensure!(store.kv_set_if_bot(bot, chave, "null")?, "open_chat_cancelled");
-        Ok(Self { chave, anterior })
+        Ok(Self { chave, anterior, salvo })
+    }
+
+    /// O turno comprovadamente não chegou ao Codex: a amostra anterior volta, para o próximo turno medir contra ela.
+    pub(super) fn restaurar(self, store: &Store, bot: &str) -> Result<()> {
+        store.kv_set_if_bot(bot, self.chave, self.salvo.as_deref().unwrap_or("null"))?;
+        Ok(())
     }
 
     pub(super) fn gravar(

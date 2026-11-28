@@ -176,7 +176,22 @@ impl Rpc {
         params: Value,
         scope: impl Fn(&mut dyn FnMut() -> std::task::Poll<Result<()>>) -> std::task::Poll<Result<()>>,
     ) -> Result<Value> {
-        self.reply_guarded(json!({"id":id,"method":method,"params":params}), scope).await?;
+        self.call_guarded_progress(id, method, params, scope, &mut false).await
+    }
+
+    /// Como `call_guarded`, mas `started` diz se algum byte do pedido chegou a ser escrito: falha com `started` falso
+    /// prova que o pedido não saiu.
+    pub(crate) async fn call_guarded_progress(
+        &mut self,
+        id: u64,
+        method: &str,
+        params: Value,
+        scope: impl Fn(&mut dyn FnMut() -> std::task::Poll<Result<()>>) -> std::task::Poll<Result<()>>,
+        started: &mut bool,
+    ) -> Result<Value> {
+        let input = self.input.as_mut().ok_or_else(|| anyhow!("auth_shutdown_failed"))?;
+        let line = format!("{}\n", json!({"id":id,"method":method,"params":params}));
+        crate::fork::spaces::tool_effects::write_scoped_progress(input, line.as_bytes(), scope, started).await?;
         self.answer(id).await?.map_err(|_| anyhow!("auth_capability_unavailable"))
     }
 

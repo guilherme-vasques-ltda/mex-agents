@@ -790,7 +790,8 @@ pub(super) async fn drive_delegated(
         crate::fork::berga_delegacao::DELEGATE,
         description.trim()
     );
-    let concluido = drive_inner(
+    let parcial = Mutex::<Parcial>::default();
+    let outcome = drive_inner(
         rpc,
         None,
         (&instructions, ticket.model.as_deref()),
@@ -809,20 +810,30 @@ pub(super) async fn drive_delegated(
             true
         },
         Delivery::Delegated(dispatch),
-        &Mutex::default(),
+        &parcial,
     )
-    .await?;
-    let tokens = concluido.uso.and_then(|total| total.depois_de(uso::Contagem::default())).map(|usage| {
-        crate::fork::custo::UsoFundo {
+    .await;
+    let fundo = |uso: Option<uso::Contagem>| {
+        uso.and_then(|total| total.depois_de(uso::Contagem::default())).map(|usage| crate::fork::custo::UsoFundo {
             input: usage.entrada_sem_cache,
             output: usage.saida,
             read: Some(usage.cache_lido),
             write: Some(usage.cache_gravado),
             backend: "codex".into(),
             ..Default::default()
+        })
+    };
+    let concluido = match outcome {
+        Ok(concluido) => concluido,
+        Err(error) => {
+            let parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let Some(tokens) = fundo(parcial.uso) {
+                dispatch.record_usage(&ticket.account, &[], parcial.model.as_deref(), Some(tokens));
+            }
+            return Err(error);
         }
-    });
-    dispatch.record_usage(&ticket.account, &concluido.cotas, concluido.model.as_deref(), tokens);
+    };
+    dispatch.record_usage(&ticket.account, &concluido.cotas, concluido.model.as_deref(), fundo(concluido.uso));
     ensure!(
         serde_json::to_string(&reply)?.len() < crate::fork::motor_mexerica::tools::MAX_OUTPUT - 1024,
         "open_chat_too_long"
@@ -956,13 +967,19 @@ struct Parcial {
     linha: Option<crate::fork::custo::Pending>,
 }
 
-/// Fecha o que um turno que terminou em erro ou cancelamento deixou: sem envio comprovado não há linha; depois do
-/// envio a linha segue indeterminada e só é reconciliada quando o uso medido existe.
+/// Fecha o que um turno que terminou em erro ou cancelamento deixou: sem envio comprovado a linha some e a amostra
+/// anterior volta; depois do envio a linha segue indeterminada e só é reconciliada quando o uso medido existe.
 fn gravar_parcial(hub: &Hub, bot: &str, cursor: uso::Cursor<'_>, parcial: &Mutex<Parcial>) {
     let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let Some(pendente) = parcial.linha.take().filter(crate::fork::custo::Pending::sent) else {
+    let Some(pendente) = parcial.linha.take() else {
         return;
     };
+    if !pendente.sent() {
+        if let Err(error) = pendente.discard(&hub.store).and_then(|()| cursor.restaurar(&hub.store, bot)) {
+            tracing::error!(%error, "não foi possível desfazer o registro do turno que não saiu");
+        }
+        return;
+    }
     let (Some(total), Some(thread)) = (parcial.uso, parcial.thread.clone()) else {
         return;
     };
@@ -1245,22 +1262,27 @@ async fn drive_inner(
         if let Some(tier) = options.get("service_tier").and_then(|pick| pick.to_send(was_resumed)) {
             params["serviceTier"] = tier;
         }
-        let before_send = Mutex::new(Some(before_send));
-        let guard = |effect: &mut dyn FnMut() -> std::task::Poll<Result<()>>| {
-            if let Some(register) = before_send.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take()
-                && let Err(error) = register()
-            {
-                return std::task::Poll::Ready(Err(error));
-            }
-            effect()
-        };
-        let turn = match delivery {
+        before_send()?;
+        let mut started = false;
+        let sent = match delivery {
             Delivery::Chat(..) => {
-                rpc.call_guarded(4, "turn/start", params, |effect| guard_chat(delivery, &mut || guard(&mut *effect)))
-                    .await?
+                rpc.call_guarded_progress(4, "turn/start", params, |effect| guard_chat(delivery, effect), &mut started)
+                    .await
             }
             Delivery::Delegated(dispatch) => {
-                rpc.call_guarded(4, "turn/start", params, |effect| dispatch.write(&mut || guard(&mut *effect))).await?
+                rpc.call_guarded_progress(4, "turn/start", params, |effect| dispatch.write(effect), &mut started).await
+            }
+        };
+        let turn = match sent {
+            Ok(turn) => turn,
+            Err(error) => {
+                if !started {
+                    let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                    if let Some(linha) = parcial.linha.as_mut() {
+                        linha.unsent();
+                    }
+                }
+                return Err(error);
             }
         };
         let turn_id =

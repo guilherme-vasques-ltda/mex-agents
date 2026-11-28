@@ -327,12 +327,24 @@ impl Pending {
     }
 
     pub(crate) fn with_model(mut self, model: Option<String>) -> Self {
-        self.model = model;
+        if model.is_some() {
+            self.model = model;
+        }
         self
     }
 
     pub(crate) fn sent(&self) -> bool {
         self.sent
+    }
+
+    /// O pedido comprovadamente não saiu: a linha aberta deixa de valer e `finish` não grava nada.
+    pub(crate) fn unsent(&mut self) {
+        self.sent = false;
+    }
+
+    pub(crate) fn discard(self, store: &Store) -> Result<()> {
+        store.db.locked().execute("DELETE FROM donna_turn_usage WHERE id=?1", [&self.id])?;
+        Ok(())
     }
 
     /// Evidência do ENVIO: a linha nasce antes de o pedido sair, com tokens NULL (uso não conferido). `finish`
