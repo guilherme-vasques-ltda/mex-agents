@@ -8,6 +8,7 @@ pub(crate) mod bridge_http;
 pub(crate) mod cadeias;
 #[cfg(unix)]
 pub(crate) mod desktop_socket;
+pub(crate) mod open_access;
 pub(crate) mod open_canal;
 pub(crate) mod open_chat;
 pub(crate) mod open_chat_anexos;
