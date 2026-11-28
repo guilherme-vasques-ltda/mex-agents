@@ -7,7 +7,7 @@ mod bots;
 pub mod devices;
 mod events;
 pub(crate) mod files;
-mod fork_web_chat;
+pub(crate) mod fork_web_chat;
 mod host;
 mod http;
 mod marketplace;
@@ -26,6 +26,8 @@ use crate::LockExt;
 use crate::api::devices::{Caller, Forbidden};
 use crate::hub::Hub;
 use crate::market;
+#[cfg(target_os = "macos")]
+use anyhow::Context;
 use anyhow::{Result, anyhow};
 use axum::http::StatusCode;
 use serde_json::Value;
@@ -279,6 +281,13 @@ async fn dispatch_pedido(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
     {
         return Ok(answer);
     }
+    #[cfg(target_os = "macos")]
+    if method == "computerCall" && crate::screen::fork_mac_local::is_private(hub) {
+        anyhow::ensure!(matches!(caller, Caller::Ponte { .. }), "screen actions require the original bot connection");
+        let original = observation.context("missing screen action origin")?;
+        let args = b.get("arguments").cloned().context("missing screen arguments")?;
+        return crate::screen::fork_mac_actions::call(hub, original, str_arg(&b, "name")?, args).await;
+    }
     let observation = if let Some(original) = observation { Some(original.authorize(None).await?) } else { None };
     let observed = crate::analytics::observe_call(hub, caller, method, &b);
     let mut result =
@@ -348,6 +357,11 @@ async fn route(
     // com o cofre trancado; o finish continua exigindo o cofre pelo finish_requires_vault.
     let connector_needs_vault = match method {
         "connectorRequestGet" => false,
+        _ if method == crate::fork::conectores::oauth_tentativa::FINISH
+            && crate::fork::conectores::oauth_tentativa::e_cancelamento(&b) =>
+        {
+            false
+        }
         "connectorRequestFinish" => market::requests::finish_requires_vault(hub, &b)?,
         _ => true,
     };
@@ -387,7 +401,8 @@ async fn route(
             (_, None) => market::oauth::Callback::App,
             (_, Some(_)) => anyhow::bail!(crate::fork::conectores::oauth_desktop::RECUSA),
         };
-        return market::oauth::start(hub, intent, callback).await;
+        let tentativa = crate::fork::conectores::oauth_tentativa::do_pedido(&b)?;
+        return market::oauth::start(hub, intent, callback, tentativa).await;
     }
     if method == "readFile" {
         return files::read(hub, &b).await;

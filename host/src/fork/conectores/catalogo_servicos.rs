@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// Decisão do dono (16/11/2026): ficha conferida há mais de 90 dias não conecta e o teste do catálogo reprova.
 pub(crate) const PRAZO_CONFERENCIA_DIAS: i64 = 90;
+pub(crate) const PLANETSCALE_CHAVE: &str = "planetscale.oficial_chave";
 
 /// Jeitos de conectar do desenho. `OficialApp` e `Local` entram nas fatias 7 e seguintes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -265,6 +266,22 @@ pub(crate) fn servico(id: &str) -> Option<&'static Servico> {
         });
         return Some(&FICHA);
     }
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    if id == "fixture-stdio" {
+        static FICHA: std::sync::LazyLock<Option<Servico>> = std::sync::LazyLock::new(|| {
+            let mut ficha: serde_json::Value =
+                serde_json::from_str(include_str!("../../../tests/fixtures/catalogo-filtro.json")).ok()?;
+            ficha["id"] = "fixture-stdio".into();
+            ficha["conferidaEm"] = hoje().to_string().into();
+            ficha["tipos"][0]["id"] = "fixture-stdio.local".into();
+            ficha["tipos"][0]["tipo"] = "local".into();
+            ficha["tipos"][0]["url"] = "".into();
+            ficha["tipos"][0]["grupos"][1]["ferramentas"] = serde_json::json!(["list_issues"]);
+            ficha["tipos"][0]["grupos"][1]["curadas"] = serde_json::json!([]);
+            super::catalogo_json::ler(&ficha.to_string()).ok()
+        });
+        return FICHA.as_ref();
+    }
     super::catalogo_fichas::servicos().iter().find(|s| s.id == id)
 }
 
@@ -343,6 +360,10 @@ impl TipoConexao {
 
     pub(crate) fn exige_filtro(&self, liberacoes: &[String]) -> bool {
         self.ligados(liberacoes).any(|g| g.imposicao == Some(Imposicao::Filtro))
+    }
+
+    pub(crate) fn somente_endpoint_streamable(&self) -> bool {
+        self.id == PLANETSCALE_CHAVE
     }
 
     /// Endereço do MCP para os grupos ligados: o do último grupo que declara um, senão o da ficha.

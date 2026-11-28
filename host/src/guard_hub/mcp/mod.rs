@@ -97,6 +97,12 @@ pub async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, body: Value) ->
         // Guarda03b antes de encaminhar: a execução vem do RuntimeIntent da Sessões3.
         let mcp_method = body["method"].as_str().ok_or_else(|| anyhow!("Método MCP obrigatório"))?;
         let intent = RuntimeIntent::capture(hub, id, connector, mcp_method)?;
+        if body["transport"] == "http"
+            && mcp_method == "tools/call"
+            && crate::market::catalogo_preflight::nome_recusado(&hub.store, connector, body["params"]["name"].as_str())?
+        {
+            return Ok(json!({"valid":false,"ruleDenied":true}));
+        }
         // Marketplace, fatia 2: a conta é lida antes do lock de memória (o cofre pode esperar).
         let conta_final = if catalog_local(&body) || (body["transport"] == "http" && mcp_method == "tools/call") {
             crate::market::vault::unlock(hub.clone()).await?;
@@ -208,7 +214,7 @@ pub(super) fn observe(
 pub(crate) enum Observation<'a> {
     Legacy { intent: &'a RuntimeIntent, transport: &'a str },
     Curated(&'a contexto::Context),
-    Open(&'a crate::fork::open_turn::LocalTurn),
+    Open { turn: &'a crate::fork::open_turn::LocalTurn, catalog_local: bool },
 }
 
 /// Inspetor e recibo comuns; cada produtor mantém autoridade e gravação transacional próprias.
@@ -222,7 +228,9 @@ pub(crate) fn observe_checked(
     let (context, native, transport, late) = match origin {
         Observation::Legacy { intent, transport } => (intent.context(), None, transport, intent.late_notification()),
         Observation::Curated(context) => (Some(context), None, "http", false),
-        Observation::Open(turn) => (None, Some(turn), "http", false),
+        Observation::Open { turn, catalog_local } => {
+            (None, Some(turn), if catalog_local { "catalog-local" } else { "http" }, false)
+        }
     };
     let frame = body.get("frame").ok_or_else(|| anyhow!("Mensagem obrigatória"))?;
     let method = body["method"].as_str().unwrap_or("unknown");

@@ -28,7 +28,7 @@ export function Conectar({ fluxo, contaViva, usarNosBots, aoVoltar, aoConcluir }
 }) {
   useModel(fluxo)
   const t = useT()
-  const cancelar = () => { void fluxo.cancelar().finally(aoVoltar) }
+  const cancelar = () => { void fluxo.cancelar().then((saiu) => { if (saiu) aoVoltar() }) }
   return (
     <div className="mercado">
       <div className="mercado-topo">
@@ -304,12 +304,12 @@ function Entrando({ fluxo, aoCancelar }: { fluxo: FluxoConectar; aoCancelar: () 
         <div className="mercado-estado-topo">
           {falhou ? <Icon name="xmark.circle" size={22} /> : <Spinner size={20} />}
           <VStack gap={4} shrink>
-            <Text as="h3" size="headline" weight="semibold" tone="text">{t(falhou ? 'mercado.entrando.falhou.titulo' : 'mercado.entrando.titulo', { servico: fluxo.servico.nome })}</Text>
-            <Text size="callout" tone="secondary">{t(falhou ? 'mercado.entrando.falhou.texto' : 'mercado.entrando.texto', { servico: fluxo.servico.nome })}</Text>
+            <Text as="h3" size="headline" weight="semibold" tone="text">{t(fluxo.limpezaFalhou ? 'mercado.cancelar.limpeza.titulo' : falhou ? 'mercado.entrando.falhou.titulo' : 'mercado.entrando.titulo', { servico: fluxo.servico.nome })}</Text>
+            <Text size="callout" tone="secondary">{t(fluxo.limpezaFalhou ? 'mercado.cancelar.limpeza.texto' : falhou ? 'mercado.entrando.falhou.texto' : 'mercado.entrando.texto', { servico: fluxo.servico.nome })}</Text>
           </VStack>
         </div>
         <div className="mercado-acoes">
-          {falhou ? <Button onClick={() => void fluxo.entrar()}>{t('mercado.entrando.tentar')}</Button> : null}
+          {falhou ? <Button onClick={() => (fluxo.limpezaFalhou ? aoCancelar() : void fluxo.entrar())}>{t(fluxo.limpezaFalhou ? 'mercado.cancelar.limpeza.tentar' : 'mercado.entrando.tentar')}</Button> : null}
           <button className="mercado-botao-texto" onClick={aoCancelar}><Text size="body" weight="medium">{t('mercado.entrando.cancelar')}</Text></button>
           {falhou ? <button className="mercado-link discreto" aria-expanded={detalhes} onClick={() => setDetalhes(!detalhes)}><Text size="callout">{t('mercado.erro.detalhes')}</Text></button> : null}
         </div>
@@ -333,8 +333,8 @@ function Chave({ fluxo, aoCancelar }: { fluxo: FluxoConectar; aoCancelar: () => 
           <div className="mercado-estado-topo">
             <Icon name="key" size={20} />
             <VStack gap={4} shrink>
-              <Text as="h3" size="headline" weight="semibold" tone="text">{t('mercado.chave.recusada.titulo', { servico: fluxo.servico.nome })}</Text>
-              <Text size="callout" tone="secondary">{t('mercado.chave.recusada.texto')}</Text>
+              <Text as="h3" size="headline" weight="semibold" tone="text">{fluxo.limpezaFalhou ? t('mercado.cancelar.limpeza.titulo') : t('mercado.chave.recusada.titulo', { servico: fluxo.servico.nome })}</Text>
+              <Text size="callout" tone="secondary">{fluxo.limpezaFalhou ? t('mercado.cancelar.limpeza.texto', { servico: fluxo.servico.nome }) : t('mercado.chave.recusada.texto')}</Text>
             </VStack>
           </div>
         ) : <Titulo titulo={t('mercado.chave.titulo')} sub={ajuda || undefined} />}

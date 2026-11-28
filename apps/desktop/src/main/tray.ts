@@ -1,11 +1,11 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
 import { join } from 'node:path'
-import { app, Menu, nativeImage, shell, Tray as ElectronTray } from 'electron'
+import { app, Menu, nativeImage, Tray as ElectronTray } from 'electron'
 import type { TraySummary, WindowCommand } from '../shared/ipc'
 import type { HostController } from './host-controller'
 import type { Updates } from './updates'
 import { updateAction } from '../shared/update-action'
-import { showsComputerAccess } from '../shared/fork-features'
+import { bundledMacLocalHub, showsComputerAccess } from '../shared/fork-features'
 import { setShowInDock, showInDock } from './dock'
 import { identity } from './environment'
 import { islandSupported, type Island } from './island'
@@ -123,7 +123,7 @@ export class Tray {
       case 'failed':
         items.push({ label: state.message, enabled: false })
         items.push({ label: tr('sistema.barra.reiniciarHub'), click: () => host.restart() })
-        items.push({ label: tr('sistema.barra.abrirRegistro'), click: () => void shell.openPath(host.logPath) })
+        items.push({ label: tr('sistema.barra.abrirRegistro'), click: () => host.openLog() })
         break
       // D76: sem host local, o menu segue os bots dos computadores SSH (o Hub).
       case 'disabled':
@@ -209,10 +209,9 @@ export class Tray {
     const s = this.summary
     const localHostItems: Electron.MenuItemConstructorOptions[] = host.state.kind === 'disabled' ? [] : [
       { label: tr('sistema.barra.reiniciarHub'), click: () => host.restart() },
-      { label: tr('sistema.barra.abrirRegistro'), click: () => void shell.openPath(host.logPath) },
+      { label: tr('sistema.barra.abrirRegistro'), click: () => host.openLog() },
       { type: 'separator' },
       { label: tr('sistema.barra.desinstalarHub'), click: () => void host.uninstall() },
-      { type: 'separator' },
     ]
     const style = s?.usageIconStyle ?? 'character'
     const size = s?.textSize ?? 12
@@ -248,7 +247,10 @@ export class Tray {
       { label: tr('sistema.barra.atualizacoes'), submenu: this.updatesMenu(), visible: this.deps.updates.state.supported },
       { type: 'separator' },
       ...localHostItems,
-      { label: tr('sistema.barra.apagarDados'), click: () => send({ kind: 'confirmReset' }) },
+      ...(!bundledMacLocalHub ? [
+        ...(localHostItems.length ? [{ type: 'separator' as const }] : []),
+        { label: tr('sistema.barra.apagarDados'), click: () => send({ kind: 'confirmReset' }) },
+      ] : []),
     ]
   }
 }
