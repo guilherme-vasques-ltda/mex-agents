@@ -5,7 +5,7 @@ import { EventEmitter } from 'node:events'
 import { existsSync, lstatSync, mkdirSync, promises as fs, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { homedir, platform, tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
-import { app } from 'electron'
+import { app, dialog, shell } from 'electron'
 import type { HostState, LocalHost } from '../shared/ipc'
 import { unregisterScreenAgent } from './screen'
 import { identity, isRc, localIdentity, hostDataDir } from './environment'
@@ -16,6 +16,7 @@ import { envAlias } from '../shared/env-alias'
 import { localHealth, provarIdentidade } from './fork-local-health'
 import { postProvado } from './fork-proved-loopback'
 import type { launchPrivateHub } from './fork-private-hub'
+import { readHubDiagnostic, recordHubDiagnostic, type HubDiagnostic } from './fork-hub-diagnostic'
 import { idiomaDoApp } from './fork-idioma'
 import { traduzir } from '../renderer/lib/fork-i18n/index.ts'
 import type { HostSetupStage } from './analytics'
@@ -177,10 +178,14 @@ export class HostController extends EventEmitter {
     return this.canUseHost() && local?.socketPath !== undefined && !local.signal.aborted ? local : null
   }
 
-  private privateHubFailed(error?: unknown) {
+  private privateHubFailed(code: HubDiagnostic, error?: unknown) {
     const reason = error instanceof PrivateHubServiceError ? error.reason : 'parado'
-    if (reason !== 'parado') console.error(`host: private Hub blocked (${localIdentity.hostLabel}): ${reason}`)
+    this.recordDiagnostic(reason === 'servicoExistente' ? 'service_exists' : reason === 'servicoIncerto' ? 'service_unverified' : code)
     this.setState({ kind: 'failed', message: traduzir(idiomaDoApp(), `navegacao.janela.hub.${reason}`) })
+  }
+
+  private recordDiagnostic(code: HubDiagnostic) {
+    recordHubDiagnostic(app.getPath('userData'), code)
   }
 
   private async stopPrivateHub() {
@@ -190,9 +195,12 @@ export class HostController extends EventEmitter {
     this.setLocal(null)
     try {
       await stopped
-      if (this.privateHub === hub) this.privateHub = null
+      if (this.privateHub === hub) {
+        this.privateHub = null
+        this.recordDiagnostic('stopped')
+      }
     } catch (error) {
-      this.privateHubFailed()
+      this.privateHubFailed('stop_failed')
       throw error
     }
   }
@@ -209,6 +217,7 @@ export class HostController extends EventEmitter {
   private async startPrivateHub() {
     if (this.privateHub || this.installing || this.quitting || this.preparingForUpdate || this.uninstalled() || !this.canUseHost()) return
     this.installing = true
+    this.recordDiagnostic('starting')
     this.setState({ kind: 'starting' })
     let hub: ReturnType<typeof launchPrivateHub> | null = null
     try {
@@ -229,15 +238,18 @@ export class HostController extends EventEmitter {
       ready.signal.throwIfAborted()
       if (prefs.get('hubLocation') !== 'mac') { await this.stopPrivateHub(); return }
       this.setLocal({ ...ready, baseURL: privateHubOrigin })
+      this.recordDiagnostic('running')
       this.setState({ kind: 'running' })
       void launched.exited.then(async () => {
         if (this.privateHub !== launched || !this.local) return
-        await this.stopPrivateHub().catch(() => {})
-        if (!this.quitting && !this.preparingForUpdate) this.privateHubFailed()
+        try { await this.stopPrivateHub() } catch { return }
+        if (!this.quitting && !this.preparingForUpdate) this.privateHubFailed('exited')
       })
     } catch (error) {
-      if (hub && this.privateHub === hub) await this.stopPrivateHub().catch(() => {})
-      if (!this.quitting && !this.preparingForUpdate) this.privateHubFailed(error)
+      if (hub && this.privateHub === hub) {
+        try { await this.stopPrivateHub() } catch { return }
+      }
+      if (!this.quitting && !this.preparingForUpdate) this.privateHubFailed('start_failed', error)
     } finally {
       this.installing = false
     }
@@ -275,7 +287,21 @@ export class HostController extends EventEmitter {
   }
 
   get logPath() {
-    return join(dataDir, 'host.log')
+    return usesPrivateHub() ? '' : join(dataDir, 'host.log')
+  }
+
+  openLog() {
+    if (!usesPrivateHub()) {
+      void shell.openPath(this.logPath)
+      return
+    }
+    const idioma = idiomaDoApp()
+    const code = readHubDiagnostic(app.getPath('userData'))
+    void dialog.showMessageBox({
+      type: 'info',
+      message: traduzir(idioma, 'sistema.barra.abrirRegistro'),
+      detail: code ?? traduzir(idioma, 'armazenamento.indisponivel'),
+    })
   }
 
   private setState(state: HostState) {
@@ -306,13 +332,11 @@ export class HostController extends EventEmitter {
     if (usesPrivateHub()) {
       if (this.quitting) return
       if (prefs.get('hubLocation') !== 'mac') {
-        try {
-          await this.stopPrivateHub()
-          if (this.quitting || this.preparingForUpdate) return
-          const location = prefs.get('hubLocation')
-          if (location === 'mac' && !this.uninstalled()) return this.startPrivateHub()
-          this.setState({ kind: location === undefined || location === 'mac' ? 'notInstalled' : 'disabled' })
-        } catch { this.privateHubFailed() }
+        try { await this.stopPrivateHub() } catch { return }
+        if (this.quitting || this.preparingForUpdate) return
+        const location = prefs.get('hubLocation')
+        if (location === 'mac' && !this.uninstalled()) return this.startPrivateHub()
+        this.setState({ kind: location === undefined || location === 'mac' ? 'notInstalled' : 'disabled' })
         return
       }
       if (this.uninstalled()) return this.setState({ kind: 'notInstalled' })
@@ -356,8 +380,8 @@ export class HostController extends EventEmitter {
       if (!this.canUseHost() || this.installing || this.quitting || this.preparingForUpdate) return
       const location = prefs.get('hubLocation')
       if (location !== undefined && location !== 'mac') return
-      if (location === undefined && !prefs.set('hubLocation', 'mac')) return this.privateHubFailed()
-      if (!prefs.set('hostUninstalled', false)) return this.privateHubFailed()
+      if (location === undefined && !prefs.set('hubLocation', 'mac')) return this.privateHubFailed('preferences_failed')
+      if (!prefs.set('hostUninstalled', false)) return this.privateHubFailed('preferences_failed')
       try { await this.stopPrivateHub() } catch { return }
       return this.startPrivateHub()
     }
@@ -488,7 +512,7 @@ export class HostController extends EventEmitter {
       this.setState({ kind: 'notInstalled' })
       return true
     } catch (error) {
-      if (privateHub) this.privateHubFailed(error)
+      if (privateHub) this.privateHubFailed('uninstall_failed', error)
       else this.setState({ kind: 'failed', message: error instanceof Error ? error.message : String(error) })
       return false
     } finally {

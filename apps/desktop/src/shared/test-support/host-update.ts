@@ -22,6 +22,7 @@ export function hostUpdateFixture(options: { environment?: 'main' | 'dev'; rc?: 
   const errors: string[] = []
   const commandEnvs: (NodeJS.ProcessEnv | undefined)[] = []
   const privateLaunches: string[] = []
+  const diagnostics: string[] = []
   const verifiedBundles: string[] = []
   const removed: string[] = []
   const order: string[] = []
@@ -116,6 +117,7 @@ export function hostUpdateFixture(options: { environment?: 'main' | 'dev'; rc?: 
     '../shared/fork-features': { officialDesktop: options.rc ?? false, bundledMacLocalHub: options.bundledMacLocalHub ?? false, forkFeatures: { ...forkFeatures, localHost: options.localHost ?? true, macLocalHub: options.macLocalHub ?? false } },
     '../shared/fork-mac-local-hub': { THROTTLE_SECONDS, launchdServiceAbsent, localHostOff, macPlistValid, uninstallArgs },
     './screen': { unregisterScreenAgent: () => { order.push('unregisterScreen') } },
+    './fork-hub-diagnostic': { recordHubDiagnostic: (_userData: string, code: string) => diagnostics.push(code) },
     './fork-private-hub': { launchPrivateHub: ({ executable }: { executable: string }) => {
       privateLaunches.push(executable)
       return { ready: Promise.resolve({ signal: new AbortController().signal, computerId: 'fixture-computer', socketPath: '/fixture/s', token: 'fixture-token' }),
@@ -154,5 +156,5 @@ export function hostUpdateFixture(options: { environment?: 'main' | 'dev'; rc?: 
     }
     await settle()
   }
-  return { host, probes, warnings, errors, commandEnvs, privateLaunches, verifiedBundles, dataDir: module.dataDir, devPort: module.devPort, prefs: module.prefs, persisted, calls, order, behavior, tick, removed, reads, fetched }
+  return { host, probes, warnings, errors, commandEnvs, privateLaunches, diagnostics, verifiedBundles, dataDir: module.dataDir, devPort: module.devPort, prefs: module.prefs, persisted, calls, order, behavior, tick, removed, reads, fetched }
 }
