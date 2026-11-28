@@ -465,8 +465,8 @@ impl StartIntent {
 }
 
 /// Garantia de segurança: entrar de novo pode trazer credenciais de outra conta do fornecedor, que o Hub não tem como
-/// conferir. Na mesma transação que limpa os tokens, a conta sai de todos os bots (e com ela o padrão) e perde o
-/// inventário, as liberações de ferramenta e as confirmações pendentes; o dono liga de novo no app. Todo início de
+/// conferir. Na mesma transação que limpa os tokens, a conta sai de todos os bots não excluídos (e com ela o padrão) e
+/// perde o inventário e as liberações de ferramenta e confirmações pendentes de qualquer bot, excluído ou não; o dono liga de novo no app. Todo início de
 /// login de conta existente passa por aqui. Devolve os bots que a usavam.
 pub(crate) fn soltar_dos_bots(db: &Connection, conector: &str) -> Result<Vec<String>> {
     let ids = db
