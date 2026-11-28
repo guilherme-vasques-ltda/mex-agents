@@ -323,7 +323,18 @@ impl Drop for Waiting<'_> {
 }
 
 pub(super) async fn approve(hub: &Arc<Hub>, lane: &Lane, turn: i64, title: &str, detail: &str) -> Result<Entry> {
-    approve_card(hub, lane, turn, None, title, detail).await
+    approve_card(hub, lane, turn, None, title, detail, None).await
+}
+
+pub(super) async fn approve_access(
+    hub: &Arc<Hub>,
+    lane: &Lane,
+    turn: i64,
+    title: &str,
+    detail: &str,
+    access: Value,
+) -> Result<Entry> {
+    approve_card(hub, lane, turn, None, title, detail, Some(access)).await
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -335,7 +346,7 @@ pub(super) async fn approve_command(
     title: &str,
     detail: &str,
 ) -> Result<Entry> {
-    approve_card(hub, lane, turn, Some(activation), title, detail).await
+    approve_card(hub, lane, turn, Some(activation), title, detail, None).await
 }
 
 async fn approve_card(
@@ -345,13 +356,15 @@ async fn approve_card(
     command_revision: Option<i64>,
     title: &str,
     detail: &str,
+    access: Option<Value>,
 ) -> Result<Entry> {
     let options = json!([
         {"optionId": ALLOW, "kind": "allow_once", "name": "Allow once"},
         {"optionId": DENY, "kind": "reject_once", "name": "Deny"}
     ]);
     let kind = if command_revision.is_some() { COMMAND_KIND } else { CARD_KIND };
-    let (pending, received) = show_card(hub, lane, turn, title, detail, (kind, command_revision), options).await?;
+    let (pending, received) =
+        show_card(hub, lane, turn, title, detail, (kind, command_revision, access), options).await?;
     if received.data["selected"] != ALLOW {
         bail!("open_tools_approval_denied");
     }
@@ -376,7 +389,7 @@ pub(super) async fn offer_separate_conversation(
         turn,
         "Onde rodar este trabalho?",
         "Nenhuma opção autoriza a execução nesta conversa.",
-        (ROUTE_KIND, None),
+        (ROUTE_KIND, None, None),
         Value::Array(options),
     )
     .await?;
@@ -393,7 +406,7 @@ async fn show_card(
     turn: i64,
     title: &str,
     detail: &str,
-    (kind, command_revision): (&str, Option<i64>),
+    (kind, command_revision, access): (&str, Option<i64>, Option<Value>),
     options: Value,
 ) -> Result<(Entry, Entry)> {
     ensure!(
@@ -412,16 +425,15 @@ async fn show_card(
         if let Some(expected) = command_revision {
             super::open_command_settings::require(&hub.store.db.locked(), &lane.chat, expected)?;
         }
-        let (card, _) = hub.add_entry_once(
-            &uuid::Uuid::new_v4().to_string(),
-            lane,
-            EntryKind::Permission,
-            turn,
-            &json!({
-                "author": lane.chat, "toolKind": kind, "title": title, "detail": detail, "status": "pending",
-                "options": options
-            }),
-        )?;
+        let mut data = json!({
+            "author": lane.chat, "toolKind": kind, "title": title, "detail": detail, "status": "pending",
+            "options": options
+        });
+        if let Some(access) = access {
+            data["access"] = access;
+        }
+        let (card, _) =
+            hub.add_entry_once(&uuid::Uuid::new_v4().to_string(), lane, EntryKind::Permission, turn, &data)?;
         pending.insert(
             card.id.clone(),
             Pending { hub: Arc::downgrade(hub), card: card.clone(), answer, deadline, command_revision },
