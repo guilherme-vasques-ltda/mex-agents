@@ -127,6 +127,7 @@ fn o_endereco_de_cada_plano_e_https_do_fornecedor_e_nunca_vem_do_app() {
             "anthropic-chave" => "api.anthropic.com",
             "google-chave" => "generativelanguage.googleapis.com",
             "openrouter-chave" => "openrouter.ai",
+            "maritaca" => "chat.maritaca.ai",
             _ => "opencode.ai",
         };
         assert_eq!(url.host_str(), Some(host), "{}", plano.id);
@@ -817,7 +818,8 @@ async fn glm_desligado_nao_aparece_nao_salva_nao_testa_e_nao_abre_o_opencode() {
             json!("openai-chave"),
             json!("anthropic-chave"),
             json!("google-chave"),
-            json!("openrouter-chave")
+            json!("openrouter-chave"),
+            json!("maritaca")
         ]
     );
     for metodo in ["planoCodigoSalvar", "planoCodigoTestar"] {
@@ -1052,4 +1054,36 @@ async fn catalogo_do_opencode_so_leva_os_modelos_dos_planos_ao_dono_local() {
     };
     assert!(!visto.contains("opencode-go/"), "{visto}");
     assert!(!visto.contains(CHAVE));
+}
+
+#[tokio::test]
+async fn maritaca_declara_o_provedor_no_perfil_isolado_sem_a_chave() {
+    let hub = hub_de_prova();
+    let plano = por_id("maritaca");
+    assert!(plano.personalizado && !plano.opcional && !plano.so_conversa && !plano.sob_consulta);
+    assert_eq!(plano_do_modelo("maritaca/sabia-4").map(|p| p.id), Some("maritaca"));
+    let corpo = r#"{"data":[{"id":"sabia-4","name":"Sabiá 4"},{"id":"sabiazinho-4"}]}"#;
+    let (url, pedidos) = servidor(http("200 OK", "", corpo)).await;
+    let acesso = salvar(&hub, plano, Some(&url), Zeroizing::new(CHAVE.into())).await.unwrap();
+    assert_eq!(acesso["ok"], true);
+    assert!(pedidos.locked()[0].to_ascii_lowercase().contains(&format!("authorization: bearer {CHAVE}")));
+
+    let bot = bot("b1", "opencode", "maritaca/sabia-4", crate::fork::spaces::PERSONAL);
+    hub.store.save_bot(&bot).unwrap();
+    let ambiente = ambiente_do_bot(&hub, &bot, Uso::Conversa).await.unwrap().expect("chave guardada: plano isolado");
+    let valor = |nome: &str| ambiente.env.iter().find(|(n, _)| n == nome).map(|(_, v)| v.clone()).unwrap();
+    let configuracao: Value = serde_json::from_str(&valor("OPENCODE_CONFIG_CONTENT")).unwrap();
+    let provedor = &configuracao["provider"]["maritaca"];
+    assert_eq!(provedor["npm"], "@ai-sdk/openai-compatible");
+    assert_eq!(provedor["options"]["apiKey"], "{env:MARITACA_API_KEY}");
+    assert!(provedor["options"]["baseURL"].as_str().unwrap().starts_with("http://127.0.0.1:"));
+    assert_eq!(provedor["models"]["sabia-4"]["name"], "Sabiá 4");
+    assert!(provedor["models"]["sabiazinho-4"].is_object());
+    assert_ne!(valor("MARITACA_API_KEY"), CHAVE, "o processo só recebe o código de sessão");
+    assert!(ambiente.env.iter().all(|(_, v)| !v.contains(CHAVE)));
+
+    let destino = |caminho: &str| repasse::destino(plano, caminho, None);
+    assert_eq!(destino("/r/chat/completions").as_deref(), Some("https://chat.maritaca.ai/api/chat/completions"));
+    assert_eq!(destino("/r/models"), None);
+    assert_eq!(destino("/r/responses"), None);
 }
