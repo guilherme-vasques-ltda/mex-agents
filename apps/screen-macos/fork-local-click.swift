@@ -4,33 +4,19 @@ import CoreGraphics
 import Darwin
 
 struct ForkClickLatch<T> {
-    private var pending: (token: UUID, deadline: UInt64, context: T, ready: Bool)?
+    private var pending: (token: UUID, deadline: UInt64, context: T)?
 
     mutating func prepare(_ context: T, deadline: UInt64) -> UUID {
         let token = UUID()
-        pending = (token, deadline, context, false)
+        pending = (token, deadline, context)
         return token
     }
 
-    func lookup(_ token: UUID, deadline: UInt64, now: UInt64) -> T? {
+    mutating func consume(_ token: UUID, deadline: UInt64, now: UInt64) -> T? {
         guard let pending, pending.token == token, now > 0,
               now < deadline, deadline <= pending.deadline else { return nil }
+        self.pending = nil
         return pending.context
-    }
-
-    mutating func markReady(_ token: UUID) {
-        if pending?.token == token { pending?.ready = true }
-    }
-
-    mutating func consume(_ token: UUID, deadline: UInt64, now: UInt64) -> T? {
-        guard let context = lookup(token, deadline: deadline, now: now),
-              pending?.ready == true else { return nil }
-        pending = nil
-        return context
-    }
-
-    mutating func invalidate() {
-        pending = nil
     }
 }
 
@@ -59,12 +45,14 @@ final class ForkLocalClick {
         }
         try Self.checkTime(deadline)
         if method == "clickPrepare" {
-            guard let app = NSWorkspace.shared.frontmostApplication,
-                  let launched = app.launchDate,
-                  let bundle = request["bundleId"] as? String, app.bundleIdentifier == bundle,
+            guard let bundle = request["bundleId"] as? String,
                   bundle != "app.donnabot.mac.dev",
                   let windowName = request["window"] as? String,
                   let buttonName = request["button"] as? String else { throw HelperError(Self.changed) }
+            guard let app = NSWorkspace.shared.frontmostApplication, app.bundleIdentifier == bundle else {
+                return ["state": "waiting"]
+            }
+            guard let launched = app.launchDate else { throw HelperError(Self.changed) }
             let (window, windowBounds) = try Self.findWindow(app, windowName, display)
             let (button, buttonBounds) = try Self.findButton(window, buttonName, windowBounds, deadline)
             try Self.checkTime(deadline)
@@ -76,22 +64,19 @@ final class ForkLocalClick {
                                      button: button, buttonName: buttonName, buttonBounds: buttonBounds)
             return ["token": selections.prepare(snapshot, deadline: deadline).uuidString]
         }
-        guard let raw = request["token"] as? String, let token = UUID(uuidString: raw) else {
+        guard method == "clickCommit", let raw = request["token"] as? String, let token = UUID(uuidString: raw) else {
             throw HelperError(Self.changed)
         }
-        let commit = method == "clickCommit"
-        guard commit || method == "clickReady" else { throw HelperError(Self.changed) }
         let now = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
-        let snapshot = commit ? selections.consume(token, deadline: deadline, now: now)
-                              : selections.lookup(token, deadline: deadline, now: now)
-        guard let selected = snapshot, selected.display == display else { return ["state": "refused"] }
+        guard let selected = selections.consume(token, deadline: deadline, now: now),
+              selected.display == display else { return ["state": "refused"] }
         guard !selected.app.isTerminated,
               let app = NSRunningApplication(processIdentifier: selected.app.processIdentifier),
               app.launchDate == selected.launched, app.bundleIdentifier == selected.app.bundleIdentifier else {
             return ["state": "refused"]
         }
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else {
-            return ["state": commit ? "refused" : "waiting"]
+            return ["state": "refused"]
         }
         do {
             let (window, windowBounds) = try Self.findWindow(app, selected.windowName, display)
@@ -110,11 +95,6 @@ final class ForkLocalClick {
                   NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else {
                 throw HelperError(Self.changed)
             }
-            try Self.checkTime(deadline)
-            if !commit {
-                selections.markReady(token)
-                return ["state": "ready"]
-            }
             guard Self.setTimeout(button),
                   let focused = Self.focusedWindow(app), CFEqual(focused, currentWindow),
                   !app.isTerminated,
@@ -124,7 +104,6 @@ final class ForkLocalClick {
             try Self.checkTime(deadline)
             return ["state": AXUIElementPerformAction(button, kAXPressAction as CFString) == .success ? "pressed" : "unknown"]
         } catch {
-            selections.invalidate()
             return ["state": "refused"]
         }
     }

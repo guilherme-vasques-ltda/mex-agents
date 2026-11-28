@@ -10,7 +10,7 @@ export const textos = {
   "conversa.aprovacao.clique.app": "Aplicativo",
   "conversa.aprovacao.clique.janela": "Janela",
   "conversa.aprovacao.clique.botao": "Botão",
-  "conversa.aprovacao.notaClique": "Ao permitir, volte à janela indicada em até 10 segundos. Se o botão ou a janela mudar, nada será acionado.",
+  "conversa.aprovacao.notaClique": "Ainda não conferimos o alvo. Ao permitir, volte à janela indicada em até 10 segundos. O macOS não garante que a checagem e o clique aconteçam no mesmo instante.",
   "conversa.aprovacao.pedido.captura": "Quer capturar a tela principal",
   "conversa.aprovacao.pedidoDe.captura": "{autor} quer capturar a tela principal",
   "conversa.aprovacao.acao.captura": "Captura de tela",

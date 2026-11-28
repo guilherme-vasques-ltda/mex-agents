@@ -13,7 +13,7 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.aprovacao.clique.app": "Application",
   "conversa.aprovacao.clique.janela": "Fenêtre",
   "conversa.aprovacao.clique.botao": "Bouton",
-  "conversa.aprovacao.notaClique": "Après avoir autorisé, revenez à la fenêtre indiquée dans les 10 secondes. Si le bouton ou la fenêtre change, rien ne sera actionné.",
+  "conversa.aprovacao.notaClique": "La cible n’a pas encore été vérifiée. Après avoir autorisé, revenez à la fenêtre indiquée dans les 10 secondes. macOS ne garantit pas que la vérification et le clic se produisent au même instant.",
   "conversa.aprovacao.pedido.captura": "Veut capturer l’écran principal",
   "conversa.aprovacao.pedidoDe.captura": "{autor} veut capturer l’écran principal",
   "conversa.aprovacao.acao.captura": "Capture d’écran",

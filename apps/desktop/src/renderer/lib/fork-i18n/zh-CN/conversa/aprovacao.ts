@@ -13,7 +13,7 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.aprovacao.clique.app": "应用",
   "conversa.aprovacao.clique.janela": "窗口",
   "conversa.aprovacao.clique.botao": "按钮",
-  "conversa.aprovacao.notaClique": "允许后，请在 10 秒内返回指定窗口。如果按钮或窗口发生变化，将不会执行操作。",
+  "conversa.aprovacao.notaClique": "尚未确认目标。允许后，请在 10 秒内返回指定窗口。macOS 无法保证检查和点击在同一时刻进行。",
   "conversa.aprovacao.pedido.captura": "想要截取主屏幕",
   "conversa.aprovacao.pedidoDe.captura": "{autor} 想要截取主屏幕",
   "conversa.aprovacao.acao.captura": "屏幕截图",

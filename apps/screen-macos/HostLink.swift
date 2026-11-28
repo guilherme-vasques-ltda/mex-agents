@@ -218,7 +218,7 @@ final class ForkLocalScreenXPC {
             guard let permission = message["permission"] as? String else { throw HelperError("Missing permission.") }
             try ScreenPermissions.request(permission)
             return [:]
-        case "clickPrepare", "clickReady", "clickCommit":
+        case "clickPrepare", "clickCommit":
             let display = try authorize(message)
             return try click.handle(message, display: display)
         case "screenshot":

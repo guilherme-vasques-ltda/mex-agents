@@ -46,6 +46,31 @@ fn capture_request(name: &str, args: &Value) -> Result<()> {
 
 const RETURN_WINDOW: Duration = Duration::from_secs(10);
 const CLICK_LEASE_NS: u64 = 500_000_000;
+const CLICK_UNCONFIRMED: &str = "O clique não foi confirmado. Não repita o pedido automaticamente.";
+
+enum ClickOutcome {
+    Denied,
+    Pressed,
+    Refused,
+    Unknown,
+}
+
+impl ClickOutcome {
+    fn tool_response(&self) -> Value {
+        let text = match self {
+            Self::Pressed => "O botão aprovado foi acionado.",
+            Self::Denied | Self::Refused | Self::Unknown => CLICK_UNCONFIRMED,
+        };
+        json!({"content":[{"type":"text","text":text}]})
+    }
+}
+
+async fn after_click_approval(answer: &Value, inspect: impl Future<Output = Result<ClickOutcome>>) -> ClickOutcome {
+    if answer["status"] != "answered" || answer["selected"] != "allow" {
+        return ClickOutcome::Denied;
+    }
+    inspect.await.unwrap_or(ClickOutcome::Refused)
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -101,7 +126,7 @@ pub(crate) async fn catalog(hub: &Arc<Hub>, caller: &Caller) -> Value {
     json!({"tools": [
         {"name":"screenshot","description":"Capture the main display, with the local owner's approval. Returns an image and the logical display size in points.",
          "inputSchema":{"type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":true}},
-        {"name":"click","description":"Press one uniquely named native button in the exact frontmost window on the main display. The owner must approve and return to that window. No coordinate or keyboard input.",
+        {"name":"click","description":"Ask the local owner to verify and press one native button on the main display. Only after approval does the helper look for the requested app, window and button. No coordinate or keyboard input.",
          "inputSchema":{"type":"object","properties":{"bundleId":{"type":"string","maxLength":120},"window":{"type":"string","maxLength":120},"button":{"type":"string","maxLength":120}},
                         "required":["bundleId","window","button"],"additionalProperties":false}}
     ]})
@@ -250,7 +275,7 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
     };
     let xpc = hub.screen.mac_xpc.get().context("O helper autenticado não está disponível.")?;
     ensure!(attempt.private_consent.is_some(), DENIED);
-    let (instance, display) = helper_target(xpc).await?;
+    let capture = if click.is_none() { Some(helper_target(xpc).await?) } else { None };
     let attempt = Arc::new(attempt);
     let (anchor, lane) = attempt.with_private_screen_send(
         |_| Ok(()),
@@ -267,27 +292,11 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
     let (send, receive) = oneshot::channel();
     let deadline = Instant::now() + WAIT;
     let deadline_ns = monotonic_ns()?.checked_add(u64::try_from(WAIT.as_nanos())?).context(DENIED)?;
-    let (kind, title, token) = if let Some(target) = click {
-        let prepare = json!({
-            "method":"clickPrepare","instance":instance,"display":display,"deadlineNs":deadline_ns.to_string(),
-            "bundleId":target.bundle_id,"window":target.window,"button":target.button,
-        });
-        let pending = attempt.with_private_screen_send(
-            |db| {
-                ensure!(hub.screen.enabled(), DENIED);
-                check_turn(db, &attempt).map(|_| ())
-            },
-            || xpc.send(&prepare),
-        )?;
-        let reply = tokio::task::spawn_blocking(move || pending.wait(3)).await??;
-        let token = reply["result"]["token"]
-            .as_str()
-            .and_then(|token| uuid::Uuid::parse_str(token).ok())
-            .context("Não encontrei um botão nativo único na janela ativa indicada.")?;
-        let title = format!("{}\n{}\n{}", target.bundle_id, target.window, target.button);
-        (CLICK_CARD, title, Some(token))
+    let (kind, title) = if let Some(target) = &click {
+        (CLICK_CARD, format!("{}\n{}\n{}", target.bundle_id, target.window, target.button))
     } else {
-        (CARD, format!("screenshot(display={display})"), None)
+        let (_, display) = capture.as_ref().context(DENIED)?;
+        (CARD, format!("screenshot(display={display})"))
     };
     let card = {
         let mut pending = PENDING.locked();
@@ -318,8 +327,36 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
         card
     };
     let _cancel = Cancel(hub, &card);
-    let (approved, answered_at) = tokio::time::timeout_at(deadline, receive).await??;
+    let answer = tokio::time::timeout_at(deadline, receive).await;
+    if let Some(target) = click {
+        let Ok(Ok((approved, answered_at))) = answer else {
+            return Ok(ClickOutcome::Denied.tool_response());
+        };
+        let limit = deadline_ns.min(answered_at.checked_add(RETURN_WINDOW.as_nanos() as u64).context(DENIED)?);
+        let outcome =
+            after_click_approval(&approved.data, inspect_and_click(hub, xpc, &attempt, &approved, target, limit)).await;
+        let notice = match outcome {
+            ClickOutcome::Pressed | ClickOutcome::Denied => None,
+            ClickOutcome::Refused => {
+                Some("Clique não realizado. Não foi possível confirmar o alvo e a autorização dentro do prazo.")
+            }
+            ClickOutcome::Unknown => {
+                Some("Não foi possível confirmar se o botão foi acionado. O clique não será repetido.")
+            }
+        };
+        if let Some(text) = notice {
+            hub.add_entry(&lane, EntryKind::Notice, turn, &json!({"text":text}));
+        }
+        if !matches!(outcome, ClickOutcome::Pressed)
+            && let Ok(now) = monotonic_ns()
+        {
+            tokio::time::sleep(Duration::from_nanos(limit.saturating_sub(now))).await;
+        }
+        return Ok(outcome.tool_response());
+    }
+    let (approved, _) = answer??;
     ensure!(approved.data["status"] == "answered" && approved.data["selected"] == "allow", DENIED);
+    let (instance, display) = capture.context(DENIED)?;
     let request = json!({
         "method":"screenshot","instance":instance,"display":display,"deadlineNs":deadline_ns.to_string()
     });
@@ -330,42 +367,6 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
         check_turn(db, &attempt)?;
         Ok(())
     };
-    if let Some(token) = token {
-        let token = token.to_string();
-        let limit = deadline_ns.min(answered_at.checked_add(u64::try_from(RETURN_WINDOW.as_nanos())?).context(DENIED)?);
-        let wait_error = "O prazo venceu sem voltar à janela aprovada. Nenhum botão foi acionado.";
-        loop {
-            before_deadline(limit).context(wait_error)?;
-            let probe = json!({
-                "method":"clickReady","instance":instance,"display":display,"token":token,"deadlineNs":limit.to_string()
-            });
-            let pending = attempt.with_private_screen_send(check, || xpc.send(&probe))?;
-            let reply = tokio::task::spawn_blocking(move || pending.wait(1))
-                .await?
-                .context("O helper não confirmou a janela a tempo. Nenhum botão foi acionado.")?;
-            match reply["result"]["state"].as_str() {
-                Some("waiting") => tokio::time::sleep(Duration::from_millis(125)).await,
-                Some("ready") => break,
-                _ => anyhow::bail!("A janela, o botão ou as permissões mudaram. Nenhum botão foi acionado."),
-            }
-        }
-        let pending = attempt.with_private_screen_send(check, || {
-            before_deadline(limit).context(wait_error)?;
-            let lease = limit.min(monotonic_ns()?.checked_add(CLICK_LEASE_NS).context(DENIED)?);
-            xpc.send(&json!({
-                "method":"clickCommit","instance":instance,"display":display,"token":token,"deadlineNs":lease.to_string()
-            }))
-        })?;
-        let reply = tokio::task::spawn_blocking(move || pending.wait(2))
-            .await?
-            .context("Não foi possível confirmar o clique. Não vou repetir a ação.")?;
-        let text = match reply["result"]["state"].as_str() {
-            Some("pressed") => "O botão aprovado foi acionado.",
-            Some("refused") => "A janela, o botão ou o prazo mudou. Nenhum botão foi acionado.",
-            _ => "Não foi possível confirmar o clique. Não vou repetir a ação.",
-        };
-        return Ok(json!({"content":[{"type":"text","text":text}]}));
-    }
     let sent = attempt.with_private_screen_send(check, || {
         before_deadline(deadline_ns)?;
         xpc.send(&request)
@@ -380,6 +381,61 @@ pub(crate) async fn call(hub: &Arc<Hub>, attempt: Attempt, name: &str, args: Val
     attempt.with_private_screen_send(check, || {
         before_deadline(deadline_ns)?;
         Ok(response)
+    })
+}
+
+async fn inspect_and_click(
+    hub: &Hub,
+    xpc: &Xpc,
+    attempt: &Attempt,
+    approved: &Entry,
+    target: ClickTarget,
+    limit: u64,
+) -> Result<ClickOutcome> {
+    let start = monotonic_ns()?;
+    ensure!(start < limit, DENIED);
+    let stop = Instant::now() + Duration::from_nanos(limit - start);
+    let check = |db: &rusqlite::Connection| {
+        before_deadline(limit)?;
+        ensure!(hub.screen.enabled(), DENIED);
+        check_card(db, approved)?;
+        check_turn(db, attempt)?;
+        Ok(())
+    };
+    attempt.with_private_screen_send(check, || Ok(()))?;
+    let (instance, display) = tokio::time::timeout_at(stop, helper_target(xpc)).await??;
+    let prepare = json!({
+        "method":"clickPrepare","instance":instance,"display":display,"deadlineNs":limit.to_string(),
+        "bundleId":target.bundle_id,"window":target.window,"button":target.button,
+    });
+    let token = loop {
+        let pending = attempt.with_private_screen_send(check, || xpc.send(&prepare))?;
+        let reply = tokio::time::timeout_at(stop, tokio::task::spawn_blocking(move || pending.wait(1))).await???;
+        let result = &reply["result"];
+        if result["state"] == "waiting" {
+            tokio::time::sleep_until(stop.min(Instant::now() + Duration::from_millis(125))).await;
+        } else {
+            break result["token"].as_str().and_then(|token| uuid::Uuid::parse_str(token).ok()).context(DENIED)?;
+        }
+    };
+    let pending = attempt.with_private_screen_send(check, || {
+        let now = monotonic_ns()?;
+        ensure!(now < limit, DENIED);
+        let lease = limit.min(now.checked_add(CLICK_LEASE_NS).context(DENIED)?);
+        xpc.send(&json!({
+            "method":"clickCommit","instance":instance,"display":display,"token":token.to_string(),
+            "deadlineNs":lease.to_string()
+        }))
+    })?;
+    let reply = tokio::time::timeout_at(stop, tokio::task::spawn_blocking(move || pending.wait(2)))
+        .await
+        .ok()
+        .and_then(Result::ok)
+        .and_then(Result::ok);
+    Ok(match reply.as_ref().and_then(|reply| reply["result"]["state"].as_str()) {
+        Some("pressed") => ClickOutcome::Pressed,
+        Some("refused") => ClickOutcome::Refused,
+        _ => ClickOutcome::Unknown,
     })
 }
 
@@ -405,5 +461,24 @@ mod tests {
     fn capture_admission_rejects_expired_deadlines() {
         assert!(before_deadline(monotonic_ns().unwrap()).is_err());
         assert!(before_deadline(monotonic_ns().unwrap() + 1_000_000_000).is_ok());
+    }
+
+    #[tokio::test]
+    async fn only_allow_inspects_the_target_and_refusal_uses_the_same_response_as_a_mismatch() {
+        let refused = ClickOutcome::Refused.tool_response();
+        for answer in [
+            json!({"status":"pending"}),
+            json!({"status":"answered","selected":"deny"}),
+            json!({"status":"cancelled","selected":"allow"}),
+        ] {
+            let outcome = after_click_approval(&answer, async { panic!("inspection without approval") }).await;
+            assert_eq!(outcome.tool_response(), refused);
+        }
+        let allowed = json!({"status":"answered","selected":"allow"});
+        let outcome = after_click_approval(&allowed, async { Ok(ClickOutcome::Pressed) }).await;
+        assert_ne!(outcome.tool_response(), refused);
+        let outcome = after_click_approval(&allowed, async { anyhow::bail!("target mismatch") }).await;
+        assert_eq!(outcome.tool_response(), refused);
+        assert_eq!(ClickOutcome::Unknown.tool_response(), refused);
     }
 }

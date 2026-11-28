@@ -60,10 +60,10 @@ test('a captura informa a tela inteira, o motor e o possível envio ao provedor'
   assert.equal(capturePermissionNote(t, 'screen_access'), '')
 })
 
-test('o clique mostra a ação e pede voltar à janela aprovada', () => {
+test('o clique explica que o alvo ainda não foi conferido e que o macOS não faz a checagem junto do clique', () => {
   const kind = 'mac_local_screen_click'
   assert.equal(permissionTitle(t, kind, 'Berga'), 'Berga quer acionar um botão')
   assert.equal(actionLabel(t, kind), 'Acionar botão')
-  assert.match(clickPermissionNote(t, kind), /volte à janela.*10 segundos/i)
+  assert.match(clickPermissionNote(t, kind), /ainda não conferimos.*volte à janela.*10 segundos.*não garante.*no mesmo instante/i)
   assert.equal(clickPermissionNote(t, 'mac_local_screen_action'), '')
 })
