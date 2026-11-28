@@ -13,6 +13,7 @@ function montar(responder: (c: Chamada) => unknown, extra: Partial<Dependencias>
   const deps: Dependencias = {
     cliente: async () => cliente as never,
     entrar: async (id) => { eventos.push(`entrar:${id}`); return true },
+    cancelarLogin: async (id) => { eventos.push(`cancelarLogin:${id}`) },
     verificar: async (id) => { eventos.push(`verificar:${id}`); return { status: 'ready' } },
     guardarChave: async (id, campos) => { eventos.push(`chave:${id}:${Object.keys(campos)[0]}`) },
     reler: async () => { eventos.push('reler') },
@@ -258,4 +259,78 @@ test('chave salva sem verificação (verified: false) vai a "salva", nunca a "pr
   assert.equal(eventos.some((e) => e.startsWith('verificar')), false)
   await f.cancelar()
   assert.equal(chamadas.some((c) => c.metodo === 'marketContaDesconectar'), false)
+})
+
+test('aviso do Hub depois de gravar a chave aparece no fluxo sem virar erro de gravação', async () => {
+  const s = ficha([])
+  const { deps } = montar(
+    (c) => (c.metodo === 'marketConectar' ? { connector: conta('stripe-5', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'chave' } : { removed: true, bots: [], revogadoNoFornecedor: false }),
+    { guardarChave: async () => ({ verified: false, aviso: 'bot_nao_atualizado' }) },
+  )
+  const tipo = { ...s.tipos[0], auth: { modo: 'chave', nome: 'Authorization', prefixo: 'Bearer ' } } as unknown as typeof s.tipos[0]
+  const f = new FluxoConectar(s, tipo, deps)
+  await f.confirmar()
+  await f.enviarChave('segredo-de-teste')
+  assert.equal(f.passo, 'salva')
+  assert.equal(f.aviso, 'bot_nao_atualizado')
+  assert.equal(f.falhaDeEntrada, null)
+})
+
+test('cancelar fecha o login antes de tentar apagar a conta, e apagar falhar não desfaz isso', async () => {
+  const s = ficha([])
+  const ordem: string[] = []
+  let soltar: () => void = () => {}
+  const liberar = new Promise<void>((r) => { soltar = r })
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-8', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    ordem.push('desconectar')
+    throw new Error('core_StoreBusy')
+  }, { entrar: async () => false, cancelarLogin: async (id) => { await liberar; ordem.push('login:' + id) } })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  const fim = f.cancelar()
+  await new Promise((r) => setImmediate(r))
+  assert.deepEqual(ordem, [])
+  soltar()
+  await fim
+  assert.deepEqual(ordem, ['login:stripe-8', 'desconectar', 'desconectar'])
+})
+
+test('cancelar com a marca que não chegou ao Hub é falha visível: a conta fica e nada é apagado', async () => {
+  const s = ficha([])
+  const ordem: string[] = []
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-9', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    ordem.push('desconectar')
+    return {}
+  }, { entrar: async () => false, cancelarLogin: async () => { throw new Error('marca_nao_entregue') } })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.falhaDeEntrada, 'marca_nao_entregue')
+  assert.deepEqual(ordem, [], 'sem a marca no Hub nada é apagado')
+  assert.equal(f.conta !== null, true, 'a conta fica para tentar cancelar de novo')
+})
+
+test('o login venceu e o cancelamento chegou tarde: se apagar a conta falha, a falha de limpeza aparece e um novo cancelar tenta de novo', async () => {
+  const s = ficha([])
+  let apagando = false
+  let apagadas = 0
+  const { deps } = montar((c) => {
+    if (c.metodo === 'marketConectar') return { connector: conta('stripe-10', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' }
+    if (!apagando) throw new Error('core_StoreBusy')
+    apagadas++
+    return {}
+  }, { entrar: async () => false })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.limpezaFalhou, true)
+  assert.equal(f.falhaDeEntrada, 'core_StoreBusy')
+  assert.equal(f.conta !== null, true)
+  apagando = true
+  assert.equal(await f.cancelar(), true)
+  assert.equal(f.limpezaFalhou, false)
+  assert.equal(f.conta, null)
+  assert.equal(apagadas, 1)
 })

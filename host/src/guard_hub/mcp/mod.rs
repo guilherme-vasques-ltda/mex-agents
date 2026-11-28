@@ -90,10 +90,19 @@ pub async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, body: Value) ->
     if !matches!(method, "donnaGuardRuntime" | "donnaGuardObserve") {
         bail!("Método do gateway desconhecido");
     }
+    if hub.desktop_socket.get().is_some() && body["transport"] != "http" && !catalog_local(&body) {
+        bail!("O Hub local só conecta contas do catálogo");
+    }
     if body["validateOnly"] == true {
         // Guarda03b antes de encaminhar: a execução vem do RuntimeIntent da Sessões3.
         let mcp_method = body["method"].as_str().ok_or_else(|| anyhow!("Método MCP obrigatório"))?;
         let intent = RuntimeIntent::capture(hub, id, connector, mcp_method)?;
+        if body["transport"] == "http"
+            && mcp_method == "tools/call"
+            && crate::market::catalogo_preflight::nome_recusado(&hub.store, connector, body["params"]["name"].as_str())?
+        {
+            return Ok(json!({"valid":false,"ruleDenied":true}));
+        }
         // Marketplace, fatia 2: a conta é lida antes do lock de memória (o cofre pode esperar).
         let conta_final = if catalog_local(&body) || (body["transport"] == "http" && mcp_method == "tools/call") {
             crate::market::vault::unlock(hub.clone()).await?;
@@ -205,6 +214,7 @@ pub(super) fn observe(
 pub(crate) enum Observation<'a> {
     Legacy { intent: &'a RuntimeIntent, transport: &'a str },
     Curated(&'a contexto::Context),
+    Open { turn: &'a crate::fork::open_turn::LocalTurn, catalog_local: bool },
 }
 
 /// Inspetor e recibo comuns; cada produtor mantém autoridade e gravação transacional próprias.
@@ -215,9 +225,12 @@ pub(crate) fn observe_checked(
     validate: impl Fn() -> Result<()>,
     record: impl Fn(&Value) -> Result<()>,
 ) -> Result<Value> {
-    let (context, transport, late) = match origin {
-        Observation::Legacy { intent, transport } => (intent.context(), transport, intent.late_notification()),
-        Observation::Curated(context) => (Some(context), "http", false),
+    let (context, native, transport, late) = match origin {
+        Observation::Legacy { intent, transport } => (intent.context(), None, transport, intent.late_notification()),
+        Observation::Curated(context) => (Some(context), None, "http", false),
+        Observation::Open { turn, catalog_local } => {
+            (None, Some(turn), if catalog_local { "catalog-local" } else { "http" }, false)
+        }
     };
     let frame = body.get("frame").ok_or_else(|| anyhow!("Mensagem obrigatória"))?;
     let method = body["method"].as_str().unwrap_or("unknown");
@@ -252,8 +265,10 @@ pub(crate) fn observe_checked(
     validate()?;
     let event = json!({
         "receipt":guarded.receipt, "sourceId":guarded.source_id, "origin":"external", "transport":transport,
-        "bot":context.map(|c| &c.bot), "connector":body["connector"], "lane":context.map(|c| &c.lane), "run":context.and_then(|c| c.run.as_deref()),
-        "gatewayContext":body["context"], "session":null, "turn":null, "mode":"observe", "method":match method {
+        "bot":context.map(|c| &c.bot).or_else(|| native.map(|t| &t.lane().chat)), "connector":body["connector"],
+        "lane":context.map(|c| &c.lane).or_else(|| native.map(|t| &t.lane().chat)), "run":context.and_then(|c| c.run.as_deref()),
+        "gatewayContext":body["context"], "session":native.map(|t| t.lane().session_id()), "turn":native.map(crate::fork::open_turn::LocalTurn::turn),
+        "mode":"observe", "method":match method {
         "initialize" | "tools/list" | "tools/call" | "resources/read" | "resources/list" | "resources/templates/list" | "prompts/get" | "prompts/list" | "notification" | "invalid" | "server-request" => method, _ => "other"
     }, "coverage":guarded.coverage,
         "bytes":guarded.bytes, "redactions":guarded.redactions, "wouldWarn":guarded.would_warn,

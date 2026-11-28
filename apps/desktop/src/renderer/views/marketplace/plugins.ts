@@ -1,9 +1,13 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
-import type { HostClient } from '../../client/host-client'
+import { privateHubOrigin } from '../../../shared/fork-mac-local-hub'
+import { LoopbackTransport, type HostClient } from '../../client/host-client'
+import { traduzir } from '../../lib/fork-i18n'
+import { idiomaAtual } from '../../lib/fork-i18n/estado'
 import { Observable, useModel } from '../../lib/observable'
 import type { BotStore } from '../../store/bot-store'
 import type { InstalledSkillV2 } from '../../store/fork-skills'
 import { ProjecaoSkills } from '../fork/catalogo-skills/consumidores'
+import { LoginAbortado, LoginEmAndamento, type Login } from '../fork/mercado/login-em-andamento'
 import { lerRetornoLogin, type RetornoLogin } from '../fork/meus-mcp/retorno-login'
 import { LeituraConectores, mesmaOrigem, origemDe, resultadoIncerto, type EstadoLista, type Origem } from '../fork/meus-mcp/estado'
 import { errorText, market, needsSignIn, sleep, type InstalledConnector } from './market-models'
@@ -23,6 +27,8 @@ export class Plugins extends Observable {
   private readonly skills = new ProjecaoSkills()
   /** D175 F2: an add/import with no answer: where it went, and the read mark taken when it settled. */
   private unconfirmedWrite: { mark: number; origin: Origem<HostClient> | null } | null = null
+  /** O login com ouvinte em andamento: cancelar o fecha e o retorno que chegar depois não conclui nada. */
+  private readonly emAndamento = new LoginEmAndamento()
 
   constructor(readonly store: BotStore) {
     super()
@@ -116,17 +122,22 @@ export class Plugins extends Observable {
     return this.write((client) => market.importConnectors(client, config))
   }
 
-  async finishConnectorSignIn(retorno: RetornoLogin, cliente = () => this.store.ready()) {
-    return this.after(market.finishConnectorSignIn(await cliente(), retorno))
+  /** Com a tentativa, confere de novo depois de obter o cliente e aborta sem chamar o Hub se ela não vale mais. */
+  async finishConnectorSignIn(retorno: RetornoLogin, cliente = () => this.store.ready(), login?: Login) {
+    if (!login) return this.after(market.finishConnectorSignIn(await cliente(), retorno))
+    return this.emAndamento.comCliente(login, cliente, (c) => this.after(market.finishConnectorSignIn(c, retorno, login.nonce)))
   }
 
   /** Waits while the user signs in in the computer's browser (the host catches the return). */
-  async waitForSignIn(id: string, cliente?: () => Promise<HostClient>): Promise<boolean> {
+  async waitForSignIn(id: string, cliente?: () => Promise<HostClient>, login?: Login): Promise<boolean> {
     for (let i = 0; i < 150; i++) {
       await sleep(2000)
+      if (login && !this.emAndamento.vale(login)) return false
       if (cliente) await cliente()
+      if (login && !this.emAndamento.vale(login)) return false
       await this.refresh()
       if (cliente) await cliente()
+      if (login && !this.emAndamento.vale(login)) return false
       const c = this.installedConnectors.find((c) => c.id === id)
       if (c && !needsSignIn(c)) return true
     }
@@ -147,38 +158,72 @@ export class Plugins extends Observable {
    */
   async signIn(id: string, cliente?: () => Promise<HostClient>): Promise<boolean> {
     const retorno = window.codync.app.loginRetorno
-    // O ouvinte do app só abre para o login que o Hub preparou para ele; sem porta livre, segue pelo caminho de antes.
-    const ouvinte = await retorno.abrir().catch(() => null)
+    const meu = this.emAndamento.iniciar(id, crypto.randomUUID())
+    const ouvinte = await retorno.abrir(meu.nonce).catch(() => null)
+    meu.tentativa = ouvinte?.tentativa ?? null
+    if (!this.emAndamento.vale(meu)) { if (ouvinte) retorno.fechar(ouvinte.tentativa); return false }
     let plan: Awaited<ReturnType<typeof market.connectorSignIn>>
     try {
-      plan = await market.connectorSignIn(await (cliente ? cliente() : this.store.ready()), id, ouvinte?.porta)
+      plan = await this.emAndamento.comCliente(meu, () => (cliente ? cliente() : this.store.ready()), (c) => {
+        if (!ouvinte && c.transport instanceof LoopbackTransport && c.transport.baseURL === privateHubOrigin) {
+          throw new Error(traduzir(idiomaAtual(), 'mercado.retorno.erro.texto'))
+        }
+        return market.connectorSignIn(c, id, meu.nonce, ouvinte?.porta)
+      })
       if (cliente) await cliente()
     } catch (e) {
       if (ouvinte) retorno.fechar(ouvinte.tentativa)
+      if (!this.emAndamento.vale(meu)) return false
+      this.emAndamento.encerrar(meu)
       throw e
     }
+    if (!this.emAndamento.vale(meu)) { if (ouvinte) retorno.fechar(ouvinte.tentativa); return false }
     const usaOuvinte = ouvinte !== null && plan.callback === 'desktop'
     // Hub antigo (não conhece a porta e responde pelo caminho de antes) ou endereço inválido: o ouvinte não serve.
     if (ouvinte && (!usaOuvinte || !URL.canParse(plan.url))) retorno.fechar(ouvinte.tentativa)
-    if (!URL.canParse(plan.url)) return false
-    if (usaOuvinte) return this.finishWithAppListener(ouvinte.tentativa, plan.url, cliente)
-    if (plan.callback !== 'app') {
-      window.codync.app.openExternal(plan.url)
-      return this.waitForSignIn(id, cliente)
-    }
-    let back: string
+    if (!URL.canParse(plan.url)) { this.emAndamento.encerrar(meu); return false }
+    if (usaOuvinte) return this.finishWithAppListener(meu, ouvinte.tentativa, plan.url, cliente)
     try {
-      back = await window.codync.app.authenticate(plan.url, window.codync.appScheme)
-    } catch {
-      return false
+      if (plan.callback !== 'app') {
+        window.codync.app.openExternal(plan.url)
+        return await this.waitForSignIn(id, cliente, meu)
+      }
+      let back: string
+      try {
+        back = await window.codync.app.authenticate(plan.url, window.codync.appScheme)
+      } catch {
+        return false
+      }
+      if (!this.emAndamento.vale(meu)) return false
+      // M3-B: o Hub confere o emissor; aqui só se recusa retorno ambíguo.
+      await this.finishConnectorSignIn(lerRetornoLogin(back), cliente, meu)
+      return this.emAndamento.vale(meu)
+    } catch (e) {
+      if (e instanceof LoginAbortado) return false
+      throw e
+    } finally {
+      this.emAndamento.encerrar(meu)
     }
-    // M3-B: o Hub confere o emissor; aqui só se recusa retorno ambíguo.
-    await this.finishConnectorSignIn(lerRetornoLogin(back), cliente)
-    return true
+  }
+
+  /**
+   * Desistir do login: o ouvinte fecha primeiro, antes de qualquer chamada ao Hub, e depois o Hub descarta a
+   * tentativa; um retorno que chegue depois (mesmo se o Hub não responder) nunca conclui.
+   */
+  async cancelarLogin(id: string, cliente?: () => Promise<HostClient>): Promise<void> {
+    try {
+      await this.emAndamento.cancelar(
+        id,
+        async (nonce) => { await market.cancelConnectorSignIn(await (cliente ? cliente() : this.store.ready()), nonce) },
+        (tentativa) => window.codync.app.loginRetorno.fechar(tentativa),
+      )
+    } catch {
+      throw new Error(traduzir(idiomaAtual(), 'mercado.retorno.erro.texto'))
+    }
   }
 
   /** O navegador volta ao ouvinte do app; o Hub confere state, PKCE e emissor, e o navegador vê o desfecho. */
-  private async finishWithAppListener(tentativa: number, url: string, cliente?: () => Promise<HostClient>): Promise<boolean> {
+  private async finishWithAppListener(login: Login, tentativa: number, url: string, cliente?: () => Promise<HostClient>): Promise<boolean> {
     const retorno = window.codync.app.loginRetorno
     let back: string
     try {
@@ -187,13 +232,17 @@ export class Plugins extends Observable {
       retorno.fechar(tentativa)
       return false
     }
+    if (!this.emAndamento.vale(login)) { retorno.fechar(tentativa); return false }
     try {
-      const conector = await this.finishConnectorSignIn(lerRetornoLogin(back), cliente)
+      const conector = await this.finishConnectorSignIn(lerRetornoLogin(back), cliente, login)
       retorno.responder(tentativa, { ok: true, nome: conector?.name ?? '' })
-      return true
+      return this.emAndamento.vale(login)
     } catch (e) {
+      if (e instanceof LoginAbortado) { retorno.fechar(tentativa); return false }
       retorno.responder(tentativa, { ok: false, detalhe: errorText(e) })
       throw e
+    } finally {
+      this.emAndamento.encerrar(login)
     }
   }
 }

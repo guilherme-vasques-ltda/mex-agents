@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, ipcMain, Menu, session, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { traduzir } from '../../renderer/lib/fork-i18n/index.ts'
 import { SOURCE_LANGUAGE } from '../../shared/fork-idioma.ts'
-import type { AccountState, UpdateState } from '../../shared/ipc'
+import type { AccountState, UpdateState, WindowCommand } from '../../shared/ipc'
 import type { SSHState } from '../../shared/ssh'
 import { privateDirectory } from '../../shared/fork-private-files'
 import { bringToFront, isOpenAsset, open, openPaths } from './isolation'
@@ -16,6 +16,7 @@ import { arquivoEscolhaEntrada, gravarEscolhaEntrada, lerEscolhaEntrada } from '
 import { registerSpeech } from '../speech'
 import { PORTA_PRINCIPAL } from '../fork-oauth-loopback'
 import { registrarRetornoDoLogin } from '../fork-oauth-loopback-registro'
+import { consumirPlano, descartarPlano, ligarOuvinte } from './plano-login'
 import { isWindowSender } from '../fork-chat-sender'
 
 if (process.platform !== 'darwin' || !app.isPackaged || app.getName() !== open.name ||
@@ -45,6 +46,14 @@ function openWindow() {
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (event) => event.preventDefault())
   window.webContents.on('will-frame-navigate', (event) => event.preventDefault())
+  const chat = window
+  const avisarTelaCheia = () => {
+    if (chat.webContents.getURL() === chatURL) {
+      chat.webContents.send('app:command', { kind: 'fullScreen', on: chat.isFullScreen() } satisfies WindowCommand)
+    }
+  }
+  chat.on('enter-full-screen', avisarTelaCheia)
+  chat.on('leave-full-screen', avisarTelaCheia)
   window.once('ready-to-show', () => window?.showInactive())
   window.on('closed', () => { window = null })
   void window.loadURL(chatURL)
@@ -82,7 +91,7 @@ if (!app.requestSingleInstanceLock()) {
         installing: false, autoCheck: false, autoDownload: false, lastCheck: null, error: null,
       } satisfies UpdateState,
       'screen:state': { available: false, needsApproval: false, registered: false },
-      'app:showInDock': true, 'app:launchAtLogin': false, 'appIcon:selected': null, 'app:isFullScreen': false,
+      'app:showInDock': true, 'app:launchAtLogin': false, 'appIcon:selected': null,
     }
     for (const [channel, value] of Object.entries(state)) ipcMain.handle(channel, () => value)
     registerOpenHub(homeConfig, temp, chatURL, () => window)
@@ -90,8 +99,15 @@ if (!app.requestSingleInstanceLock()) {
     // própria janela do chat (a mesma guarda do hub), e o estado em `userData` segue 0600/regular.
     const daJanela = (event: IpcMainInvokeEvent | IpcMainEvent) =>
       isWindowSender(event, window, chatURL) && event.senderFrame?.url === chatURL
+    ipcMain.handle('app:isFullScreen', (event) => daJanela(event) && (window?.isFullScreen() ?? false))
     registerSpeech(daJanela)
-    registrarRetornoDoLogin({ porta: PORTA_PRINCIPAL, allowed: daJanela })
+    const retornoDoLogin = registrarRetornoDoLogin({
+      porta: PORTA_PRINCIPAL,
+      allowed: daJanela,
+      autorizar: consumirPlano,
+      aoFechar: (tentativa) => descartarPlano({ tentativa }),
+    })
+    ligarOuvinte(() => retornoDoLogin.nonceVivo())
     const avisoDeVersao = registerReleaseNotice({
       windows: () => (window && !window.isDestroyed() && window.webContents.getURL() === chatURL ? [window] : []),
       userDataDir: userData,

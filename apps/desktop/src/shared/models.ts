@@ -53,6 +53,7 @@ export interface Bot {
   managedWorkspace: boolean
   /** Aviso do Hub para revisar uma pasta antiga recusada pela política atual. */
   workspaceIssue?: string | null
+  localCommandsEnabled?: boolean
   /** `ask` or `auto`. */
   permission: string
   model?: string | null
@@ -132,6 +133,7 @@ export function normalizeBot(raw: Partial<Bot> & { id: string }): Bot {
     cwd: raw.cwd ?? '',
     managedWorkspace: raw.managedWorkspace ?? false,
     workspaceIssue: raw.workspaceIssue ?? null,
+    ...(typeof raw.localCommandsEnabled === 'boolean' ? { localCommandsEnabled: raw.localCommandsEnabled } : {}),
     permission: raw.permission ?? 'auto',
     model: raw.model ?? null,
     modelOptions: raw.modelOptions ?? {},
@@ -405,6 +407,7 @@ export interface ConectorOperation {
 }
 
 export interface EntryData {
+  webTurnFailed?: true
   /** MB-1b: `ownerQuestion` marca o cartão de pergunta do bot (ver `fork-owner-question.ts`). */
   card?: string
   ownerQuestion?: unknown
@@ -480,6 +483,8 @@ export interface EntryData {
   voiceApproval?: 'allow_once' | 'app_only'
   /** D511: metadados fixos do cartão gerados pelo Hub, sem motivo do bot. */
   screenAccess?: { target: string; generation: number; execution: string; expiresAt: number; effect?: boolean }
+  /** Cartão de `request_access`: o que o bot pede e se o acesso foi concedido ou desfeito pelo dono. */
+  access?: { kind: 'computer' | 'browser' | 'folder'; path?: string | null; asUser: boolean; state: 'pending' | 'granted' | 'undone' }
   output?: string
   diffs?: FileDiff[]
   locations?: { path: string; line?: number }[]

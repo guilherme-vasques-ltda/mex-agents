@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import * as features from './fork-features.ts'
 import { loadMainModule } from './test-support/main-module.ts'
 
 // D454 (fatia 10b), D70: o menu da barra do Mac sai do catálogo no idioma do app, num mecanismo só (a tabela pt-BR do
 // #563 saiu). Nome e detalhe de bot passam como vieram, mesmo iguais a um rótulo; o idioma muda o menu inteiro.
 type Item = { label?: string; submenu?: Item[] }
 
-function montar(idioma: { atual: string }, resumo: Record<string, unknown>) {
+function montar(idioma: { atual: string }, resumo: Record<string, unknown>, bundledMacLocalHub = false) {
   let menu: Item[] = []
   const imagem = { setTemplateImage() {}, resize() { return imagem }, addRepresentation() {}, isEmpty: () => true }
   const m = loadMainModule<{ Tray: new (deps: unknown) => { update(s: unknown): void } }>('tray', {
@@ -23,6 +24,7 @@ function montar(idioma: { atual: string }, resumo: Record<string, unknown>) {
     './island': { islandSupported: true },
     './environment': { identity: { environment: 'release' } },
     './fork-idioma': { idiomaDoApp: () => idioma.atual },
+    '../shared/fork-features': { ...features, bundledMacLocalHub },
   }, { process: { platform: 'darwin', resourcesPath: '/r' } })
   const tray = new m.Tray({
     openChat() {}, openPairing() {}, send() {},
@@ -55,4 +57,13 @@ test('menu da barra: nome e detalhe de bot ficam como vieram, mesmo iguais a um 
   const bot = menu().find((i) => i.label === 'Settings')
   assert.ok(bot, 'o nome do bot não vira "Ajustes"')
   assert.equal(JSON.stringify(bot!.submenu!.map((i) => i.label)), JSON.stringify(['Open conversation', 'Abrir conversa']))
+})
+
+test('menu de ajustes só oferece apagar dados quando o Hub não é embutido', () => {
+  for (const embutido of [false, true]) {
+    const settings = montar({ atual: 'en' }, {}, embutido)().find((item) => item.label === 'Settings')?.submenu
+    assert.ok(settings)
+    assert.equal(settings.some((item) => item.label === 'Reset all data…'), !embutido)
+    assert.ok(settings.some((item) => item.label === 'Uninstall Hub service'))
+  }
 })

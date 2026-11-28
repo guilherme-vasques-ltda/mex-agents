@@ -65,6 +65,7 @@ Rode só a verificação da parte que você mudou:
 - **Texto publicado (PR, commit, branch, comentário):** só o que mudou, por quê, como foi testado e o que ficou
   sem provar; nada de bastidor, crédito de autoria ou revisão por IA, código de tarefa interno ou selo de plataforma.
   Antes de publicar, rode `node tools/ci-bastidor.mjs local` (veja [docs/guides/bastidor.md](docs/guides/bastidor.md)).
+- **Antes de criar função ou integração nova:** rode a skill [grill-me](.agents/skills/grill-me/SKILL.md) e mapeie o que já existe no código, o que está planejado (issues no Linear e PRs abertos), o que muda e onde integra, para evitar redundância.
 - **Testes:** cubra as fronteiras de segurança e o fluxo alterado; não enfraqueça nem apague teste
   para fazê-lo passar.
 

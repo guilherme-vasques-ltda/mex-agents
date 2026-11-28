@@ -75,6 +75,7 @@ fn set(account: &str, model: &str, bot: Option<&str>) -> Set {
     Set {
         account_id: account.into(),
         model: model.into(),
+        options: None,
         bot_id: bot.map(str::to_owned),
         space_id: None,
         hub_id: None,
@@ -158,6 +159,61 @@ fn padrao_do_codex_vem_primeiro_no_catalogo() {
     assert_eq!(models.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["gpt-b", "gpt-a", "gpt-c"]);
 }
 
+#[test]
+fn catalogo_oferece_so_o_que_a_conta_aceita_com_raciocinio_e_velocidade() {
+    let models = crate::fork::engine_accounts::probe::codex_models(&json!({"data": [
+        {"id": "gpt-novo", "isDefault": true, "defaultReasoningEffort": "medium",
+         "supportedReasoningEfforts": [{"reasoningEffort": "low"}, {"reasoningEffort": "medium"}],
+         "serviceTiers": [{"id": "fast", "name": "Fast", "description": ""}, {"id": "FAST!", "name": "x", "description": ""}],
+         "defaultServiceTier": null},
+        {"id": "gpt-velho", "upgrade": "gpt-novo"},
+        {"id": "gpt-oculto", "hidden": true}
+    ]}));
+    assert_eq!(models.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["gpt-novo", "gpt-velho"]);
+    let options: Vec<_> =
+        models[0].options.iter().map(|o| (o.id.as_str(), o.values.clone(), o.default.clone())).collect();
+    assert_eq!(
+        options,
+        [
+            ("reasoning_effort", vec!["low".to_owned(), "medium".to_owned()], Some("medium".to_owned())),
+            ("service_tier", vec!["fast".to_owned()], None)
+        ]
+    );
+}
+
+#[tokio::test]
+async fn escolha_de_raciocinio_e_velocidade_so_com_bot_e_so_o_que_a_conta_comprovou() {
+    let mut conta = conta(CONTA, State::Connected);
+    conta.models[0].options = vec![
+        crate::fork::engine_accounts::ModelOption {
+            id: "reasoning_effort".into(),
+            values: vec!["low".into(), "high".into()],
+            default: Some("low".into()),
+        },
+        crate::fork::engine_accounts::ModelOption {
+            id: "service_tier".into(),
+            values: vec!["fast".into()],
+            default: None,
+        },
+    ];
+    let env = env(vec![conta]);
+    let principal = berga(&env.hub).id;
+    let com = |bot: Option<&str>, options: &[(&str, &str)]| Set {
+        options: Some(options.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect()),
+        ..set(CONTA, "gpt-padrao", bot)
+    };
+    assert!(check_scope(&env.hub, &com(None, &[("reasoning_effort", "high")])).is_err(), "lote global sem opções");
+    assert!(check_scope(&env.hub, &com(Some(&principal), &[("context", "1m")])).is_err(), "só raciocínio e velocidade");
+    assert!(run(&env.hub, &com(Some(&principal), &[("reasoning_effort", "ultra")])).is_err(), "valor não comprovado");
+    assert!(berga(&env.hub).model_options.is_empty());
+    run(&env.hub, &com(Some(&principal), &[("reasoning_effort", "high"), ("service_tier", "fast")])).unwrap();
+    assert_eq!(berga(&env.hub).model_options.get("service_tier").map(String::as_str), Some("fast"));
+    run(&env.hub, &set(CONTA, "gpt-padrao", Some(&principal))).unwrap();
+    assert_eq!(berga(&env.hub).model_options.len(), 2, "mesmo modelo sem options mantém as escolhas");
+    run(&env.hub, &set(CONTA, "gpt-outro", Some(&principal))).unwrap();
+    assert!(berga(&env.hub).model_options.is_empty(), "outro modelo começa sem opções");
+}
+
 #[tokio::test]
 async fn bot_so_no_proprio_space_e_lote_global_so_no_pessoal() {
     let env = env(vec![conta(CONTA, State::Connected)]);
@@ -193,4 +249,122 @@ async fn sem_escolha_a_conta_que_comprovou_o_modelo_legado_vence_a_mais_recente(
     cfg.model = Some("gpt-legado".into());
     let (account, _, model) = crate::fork::open_chat::account_profile(&env.hub, &cfg).unwrap();
     assert_eq!((account.as_str(), model.as_deref()), (CONTA, Some("gpt-legado")));
+}
+
+#[tokio::test]
+async fn aba_usa_a_conta_gravada_na_criacao_e_nao_a_atual_do_bot() {
+    use crate::fork::sessoes::{admissao, origin::SessionOrigin, store as sessoes};
+    let env = env(vec![conta(CONTA, State::Connected), conta(OUTRA, State::Connected)]);
+    let principal = berga(&env.hub).id;
+    run(&env.hub, &set(CONTA, "gpt-padrao", Some(&principal))).unwrap();
+    let aba = sessoes::create(
+        &env.hub.store.db.locked(),
+        &sessoes::NewSession {
+            chat: principal.clone(),
+            origin: SessionOrigin::Owner,
+            source_session: None,
+            parent_session: None,
+            title: "Aba".into(),
+            runs_on: None,
+        },
+    )
+    .unwrap()
+    .id;
+    run(&env.hub, &set(OUTRA, "gpt-outro", Some(&principal))).unwrap();
+    let lane = crate::store::Lane { chat: principal.clone(), session: Some(aba) };
+
+    let mut efetiva = berga(&env.hub);
+    admissao::apply_configured(&env.hub.store.db.locked(), &lane, &mut efetiva).unwrap();
+    assert_eq!(crate::fork::open_chat::account_profile(&env.hub, &berga(&env.hub)).unwrap().0, OUTRA);
+    assert_eq!(crate::fork::open_chat::account_profile(&env.hub, &efetiva).unwrap().0, CONTA);
+
+    let mut registry = Registry::load(&env.hub.store).unwrap();
+    registry.accounts.retain(|a| a.id != CONTA);
+    env.hub.store.kv_set(ACCOUNTS_SLOT, &serde_json::to_string(&registry).unwrap()).unwrap();
+    let error = crate::fork::open_chat::account_profile(&env.hub, &efetiva).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "open_chat_account_required",
+        "conta da aba indisponível recusa em vez de cair na do bot"
+    );
+}
+
+#[tokio::test]
+async fn principal_usa_a_conta_atual_do_bot_e_a_aba_a_gravada() {
+    use crate::fork::sessoes::{admissao, origin::SessionOrigin, store as sessoes};
+    let env = env(vec![conta(CONTA, State::Connected), conta(OUTRA, State::Connected)]);
+    let principal = berga(&env.hub).id;
+    run(&env.hub, &set(CONTA, "gpt-padrao", Some(&principal))).unwrap();
+    let aba = sessoes::create(
+        &env.hub.store.db.locked(),
+        &sessoes::NewSession {
+            chat: principal.clone(),
+            origin: SessionOrigin::Owner,
+            source_session: None,
+            parent_session: None,
+            title: "Aba".into(),
+            runs_on: None,
+        },
+    )
+    .unwrap()
+    .id;
+    run(&env.hub, &set(OUTRA, "gpt-outro", Some(&principal))).unwrap();
+    let atual = berga(&env.hub);
+    let da_aba = crate::store::Lane { chat: principal.clone(), session: Some(aba) };
+    let da_principal = crate::store::Lane::main(&principal);
+    assert!(da_principal.session.is_none());
+    let mut aba_cfg = atual.clone();
+    admissao::apply_configured(&env.hub.store.db.locked(), &da_aba, &mut aba_cfg).unwrap();
+    assert_eq!(crate::fork::open_chat::account_profile(&env.hub, &atual).unwrap().0, OUTRA, "principal: conta atual");
+    assert_eq!(crate::fork::open_chat::account_profile(&env.hub, &aba_cfg).unwrap().0, CONTA, "aba: conta gravada");
+}
+
+#[tokio::test]
+async fn aba_sem_conta_explicita_fica_na_conta_resolvida_na_criacao() {
+    use crate::fork::sessoes::engine_choice::{SessionEngine, bind_account};
+    let env = env(vec![conta(CONTA, State::Connected)]);
+    let cfg = berga(&env.hub);
+    assert!(cfg.fork_editor.engine_account_id.is_none());
+    let mut engine = SessionEngine::snapshot(&cfg);
+    bind_account(&env.hub.store.db.locked(), &cfg, &mut engine, &[]).unwrap();
+    assert_eq!(engine.account_id.as_deref(), Some(CONTA));
+
+    let mut registry = Registry::load(&env.hub.store).unwrap();
+    registry.accounts.push(conta(OUTRA, State::Connected));
+    registry.accounts.last_mut().unwrap().verified_at = Some(crate::store::now_ms() + 10_000);
+    env.hub.store.kv_set(ACCOUNTS_SLOT, &serde_json::to_string(&registry).unwrap()).unwrap();
+    assert_eq!(crate::fork::open_chat::account_profile(&env.hub, &cfg).unwrap().0, OUTRA, "a escolha automática mudou");
+    let mut aba = cfg.clone();
+    engine.apply(&mut aba);
+    assert_eq!(
+        crate::fork::open_chat::account_profile(&env.hub, &aba).unwrap().0,
+        CONTA,
+        "a aba segue a conta gravada"
+    );
+}
+
+#[tokio::test]
+async fn aba_sem_conta_resolvivel_e_recusada_na_criacao() {
+    use crate::fork::sessoes::engine_choice::{SessionEngine, bind_account};
+    let env = env(vec![conta(CONTA, State::Disconnected)]);
+    let cfg = berga(&env.hub);
+    let mut engine = SessionEngine::snapshot(&cfg);
+    let error = bind_account(&env.hub.store.db.locked(), &cfg, &mut engine, &[]).unwrap_err();
+    assert_eq!(error.to_string(), "open_chat_account_required");
+    assert!(engine.account_id.is_none());
+}
+
+#[tokio::test]
+async fn aba_nao_fixa_conta_em_reconexao_quando_ha_outra_conectada() {
+    use crate::fork::sessoes::engine_choice::{SessionEngine, bind_account};
+    let mut recente = conta(OUTRA, State::Connected);
+    recente.verified_at = Some(crate::store::now_ms() + 10_000);
+    let env = env(vec![conta(CONTA, State::Connected), recente]);
+    let cfg = berga(&env.hub);
+    let mut livre = SessionEngine::snapshot(&cfg);
+    bind_account(&env.hub.store.db.locked(), &cfg, &mut livre, &[]).unwrap();
+    assert_eq!(livre.account_id.as_deref(), Some(OUTRA));
+    let mut engine = SessionEngine::snapshot(&cfg);
+    bind_account(&env.hub.store.db.locked(), &cfg, &mut engine, &[OUTRA.to_owned()]).unwrap();
+    assert_eq!(engine.account_id.as_deref(), Some(CONTA));
 }

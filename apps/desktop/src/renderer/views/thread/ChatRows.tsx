@@ -34,6 +34,7 @@ import { genuiChoiceRow } from '../fork/genui/GenuiChoiceRow'
 import { HandoffNotice } from './HandoffNotice'
 import { LinhaTroca } from '../fork/troca-modelo/LinhaTroca'
 import { TeamChangeNotice } from './TeamChangeNotice'
+import { WebTurnWarning } from './fork-web-turn-warning'
 import { MemoryNotice } from './MemoryNotice'
 import { RascunhoDaConversa } from '../fork/skill-drafts/RascunhoDaConversa'
 import { ToolSteps } from './cards/ToolSteps'
@@ -115,7 +116,7 @@ export const ChatRow = memo(function ChatRow({ entry, groupStart, chat, openTrac
 /** Follows the store: the card shows a spinner while its answer is on its way. */
 function LivePermission({ entry }: { entry: Entry }) {
   const store = useLiveStore()
-  return <PermissionCard entry={entry} hostName={store.hostName} answering={store.answering.get(entry.id) ?? null} respond={(o) => store.respond(entry, o)} />
+  return <PermissionCard entry={entry} hostName={store.hostName} answering={store.answering.get(entry.id) ?? null} respond={(o) => store.respond(entry, o, entry.data.toolKind === 'open_local_command' ? 'app' : undefined)} />
 }
 
 /** Who wrote a message in a group: their avatar and name in their color. */
@@ -186,7 +187,9 @@ export function UserBubble({ entry, botWorking, reply }: { entry: Entry; botWork
             {entry.data.text}
           </Bubble>
         ) : null}
-        {status && status !== 'sent' ? <span className="chat-status"><UserStatus entry={entry} botWorking={botWorking} hovering={hovering} /></span> : null}
+        {status === 'sent' && entry.data.webTurnFailed === true
+          ? <WebTurnWarning onRetry={() => store.retryWebTurn(entry)} />
+          : status && status !== 'sent' ? <span className="chat-status"><UserStatus entry={entry} botWorking={botWorking} hovering={hovering} /></span> : null}
         {/* Under the bubble, inside its hover region: its row is reserved, so showing them never changes the height. */}
         <MessageActions className="leading" visible={hovering} reactions={reactionPick(store, entry)} reply={reply} copy={copy} />
       </div>
@@ -234,6 +237,7 @@ export function AgentBubble({ entry, openTrace, reply, meta = false, face = fals
   const copy = () => entry.data.text && window.codync.app.copy(entry.data.text)
   // A direct chat's replies may come without an author: they are the chat's own bot.
   const author = entry.data.author ? store.bots.get(entry.data.author) : fallbackAuthor && !isGroup(fallbackAuthor) ? fallbackAuthor : undefined
+  const authorName = author?.name ?? store.authorName(entry.data.author)
   return (
     <div ref={row} className={`message agent${face ? ' with-face' : ''}`} title={fullDate.format(entry.createdAt)} onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}>
       {face ? <span className="message-face" aria-hidden>{meta && author ? <BotAvatar bot={author} size={28} animated={false} /> : null}</span> : null}
@@ -251,9 +255,9 @@ export function AgentBubble({ entry, openTrace, reply, meta = false, face = fals
           {meta ? (
             <div className="bubble-meta">
               {/* In `ink`, like the design's meta: a bot's own color could fall under 4.5:1 on glass. */}
-              <span className="bubble-meta-name">{store.authorName(entry.data.author)}</span>
+              <span className="bubble-meta-name">{authorName}</span>
               <time className="bubble-meta-time">{relativeTime.time(entry.createdAt)}</time>
-              {receipt ? <ReceiptTrigger anchor={receipt} botId={receiptBot} botName={store.authorName(entry.data.author)} /> : null}
+              {receipt ? <ReceiptTrigger anchor={receipt} botId={receiptBot} botName={authorName} /> : null}
             </div>
           ) : null}
           {/* D169 (ToolSteps): the work comes first, under the name, then the answer. */}
@@ -266,7 +270,7 @@ export function AgentBubble({ entry, openTrace, reply, meta = false, face = fals
         <MessageActions className="trailing" visible={hovering} reactions={reactionPick(store, entry)} reply={reply} trace={openTrace} copy={copy}
           explain={receipt ? (from) => setExplain({ rect: bubbleRect(from), from }) : undefined} />
       </div>
-      {receipt && explain ? <ReceiptPopover anchor={receipt} rect={explain.rect} botId={receiptBot} botName={store.authorName(entry.data.author)} returnFocus={explain.from} onClose={() => setExplain(null)} /> : null}
+      {receipt && explain ? <ReceiptPopover anchor={receipt} rect={explain.rect} botId={receiptBot} botName={authorName} returnFocus={explain.from} onClose={() => setExplain(null)} /> : null}
     </div>
   )
 }

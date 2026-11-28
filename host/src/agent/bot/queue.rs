@@ -694,8 +694,10 @@ impl Actor {
             // Extra que a classificação canônica não admitiria (ex.: restaurada no boot, conta trocada antes do
             // despacho) fica na fila, como na VG: sem reserva, sem pendência de admissão e sem virar prompt da principal.
             let held = match lane.session {
-                Some(_) => crate::fork::sessoes::api::extra_admissible(&self.hub.store.db.locked(), &lane).err(),
-                None => None,
+                Some(_) if !crate::environment::Environment::is_open() => {
+                    crate::fork::sessoes::api::extra_admissible(&self.hub.store.db.locked(), &lane).err()
+                }
+                _ => None,
             };
             if let Some(error) = held {
                 tracing::warn!(%error, "sessão extra sem seleção roteável; fila conservada");
@@ -1015,7 +1017,8 @@ impl Actor {
         fim: crate::fork::retornos::Fim,
     ) {
         if let Some(ask) = self.active_request.take() {
-            let result = match ask.record_end(&self.hub.store, &self.cfg.id, fim) {
+            let body = if cancelled { None } else { result.as_deref().ok() };
+            let result = match ask.record_end(&self.hub.store, &self.cfg.id, fim, body) {
                 crate::fork::retornos::Registro::ErroDeGravacao => {
                     Err(anyhow!("{}", crate::fork::retornos::ERRO_DE_GRAVACAO))
                 }

@@ -32,6 +32,8 @@ export { builtInBackendName, type Connection } from './bot-mirror'
 
 /** A file picked in the composer, sent with the next message. */
 /** O Hub recusou a mensagem nova porque a fila da conversa está cheia; nada foi criado. */
+declare const __REMOTE_WEB_RENDERER__: boolean | undefined
+
 const filaCheia = (error: unknown) => {
   const message = (error as { message?: unknown } | null)?.message
   return typeof message === 'string' && message.startsWith('queue_full')
@@ -74,7 +76,7 @@ export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '👀', '✅']
 export class BotStore extends BotSync {
   /** E2: mesma rota capturada, com espelho e rascunhos próprios do Space. */
   mirrorInSpace(spaceId: string) {
-    return new BotStore(this.computer, this.isLoopback, this.makeTransport, this.appVersion, this.contextId, spaceId, this.hello?.hostId)
+    return new BotStore(this.computer, this.isLoopback, this.makeTransport, this.appVersion, this.contextId, spaceId, this.hello?.hostId, this.privateMacScreen)
   }
 
   /** Recibo confirmado da criação: a seleção não espera o stream nem volta para o Berga por uma corrida de rede. */
@@ -172,7 +174,7 @@ export class BotStore extends BotSync {
           // Depois do `send` o efeito já ocorreu: as conferências abaixo só decidem o que mostrar, nunca desfazem.
           if (session && !this.sessions.current(session, client)) throw this.sessions.error('linkChanged')
           return sent
-        }, !voz)
+        }, !voz && (typeof __REMOTE_WEB_RENDERER__ === 'undefined' || !__REMOTE_WEB_RENDERER__))
         this.outgoingFiles.delete(nonce)
         if (session && e.sessionId !== session.id) {
           // O Hub gravou fora da extra (trocado por um que ignora `sessionId` depois da releitura): mostra a entrada
@@ -209,6 +211,8 @@ export class BotStore extends BotSync {
   }
 
   retry(entry: Entry): ResultadoEnvio {
+    if (entry.data.clientNonce && this.allEntries(entry.botId).some((e) =>
+      !e.id.startsWith('local-') && e.kind === 'user' && e.data.clientNonce === entry.data.clientNonce)) return 'aceito'
     const files = (entry.data.clientNonce && this.outgoingFiles.get(entry.data.clientNonce)) || []
     const text = entry.data.text ?? ''
     if (!text && !files.length) return 'aceito'
@@ -223,6 +227,26 @@ export class BotStore extends BotSync {
     if (session === null) { this.sessions.fail(entry.botId, extra, 'unsupported'); return 'aceito' }
     this.entries.set(entry.botId, this.allEntries(entry.botId).filter((e) => e.id !== entry.id))
     return this.send(text, entry.botId, { files, nonce: entry.data.clientNonce, replyTo: entry.data.replyTo, pasted: entry.data.pasted, contentOrigin: entry.data.contentOrigin?.report ?? undefined, session })
+  }
+
+  async retryWebTurn(entry: Entry) {
+    const client = this.connectedClient
+    const hostId = this.hostId
+    const epoch = this.principalEpoch
+    if (!client || !hostId || !this.allEntries(entry.botId).some((e) =>
+      e.id === entry.id && e.rev === entry.rev && e.data.webTurnFailed === true)) throw new Error('stale_message_context')
+    const { entry: result } = await client.call<{ entry: Entry }>('send', {
+      hubId: hostId, botId: entry.botId, sessionId: entry.sessionId,
+      retryEntryId: entry.id, retryEntryRevision: entry.rev,
+      ...(this.spaceId ? { spaceId: this.spaceId } : {}),
+    })
+    if (this.connectedClient !== client || this.hostId !== hostId || this.principalEpoch !== epoch) return
+    if (result.id !== entry.id || result.botId !== entry.botId || result.sessionId !== entry.sessionId || result.rev <= entry.rev) {
+      throw new Error('stale_message_context')
+    }
+    this.upsert(result)
+    this.changed()
+    if (result.data.webTurnFailed) throw new Error('web_turn_not_started')
   }
 
   retrySubscription(entry: Entry) {
@@ -334,7 +358,7 @@ export class BotStore extends BotSync {
     })
   }
 
-  respond(entry: Entry, option: string | null, source?: 'voice', voz?: AcompanhamentoEnvioVoz) {
+  respond(entry: Entry, option: string | null, source?: 'voice' | 'app', voz?: AcompanhamentoEnvioVoz) {
     if (this.answering.has(entry.id)) return voz?.concluir(false)
     this.answering.set(entry.id, option ?? '')
     this.changed()
@@ -342,7 +366,8 @@ export class BotStore extends BotSync {
       try {
         await this.withLink((c) => {
           voz?.validar()
-          return c.call('respondPermission', { botId: entry.botId, entryId: entry.id, entryRev: entry.rev, optionId: option, ...(source ? { source } : {}) })
+          const answerSource = source ?? (['mac_local_screen_action', 'mac_local_screen_click'].includes(entry.data.toolKind ?? '') ? 'app' : undefined)
+          return c.call('respondPermission', { botId: entry.botId, entryId: entry.id, entryRev: entry.rev, optionId: option, ...(answerSource ? { source: answerSource } : {}) })
         }, !voz)
         voz?.concluir(true)
         // The card's own update follows on the events stream; hold the spinner until then.
@@ -355,6 +380,21 @@ export class BotStore extends BotSync {
       this.answering.delete(entry.id)
       this.changed()
     })()
+  }
+
+  async undoAccessGrant(entry: Entry) {
+    if (this.answering.has(entry.id)) return
+    this.answering.set(entry.id, 'undo')
+    this.changed()
+    try {
+      const result = await this.withLink((c) => c.call<{ entry: Entry }>('undoAccessGrant', { botId: entry.botId, entryId: entry.id }), true)
+      this.upsert(result.entry)
+    } catch (error) {
+      this.noteActionError(error)
+    } finally {
+      this.answering.delete(entry.id)
+      this.changed()
+    }
   }
 
   async undoTeamChange(entry: Entry) {

@@ -15,7 +15,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, RwLock, RwLockReadGuard};
+use std::sync::{Arc, Mutex, OnceLock, RwLock, RwLockReadGuard};
 use std::time::Duration;
 use tokio::sync::{broadcast, watch};
 
@@ -123,6 +123,7 @@ pub struct Hub {
     /// Repasse local dos planos de código (iniciado sob demanda).
     pub(crate) planos: tokio::sync::OnceCell<Arc<crate::fork::planos_codigo::Repasse>>,
     pub port: u16,
+    pub(crate) desktop_socket: OnceLock<std::path::PathBuf>,
     pub events: broadcast::Sender<Value>,
     /// Held across "mutate store + broadcast" so events leave in rev order.
     pub(crate) emit_lock: Mutex<()>,
@@ -161,7 +162,7 @@ pub struct Hub {
     /// Códigos de login de dois fatores: só memória, somem com o Hub.
     pub(crate) login_codes: crate::market::login_codes::Codes,
     /// Interface Web local (`--web-dir`): presente só quando o `serve` a ativa.
-    pub(crate) web_local: std::sync::OnceLock<Arc<crate::fork::web_local::WebState>>,
+    pub(crate) web_local: OnceLock<Arc<crate::fork::web_local::WebState>>,
     /// `workspaceEpoch` atual; streams abertos terminam quando ele sobe.
     pub(crate) workspace: crate::fork::workspace::Sinal,
     /// JWKS e nonces da sessão Clerk do acesso remoto (Hub com vínculo).
@@ -169,6 +170,14 @@ pub struct Hub {
 }
 
 impl Hub {
+    pub(crate) fn bridge_port(&self) -> u16 {
+        if self.desktop_socket.get().is_some() { crate::fork::bridge_http::SOCKET_PORT } else { self.port }
+    }
+
+    pub(crate) fn bridge_destination(&self) -> (u16, Option<&std::path::Path>) {
+        (self.bridge_port(), self.desktop_socket.get().map(std::path::PathBuf::as_path))
+    }
+
     pub fn busy(&self) -> bool {
         self.runtime.locked().values().any(|r| matches!(r.status, BotStatus::Working | BotStatus::NeedsInput))
             || self.terms.busy()
@@ -196,6 +205,7 @@ impl Hub {
             consumidos: Mutex::new(crate::fork::prova_health::Consumidos::new()),
             planos: tokio::sync::OnceCell::new(),
             port,
+            desktop_socket: OnceLock::new(),
             events,
             emit_lock: Mutex::new(()),
             bots: Mutex::default(),
@@ -222,7 +232,7 @@ impl Hub {
             screen,
             terms: Arc::default(),
             login_codes: crate::market::login_codes::Codes::default(),
-            web_local: std::sync::OnceLock::new(),
+            web_local: OnceLock::new(),
             workspace,
             sessao_clerk: crate::fork::sessao_clerk::Estado::default(),
         })
@@ -345,6 +355,7 @@ impl Hub {
             tracing::warn!("some bots didn't stop within 5 s; waiting for their final turns");
             bots.await;
         }
+        self.browser.shutdown().await;
         if let Err(error) = self.store.interrupt_open_work() {
             tracing::error!(%error, "resposta cortada não marcada no desligamento; o próximo início marca");
         }
@@ -388,6 +399,14 @@ impl Hub {
 
     pub(crate) fn fail_remote_turn(&self, id: &str, expected: &str) {
         self.remote_send_authorities.locked().remove(id);
+        self.fail_remote_turn_as(id, expected, None);
+    }
+
+    pub(crate) fn fail_web_turn(&self, entry: &Entry) -> Option<Entry> {
+        self.fail_remote_turn_as(&entry.id, "queued", Some(entry.rev))
+    }
+
+    fn fail_remote_turn_as(&self, id: &str, expected: &str, web_revision: Option<i64>) -> Option<Entry> {
         let _emit = self.emit_lock.locked();
         let saved = (|| -> Result<_> {
             let db = self.store.db.locked();
@@ -395,15 +414,30 @@ impl Hub {
                 return Ok(None);
             };
             entry.data["status"] = json!("failed");
-            entry.data["error"] = json!("O Hub registrou a mensagem, mas a autorização do turno remoto terminou.");
+            if let Some(revision) = web_revision {
+                if entry.rev != revision {
+                    return Ok(None);
+                }
+                entry.data["webTurnFailed"] = true.into();
+                self.remote_send_authorities.locked().remove(id);
+            }
+            entry.data["error"] = if web_revision.is_some() {
+                json!("O Hub registrou a mensagem, mas não conseguiu iniciar o turno.")
+            } else {
+                json!("O Hub registrou a mensagem, mas a autorização do turno remoto terminou.")
+            };
             Store::update_entry_on(&db, id, &entry.data, None)
         })();
         match saved {
             Ok(Some(entry)) => {
                 let _ = self.events.send(json!({"type":"entry","rev":entry.rev,"entry":entry}));
+                Some(entry)
             }
-            Ok(None) => {}
-            Err(error) => tracing::warn!(%error, "couldn't record remote turn refusal"),
+            Ok(None) => None,
+            Err(error) => {
+                tracing::warn!(%error, "couldn't record remote turn refusal");
+                None
+            }
         }
     }
 
@@ -634,6 +668,10 @@ impl Hub {
         crate::fork::skill_selection::refuse_unprotected(patch, &row.config.skills)?;
         let mut merged = serde_json::to_value(&row.config)?;
         for (k, v) in patch.as_object().into_iter().flatten() {
+            #[cfg(target_os = "macos")]
+            if crate::screen::fork_mac_local::is_private(self) && k == "computer" {
+                continue;
+            }
             if !matches!(k.as_str(), "id" | "createdAt" | "createdBy" | "permissionChosenByUser")
                 && (k != "permission" || permission_chosen)
             {
@@ -1104,10 +1142,21 @@ impl Hub {
         execution: Option<&crate::fork::sessoes::ExecutionRef>,
         chain: &crate::fork::cadeias::equipe::Entrada,
     ) -> Result<([Entry; 2], Option<crate::fork::cadeias::modelo::Recibo>)> {
+        self.add_team_notices_with(source, turn, notices, crate::store::TeamOrigin::Actor(execution), chain)
+    }
+
+    pub(crate) fn add_team_notices_with(
+        &self,
+        source: &Lane,
+        turn: Option<i64>,
+        notices: &[Value; 2],
+        origin: crate::store::TeamOrigin<'_>,
+        chain: &crate::fork::cadeias::equipe::Entrada,
+    ) -> Result<([Entry; 2], Option<crate::fork::cadeias::modelo::Recibo>)> {
         #[cfg(test)]
         crate::fork::sessoes::call_tests::before_effect(&self.store, "team_notices_commit");
         let _guard = self.emit_lock.locked();
-        let (pair, receipt) = self.store.insert_team_notices(source, turn, notices, execution, chain)?;
+        let (pair, receipt) = self.store.insert_team_notices(source, turn, notices, origin, chain)?;
         for (marker, entry) in &pair {
             for entry in marker.iter().chain([entry]) {
                 let _ = self.events.send(json!({"type":"entry","rev":entry.rev,"entry":entry}));

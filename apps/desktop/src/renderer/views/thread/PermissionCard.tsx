@@ -13,7 +13,7 @@ import { useJanelaBaixa } from '../../lib/janela-baixa'
 import { useStoreRef } from '../../store/context'
 import { useSelector } from '../../lib/observable'
 import { emQueda } from '../../store/fork-queda-curta'
-import { actionLabel, memoryPermissionNote, permissionDetail, permissionTitle } from './permission-copy'
+import { accessNote, actionLabel, capturePermissionNote, clickPermissionNote, memoryPermissionNote, permissionDetail, permissionTitle } from './permission-copy'
 import { superficieIdioma, useIdioma, tradutor, type Tradutor } from '../../lib/fork-i18n/estado'
 export { permissionHeadline, permissionTitle } from './permission-copy'
 
@@ -25,7 +25,8 @@ export const sortedOptions = (options: PermissionOption[]) => [...options].sort(
 const SESSAO = ['allow_for_session', 'allow_session', 'allow_permissions_session']
 const naSessao = (o: PermissionOption) => o.kind === 'allow_always' && SESSAO.includes(o.optionId)
 
-export function optionLabel(t: Tradutor, o: PermissionOption, screen = false) {
+export function optionLabel(t: Tradutor, o: PermissionOption, screen = false, access = false) {
+  if (access && o.kind === 'allow_once') return t('conversa.aprovacao.acesso.permitir')
   if (screen) {
     switch (o.kind) {
       case 'allow_once': return t('conversa.aprovacao.tela.agora')
@@ -71,19 +72,48 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
   const hasDetail = !screen && (!!d.command || !!d.detail || !!d.diffs?.length)
   const options = sortedOptions(d.options ?? [])
   // O corte tira só as opções de aprovar; recusar segue disponível.
-  const opcoes = detalheCortado ? options.filter((o) => !o.kind.startsWith('allow')) : options
+  const cliqueLocal = d.toolKind === 'mac_local_screen_click'
+  const alvo = cliqueLocal ? d.title?.split('\n') : undefined
+  const alvoVisivel = alvo?.length === 3 && alvo.every(Boolean)
+  const comandoLocal = d.toolKind === 'open_local_command'
+  const comandoLocalSemDetalhe = comandoLocal && (!d.detail || !expanded)
+  const opcoes = detalheCortado || comandoLocalSemDetalhe || (cliqueLocal && !alvoVisivel) ? options.filter((o) => !o.kind.startsWith('allow')) : options
   // The narrowest allow is the prominent one (`allow_once`, else the first allow the Hub offers).
   const prominent = (options.find((o) => o.kind === 'allow_once') ?? options.find((o) => o.kind.startsWith('allow')))?.optionId
   const store = useStoreRef()
   // MX-217: sem conexão, aprovar e recusar ficam à vista, desligados, com o motivo na dica.
   const semConexao = useSelector(store, emQueda)
+  if (d.toolKind === 'open_work_route') {
+    const title = t('conversa.aprovacao.destino.titulo')
+    const label = (id: string) => t(id === 'conversation' ? 'conversa.aprovacao.destino.conversa' : 'conversa.aprovacao.destino.bot')
+    return (
+      <div className="agent-inset idioma-superficie" {...superficieIdioma(idioma)}>
+        <section className="approval-card" aria-label={title}>
+          <h3 className="approval-title">{title}</h3>
+          <p className="approval-note">{t('conversa.aprovacao.destino.nota')}</p>
+          {pending ? (
+            <div className="approval-actions">
+              {options.map(o => <button key={o.optionId} className="approval-deny" disabled={answering !== null || semConexao} onClick={() => respond(o.optionId)}>
+                {label(o.optionId)}
+              </button>)}
+            </div>
+          ) : <p className="approval-note">{d.selected ? label(d.selected) : outcome(t, entry)}</p>}
+        </section>
+      </div>
+    )
+  }
   const folder = d.cwd ? d.cwd.split('/').filter(Boolean).pop() ?? d.cwd : null
   const result = pending ? null : outcome(t, entry)
-  const allowed = (!screen || d.screenAccess?.effect === true) && !pending && d.status === 'answered' && !!d.options?.find((o) => o.optionId === d.selected)?.kind.startsWith('allow')
-  const refused = !pending && d.status === 'answered' && !allowed
+  const allowOption = !!d.options?.find((o) => o.optionId === d.selected)?.kind.startsWith('allow')
+  const allowed = (!screen || d.screenAccess?.effect === true) && (!d.access || d.access.state === 'granted') && !pending && d.status === 'answered' && allowOption
+  const refused = !pending && d.status === 'answered' && !allowed && !(d.access && allowOption)
   const title = screen ? t('conversa.aprovacao.tela.titulo') : permissionTitle(t, d.toolKind, d.author ? store.bots.get(d.author)?.name : null)
+  const clickNote = clickPermissionNote(t, d.toolKind)
+  const captureNote = capturePermissionNote(t, d.toolKind)
   const memoryNote = memoryPermissionNote(t, d.toolKind)
-  const detail = screen ? null : permissionDetail(t, d.toolKind, d.title)
+  const acesso = d.access
+  const notaAcesso = accessNote(t, acesso)
+  const detail = screen || cliqueLocal ? null : permissionDetail(t, d.toolKind, d.title)
   const facts = (
     <dl className="approval-facts">
       <dt>{t('conversa.aprovacao.fato.acao')}</dt><dd>{screen ? t('conversa.aprovacao.tela.acao') : actionLabel(t, d.toolKind)}</dd>
@@ -93,7 +123,7 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
   )
   return (
     <div className="agent-inset idioma-superficie" {...superficieIdioma(idioma)}>
-      <section className="approval-card" aria-label={title}>
+      <section className={`approval-card${comandoLocal ? ' approval-card-local-command' : ''}`} aria-label={title}>
         {pending ? (
           <span className="approval-badge waiting"><Icon name="clock" size={13} />{t('conversa.aprovacao.esperando')}</span>
         ) : (
@@ -116,7 +146,26 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
           <p className="approval-note">{t('conversa.aprovacao.tela.celular')}</p>
           {!pending && d.screenAccess?.effect === false ? <p className="approval-note">{t('conversa.aprovacao.tela.semEfeito')}</p> : null}
         </> : null}
+        {alvoVisivel && alvo ? (
+          <dl className="approval-facts approval-click-target">
+            <dt>{t('conversa.aprovacao.clique.app')}</dt><dd><bdi>{alvo[0]}</bdi></dd>
+            <dt>{t('conversa.aprovacao.clique.janela')}</dt><dd><bdi>{alvo[1]}</bdi></dd>
+            <dt>{t('conversa.aprovacao.clique.botao')}</dt><dd><bdi>{alvo[2]}</bdi></dd>
+          </dl>
+        ) : null}
+        {clickNote && pending ? <p className="approval-note">{clickNote}</p> : null}
+        {captureNote && pending ? <p className="approval-note">{captureNote}</p> : null}
         {memoryNote ? <p className="approval-note">{memoryNote}</p> : null}
+        {notaAcesso ? <p className="approval-note">{notaAcesso}</p> : null}
+        {acesso?.kind === 'folder' && acesso.path ? <CodeBox text={acesso.path} /> : null}
+        {acesso?.state === 'undone' ? <p className="approval-note" role="status">{t('conversa.aprovacao.acesso.desfeito')}</p> : null}
+        {acesso?.state === 'granted' && store.isLoopback ? (
+          <div className="approval-actions">
+            <button className="approval-deny" disabled={answering !== null || semConexao} onClick={() => { void store.undoAccessGrant(entry) }}>
+              <HStack as="span" gap={6}>{t('conversa.aprovacao.acesso.desfazer')}{answering === 'undo' ? <Spinner size={12} /> : null}</HStack>
+            </button>
+          </div>
+        ) : null}
         {hasDetail || baixa ? (
           <Disclosure expanded={expanded} onToggle={() => setExpanded((e) => !e)} label={<Text size="caption" weight="medium" tone="secondary">{t('conversa.aprovacao.detalhes')}</Text>}>
             <VStack gap={8} className="permission-card-details">
@@ -131,12 +180,12 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
           <>
             <div className="approval-actions">
               {opcoes.map((o) => o.kind.startsWith('allow') ? (
-                <HoldButton key={o.optionId} primary={o.optionId === prominent} label={optionLabel(t, o, screen)} disabled={answering !== null || semConexao} onConfirm={() => respond(o.optionId)}>
-                  <HStack as="span" gap={6}>{o.optionId === prominent ? <Icon name="checkmark" size={13} weight="semibold" /> : null}{optionLabel(t, o, screen)}{answering === o.optionId ? <Spinner size={12} /> : null}</HStack>
+                <HoldButton key={o.optionId} primary={o.optionId === prominent} label={optionLabel(t, o, screen, !!acesso)} disabled={answering !== null || semConexao} onConfirm={() => respond(o.optionId)}>
+                  <HStack as="span" gap={6}>{o.optionId === prominent ? <Icon name="checkmark" size={13} weight="semibold" /> : null}{optionLabel(t, o, screen, !!acesso)}{answering === o.optionId ? <Spinner size={12} /> : null}</HStack>
                 </HoldButton>
               ) : (
                 <button key={o.optionId} className="approval-deny" disabled={answering !== null || semConexao} onClick={() => respond(o.optionId)}>
-                  <HStack as="span" gap={6}>{optionLabel(t, o, screen)}{answering === o.optionId ? <Spinner size={12} /> : null}</HStack>
+                  <HStack as="span" gap={6}>{optionLabel(t, o, screen, !!acesso)}{answering === o.optionId ? <Spinner size={12} /> : null}</HStack>
                 </button>
               ))}
             </div>
@@ -161,6 +210,11 @@ function outcome(t: Tradutor, entry: Entry) {
     case 'answered': {
       const chosen = d.options?.find((o) => o.optionId === d.selected)
       if (chosen && naSessao(chosen)) return t('conversa.aprovacao.resultado.sessao')
+      if (d.access && chosen?.kind === 'allow_once') {
+        if (d.access.state === 'granted') return t('conversa.aprovacao.acesso.permitido')
+        if (d.access.state === 'undone') return t('conversa.aprovacao.acesso.desfeito')
+        return t('conversa.aprovacao.acesso.naoConcedido')
+      }
       switch (chosen?.kind) {
         case 'allow_once':
           return t('conversa.aprovacao.resultado.umaVez')

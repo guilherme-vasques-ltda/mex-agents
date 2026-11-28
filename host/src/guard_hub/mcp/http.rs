@@ -27,11 +27,18 @@ impl std::error::Error for PolicyDenied {}
 pub(crate) struct Target {
     pub url: Url,
     pub headers: HeaderMap,
+    pub streamable_only: bool,
+}
+
+pub(crate) fn tools_only(method: &str) -> bool {
+    matches!(method, "initialize" | "ping" | "tools/list" | "tools/call" | "notifications/initialized")
 }
 
 pub(crate) trait Mediation {
     fn begin(&mut self) {}
     fn request_frame(&mut self, _frame: &Value) {}
+    fn session_id(&mut self, _id: &str) {}
+    fn private_url(&mut self, _url: &Url) {}
     async fn target(&mut self, method: &str, stale: bool) -> Result<Target>;
     async fn observe(&mut self, frame: Value, method: &str) -> Result<Option<Value>>;
     /// Sem espera humana aqui: último CAS imediatamente antes de pollar send.
@@ -172,6 +179,10 @@ pub(crate) fn method(frame: &Value) -> Result<&str> {
 }
 
 impl<M: Mediation> Session<M> {
+    pub(crate) fn mediation_mut(&mut self) -> &mut M {
+        &mut self.mediation
+    }
+
     pub fn new(mediation: M) -> Result<Self> {
         // Não seguir redirects: nenhum destino derivado recebe Authorization por inferência.
         let client = Client::builder().redirect(reqwest::redirect::Policy::none()).build()?;
@@ -198,6 +209,14 @@ impl<M: Mediation> Session<M> {
         same_origin(self.origin.as_ref().unwrap_or(&target.url), &target.url).inspect_err(|_| {
             self.failure = Failure::Fatal;
         })?;
+        if target.streamable_only
+            && (!tools_only(method)
+                || self.origin.as_ref().is_some_and(|url| url != &target.url)
+                || self.reverse_endpoint.is_some())
+        {
+            self.failure = Failure::Fatal;
+            return Err(PolicyDenied.into());
+        }
         self.origin.get_or_insert_with(|| target.url.clone());
         Ok(target)
     }
@@ -397,6 +416,9 @@ impl<M: Mediation> Session<M> {
 
     async fn open_legacy(&mut self, target: &Target) -> Result<()> {
         self.failure = Failure::Fatal;
+        if target.streamable_only {
+            return Err(PolicyDenied.into());
+        }
         let response = self
             .client
             .get(target.url.clone())
@@ -418,6 +440,7 @@ impl<M: Mediation> Session<M> {
                 let endpoint =
                     target.url.join(eventos::text(&event).trim()).map_err(|_| anyhow!("Endpoint SSE inválido"))?;
                 same_origin(&target.url, &endpoint)?;
+                self.mediation.private_url(&endpoint);
                 self.reverse_endpoint = Some(endpoint.clone());
                 self.legacy = Some(Legacy::start(endpoint, events));
                 return Ok(());
@@ -605,7 +628,7 @@ impl<M: Mediation> Session<M> {
                     continue;
                 }
                 // Só 404/405 no initialize inicial abrem o SSE legado, uma vez; 400 nunca.
-                if method == "initialize" && matches!(status.as_u16(), 404 | 405) {
+                if !target.streamable_only && method == "initialize" && matches!(status.as_u16(), 404 | 405) {
                     self.discard(response).await?;
                     target = self.target(&method, false).await?;
                     self.open_legacy(&target).await?;
@@ -622,6 +645,7 @@ impl<M: Mediation> Session<M> {
                         .ok()
                         .filter(|s| s.len() <= 256)
                         .ok_or_else(|| anyhow!("Identificador de sessão MCP inválido"))?;
+                    self.mediation.session_id(session);
                     self.mcp_id = Some(session.to_owned());
                 }
                 break if is_sse(&response) {

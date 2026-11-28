@@ -21,7 +21,7 @@ const bundle = await build({
   alias: { '@shared': fileURLToPath(new URL('../../../shared', import.meta.url)) },
   plugins: [{ name: 'icone', setup(b) {
     b.onResolve({ filter: /\/components\/Icon$/ }, () => ({ path: 'icone', namespace: 'icone' }))
-    b.onLoad({ filter: /.*/, namespace: 'icone' }, () => ({ contents: 'export function Icon() { return null }', loader: 'js' }))
+    b.onLoad({ filter: /.*/, namespace: 'icone' }, () => ({ contents: "import { createElement } from 'react'\nexport function Icon(p) { return createElement('i', { 'data-icon': p.name }) }", loader: 'js' }))
     b.onResolve({ filter: /\/lib\/observable$/ }, () => ({ path: 'observavel', namespace: 'observavel' }))
     b.onLoad({ filter: /.*/, namespace: 'observavel' }, () => ({ contents: 'export class Observable { changed() {} subscribe = () => () => {}; getVersion = () => 0 }\nexport const useModel = (m) => m\nexport const useModels = () => {}\nexport const useSelector = (m, select) => select(m)\nexport const listEqual = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]))\nexport const useSelectMany = (ms, f) => f()\nexport const SubscriptionPaused = { Provider: (p) => p.children }', loader: 'js' }))
     const real = createRequire(import.meta.url).resolve('react')
@@ -52,6 +52,15 @@ const entrada = (detail: string) => ({ id: 'p1', seq: 1, botId: 'b', rev: 1, kin
   status: 'pending', toolKind: 'other', title: 'Autorizar usar ferramenta não identificada: alvo não informado', cwd: '/projetos/app',
   detail, options: [{ optionId: 'allow-once', name: 'Permitir uma vez', kind: 'allow_once' }, { optionId: 'reject', name: 'Recusar', kind: 'reject_once' }] } })
 
+test('comando local mantém a recusa disponível mas exige abrir os detalhes para aprovar', () => {
+  const entry = entrada('{"argv":["/usr/bin/true"],"cwd":"/projetos/app"}')
+  entry.data.toolKind = 'open_local_command'
+  const card = html(h(m.StoreContext.Provider, { value: store }, h(m.PermissionCard, { entry, hostName: 'Mac', answering: null, respond() {} })))
+  assert.doesNotMatch(card, /hold-button/)
+  assert.match(card, /Detalhes/)
+  assert.match(card, /Recusar/)
+})
+
 test('detalhe maior que o corte da tela: aviso visível e nenhuma opção de aprovar', () => {
   const card = html(h(m.StoreContext.Provider, { value: store }, h(m.PermissionCard, { entry: entrada('x'.repeat(2500)), hostName: 'Mac', answering: null, respond() {} })))
   assert.match(card, /Texto cortado; o que não aparece não pode ser conferido\./)
@@ -64,4 +73,38 @@ test('detalhe curto: aprovação disponível e sem aviso de corte', () => {
   assert.match(card, /hold-button/, 'aprovar disponível com o detalhe inteiro')
   assert.doesNotMatch(card, /Texto cortado/)
   assert.match(card, /Recusar/)
+})
+
+test('cartão de acesso mostra a duração real da concessão no botão de aprovar', () => {
+  const entry = entrada('Permite usar o navegador integrado da Mexerica. Vale até você desfazer.')
+  ;(entry.data as Record<string, unknown>).access = { kind: 'browser', path: null, asUser: false, state: 'pending' }
+  const card = html(h(m.StoreContext.Provider, { value: store }, h(m.PermissionCard, { entry, hostName: 'Mac', answering: null, respond() {} })))
+  assert.match(card, /Permitir até desfazer/)
+  assert.doesNotMatch(card, /Permitir uma vez/)
+})
+
+test('recibo do cartão de acesso mostra o estado real da concessão, não "uma vez"', () => {
+  const recibo = (state: string) => {
+    const entry = entrada('Permite usar o navegador integrado da Mexerica. Vale até você desfazer.')
+    Object.assign(entry.data, { status: 'answered', selected: 'allow-once', access: { kind: 'browser', path: null, asUser: false, state } })
+    return html(h(m.StoreContext.Provider, { value: store }, h(m.PermissionCard, { entry, hostName: 'Mac', answering: null, respond() {} })))
+  }
+  assert.match(recibo('granted'), /Permitido até desfazer/)
+  assert.match(recibo('pending'), /Acesso não concedido/)
+  for (const state of ['granted', 'pending', 'undone']) assert.doesNotMatch(recibo(state), /Permitido uma vez/)
+})
+
+test('ícone do recibo de acesso segue o efeito: positivo só concedido, neutro se desfeito ou não concedido', () => {
+  const recibo = (state: string) => {
+    const entry = entrada('Permite usar o navegador integrado da Mexerica. Vale até você desfazer.')
+    Object.assign(entry.data, { status: 'answered', selected: 'allow-once', access: { kind: 'browser', path: null, asUser: false, state } })
+    return html(h(m.StoreContext.Provider, { value: store }, h(m.PermissionCard, { entry, hostName: 'Mac', answering: null, respond() {} })))
+  }
+  assert.match(recibo('granted'), /approval-badge allowed"><i data-icon="checkmark">/)
+  for (const state of ['undone', 'pending']) {
+    const card = recibo(state)
+    assert.doesNotMatch(card, /approval-badge allowed/)
+    assert.match(card, /class="approval-badge"/)
+    assert.doesNotMatch(card, /class="approval-badge"><i data-icon=/, 'recibo neutro, sem check nem X')
+  }
 })

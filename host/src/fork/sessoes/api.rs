@@ -23,6 +23,9 @@ pub(crate) const SESSION_ACTIONS: [&str; 2] = ["create", "send"];
 pub(crate) const ENGINE_ACTION: &str = "engine";
 
 fn actions(c: &rusqlite::Connection, chat: &str) -> Result<Vec<&'static str>> {
+    if crate::environment::Environment::is_open() {
+        return Ok(if store::personal_on(c, chat)? { SESSION_ACTIONS.to_vec() } else { Vec::new() });
+    }
     let mut actions = SESSION_ACTIONS.to_vec();
     // Sessões PR5: encerrar e continuar, implementados por este Hub (Hub antigo não os anuncia; sem fallback).
     actions.extend(super::encerrar::ACTIONS);
@@ -51,6 +54,16 @@ pub(crate) fn call(hub: &Hub, method: &str, body: &Value) -> Result<Value> {
             Ok(json!({"sessions": sessions, "sessionActions": actions}))
         });
     }
+    let reconnecting: Vec<String> = if method == "sessionCreate" && crate::environment::Environment::is_open() {
+        crate::fork::engine_accounts::Registry::load(&hub.store)?
+            .accounts
+            .into_iter()
+            .filter(|a| crate::fork::engine_setup::in_setup(&hub.store, &a.id))
+            .map(|a| a.id)
+            .collect()
+    } else {
+        Vec::new()
+    };
     let db = hub.store.db.locked();
     let tx = db.unchecked_transaction()?;
     if method == "sessionCreate" {
@@ -58,7 +71,7 @@ pub(crate) fn call(hub: &Hub, method: &str, body: &Value) -> Result<Value> {
             Some(title) => title.as_str().ok_or_else(|| anyhow!("invalid_title"))?,
             None => "",
         };
-        let created = store::create(
+        let created = store::create_in(
             &tx,
             &store::NewSession {
                 chat: chat.to_owned(),
@@ -68,6 +81,7 @@ pub(crate) fn call(hub: &Hub, method: &str, body: &Value) -> Result<Value> {
                 title: title.to_owned(),
                 runs_on: None,
             },
+            &reconnecting,
         )?;
         // Título dado na criação é do dono: a 1ª mensagem não o troca.
         if !title.trim().is_empty() {
@@ -87,6 +101,17 @@ pub(crate) fn call(hub: &Hub, method: &str, body: &Value) -> Result<Value> {
     drop(db);
     let _ = hub.events.send(json!({"type": "session", "session": session}));
     Ok(json!({"session": session}))
+}
+
+pub(crate) fn web_list(hub: &Hub, body: &Value) -> Result<Value> {
+    let chat = body["botId"].as_str().ok_or_else(|| anyhow!("`botId` is required"))?;
+    ensure!(hub.store.bot(chat)?.is_some_and(|b| !b.deleted), "unknown bot");
+    let db = hub.store.db.locked();
+    if crate::environment::Environment::is_open() {
+        let principal = store::get(&db, chat)?.filter(|row| row.principal && row.chat_id == chat);
+        return Ok(json!({"sessions": principal.into_iter().collect::<Vec<_>>()}));
+    }
+    Ok(json!({"sessions": store::list(&db, chat)?}))
 }
 
 /// O pedido `sessionEngineSet`. `sessionId` é obrigatório no corpo (`null` = principal).
@@ -184,7 +209,14 @@ pub(crate) fn send_lane(c: &rusqlite::Connection, chat: &str, body: &Value) -> R
     }
     // A extra roda em série no próprio slot; a admissão (recibo + CAS da escolha) acontece no `queued` → `sent`.
     let lane = crate::store::Lane { chat: chat.to_owned(), session: Some(session.id) };
-    extra_admissible(c, &lane)?;
+    if crate::environment::Environment::is_open() {
+        ensure!(
+            store::personal_on(c, chat)? && session.runs_on.is_none() && session.origin == SessionOrigin::Owner,
+            "session_chat_unsupported"
+        );
+    } else {
+        extra_admissible(c, &lane)?;
+    }
     Ok(lane)
 }
 
