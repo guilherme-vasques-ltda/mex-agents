@@ -7,6 +7,7 @@ use super::{
 use crate::LockExt;
 use crate::fork::engine_setup::process::Rpc;
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::sync::watch;
@@ -43,18 +44,6 @@ for line in sys.stdin:
             sys.stdout.flush()
         else:
             send({"id": message["id"], "error": {"code": -32600, "message": "unknown thread"}})
-    elif method == "thread/items/list" and mode == "catalog":
-        if message["params"]["threadId"] == "thread-1":
-            send({"id": message["id"], "result": {"data": [{"item": {"type": "agentMessage", "text": "Resposta recente"}}]}})
-        else:
-            send({"id": message["id"], "error": {"code": -32601}})
-    elif method == "thread/read" and mode == "catalog":
-        items = [
-            {"type": "userMessage", "content": [{"type": "text", "text": "Pergunta anterior"}, {"type": "localImage", "path": "/fixture/imagem"}]},
-            {"type": "dynamicToolCall", "tool": "run_local_command"},
-            {"type": "agentMessage", "text": "Resposta anterior"},
-        ]
-        send({"id": message["id"], "result": {"thread": {"id": message["params"]["threadId"], "turns": [{"items": items}]}}})
     elif method == "thread/inject_items" and mode == "catalog":
         send({"id": message["id"], "result": {}})
     elif method == "thread/start":
@@ -176,7 +165,16 @@ async fn turn_with_model(
     thread: Option<&str>,
     model: Option<&str>,
 ) -> (anyhow::Result<String>, String, Vec<Value>, Option<String>) {
-    let (result, text, sent, kept) = fixture_turn(mode, thread, model, None).await;
+    turn_with_options(mode, thread, model, &BTreeMap::new()).await
+}
+
+async fn turn_with_options(
+    mode: &str,
+    thread: Option<&str>,
+    model: Option<&str>,
+    options: &BTreeMap<String, super::Pick>,
+) -> (anyhow::Result<String>, String, Vec<Value>, Option<String>) {
+    let (result, text, sent, kept) = fixture_turn(mode, thread, model, options, None).await;
     (result.map(|concluido| concluido.thread), text, sent, kept)
 }
 
@@ -186,7 +184,7 @@ pub(crate) async fn turn_with_bridge(
     bridge: &crate::fork::browser::turn::Bridge,
     page: &str,
 ) -> (anyhow::Result<String>, String, Vec<Value>, Option<String>) {
-    let (result, text, sent, kept) = fixture_turn(mode, thread, None, Some((bridge, page))).await;
+    let (result, text, sent, kept) = fixture_turn(mode, thread, None, &BTreeMap::new(), Some((bridge, page))).await;
     (result.map(|concluido| concluido.thread), text, sent, kept)
 }
 
@@ -194,6 +192,7 @@ async fn fixture_turn(
     mode: &str,
     thread: Option<&str>,
     model: Option<&str>,
+    options: &BTreeMap<String, super::Pick>,
     bridge: Option<(&crate::fork::browser::turn::Bridge, &str)>,
 ) -> (anyhow::Result<super::TurnoConcluido>, String, Vec<Value>, Option<String>) {
     let dir = std::env::temp_dir().join(format!("open-chat-{}", uuid::Uuid::new_v4()));
@@ -223,6 +222,7 @@ async fn fixture_turn(
         &mut rpc,
         thread,
         ("Fixture instructions", model),
+        options,
         "Oi",
         Duration::from_secs(600),
         &mut cancel,
@@ -256,11 +256,11 @@ async fn fixture_turn(
 
 #[tokio::test]
 async fn uso_respeita_conversa_turno_e_cotas_esparsas() {
-    let (result, _, _, _) = fixture_turn("metrics", None, None, None).await;
+    let (result, _, _, _) = fixture_turn("metrics", None, None, &BTreeMap::new(), None).await;
     let turno = result.unwrap();
     let total = turno.uso.unwrap();
     assert_eq!((total.entrada, total.cache_lido, total.cache_gravado, total.saida, total.raciocinio), (15, 6, 2, 4, 1));
-    let cotas: std::collections::BTreeMap<_, _> = turno.cotas.into_iter().map(|w| (w.id, w.percent)).collect();
+    let cotas: BTreeMap<_, _> = turno.cotas.into_iter().map(|w| (w.id, w.percent)).collect();
     assert_eq!(cotas, [("primary".into(), 33.0), ("secondary".into(), 45.0)].into());
 }
 
@@ -361,6 +361,42 @@ async fn text_turn_streams_reply_without_tools_or_approvals() {
     let input = &find(&sent, "turn/start").unwrap()["params"];
     assert_eq!(input["threadId"], "thread-1");
     assert_eq!(input["input"][0]["text"], "Oi");
+}
+
+#[tokio::test]
+async fn reasoning_and_speed_choices_go_to_the_engine_and_absence_changes_nothing() {
+    let options = BTreeMap::from([
+        ("reasoning_effort".to_owned(), super::Pick::Chosen("high".to_owned())),
+        ("service_tier".to_owned(), super::Pick::Chosen("fast".to_owned())),
+    ]);
+    let (result, _, sent, _) = turn_with_options("ok", None, Some("gpt-test-model"), &options).await;
+    assert_eq!(result.unwrap(), "thread-1");
+    assert_eq!(find(&sent, "thread/start").unwrap()["params"]["serviceTier"], "fast");
+    let turn = &find(&sent, "turn/start").unwrap()["params"];
+    assert_eq!((&turn["effort"], &turn["serviceTier"]), (&Value::from("high"), &Value::from("fast")));
+    let (_, _, sent, _) = turn_with_model("ok", None, Some("gpt-test-model")).await;
+    let turn = &find(&sent, "turn/start").unwrap()["params"];
+    assert!(turn.get("effort").is_none() && turn.get("serviceTier").is_none());
+    assert!(find(&sent, "thread/start").unwrap()["params"].get("serviceTier").is_none());
+    let reset = BTreeMap::from([
+        ("reasoning_effort".to_owned(), super::Pick::Default(Some("low".to_owned()))),
+        ("service_tier".to_owned(), super::Pick::Default(None)),
+    ]);
+    let (_, _, sent, _) = turn_with_options("resume", Some("thread-9"), Some("gpt-test-model"), &reset).await;
+    let turn = &find(&sent, "turn/start").unwrap()["params"];
+    assert_eq!(turn["effort"], "low");
+    assert_eq!(turn.get("serviceTier"), Some(&Value::Null));
+    assert!(find(&sent, "thread/resume").unwrap()["params"].get("serviceTier").is_none());
+    let (_, _, sent, _) = turn_with_options("ok", None, Some("gpt-test-model"), &reset).await;
+    let turn = &find(&sent, "turn/start").unwrap()["params"];
+    assert!(turn.get("effort").is_none() && turn.get("serviceTier").is_none(), "a new thread gets no catalog defaults");
+    let (_, _, sent, _) = turn_with_options("ok", Some("thread-9"), Some("gpt-test-model"), &reset).await;
+    assert!(find(&sent, "thread/resume").is_some() && find(&sent, "thread/start").is_some());
+    let turn = &find(&sent, "turn/start").unwrap()["params"];
+    assert!(
+        turn.get("effort").is_none() && turn.get("serviceTier").is_none(),
+        "a fallback thread gets no catalog defaults"
+    );
 }
 
 #[tokio::test]
@@ -500,6 +536,7 @@ async fn a_completed_only_reply_past_the_limit_stops_the_turn() {
         &mut rpc,
         None,
         ("Fixture instructions", None),
+        &BTreeMap::new(),
         "Oi",
         Duration::from_secs(600),
         &mut cancel,
@@ -544,6 +581,7 @@ async fn the_message_is_marked_sent_only_after_the_codex_accepts_the_turn() {
             &mut rpc,
             None,
             ("Fixture instructions", None),
+            &BTreeMap::new(),
             "Oi",
             Duration::from_secs(600),
             &mut cancel,
@@ -617,6 +655,7 @@ async fn a_reply_past_the_limit_stops_the_turn_instead_of_dropping_pieces() {
         &mut rpc,
         None,
         ("Fixture instructions", None),
+        &BTreeMap::new(),
         "Oi",
         Duration::from_secs(600),
         &mut cancel,
@@ -683,6 +722,7 @@ async fn text_is_not_delivered_when_authority_ends_after_thread_start() {
         &mut rpc,
         None,
         ("Fixture instructions", None),
+        &BTreeMap::new(),
         "texto que não pode chegar",
         Duration::from_secs(600),
         &mut cancel,
@@ -892,8 +932,24 @@ async fn o_encerramento_mata_o_descendente_que_ficou_no_grupo_sem_o_lider() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn navegador_nao_entra_em_aba_extra_nem_na_conversa_de_coordenacao() {
+    let bot = "bot-navegador";
+    let (hub, dir) = hub_de_teste(bot);
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let main = crate::store::Lane::main(bot);
+    let extra = crate::store::Lane { chat: bot.into(), session: Some("aba-ficticia".into()) };
+    assert!(super::browser_allowed(&hub.store, &main, &cfg));
+    assert!(!super::browser_allowed(&hub.store, &extra, &cfg));
+    hub.store.set_team_settings(&serde_json::json!({"primaryBotId":bot})).unwrap();
+    assert!(!super::browser_allowed(&hub.store, &main, &cfg));
+    drop(hub);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 #[tokio::test]
-async fn conversa_antiga_recebe_catalogo_atual_sem_reexecutar_o_historico() {
+async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
+    use crate::fork::engine_accounts::{Account, AuthorizedScope, Backend, Billing, LaunchReference, Registry, State};
     use crate::hub::BotStatus;
     use crate::store::{EntryKind, Lane};
     use serde_json::json;
@@ -904,38 +960,79 @@ async fn conversa_antiga_recebe_catalogo_atual_sem_reexecutar_o_historico() {
     cfg.backend = "codex".into();
     hub.store.save_bot(&cfg).unwrap();
     let lane = Lane::main(bot);
+    let [owner_account, other_account] = ["a", "b"].map(|letra| format!("ac_{}", letra.repeat(64)));
+    let mut registry = Registry::load(&hub.store).unwrap();
+    registry.accounts.extend([&owner_account, &other_account].map(|id| Account {
+        id: id.clone(),
+        backend: Backend::Codex,
+        billing: Billing::Subscription,
+        state: State::Connected,
+        launch: LaunchReference::CliProfile { executable: "/fixture/codex".into(), directory: dir.clone() },
+        scope: AuthorizedScope::Owner,
+        quota_identity: None,
+        verified_at: None,
+        subscription_proof: None,
+        models: Vec::new(),
+        hidden_model_ids: Vec::new(),
+        managed: None,
+    }));
+    registry.persist(&hub.store).unwrap();
+    let account = owner_account.as_str();
+
+    let add_turn = |text: &str, reply: &str, caller: &str, account: &str| {
+        let turn = hub.store.alloc_turn(bot).unwrap();
+        let entry = hub
+            .add_entry(
+                &lane,
+                EntryKind::User,
+                turn,
+                &json!({
+                    "text": text, "status": "sent", "contentOrigin": {"ingress": {"caller": caller}}
+                }),
+            )
+            .unwrap();
+        hub.add_entry(&lane, EntryKind::Agent, turn, &json!({"text":reply,"final":true,"author":bot})).unwrap();
+        let mut effective = cfg.clone();
+        effective.fork_editor.engine_account_id = Some(account.into());
+        let mut usage = crate::fork::custo::Pending::begin(&hub.store, &effective, &lane, "thread-antiga", false, None)
+            .unwrap()
+            .with_turn(Some(turn));
+        usage.dispatched(&hub.store).unwrap();
+        usage.finish(&hub.store, None).unwrap();
+        entry
+    };
+    add_turn("Anterior ao corte", "Resposta anterior ao corte", "local", account);
+    let after_cut = add_turn("Pergunta anterior", "Resposta anterior", "local", account);
+    crate::chat::memory::save_history_cut_on(&hub.store.db.locked(), &lane, after_cut.seq - 1).unwrap();
+    add_turn("Outra conta", "Resposta de outra conta", "local", other_account.as_str());
+    add_turn("Autoria desconhecida", "Resposta de autoria desconhecida", "bridge", account);
     let number = hub.store.alloc_turn(bot).unwrap();
-    let entry = hub
+    let current = hub
         .add_entry(
             &lane,
             EntryKind::User,
             number,
-            &json!({"text":"Pergunta atual", "contentOrigin":{"ingress":{"caller":"local"}}}),
+            &json!({"text":"Pergunta atual","contentOrigin":{"ingress":{"caller":"local"}}}),
         )
         .unwrap();
-    hub.set_runtime(bot, |r| {
-        r.status = BotStatus::Working;
-        r.lane = Some(lane.clone());
-        r.message = Some(entry.id.clone());
+    hub.set_runtime(bot, |runtime| {
+        runtime.status = BotStatus::Working;
+        runtime.lane = Some(lane.clone());
+        runtime.message = Some(current.id.clone());
     });
-    let ticket = admit_for_test(&hub, bot, "fixture").unwrap();
+    let ticket = admit_for_test(&hub, bot, account).unwrap();
     let tools =
-        super::super::open_tools::Turn::capture(&hub, &lane, &entry.id, number, ticket_cancel(&ticket)).unwrap();
+        super::super::open_tools::Turn::capture(&hub, &lane, &current.id, number, ticket_cancel(&ticket)).unwrap();
+    let key = thread_key(&lane, account);
+    hub.store.kv_set(&format!("{key}.hub-v3"), "thread-legada").unwrap();
 
-    let old_key = thread_key(&lane, "conta-fixa");
-    let new_key = thread_key(&lane, "conta-outra");
-    hub.store.kv_set(&old_key, "thread-legada").unwrap();
-    let mut announcements = Vec::new();
-    let fresh_key = thread_key(&lane, "conta-nova");
-    let mut scenarios = vec![
-        (&old_key, Some("thread-legada"), false, false),
-        (&new_key, None, false, false),
-        (&old_key, Some("thread-1"), true, false),
-    ];
+    let baseline = tools.offered_catalog();
+    let mut advertised = Vec::new();
+    let mut scenarios = vec![(account, false, false), ("conta-nova", false, false), (account, true, false)];
     if crate::environment::Environment::is_open() && cfg!(any(target_os = "linux", target_os = "macos")) {
-        scenarios.extend([(&old_key, Some("thread-1"), false, true), (&fresh_key, None, false, true)]);
+        scenarios.extend([(account, false, true), ("conta-nova", false, true)]);
     }
-    for (key, from, resume, opt_in) in scenarios {
+    for (selected_account, resume, opt_in) in scenarios {
         if opt_in {
             super::super::open_command_settings::update(
                 &hub,
@@ -944,8 +1041,16 @@ async fn conversa_antiga_recebe_catalogo_atual_sem_reexecutar_o_historico() {
             )
             .unwrap();
         }
-        let catalog = Catalog::read(&hub.store, key, tools.catalog()).unwrap();
-        let log = dir.join("log");
+        let catalog = Catalog::read(
+            &hub.store,
+            &thread_key(&lane, selected_account),
+            &lane,
+            &current.id,
+            selected_account,
+            tools.offered_catalog(),
+        )
+        .unwrap();
+        let log = dir.join("log-catalogo");
         std::fs::write(&log, "").unwrap();
         let child = tokio::process::Command::new("python3")
             .args(["-I", "-c", FAKE])
@@ -960,74 +1065,64 @@ async fn conversa_antiga_recebe_catalogo_atual_sem_reexecutar_o_historico() {
         let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
         drive_input(
             &mut rpc,
-            catalog.history_source(),
+            catalog.resume(),
             ("Fixture", None),
+            &BTreeMap::new(),
             vec![json!({"type":"text","text":"Pergunta atual","text_elements":[]})],
             Duration::from_secs(15),
             &mut ticket_cancel(&ticket),
             |_| Ok(()),
-            |id, history| {
-                if let Some(history) = history {
-                    catalog.save(&hub.store, bot, &Catalog::key(key), id, history)?;
-                }
-                Ok(())
-            },
+            |thread| catalog.save(bot, thread),
             |_| true,
             None,
             Some(&tools),
             Some(&catalog),
-            resume,
+            !resume,
         )
         .await
         .unwrap();
         rpc.finish().await.unwrap();
         let calls: Vec<Value> =
-            std::fs::read_to_string(log).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+            std::fs::read_to_string(&log).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
         let method = |name| calls.iter().find(|call| call["method"] == name);
-        assert_eq!(
-            method("thread/resume").and_then(|call| call["params"]["threadId"].as_str()),
-            from.filter(|_| resume)
-        );
+        assert_eq!(method("turn/start").unwrap()["params"]["input"][0]["text"], "Pergunta atual");
         if resume {
+            assert_eq!(method("thread/resume").unwrap()["params"]["threadId"], "thread-1");
             assert!(method("thread/start").is_none());
             assert!(method("thread/inject_items").is_none());
             continue;
         }
-        announcements.push(method("thread/start").unwrap()["params"]["dynamicTools"].clone());
-        if let Some(source) = from {
-            assert_eq!(method("thread/items/list").unwrap()["params"]["threadId"], source);
-            let mut expected = vec![
-                json!({"type":"message", "role":"user","content":[{"type":"input_text", "text":"Pergunta anterior"}]}),
-                json!({"type":"message", "role":"assistant","content":[{"type":"output_text", "text":"Resposta anterior"}]}),
-            ];
-            if opt_in {
-                assert!(method("thread/read").is_none());
-                expected.push(json!({"type":"message", "role":"assistant","content":[{"type":"output_text", "text":"Resposta recente"}]}));
-            } else {
-                assert_eq!(method("thread/read").unwrap()["params"]["threadId"], source);
-            }
-            assert_eq!(method("thread/inject_items").unwrap()["params"]["items"], json!(expected));
+        advertised.push(method("thread/start").unwrap()["params"]["dynamicTools"].clone());
+        if selected_account == account {
+            assert_eq!(
+                method("thread/inject_items").unwrap()["params"]["items"],
+                json!([
+                    {"type":"message","role":"user","content":[{"type":"input_text","text":"Pergunta anterior"}]},
+                    {"type":"message","role":"assistant","content":[{"type":"output_text","text":"Resposta anterior"}]}
+                ])
+            );
         } else {
-            assert!(method("thread/items/list").is_none());
-            assert!(method("thread/read").is_none());
             assert!(method("thread/inject_items").is_none());
         }
-        assert_eq!(method("turn/start").unwrap()["params"]["input"][0]["text"], "Pergunta atual");
     }
-    assert_eq!(announcements[0], announcements[1]);
-    assert!(announcements[0].as_array().unwrap().iter().any(|tool| tool["name"] == "list_connectors"));
-    assert!(!announcements[0].as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"));
-    assert_eq!(hub.store.kv_read(&old_key).unwrap().as_deref(), Some("thread-legada"));
-    assert_eq!(hub.store.entry(&entry.id).unwrap().bot_id, bot);
-    let different = Catalog::read(&hub.store, &old_key, json!([])).unwrap();
-    if announcements.len() == 4 {
-        assert_eq!(announcements[2], announcements[3]);
-        assert!(announcements[2].as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"));
-        assert_eq!(different.history_source(), Some("thread-2"));
-    } else {
-        assert_eq!(different.history_source(), Some("thread-1"));
+    assert_eq!(advertised[0], baseline);
+    assert_eq!(advertised[0], advertised[1]);
+    assert!(advertised[0].as_array().unwrap().iter().any(|tool| tool["name"] == "list_connectors"));
+    assert!(!advertised[0].as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"));
+    if advertised.len() == 4 {
+        assert_eq!(advertised[2], advertised[3]);
+        assert!(advertised[2].as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"));
     }
-    assert_eq!(different.resume(), None);
+    let latest = Catalog::read(&hub.store, &key, &lane, &current.id, account, tools.offered_catalog()).unwrap();
+    let stored = hub.store.kv_read(latest.key()).unwrap().unwrap();
+    assert!(latest.resume().is_some());
+    assert!(!stored.contains("Pergunta anterior"));
+    crate::chat::memory::save_history_cut_on(&hub.store.db.locked(), &lane, current.seq).unwrap();
+    assert!(latest.guard(|| panic!("corte vencido não pode enviar histórico")).is_err());
+    let after = Catalog::read(&hub.store, &key, &lane, &current.id, account, tools.offered_catalog()).unwrap();
+    assert_eq!(after.resume(), None);
+    assert_eq!(after.history().unwrap(), [] as [Value; 0]);
+    assert_eq!(hub.store.entry(&current.id).unwrap().session_id, bot);
     drop(ticket);
     drop(hub);
     std::fs::remove_dir_all(dir).unwrap();
@@ -1113,6 +1208,7 @@ async fn ferramentas_da_open_so_rodam_no_turno_local_e_na_thread_certa() {
             &mut rpc,
             None,
             ("Fixture", None),
+            &BTreeMap::new(),
             "Consultar",
             Duration::from_secs(15),
             &mut cancel,
@@ -1152,6 +1248,166 @@ async fn ferramentas_da_open_so_rodam_no_turno_local_e_na_thread_certa() {
         }
         std::fs::remove_dir_all(dir).unwrap();
     }
+}
+
+#[tokio::test]
+async fn duas_sessoes_locais_separam_titulo_historico_e_thread_do_motor() {
+    use crate::{
+        api::{self, devices::Caller},
+        fork::{
+            engine_accounts::{Account, AuthorizedScope, Backend, Billing, LaunchReference, Registry, State, managed},
+            sessoes::api as sessions,
+        },
+        store::{EntryKind, Lane, Scope, SpaceEntryAudience},
+    };
+    use serde_json::json;
+    if !crate::environment::Environment::is_open() {
+        return;
+    }
+    let bot = "open-sessoes-fixture";
+    let (hub, dir) = hub_de_teste(bot);
+    let account = format!("ac_{}", "a".repeat(64));
+    let mut registry = Registry::load(&hub.store).unwrap();
+    registry.accounts.push(Account {
+        id: account.clone(),
+        backend: Backend::Codex,
+        billing: Billing::Subscription,
+        state: State::Connected,
+        launch: LaunchReference::CliProfile { executable: "/fixture/codex".into(), directory: dir.clone() },
+        scope: AuthorizedScope::Owner,
+        quota_identity: None,
+        verified_at: None,
+        subscription_proof: None,
+        models: Vec::new(),
+        hidden_model_ids: Vec::new(),
+        managed: Some(managed::Metadata {
+            label: "Codex".into(),
+            revision: 1,
+            generation: 0,
+            enabled: true,
+            paused: false,
+            request_id: "teste".into(),
+            principal: None,
+            profile: None,
+            setup_request: None,
+            catalog: None,
+        }),
+    });
+    registry.persist(&hub.store).unwrap();
+    let main_entry = hub.add_entry(&Lane::main(bot), EntryKind::User, 1, &json!({"text":"Principal"})).unwrap();
+    let mut ids = Vec::new();
+    for (message, engine_thread) in [("Planejar viagem", "thread-viagem"), ("Revisar texto", "thread-revisao")] {
+        let created = api::dispatch(&hub, &Caller::Local, "sessionCreate", json!({"botId":bot})).await.unwrap();
+        assert_eq!(created["session"]["engine"]["accountId"], account);
+        let id = created["session"]["id"].as_str().unwrap().to_owned();
+        let lane = sessions::send_lane(&hub.store.db.locked(), bot, &json!({"sessionId":id})).unwrap();
+        let turn_no = hub.store.alloc_turn(bot).unwrap();
+        let entry = hub
+            .add_entry(
+                &lane,
+                EntryKind::User,
+                turn_no,
+                &json!({
+                    "text":message, "status":"sent", "contentOrigin":{"ingress":{"caller":"local"}}
+                }),
+            )
+            .unwrap();
+        sessions::title_first_message(&hub, &lane, message);
+        let ticket = admit_for_test(&hub, bot, &account).unwrap();
+        hub.set_runtime(bot, |rt| {
+            rt.status = crate::hub::BotStatus::Working;
+            rt.message = Some(entry.id.clone());
+            rt.lane = Some(lane.clone());
+        });
+        assert!(super::super::open_tools::Turn::capture(&hub, &lane, &entry.id, turn_no, ticket.cancel()).is_none());
+        ticket.release(&hub);
+        hub.store.kv_set_if_bot(bot, &thread_key(&lane, &account), engine_thread).unwrap();
+        ids.push((id, message, engine_thread));
+    }
+    assert!(hub.store.kv_read(&thread_key(&Lane::main(bot), &account)).unwrap().is_none());
+    let list = api::dispatch(&hub, &Caller::Local, "sessions", json!({"botId":bot})).await.unwrap();
+    let device = Caller::Device { key: "aparelho-ficticio".into(), scopes: vec![Scope::Control], autoridade: None };
+    for (id, message, engine_thread) in ids {
+        assert!(list["sessions"].as_array().unwrap().iter().any(|s| s["id"] == id && s["title"] == message));
+        let body = json!({"botId":bot,"sessionId":id});
+        let history = api::dispatch(&hub, &Caller::Local, "history", body.clone()).await.unwrap();
+        let texts: Vec<_> = history["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "user")
+            .filter_map(|e| e["data"]["text"].as_str())
+            .collect();
+        assert_eq!(texts, [message]);
+        assert!(api::dispatch(&hub, &device, "history", body).await.is_err());
+        let lane = Lane { chat: bot.into(), session: Some(id) };
+        let saved = hub.store.kv_read(&thread_key(&lane, &account)).unwrap();
+        let (resumed, _, wire) = turn("resume", saved.as_deref()).await;
+        assert_eq!(resumed.unwrap(), engine_thread);
+        assert!(
+            wire.iter()
+                .any(|request| request["method"] == "thread/resume" && request["params"]["threadId"] == engine_thread)
+        );
+    }
+    let main = api::dispatch(&hub, &Caller::Local, "history", json!({"botId":bot})).await.unwrap();
+    let main_ids = main["entries"].as_array().unwrap().iter().map(|e| &e["id"]).collect::<Vec<_>>();
+    assert_eq!(main_ids, [&json!(main_entry.id)]);
+    let space = crate::fork::spaces::PERSONAL;
+    let for_owner = hub.store.entries_since_in_space(space, 0, 1, SpaceEntryAudience::Local).unwrap();
+    assert_eq!(for_owner.len(), 1);
+    assert_ne!(for_owner[0].session_id, bot);
+    let private_entry = hub.add_entry(&Lane::main(bot), EntryKind::Notice, 1, &json!({"text":"Aviso do Hub"})).unwrap();
+    for (audience, expected) in
+        [(SpaceEntryAudience::Device, &private_entry.id), (SpaceEntryAudience::Web, &main_entry.id)]
+    {
+        let entries = hub.store.entries_since_in_space(space, 0, 1, audience).unwrap();
+        assert_eq!(entries.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), [expected.as_str()]);
+    }
+    drop(hub);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[tokio::test]
+async fn escolha_de_destino_nao_aprova_trabalho() {
+    use crate::{
+        api::{self, devices::Caller},
+        store::{Lane, Scope},
+    };
+    use serde_json::json;
+    if !crate::environment::Environment::is_open() {
+        return;
+    }
+    let bot = "open-destino-fixture";
+    let (hub, dir) = hub_de_teste(bot);
+    let lane = Lane::main(bot);
+    let device = Caller::Device { key: "aparelho-ficticio".into(), scopes: vec![Scope::Control], autoridade: None };
+    for personal in [true, false] {
+        let mut events = hub.events.subscribe();
+        let (outcome, ()) = tokio::join!(
+            super::super::open_tool_actions::offer_separate_conversation(&hub, &lane, 1, personal),
+            async {
+                let event = tokio::time::timeout(Duration::from_secs(3), events.recv()).await.unwrap().unwrap();
+                let card = hub.store.entry(event["entry"]["id"].as_str().unwrap()).unwrap();
+                let mut body =
+                    json!({"botId":bot,"entryId":card.id,"entryRev":card.rev,"optionId":"allow","source":"app"});
+                assert!(api::dispatch(&hub, &Caller::Local, "respondPermission", body.clone()).await.is_err());
+                body["optionId"] = "conversation".into();
+                assert!(api::dispatch(&hub, &device, "respondPermission", body.clone()).await.is_err());
+                if !personal {
+                    assert!(api::dispatch(&hub, &Caller::Local, "respondPermission", body.clone()).await.is_err());
+                    body["optionId"] = "bot".into();
+                }
+                api::dispatch(&hub, &Caller::Local, "respondPermission", body).await.unwrap();
+                let answered = hub.store.entry(&card.id).unwrap();
+                assert_eq!(answered.data["toolKind"], "open_work_route");
+                assert!(answered.data["options"].as_array().unwrap().iter().all(|o| o["kind"] == "choice"));
+            }
+        );
+        assert_eq!(outcome.unwrap(), personal);
+        assert_eq!(hub.runtime(bot).status, crate::hub::BotStatus::Idle);
+    }
+    drop(hub);
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[tokio::test]
@@ -1204,11 +1460,13 @@ async fn desligar_comandos_aceita_apenas_a_conclusao_da_chamada_admitida() {
             .spawn()
             .unwrap();
         let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
+        let no_options = BTreeMap::new();
         let (result, ()) = tokio::join!(
             drive(
                 &mut rpc,
                 None,
                 ("Fixture", None),
+                &no_options,
                 "Teste",
                 Duration::from_secs(15),
                 &mut cancel,
@@ -1250,9 +1508,18 @@ async fn comando_local_so_inicia_com_cartao_exato_e_turno_vivo() {
     if !crate::environment::Environment::is_open() {
         return;
     }
-    'scenarios: for scenario in
-        ["disabled", "allow", "shell", "deny", "cancel", "policy", "revoke_card", "revoke_spawn", "revoke_after_spawn"]
-    {
+    'scenarios: for scenario in [
+        "disabled",
+        "coordination",
+        "allow",
+        "shell",
+        "deny",
+        "cancel",
+        "policy",
+        "revoke_card",
+        "revoke_spawn",
+        "revoke_after_spawn",
+    ] {
         let bot = format!("bot-comando-{scenario}");
         let (hub, dir) = hub_de_teste(&bot);
         let mut config = hub.store.bot(&bot).unwrap().unwrap().config;
@@ -1286,9 +1553,14 @@ async fn comando_local_so_inicia_com_cartao_exato_e_turno_vivo() {
                 .unwrap()
         };
         let enabled = scenario != "disabled";
-        assert!(!turn.offered("run_local_command"));
+        assert!(!turn.allows("run_local_command"));
         if enabled {
             assert_eq!(set_enabled(true).await["bot"]["localCommandsEnabled"], true);
+        }
+        let coordination = scenario == "coordination";
+        if coordination {
+            hub.store.set_team_settings(&json!({"primaryBotId":bot})).unwrap();
+            assert!(turn.is_coordination());
         }
         let mut events = hub.events.subscribe();
         let shell = std::fs::canonicalize("/bin/sh").unwrap();
@@ -1301,11 +1573,16 @@ async fn comando_local_so_inicia_com_cartao_exato_e_turno_vivo() {
         };
         let payload = json!({"argv":argv,"cwd":cwd});
         let mut call = Box::pin(turn.call("run_local_command", &payload));
-        let catalog = turn.catalog();
-        assert_eq!(catalog.as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"), enabled);
-        assert_eq!(turn.offered("run_local_command"), enabled);
-        if !enabled {
-            assert_eq!(call.await.unwrap_err().to_string(), "open_tools_command_disabled");
+        let catalog = turn.offered_catalog();
+        assert_eq!(
+            catalog.as_array().unwrap().iter().any(|tool| tool["name"] == "run_local_command"),
+            enabled && !coordination
+        );
+        assert_eq!(turn.allows("run_local_command"), enabled && !coordination);
+        if !enabled || coordination {
+            let expected =
+                if coordination { "open_tools_use_separate_conversation" } else { "open_tools_command_disabled" };
+            assert_eq!(call.await.unwrap_err().to_string(), expected);
             assert!(!effect.exists());
             assert!(matches!(events.try_recv(), Err(tokio::sync::broadcast::error::TryRecvError::Empty)));
             drop(ticket);

@@ -1,175 +1,164 @@
-use crate::fork::engine_setup::process::Rpc;
-#[cfg(unix)]
-use crate::store::Store;
-use anyhow::{Context, Result, ensure};
+use crate::LockExt;
+use crate::chat::memory::{history_cut_lane_on, profile};
+use crate::store::{Lane, Store};
+use anyhow::{Result, ensure};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-const MAX_HISTORY_BYTES: usize = 64 * 1024;
-const PAGE_SIZE: usize = 16;
-const MAX_PAGES: usize = 16;
-
-#[derive(Deserialize, Serialize)]
-pub(super) struct Session {
-    pub(super) thread: String,
-    fingerprint: String,
-    history: Vec<Message>,
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
+struct Binding {
+    person: String,
+    cutoff: i64,
 }
 
 #[derive(Deserialize, Serialize)]
-pub(super) struct Message {
-    assistant: bool,
-    text: String,
+struct Session {
+    thread: String,
+    fingerprint: String,
+    binding: Binding,
 }
 
-pub(super) struct Catalog {
-    pub(super) tools: Value,
+pub(super) struct Catalog<'a> {
+    store: &'a Store,
+    lane: &'a Lane,
+    entry_id: &'a str,
+    account: &'a str,
+    key: String,
+    tools: Value,
     fingerprint: String,
+    binding: Binding,
     previous: Option<Session>,
-    legacy: Option<String>,
 }
 
-impl Catalog {
-    #[cfg(unix)]
-    pub(super) fn key(key: &str) -> String {
-        format!("{key}.hub-v3")
+fn read_binding(db: &Connection, lane: &Lane, entry_id: &str) -> Result<Binding> {
+    let person = Store::entry_on(db, entry_id)?
+        .filter(|entry| {
+            entry.bot_id == lane.chat
+                && entry.session_id == lane.session_id()
+                && entry.data["contentOrigin"]["ingress"]["caller"] == "local"
+                && entry.data["contentOrigin"].get("hubOrigin").is_none()
+        })
+        .and_then(|entry| profile::author(&entry))
+        .ok_or_else(|| anyhow::anyhow!("open_chat_cancelled"))?;
+    let context_start: Option<i64> = db
+        .query_row(
+            "SELECT context_start_seq FROM donna_space_conversations WHERE id=?1 AND bot_id=?2",
+            params![lane.session_id(), lane.chat],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(Binding { person, cutoff: history_cut_lane_on(db, lane)?.max(context_start.unwrap_or_default()) })
+}
+
+impl<'a> Catalog<'a> {
+    pub(super) fn read(
+        store: &'a Store,
+        key: &str,
+        lane: &'a Lane,
+        entry_id: &'a str,
+        account: &'a str,
+        tools: Value,
+    ) -> Result<Self> {
+        let key = format!("{key}.hub-v4");
+        let binding = read_binding(&store.db.locked(), lane, entry_id)?;
+        let previous = store.kv_read(&key)?.map(|value| serde_json::from_str::<Session>(&value)).transpose()?;
+        let fingerprint = crate::remote::crypto::b64(&crate::remote::crypto::sha256(&[&serde_json::to_vec(&tools)?]));
+        Ok(Self { store, lane, entry_id, account, key, tools, fingerprint, binding, previous })
     }
 
-    #[cfg(unix)]
-    pub(super) fn read(store: &Store, key: &str, tools: Value) -> Result<Self> {
-        let previous = store.kv_read(&Self::key(key))?.map(|v| serde_json::from_str(&v)).transpose()?;
-        let mut legacy = None;
-        if previous.is_none() {
-            legacy = store.kv_read(&format!("{key}.hub-v2"))?;
-            if legacy.is_none() {
-                legacy = store.kv_read(key)?;
-            }
-        }
-        let fingerprint = crate::remote::crypto::b64(&crate::remote::crypto::sha256(&[&serde_json::to_vec(&tools)?]));
-        Ok(Self { tools, fingerprint, previous, legacy })
+    pub(super) fn key(&self) -> &str {
+        &self.key
+    }
+
+    pub(super) fn resume(&self) -> Option<&str> {
+        self.previous
+            .as_ref()
+            .filter(|previous| previous.binding == self.binding && previous.fingerprint == self.fingerprint)
+            .map(|previous| previous.thread.as_str())
+    }
+
+    pub(super) fn previous_id(&self) -> Option<&str> {
+        self.previous.as_ref().map(|previous| previous.thread.as_str())
+    }
+
+    pub(super) fn tools(&self) -> &Value {
+        &self.tools
     }
 
     pub(super) fn offers(&self, name: &str) -> bool {
         self.tools.as_array().is_some_and(|tools| tools.iter().any(|tool| tool["name"] == name))
     }
 
-    pub(super) fn resume(&self) -> Option<&str> {
-        self.previous.as_ref().filter(|s| s.fingerprint == self.fingerprint).map(|s| s.thread.as_str())
-    }
-
-    pub(super) fn history_source(&self) -> Option<&str> {
-        self.previous.as_ref().map(|s| s.thread.as_str()).or(self.legacy.as_deref())
-    }
-
-    pub(super) async fn history(&self, rpc: &mut Rpc) -> Result<Vec<Message>> {
-        let Some(thread) = self.history_source() else { return Ok(Vec::new()) };
-        ensure!(super::valid_id(thread), "open_chat_failed");
-        let mut history = Vec::new();
-        let mut used = 0;
-        let mut cursor = Value::Null;
-        for page in 0..MAX_PAGES {
-            let result = rpc
-                .request(
-                    10,
-                    "thread/items/list",
-                    json!({
-                        "threadId": thread, "limit": PAGE_SIZE, "sortDirection": "desc", "cursor": cursor
-                    }),
-                )
-                .await?;
-            if page == 0 && result.as_ref().is_err_and(|e| e["code"] == -32601) {
-                let read = rpc.call(11, "thread/read", json!({"threadId": thread, "includeTurns": true})).await?;
-                ensure!(read["thread"]["id"] == thread, "open_chat_failed");
-                for turn in read["thread"]["turns"].as_array().context("open_chat_failed")?.iter().rev() {
-                    for item in turn["items"].as_array().context("open_chat_failed")?.iter().rev() {
-                        if !push(&mut history, &mut used, Message::from_item(item)) {
-                            break;
-                        }
-                    }
-                }
-                break;
-            }
-            let result = result.map_err(|_| anyhow::anyhow!("open_chat_failed"))?;
-            let mut room = true;
-            for item in result["data"].as_array().context("open_chat_failed")? {
-                room = push(&mut history, &mut used, Message::from_item(&item["item"]));
-                if !room {
-                    break;
-                }
-            }
-            if !room || result["nextCursor"].is_null() {
-                break;
-            }
-            ensure!(result["nextCursor"].is_string() && result["nextCursor"] != cursor, "open_chat_failed");
-            cursor = result["nextCursor"].clone();
-        }
-        if let Some(previous) = &self.previous {
-            for message in previous.history.iter().rev() {
-                if !push(
-                    &mut history,
-                    &mut used,
-                    Some(Message { assistant: message.assistant, text: message.text.clone() }),
-                ) {
-                    break;
-                }
-            }
-        }
-        history.reverse();
-        Ok(history)
-    }
-
-    #[cfg(unix)]
-    pub(super) fn save(&self, store: &Store, bot: &str, key: &str, thread: &str, history: Vec<Message>) -> Result<()> {
-        let state = Session { thread: thread.into(), fingerprint: self.fingerprint.clone(), history };
-        ensure!(store.kv_set_if_bot(bot, key, &serde_json::to_string(&state)?)?, "open_chat_cancelled");
+    pub(super) fn validate(&self, db: &Connection) -> Result<()> {
+        ensure!(read_binding(db, self.lane, self.entry_id)? == self.binding, "open_chat_cancelled");
         Ok(())
     }
-}
 
-impl Message {
-    fn from_item(item: &Value) -> Option<Self> {
-        let assistant = match item["type"].as_str()? {
-            "userMessage" => false,
-            "agentMessage" => true,
-            _ => return None,
+    pub(super) fn guard<T>(&self, effect: impl FnOnce() -> T) -> Result<T> {
+        let db = self.store.db.locked();
+        self.validate(&db)?;
+        Ok(effect())
+    }
+
+    pub(super) fn save(&self, bot: &str, thread: &str) -> Result<()> {
+        let state = Session {
+            thread: thread.into(),
+            fingerprint: self.fingerprint.clone(),
+            binding: Binding { person: self.binding.person.clone(), cutoff: self.binding.cutoff },
         };
-        let text = if assistant {
-            item["text"].as_str()?.to_owned()
-        } else {
-            item["content"]
-                .as_array()?
-                .iter()
-                .filter_map(|item| (item["type"] == "text").then(|| item["text"].as_str()).flatten())
-                .collect::<Vec<_>>()
-                .join("\n")
-        };
-        (!text.is_empty()).then_some(Self { assistant, text })
+        ensure!(self.store.kv_set_if_bot(bot, &self.key, &serde_json::to_string(&state)?)?, "open_chat_cancelled");
+        Ok(())
     }
 
-    pub(super) fn item(&self) -> Value {
-        let (role, kind) = if self.assistant { ("assistant", "output_text") } else { ("user", "input_text") };
-        json!({"type": "message", "role": role, "content": [{"type": kind, "text": self.text}]})
-    }
-}
-
-fn push(history: &mut Vec<Message>, used: &mut usize, message: Option<Message>) -> bool {
-    if let Some(mut message) = message {
-        let remaining = MAX_HISTORY_BYTES.saturating_sub(*used + 32);
-        if remaining == 0 {
-            return false;
-        }
-        if message.text.len() > remaining {
-            let mut start = message.text.len() - remaining;
-            while !message.text.is_char_boundary(start) {
-                start += 1;
+    pub(super) fn history(&self) -> Result<Vec<Value>> {
+        let db = self.store.db.locked();
+        self.validate(&db)?;
+        let current = Store::entry_on(&db, self.entry_id)?.ok_or_else(|| anyhow::anyhow!("open_chat_cancelled"))?;
+        let entries =
+            crate::store::history_in_session_on(&db, &self.lane.chat, Some(self.lane.session_id()), current.seq, 200)?;
+        let mut account_proof = db.prepare_cached(
+            "SELECT COUNT(*) = 1 AND MAX(account_id) = ?5
+             FROM donna_turn_usage WHERE bot_id=?1 AND chat_id=?2 AND session_id=?3 AND turn=?4",
+        )?;
+        let mut items = Vec::new();
+        let mut remaining = 64 * 1024;
+        for entry in entries.into_iter().rev().take_while(|entry| entry.seq >= self.binding.cutoff) {
+            let Some(text) = entry.data["text"].as_str().filter(|text| !text.is_empty()) else { continue };
+            let (role, content) = match entry.kind.as_str() {
+                "user"
+                    if entry.data["status"] == "sent"
+                        && entry.data["contentOrigin"].get("hubOrigin").is_none()
+                        && profile::author(&entry).as_deref() == Some(&self.binding.person) =>
+                {
+                    ("user", "input_text")
+                }
+                "agent"
+                    if entry.data["final"] == true
+                        && entry.data["author"] == self.lane.chat
+                        && profile::turn_is_person_on(&db, &entry, &self.binding.person)? =>
+                {
+                    ("assistant", "output_text")
+                }
+                _ => continue,
+            };
+            let same_account: Option<bool> = account_proof.query_row(
+                params![self.lane.chat, self.lane.chat, self.lane.session_id(), entry.turn, self.account],
+                |row| row.get(0),
+            )?;
+            if same_account != Some(true) {
+                continue;
             }
-            if start == message.text.len() {
-                return false;
+            let text = text.chars().take(8192).collect::<String>();
+            let item = json!({"type":"message","role":role,"content":[{"type":content,"text":text}]});
+            let size = serde_json::to_vec(&item)?.len() + 1;
+            if size > remaining || items.len() == 40 {
+                break;
             }
-            message.text.drain(..start);
+            remaining -= size;
+            items.push(item);
         }
-        *used += message.text.len() + 32;
-        history.push(message);
+        items.reverse();
+        Ok(items)
     }
-    true
 }
