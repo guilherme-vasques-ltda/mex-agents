@@ -1,0 +1,65 @@
+---
+title: "Gaveta de respostas e parada de uma aba"
+---
+
+O Hub informa, para cada bot, a aba da resposta em curso e o desfecho das últimas
+respostas. O app só desenha a gaveta a partir desses campos: quem decide o que cada
+cliente vê é o Hub.
+
+## Campos do bot
+
+Vêm no evento `bot` e no catch-up, como os outros campos de runtime:
+
+| Campo | Tipo | Significado |
+|---|---|---|
+| `workingSession` | `string \| null` | Aba da resposta em curso. `null` na conversa principal ou sem resposta em curso. |
+| `recentReplies` | `RecentReply[]` | Desfecho das últimas respostas, uma por conversa e aba, das mais novas para as mais antigas. |
+
+`RecentReply` é `{chat, session, outcome, at}`: `chat` é a conversa, `session` é a aba
+(`null` na principal), `outcome` é `done`, `failed` ou `stopped`, e `at` é o
+instante do desfecho em milissegundos.
+
+A lista guarda até cinco respostas, contadas só entre as que quem pede pode ver;
+para quem não vê as abas extras, a conversa principal mantém o seu lugar mesmo quando
+muitas abas respondem. Uma
+aba fechada ou excluída não ganha desfecho, nem de um turno que terminou depois do
+fechamento. Um cliente que não pode ver as abas extras recebe `recentReplies` só da
+principal, e uma resposta em curso numa aba extra aparece para ele como bot parado.
+Um Hub antigo não manda os campos; o app os lê como `null` e `[]`.
+
+## Parar uma aba (`stop`)
+
+`POST /api/stop` com `botId` para o bot inteiro, como antes. Com `chatId` e,
+opcionalmente, `sessionId`, para só aquela conversa ou aba:
+
+| Corpo | Efeito |
+|---|---|
+| `botId` | Para o bot, em todas as conversas. |
+| `botId, chatId` | Para a resposta na conversa principal `chatId`. |
+| `botId, chatId, sessionId` | Para só a resposta na aba `sessionId`. |
+
+O Hub confere o seletor antes do pedido e de novo no ator, no ponto da parada:
+`chatId` precisa ser uma conversa aberta do bot, e `sessionId` uma aba extra aberta da
+conversa principal dele. `sessionId` sem `chatId`, um valor que não é texto ou um alvo
+que não confere devolvem `invalid_reply_selector`. Num canal, só vale a sala
+(`chatId` igual ao `botId`, sem `sessionId`), e a parada encerra a rodada dos membros nela.
+
+### Falha ao gravar
+
+Parar uma aba também grava como `cancelled` as mensagens dela que ainda esperavam na
+fila. A parada é fail-closed: se essa gravação falhar, o Hub para a aba mesmo assim,
+tira da fila de execução as mensagens dela e só então devolve `stop_not_persisted`.
+Nenhum trabalho já autorizado daquela aba continua por causa de uma falha de gravação.
+
+As mensagens cuja parada não gravou ficam retidas em memória: seguem `queued` no banco,
+e as releituras da fila do ator e da fila da Open não as devolvem ao motor. Uma nova
+chamada de `stop` para a mesma aba as encontra e tenta gravar de novo, e só confirma
+quando o cancelamento grava. Enquanto retidas, elas ainda contam no limite da fila.
+
+Com `stop_not_persisted`, a parada não está garantida. A retenção fica em memória e não
+sobrevive a um reinício do Hub. Um comando original que chega atrasado e uma entrada cuja
+aba não pôde ser identificada também podem voltar à fila. Trate o erro como parada sem
+confirmação e repita `stop`.
+
+Recomeçar a conversa principal também para a resposta em curso nela. Se essa parada
+falhar, o Hub termina a limpeza da conversa e só depois devolve o erro da parada.

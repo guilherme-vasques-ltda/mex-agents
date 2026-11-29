@@ -291,6 +291,7 @@ impl Hub {
         crate::fork::owner_question::sweep(self);
         // R1: pedido aberto vira interrompido (antes do envio ou incerto); nada é reenviado.
         crate::fork::retornos::recuperar(&self.store)?;
+        crate::fork::aprovacao_escrita::recuperar(self)?;
         // Trabalho do gerador não salvo não sobrevive ao recomeço; manifestos ficam.
         crate::fork_avatars::gerador::conjuntos::limpar_orfaos(&self.store);
         // Cópia selada de login que saiu do cadastro e pastas de prova ou de job deixadas por uma queda.
@@ -325,6 +326,7 @@ impl Hub {
         crate::fork::grupo_entrega::recover(self).context("entregas pendentes de grupo não classificadas")?;
         crate::routines::start(self);
         crate::fork::tarefas_runtime::start(self);
+        crate::fork::aprovacao_escrita::start(self);
         crate::fork::resumo_diario::start(self);
         crate::fork::sessoes::encerrar::start(self);
         crate::analytics::start(self);

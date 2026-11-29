@@ -29,6 +29,7 @@ export const textos: Traducao<typeof fonte> = {
   "mercado.selo.oficial": "رسمي",
   "mercado.selo.vencida": "انتهت مدة المراجعة",
   "mercado.selo.indisponivel": "غير متاح الآن",
+  "mercado.nuvem.avancado": "متقدم",
   "mercado.nuvem.titulo": "اتصال سحابي",
   "mercado.nuvem.privacidade": "تمر بيانات الإجراءات عبر Composio، وقد يحتفظ بها لمدة تصل إلى سنة.",
   "mercado.nuvem.pendente": "أكمل الخطوات في المتصفح، ثم عد للتحقق من الاتصال.",

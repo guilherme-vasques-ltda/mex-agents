@@ -737,9 +737,45 @@ async fn catalog_local_guard_filtra_descoberta_e_revalida_admissao() {
     let digest = digest_de(&tools[1]);
     let liberar = PedidoLigar { bot: "b1", conta: &conta.id, ferramenta: "create_item", digest: &digest };
     gravar_liberacao(&hub.store.db.locked(), &liberar).unwrap();
+    assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", invoke.clone()).await.unwrap()["ruleDenied"], true);
+    let aprovada = uuid::Uuid::new_v4().to_string();
+    let invoke = request(invoke, json!({"requestId": aprovada}));
+    assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", invoke.clone()).await.unwrap()["ruleDenied"], true);
+    let sem_args = Value::Null;
+    let pedido = crate::fork::aprovacao_escrita::Pedido {
+        bot: "b1",
+        lane: &context.lane,
+        run: context.run.as_deref(),
+        execucao: context.binding.as_deref().unwrap(),
+        conta: &conta.id,
+        geracao: &oauth_binding::geracao(conta),
+        ferramenta: "create_item",
+        argumentos: &sem_args,
+    };
+    let agora = crate::store::now_ms();
+    let aprovador = crate::fork::aprovacao_escrita::Aprovador::Dono;
+    crate::fork::aprovacao_escrita::conceder(&hub.store.db.locked(), "cartao", None, &pedido, aprovador, agora)
+        .unwrap();
     assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", invoke.clone()).await.unwrap()["valid"], true);
+    let envio = request(invoke.clone(), json!({"validateOnly":true}));
+    let inicio = request(envio.clone(), json!({"beginRequest":true}));
+    assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", inicio).await.unwrap()["valid"], true);
+    assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", envio.clone()).await.unwrap()["valid"], true);
+    assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", envio.clone()).await.unwrap()["ruleDenied"], true);
+    assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", invoke.clone()).await.unwrap()["valid"], true);
+    let reenvio = request(envio.clone(), json!({"requestId": uuid::Uuid::new_v4().to_string()}));
+    assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", reenvio).await.unwrap()["ruleDenied"], true);
+    crate::fork::aprovacao_escrita::conceder(&hub.store.db.locked(), "cartao-2", None, &pedido, aprovador, agora)
+        .unwrap();
+    let vista = revisao_liberacao(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
+    assert!(vista.is_some());
     gravar_desligamento(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
-    let ultimo = request(invoke, json!({"validateOnly":true}));
+    assert_eq!(revisao_liberacao(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap(), None);
+    gravar_liberacao(&hub.store.db.locked(), &liberar).unwrap();
+    let religada = revisao_liberacao(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
+    assert!(religada.is_some() && religada != vista, "religar muda a revisão que o cartão viu");
+    gravar_desligamento(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
+    let ultimo = request(envio, json!({"requestId": uuid::Uuid::new_v4().to_string()}));
     assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", ultimo).await.unwrap()["ruleDenied"], true);
     for base in [setup_bridge, bot_bridge] {
         call(&hub, &Caller::Local, "donnaGuardRelease", base).await.unwrap();

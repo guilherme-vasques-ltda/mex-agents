@@ -39,6 +39,10 @@ struct PolicyRequest {
     recorded: Option<Value>,
     adapter: super::Adapter,
     origin: crate::fork::rules::avaliacao::Origem,
+    /// Geração do vínculo da conta quando o cartão de escrita foi mostrado.
+    geracao: Option<String>,
+    /// Revisão da liberação da ferramenta quando o cartão de escrita foi mostrado.
+    liberacao: Option<String>,
 }
 
 impl PolicyRequest {
@@ -63,6 +67,25 @@ impl PolicyRequest {
         {
             bail!("A política atual recusou esta aprovação. O cartão expirou.");
         }
+        if let Some(esperada) = &self.geracao {
+            let atual = crate::fork::rules::gate::chamada_mcp(&self.params, self.recorded.as_ref(), self.adapter)
+                .and_then(|(conta, _, _)| crate::fork::conectores::oauth_binding::geracao_atual(store, &conta).ok());
+            anyhow::ensure!(
+                atual.as_ref() == Some(esperada),
+                "A conta mudou de vínculo depois do cartão. O cartão expirou."
+            );
+        }
+        if let Some(vista) = &self.liberacao {
+            let atual = crate::fork::rules::gate::chamada_mcp(&self.params, self.recorded.as_ref(), self.adapter)
+                .and_then(|(conta, ferramenta, _)| {
+                    crate::market::ferramentas::revisao_liberacao(&store.db.locked(), bot, &conta, &ferramenta).ok()
+                })
+                .flatten();
+            anyhow::ensure!(
+                atual.as_ref() == Some(vista),
+                "A ferramenta foi desligada ou ligada de novo depois do cartão. O cartão expirou."
+            );
+        }
         Ok(())
     }
 }
@@ -84,6 +107,9 @@ fn check_context_permission(
 }
 
 fn mark_delivery_error(hub: &crate::hub::Hub, entry_id: &str, error: &anyhow::Error) {
+    if let Err(error) = crate::fork::aprovacao_escrita::revogar_cartao(&hub.store.db.locked(), entry_id) {
+        tracing::warn!(%error, "concessão do cartão não revogada");
+    }
     if let Some(mut entry) = hub.store.entry(entry_id) {
         entry.data["status"] =
             json!(if error.to_string().contains("política atual recusou") { "expired" } else { "cancelled" });
@@ -384,11 +410,47 @@ impl Actor {
         // cartão ao dono; Deny continua deny. Ferramentas sem pedido de
         // permissão já foram removidas pelo recorte de servidores (decide).
         let catchup = self.active_routine.as_deref().is_some_and(|id| self.hub.routines.run_is_catchup(id));
-        let outcome = if (catchup || antigravity) && matches!(outcome, crate::fork::rules::gate::GateOutcome::Allow) {
-            crate::fork::rules::gate::GateOutcome::Ask
-        } else {
-            outcome
+        // Escrita ligada pela pessoa numa conta do catálogo: sempre um cartão de uso único, nunca permissão guardada.
+        let projecao = crate::fork::rules::gate::chamada_mcp(
+            &params,
+            recorded.as_ref().map(|entry| &entry.data),
+            self.conn.as_ref().map_or(super::Adapter::Other, |c| c.adapter),
+        )
+        .filter(|(server, tool, _)| {
+            crate::market::ferramentas::ligada_pela_pessoa(&self.hub.store.db.locked(), &self.cfg.id, server, tool)
+                .unwrap_or(true)
+        });
+        let geracao = projecao
+            .as_ref()
+            .map(|(server, _, _)| crate::fork::conectores::oauth_binding::geracao_atual(&self.hub.store, server));
+        let liberacao = projecao.as_ref().and_then(|(server, tool, _)| {
+            crate::market::ferramentas::revisao_liberacao(&self.hub.store.db.locked(), &self.cfg.id, server, tool)
+                .ok()
+                .flatten()
+        });
+        let projecao = projecao.map(|(server, tool, args)| {
+            let mut projecao = crate::fork::aprovacao_escrita::projecao(&server, &tool, &args);
+            if !matches!(geracao, Some(Ok(_))) || liberacao.is_none() {
+                projecao["completo"] = json!(false);
+            }
+            projecao
+        });
+        let geracao = geracao.and_then(Result::ok);
+        let escrita = projecao.is_some();
+        let options = match &projecao {
+            Some(projecao) => {
+                let aceitas: &[&str] =
+                    if projecao["completo"] == true { &["allow_once", "reject_once"] } else { &["reject_once"] };
+                options.into_iter().filter(|o| o["kind"].as_str().is_some_and(|k| aceitas.contains(&k))).collect()
+            }
+            None => options,
         };
+        let outcome =
+            if (catchup || antigravity || escrita) && matches!(outcome, crate::fork::rules::gate::GateOutcome::Allow) {
+                crate::fork::rules::gate::GateOutcome::Ask
+            } else {
+                outcome
+            };
         match outcome {
             crate::fork::rules::gate::GateOutcome::Allow => {
                 // Só `allow_once` representa a decisão única; sem ela, cartão.
@@ -437,7 +499,14 @@ impl Actor {
                 self.turn,
                 &self.lane.chat,
             );
-        let title = crate::fork::permission_card::action_title(tool, recorded.as_ref().map(|entry| &entry.data));
+        let title = match &projecao {
+            Some(projecao) => format!(
+                "Autorizar escrita: {} · {}",
+                projecao["acao"].as_str().unwrap_or_default(),
+                projecao["conta"].as_str().unwrap_or_default()
+            ),
+            None => crate::fork::permission_card::action_title(tool, recorded.as_ref().map(|entry| &entry.data)),
+        };
         let mut detail = json!({"output": "", "diffs": []});
         merge_tool_content(&mut detail, &tool["content"]);
         let raw = &tool["rawInput"];
@@ -459,6 +528,12 @@ impl Actor {
         if antigravity {
             data["ownerDeviceOnly"] = json!(true);
         }
+        if let Some(projecao) = projecao {
+            data["command"] = Value::Null;
+            data["detail"] = json!("");
+            data["diffs"] = json!([]);
+            data["escrita"] = projecao;
+        }
         if let Err(error) = self.show_card(
             &title,
             data,
@@ -468,6 +543,8 @@ impl Actor {
                 params: params.clone(),
                 recorded: recorded.as_ref().map(|entry| entry.data.clone()),
                 adapter: self.conn.as_ref().map_or(super::Adapter::Other, |c| c.adapter),
+                geracao,
+                liberacao,
                 origin: if self.turn_text.is_some() {
                     crate::fork::rules::avaliacao::Origem::DonoDigitadoAutenticado
                 } else {
@@ -507,6 +584,8 @@ impl Actor {
                 recorded: None,
                 adapter: super::Adapter::Other,
                 origin: crate::fork::rules::avaliacao::Origem::Derivada,
+                geracao: None,
+                liberacao: None,
             },
         );
     }
@@ -644,7 +723,47 @@ impl Actor {
         entry.data["status"] = json!(status);
         entry.data["selected"] = json!(option_id);
         let execution = option_id.as_ref().map(|_| &pending.execution);
-        let committed = crate::fork::permission_card::commit(&self.hub, entry_id, &entry.data, execution, origem);
+        let concessao = if approving && option_id.is_some() {
+            crate::fork::rules::gate::chamada_mcp(
+                &pending.policy.params,
+                pending.policy.recorded.as_ref(),
+                pending.policy.adapter,
+            )
+        } else {
+            None
+        };
+        let aprovador = match origem {
+            Some(crate::fork::donna_fixa::pedido::Origem::Dono(..)) => crate::fork::aprovacao_escrita::Aprovador::Dono,
+            _ => crate::fork::aprovacao_escrita::Aprovador::Hub,
+        };
+        let committed =
+            crate::fork::permission_card::commit_checked(&self.hub, entry_id, &entry.data, execution, origem, |c| {
+                let Some((conta, ferramenta, argumentos)) = &concessao else { return Ok(()) };
+                if !crate::market::ferramentas::ligada_pela_pessoa(c, &self.cfg.id, conta, ferramenta)?
+                    || crate::market::ferramentas::revisao_liberacao(c, &self.cfg.id, conta, ferramenta)?
+                        != pending.policy.liberacao
+                {
+                    return Ok(());
+                }
+                let pedido = crate::fork::aprovacao_escrita::Pedido {
+                    bot: &self.cfg.id,
+                    lane: &self.lane.chat,
+                    run: self.active_routine.as_deref(),
+                    execucao: pending.execution.acp_binding().unwrap_or_default(),
+                    conta,
+                    geracao: pending.policy.geracao.as_deref().unwrap_or_default(),
+                    ferramenta,
+                    argumentos,
+                };
+                crate::fork::aprovacao_escrita::conceder(
+                    c,
+                    entry_id,
+                    self.lane.session.as_deref(),
+                    &pedido,
+                    aprovador,
+                    crate::store::now_ms(),
+                )
+            });
         let confirmed = match committed {
             Ok(Some(confirmed)) => confirmed,
             // Guarda recusou: nada gravado; a espera continua para quem ainda tem autoridade.
@@ -756,6 +875,11 @@ impl Actor {
                     delivery_error = Some(error);
                 }
             }
+        }
+        if (status == "expired" || delivery_error.is_some())
+            && let Err(error) = crate::fork::aprovacao_escrita::revogar_cartao(&self.hub.store.db.locked(), entry_id)
+        {
+            tracing::warn!(%error, "concessão do cartão não revogada");
         }
         if (status == "expired" || delivery_error.is_some())
             && let Some(mut e) = self.hub.store.entry(entry_id)

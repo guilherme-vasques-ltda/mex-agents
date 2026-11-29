@@ -102,7 +102,8 @@ impl Actor {
                 continue;
             }
             // A consulta também filtra conversa fechada/entrada cancelada.
-            let Some(entry) = entries.iter().find(|entry| entry.id == *entry_id) else {
+            let Some(entry) = entries.iter().find(|entry| entry.id == *entry_id && !self.retidas.contains(entry_id))
+            else {
                 self.queue.remove(index);
                 continue;
             };
@@ -146,7 +147,11 @@ impl Actor {
     ) {
         for id in ids.iter().rev() {
             let Some(entry) = entries.iter().find(|entry| &entry.id == id) else { continue };
-            if !self.queue_has_user(id) && entry.kind == EntryKind::User.as_str() && entry.data["status"] == "queued" {
+            if !self.queue_has_user(id)
+                && !self.retidas.contains(id)
+                && entry.kind == EntryKind::User.as_str()
+                && entry.data["status"] == "queued"
+            {
                 // Não mover o lote para antes de uma origem anterior ainda em
                 // reconstrução. Os demais itens estavam atrás do lote retirado.
                 let at = self

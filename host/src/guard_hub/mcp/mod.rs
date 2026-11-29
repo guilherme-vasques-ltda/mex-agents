@@ -25,13 +25,18 @@ fn catalog_local(body: &Value) -> bool {
     body["transport"] == "catalog-local"
 }
 
+/// `true` = recusar. Escrita ligada pela pessoa exige a concessão de uso único do cartão para este pedido
+/// (`requestId`); em `Fase::Consumir`, a última admissão antes do envio, a concessão é consumida.
 fn chamada_recusada(
     hub: &Hub,
     context: &contexto::Context,
     conta: Option<&Connector>,
     method: &str,
-    params: &Value,
+    body: &Value,
+    fase: crate::fork::aprovacao_escrita::Fase,
 ) -> bool {
+    use crate::fork::aprovacao_escrita as escrita;
+    let params = &body["params"];
     match crate::fork::rules::mcp::check(&hub.store, &context.bot, &context.connector, method, params) {
         Ok(false) => {}
         Ok(true) => return true,
@@ -40,9 +45,32 @@ fn chamada_recusada(
             return true;
         }
     }
-    conta.is_some_and(|conta| {
-        crate::market::ferramentas::recusar_chamada(&hub.store, &context.bot, conta, method, params)
-    })
+    let Some(conta) = conta else { return false };
+    match crate::market::ferramentas::decidir(&hub.store, &context.bot, conta, method, params) {
+        crate::market::ferramentas::Chamada::Livre => false,
+        crate::market::ferramentas::Chamada::Recusada => true,
+        crate::market::ferramentas::Chamada::ExigeConcessao => {
+            let geracao = crate::fork::conectores::oauth_binding::geracao(conta);
+            let pedido = escrita::Pedido {
+                bot: &context.bot,
+                lane: &context.lane,
+                run: context.run.as_deref(),
+                execucao: context.binding.as_deref().unwrap_or_default(),
+                conta: &conta.id,
+                geracao: &geracao,
+                ferramenta: params["name"].as_str().unwrap_or_default(),
+                argumentos: &params["arguments"],
+            };
+            let requisicao = body["requestId"].as_str().unwrap_or_default();
+            match escrita::admitir(&hub.store.db.locked(), &pedido, requisicao, fase, crate::store::now_ms()) {
+                Ok(admitida) => !admitida,
+                Err(error) => {
+                    tracing::warn!(%error, "concessão de escrita indisponível; chamada recusada");
+                    true
+                }
+            }
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)] // Encaixe curto do vínculo no construtor MCP existente.
@@ -125,7 +153,18 @@ pub async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, body: Value) ->
         intent.validate_live(hub)?;
         intent.validate_db(&hub.store.db.locked())?;
         if let Some(context) = intent.context()
-            && chamada_recusada(hub, context, conta_final.as_ref(), mcp_method, &body["params"])
+            && chamada_recusada(
+                hub,
+                context,
+                conta_final.as_ref(),
+                mcp_method,
+                &body,
+                if body["beginRequest"] == true {
+                    crate::fork::aprovacao_escrita::Fase::Conferir
+                } else {
+                    crate::fork::aprovacao_escrita::Fase::Consumir
+                },
+            )
         {
             return Ok(json!({"valid":false,"ruleDenied":true}));
         }

@@ -2,9 +2,10 @@
   "id": "canva",
   "nome": "Canva",
   "categoria": "Design e mídia",
-  "descricao": "Encontre seus designs do Canva pelo nome, sem criar nem alterar designs.",
+  "descricao": "Busque, crie e edite designs do Canva. Hoje só a busca está liberada; cada escrita pede aprovação no cartão.",
   "exemplos": [
-    "Encontre meu design do Canva da apresentação do primeiro trimestre"
+    "Encontre meu design do Canva da apresentação do primeiro trimestre",
+    "Crie um post no Canva para o lançamento de sexta"
   ],
   "site": "https://www.canva.com/",
   "docs": "https://www.canva.dev/docs/apps/mcp/",
@@ -12,7 +13,7 @@
     "privacidade": "https://www.canva.com/policies/privacy-policy/",
     "termos": "https://www.canva.com/policies/terms-of-use/"
   },
-  "conferidaEm": "2026-11-28",
+  "conferidaEm": "2026-11-29",
   "fontes": [
     "https://www.canva.dev/docs/apps/mcp/access/",
     "https://www.canva.dev/docs/apps/mcp/tools/search-designs/",
@@ -20,9 +21,11 @@
     "https://www.canva.dev/docs/apps/rest-apis/authentication/",
     "https://github.com/canva-sdks/canva-connect-api-starter-kit",
     "https://api.canva.com/.well-known/oauth-protected-resource/connect/v1/mcp",
-    "https://www.canva.com/.well-known/oauth-authorization-server"
+    "https://www.canva.com/.well-known/oauth-authorization-server",
+    "https://www.canva.dev/docs/apps/mcp/tools/",
+    "https://www.canva.dev/docs/apps/rest-apis/scopes/"
   ],
-  "aviso": "No Developer Portal do Canva, crie um app, ligue o Canva MCP e marque só o escopo design:meta:read. Use as credenciais desse app e cadastre os endereços de retorno exibidos abaixo.",
+  "aviso": "No Developer Portal do Canva, crie um app, ligue o Canva MCP e marque só o escopo design:meta:read. O token do Canva vale para todos os escopos que você marcar lá, então não marque outros enquanto as ações de escrita estiverem indisponíveis aqui. Use as credenciais desse app e cadastre os endereços de retorno exibidos abaixo.",
   "tipos": [
     {
       "id": "canva.oficial_app",
@@ -51,6 +54,157 @@
           "padrao": true,
           "disponivel": true,
           "imposicao": "escopo"
+        },
+        {
+          "id": "ler_designs",
+          "rotulo": "Ler designs, páginas e comentários",
+          "escopos": [
+            "design:meta:read",
+            "design:content:read",
+            "comment:read",
+            "folder:read",
+            "asset:read",
+            "brandtemplate:meta:read",
+            "brandtemplate:content:read"
+          ],
+          "ferramentas": [
+            "get-design",
+            "get-design-pages",
+            "get-design-content",
+            "get-presenter-notes",
+            "get-export-formats",
+            "get-design-thumbnail",
+            "get-create-design-async-job",
+            "get-generate-image-job",
+            "get-separate-image-layers-job",
+            "get-assets",
+            "list-comments",
+            "list-replies",
+            "list-folder-items",
+            "search-folders",
+            "search-brand-templates",
+            "list-brand-kits",
+            "get-brand-template-dataset",
+            "get-design-dataset",
+            "resolve-shortlink"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "criar_designs",
+          "rotulo": "Criar designs",
+          "escopos": [
+            "design:content:write"
+          ],
+          "ferramentas": [
+            "generate-design",
+            "create-design-from-candidate",
+            "create-design",
+            "copy-design",
+            "merge-designs",
+            "resize-design",
+            "create-design-from-brand-template",
+            "autofill-design"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "editar_designs",
+          "rotulo": "Editar designs",
+          "escopos": [
+            "design:content:read",
+            "design:content:write"
+          ],
+          "ferramentas": [
+            "start-editing-transaction",
+            "perform-editing-operations",
+            "commit-editing-transaction",
+            "cancel-editing-transaction"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "importar",
+          "rotulo": "Importar arquivos e designs por link",
+          "escopos": [
+            "asset:write",
+            "design:content:write"
+          ],
+          "ferramentas": [
+            "import-design-from-url",
+            "upload-asset-from-url",
+            "create-upload-url"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "imagens",
+          "rotulo": "Gerar e tratar imagens",
+          "escopos": [
+            "asset:write"
+          ],
+          "ferramentas": [
+            "generate-image",
+            "remove-background",
+            "separate-image-layers"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "exportar",
+          "rotulo": "Exportar designs",
+          "escopos": [
+            "design:content:read"
+          ],
+          "ferramentas": [
+            "export-design"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "comentar",
+          "rotulo": "Comentar em designs",
+          "escopos": [
+            "comment:write"
+          ],
+          "ferramentas": [
+            "comment-on-design",
+            "reply-to-comment"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "pastas",
+          "rotulo": "Criar pastas e mover itens",
+          "escopos": [
+            "folder:write"
+          ],
+          "ferramentas": [
+            "create-folder",
+            "move-item-to-folder"
+          ],
+          "padrao": false,
+          "disponivel": false
+        },
+        {
+          "id": "modelos_marca",
+          "rotulo": "Publicar modelos da marca",
+          "escopos": [
+            "brandtemplate:content:write"
+          ],
+          "ferramentas": [
+            "create-brand-template-draft",
+            "publish-brand-template"
+          ],
+          "padrao": false,
+          "disponivel": false
         }
       ],
       "recomendado": true,
