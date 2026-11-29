@@ -4,11 +4,14 @@ use anyhow::{Context, Result, bail};
 use std::path::Path;
 
 /// A impressão do arquivo só participa da deduplicação; nunca vai ao chat ou ao log.
+/// `setting` nomeia a chave do `config.toml`; esses avisos vão para o Motor do bot, não para o chat.
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Warning {
     message: String,
     fingerprint: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    setting: Option<String>,
 }
 
 impl Warning {
@@ -20,7 +23,11 @@ impl Warning {
 /// O aviso pertence ao bot, mesmo quando o motor começou num grupo ou numa rotina.
 pub fn publish_main(hub: &crate::hub::Hub, bot: &str, warnings: &[Warning]) {
     use crate::store::{EntryKind, Lane};
-    if let Err(error) = publish_changed(&hub.store, bot, warnings, |warning| {
+    let (settings, chat): (Vec<_>, Vec<_>) = warnings.iter().partition(|w| w.setting.is_some());
+    if let Err(error) = save_settings(&hub.store, bot, settings.iter().filter_map(|w| w.setting.as_deref())) {
+        tracing::warn!(%bot, %error, "não foi possível registrar as configurações próprias do Codex");
+    }
+    if let Err(error) = publish_changed(&hub.store, bot, chat, |warning| {
         hub.add_entry(
             &Lane::main(bot),
             EntryKind::Notice,
@@ -34,15 +41,36 @@ pub fn publish_main(hub: &crate::hub::Hub, bot: &str, warnings: &[Warning]) {
     }
 }
 
+fn settings_key(bot: &str) -> String {
+    format!("codex.config-settings:{bot}")
+}
+
+fn save_settings<'a>(store: &crate::store::Store, bot: &str, settings: impl Iterator<Item = &'a str>) -> Result<()> {
+    let mut settings: Vec<_> = settings.collect();
+    settings.sort_unstable();
+    settings.dedup();
+    let value = serde_json::to_string(&settings)?;
+    if store.kv_read(&settings_key(bot))?.as_deref() == Some(value.as_str()) {
+        return Ok(());
+    }
+    store.kv_set(&settings_key(bot), &value)
+}
+
+/// Chaves do `config.toml` do Codex que o Mexerica não controla, vistas no último início do motor deste bot.
+pub fn settings(store: &crate::store::Store, bot: &str) -> Result<Vec<String>> {
+    let Some(saved) = store.kv_read(&settings_key(bot))? else { return Ok(Vec::new()) };
+    Ok(serde_json::from_str(&saved).unwrap_or_default())
+}
+
 /// O hash representa um conjunto, sem depender da ordem dos arquivos em `rules/`.
 /// Só marca como publicado depois de salvar todos os avisos no chat.
-pub fn publish_changed(
+pub fn publish_changed<'a>(
     store: &crate::store::Store,
     bot: &str,
-    warnings: &[Warning],
+    warnings: impl IntoIterator<Item = &'a Warning>,
     mut publish: impl FnMut(&str) -> Result<()>,
 ) -> Result<()> {
-    let mut warnings: Vec<_> = warnings.iter().map(|w| (w.message.as_str(), w.fingerprint.as_str())).collect();
+    let mut warnings: Vec<_> = warnings.into_iter().map(|w| (w.message.as_str(), w.fingerprint.as_str())).collect();
     warnings.sort_unstable();
     warnings.dedup();
     let hash = super::registry::sha256_hex(&serde_json::to_vec(&warnings)?);
@@ -154,12 +182,12 @@ fn rule_marker(kind: &str, args: &str) -> String {
     }
 }
 
-fn warning(file: &Path, marker: &str, content: &str) -> Warning {
+fn warning(file: &Path, marker: &str, content: &str, setting: Option<&str>) -> Warning {
     let message = format!(
         "Aviso do Codex: CODEX_HOME/{} contém {marker}. O motor continuará, mas essa configuração compartilhada pode alterar aprovações em Pedir ou iniciar processos. Revise-a fora do bot. O sempre permitir deve ficar nas regras do Hub (D106), não nos arquivos do Codex.",
         file.display()
     );
-    Warning { message, fingerprint: super::registry::sha256_hex(content.as_bytes()) }
+    Warning { message, fingerprint: super::registry::sha256_hex(content.as_bytes()), setting: setting.map(str::to_owned) }
 }
 
 pub(crate) fn check(home: &Path) -> Result<Vec<Warning>> {
@@ -176,7 +204,7 @@ pub(crate) fn check_local(home: &Path) -> Result<Vec<Warning>> {
     let config = compact(&config_content);
     for marker in ["mcp_servers", "hooks", "notify"] {
         if config.contains(marker) {
-            warnings.push(warning(Path::new("config.toml"), marker, &config_content));
+            warnings.push(warning(Path::new("config.toml"), marker, &config_content, Some(marker)));
         }
     }
     let rules = match std::fs::read_dir(home.join("rules")) {
@@ -200,7 +228,7 @@ pub(crate) fn check_local(home: &Path) -> Result<Vec<Warning>> {
                 for (start, _) in text.match_indices(kind) {
                     let marker = rule_marker(kind, &text[start + kind.len()..]);
                     // Uma mensagem por classe e arquivo; a impressão cobre todas as regras.
-                    let notice = warning(&file, &marker, &content);
+                    let notice = warning(&file, &marker, &content, None);
                     if !warnings.iter().any(|w| w.message == notice.message) {
                         warnings.push(notice);
                     }
@@ -211,6 +239,7 @@ pub(crate) fn check_local(home: &Path) -> Result<Vec<Warning>> {
                     &file,
                     "regras que a auditoria não classificou e que devem ser tratadas como allow",
                     &content,
+                    None,
                 ));
             }
         }
@@ -236,6 +265,7 @@ mod tests {
             assert_eq!(warnings.len(), 1);
             assert!(warnings[0].message().contains("CODEX_HOME/config.toml"));
             assert!(warnings[0].message().contains(marker));
+            assert_eq!(warnings[0].setting.as_deref(), Some(marker));
             assert!(!warnings[0].message().contains("conteudo-privado"));
             assert!(!warnings[0].message().contains(&warnings[0].fingerprint));
         }
@@ -322,7 +352,7 @@ mod tests {
     #[test]
     fn publica_so_quando_o_conjunto_muda_e_separa_por_bot() {
         let store = crate::store::Store::open(Path::new(":memory:")).unwrap();
-        let notice = |message: &str| Warning { message: message.into(), fingerprint: "arquivo".into() };
+        let notice = |message: &str| Warning { message: message.into(), fingerprint: "arquivo".into(), setting: None };
         let warnings = vec![notice("regra allow"), notice("hooks")];
         let reordered = vec![notice("hooks"), notice("regra allow"), notice("hooks")];
         let mut published = Vec::new();
@@ -346,9 +376,20 @@ mod tests {
     }
 
     #[test]
+    fn configuracoes_proprias_ficam_fora_do_chat_e_por_bot() {
+        let store = crate::store::Store::open(Path::new(":memory:")).unwrap();
+        assert!(settings(&store, "bot").unwrap().is_empty());
+        save_settings(&store, "bot", ["notify", "mcp_servers", "notify"].into_iter()).unwrap();
+        assert_eq!(settings(&store, "bot").unwrap(), ["mcp_servers", "notify"]);
+        assert!(settings(&store, "outro").unwrap().is_empty());
+        save_settings(&store, "bot", std::iter::empty()).unwrap();
+        assert!(settings(&store, "bot").unwrap().is_empty());
+    }
+
+    #[test]
     fn falha_de_publicacao_nao_silencia_o_proximo_inicio() {
         let store = crate::store::Store::open(Path::new(":memory:")).unwrap();
-        let warnings = vec![Warning { message: "aviso".into(), fingerprint: "arquivo".into() }];
+        let warnings = vec![Warning { message: "aviso".into(), fingerprint: "arquivo".into(), setting: None }];
         assert!(publish_changed(&store, "bot", &warnings, |_| bail!("falha no chat")).is_err());
         let mut published = Vec::new();
         publish_changed(&store, "bot", &warnings, |warning| {
@@ -363,9 +404,9 @@ mod tests {
     fn migra_hash_legado_sem_republicar_e_volta_a_avisar_quando_o_arquivo_muda() {
         let store = crate::store::Store::open(Path::new(":memory:")).unwrap();
         let mut warnings = vec![
-            Warning { message: "regra allow".into(), fingerprint: "arquivo".into() },
-            Warning { message: "hooks".into(), fingerprint: "config".into() },
-            Warning { message: "hooks".into(), fingerprint: "config".into() },
+            Warning { message: "regra allow".into(), fingerprint: "arquivo".into(), setting: None },
+            Warning { message: "hooks".into(), fingerprint: "config".into(), setting: None },
+            Warning { message: "hooks".into(), fingerprint: "config".into(), setting: None },
         ];
         let legacy = super::super::registry::sha256_hex(&serde_json::to_vec(&["hooks", "regra allow"]).unwrap());
         store.kv_set("codex.config-warnings:bot", &legacy).unwrap();

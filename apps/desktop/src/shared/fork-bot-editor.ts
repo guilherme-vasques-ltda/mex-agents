@@ -53,5 +53,7 @@ export interface BotEditor {
   engineRuntime: { engineAccountId: string; state: ManagedAccount['state']; revision?: number } | null
   application: 'next_turn' | 'apply_pending'
   workspaceIssue: string | null
+  /** Chaves do config.toml do Codex que o Mexerica não controla; ausente em Hub antigo. */
+  codexSettings?: string[]
   message: string
 }

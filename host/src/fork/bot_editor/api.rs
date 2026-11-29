@@ -179,6 +179,8 @@ fn response(hub: &Hub, cfg: &BotConfig, application: &str) -> Result<Value> {
             crate::fork::pasta::aviso(cfg),
         )
     };
+    let codex_settings =
+        if cfg.backend == "codex" { crate::agent::codex_audit::settings(&hub.store, &cfg.id)? } else { Vec::new() };
     Ok(json!({
         "botId":cfg.id,
         "settingsVersion":version(hub, cfg)?,
@@ -191,6 +193,7 @@ fn response(hub: &Hub, cfg: &BotConfig, application: &str) -> Result<Value> {
         "costInfo":null,"speedStatus":null,"engineAccounts":engine_accounts,"engineRuntime":engine_runtime,
         "application":application,
         "workspaceIssue":workspace_issue,
+        "codexSettings":codex_settings,
         "message":if application == "apply_pending" {"Salvo, aplicação pendente."} else {"Aplica no próximo turno."}
     }))
 }
