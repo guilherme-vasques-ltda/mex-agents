@@ -495,6 +495,9 @@ pub(crate) fn append_prompt(root: &Path, text: &str, attachments: &[serde_json::
             record["conteúdo"] = serde_json::json!(format!("{preview}\n[prévia limitada para este turno]"));
         }
     }
+    if count == 0 {
+        return text.to_owned();
+    }
     if count < attachments.len() {
         let _ = writeln!(context, "[{} anexo(s) sem prévia nesta mensagem]", attachments.len() - count);
     }
