@@ -32,7 +32,7 @@ pub(crate) fn append(root: &Path, id: &str, name: &str, offset: u64, bytes: &[u8
     }
     file.set_permissions(std::fs::Permissions::from_mode(0o640))?;
     if done && let Ok(original) = dir.file(name.as_ref(), libc::O_RDONLY, 0) {
-        crate::chat::fork_attachments::save_in(&dir, original, name);
+        crate::chat::fork_attachments::save_in(&dir, original, &root.join(id).join(name));
     }
     Ok(end)
 }

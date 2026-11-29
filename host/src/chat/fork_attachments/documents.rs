@@ -66,13 +66,18 @@ pub(super) fn pdf(data: &[u8]) -> Result<(Option<String>, Vec<u32>)> {
     let mut text = String::new();
     let mut scans = Vec::new();
     for page in pages.keys().take(PAGES) {
-        let extracted = document.extract_text_with_limit(&[*page], 8 * 1024 * 1024)?;
+        let extracted = match document.extract_text_with_limit(&[*page], 8 * 1024 * 1024) {
+            Err(_) if text.len() >= super::MAX_TEXT => continue,
+            result => result?,
+        };
         any_text |= !extracted.trim().is_empty();
         if extracted.trim().is_empty() && scans.len() < 3 {
             scans.push(*page);
         }
-        let _ = writeln!(text, "## Página {page}\n{}", prefix(extracted.trim(), 8 * 1024));
-        if text.len() >= super::MAX_TEXT {
+        if text.len() < super::MAX_TEXT {
+            let _ = writeln!(text, "## Página {page}\n{}", prefix(extracted.trim(), 8 * 1024));
+        }
+        if text.len() >= super::MAX_TEXT && scans.len() == 3 {
             break;
         }
     }

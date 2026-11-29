@@ -1,7 +1,9 @@
 use anyhow::{Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use hayro::{RenderSettings, hayro_interpret::InterpreterSettings, hayro_syntax::Pdf};
-use image::{DynamicImage, GenericImageView as _, ImageFormat, ImageReader, Limits, codecs::jpeg::JpegEncoder};
+use image::{
+    DynamicImage, GenericImageView as _, ImageFormat, ImageReader, Limits, Pixel as _, codecs::jpeg::JpegEncoder,
+};
 use serde::{Deserialize, Serialize};
 use std::io::Cursor;
 
@@ -38,15 +40,26 @@ pub(super) fn image(format: ImageFormat, bytes: &[u8]) -> Result<(String, Frame)
 }
 
 pub(super) fn frame(image: &DynamicImage, label: String) -> Result<Frame> {
+    let opaque = |image: &DynamicImage| {
+        if !image.color().has_alpha() {
+            return image.to_rgb8();
+        }
+        let rgba = image.to_rgba8();
+        image::RgbImage::from_fn(rgba.width(), rgba.height(), |x, y| {
+            let mut white = image::Rgba([255; 4]);
+            white.blend(rgba.get_pixel(x, y));
+            white.to_rgb()
+        })
+    };
     let mut pixels = if image.width() > 1024 || image.height() > 1024 {
-        image.thumbnail(1024, 1024).into_rgb8()
+        opaque(&image.thumbnail(1024, 1024))
     } else {
-        image.to_rgb8()
+        opaque(image)
     };
     let mut bytes = Vec::new();
     JpegEncoder::new_with_quality(&mut bytes, 78).encode_image(&pixels)?;
     if bytes.len() > MAX_IMAGE {
-        pixels = image.thumbnail(768, 768).into_rgb8();
+        pixels = opaque(&image.thumbnail(768, 768));
         bytes.clear();
         JpegEncoder::new_with_quality(&mut bytes, 65).encode_image(&pixels)?;
     }

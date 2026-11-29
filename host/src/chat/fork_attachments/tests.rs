@@ -115,6 +115,47 @@ fn png_prepara_jpeg_limitado_e_mantem_o_original() {
 }
 
 #[test]
+fn previa_visual_nao_aceita_sidecar_alterado_copiado_ou_original_modificado() {
+    let mut bytes = Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(8, 8).write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+    let (home, meta, _) = upload("desenho.png", bytes.get_ref());
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &meta).unwrap();
+    let sidecar = path.with_file_name(SIDECAR);
+    let actual = std::fs::read(&sidecar).unwrap();
+    let attachment = std::slice::from_ref(&meta);
+    assert_eq!(visual_frames(&root, attachment).len(), 1);
+
+    let mut modified = read_prepared(&path).unwrap();
+    modified["preview"]["frames"][0]["data"] = json!("/9j/2Q==");
+    std::fs::write(&sidecar, serde_json::to_vec(&modified).unwrap()).unwrap();
+    assert_eq!(visual_frames(&root, attachment), [] as [(String, String); 0]);
+    assert!(append_prompt(&root, "Leia", attachment).contains("não conseguiu confirmar"));
+
+    let (other, other_meta, _) = upload("desenho.png", bytes.get_ref());
+    let other_root = other.path().canonicalize().unwrap();
+    let other_path = super::super::uploads::path_of(&other_root, &other_meta).unwrap();
+    std::fs::write(other_path.with_file_name(SIDECAR), &actual).unwrap();
+    assert_eq!(visual_frames(&other_root, &[other_meta]), [] as [(String, String); 0]);
+
+    std::fs::write(&sidecar, actual).unwrap();
+    let mut changed = bytes.into_inner();
+    changed[0] ^= 1;
+    std::fs::write(&path, changed).unwrap();
+    assert_eq!(visual_frames(&root, attachment), [] as [(String, String); 0]);
+}
+
+#[test]
+fn png_transparente_mantem_o_desenho_visivel_no_jpeg() {
+    let image = image::RgbaImage::from_fn(32, 16, |x, _| image::Rgba([0, 0, 0, if x < 16 { 0 } else { 255 }]));
+    let frame = media::frame(&image::DynamicImage::ImageRgba8(image), String::new()).unwrap();
+    let rgb = image::load_from_memory_with_format(&STANDARD.decode(frame.data).unwrap(), image::ImageFormat::Jpeg)
+        .unwrap()
+        .into_rgb8();
+    assert!(rgb.get_pixel(4, 8)[0] > 240 && rgb.get_pixel(28, 8)[0] < 15);
+}
+
+#[test]
 fn mp4_prepara_quadros_distintos_sem_audio() {
     let bytes = include_bytes!("../../../tests/fixtures/attachment-video.mp4");
     let (_, _, preview) = upload("amostra.mp4", bytes);
@@ -190,7 +231,7 @@ fn texto_com_codificacao_e_conteudo_sem_autoridade() {
 fn tamanho_corrompido_e_formato_desconhecido_falham_sem_perder_o_original() {
     let file = tempfile::tempfile().unwrap();
     file.set_len(MAX_INPUT + 1).unwrap();
-    let saved: Value = serde_json::from_slice(&prepare(file, "grande.pdf").unwrap()).unwrap();
+    let saved: Value = serde_json::from_slice(&prepare(file, Path::new("grande.pdf")).unwrap()).unwrap();
     assert!(saved["preview"]["status"].as_str().unwrap().contains("acima do limite"));
     for name in ["invalido.pdf", "invalido.docx", "invalido.xlsx", "invalido.xls"] {
         let (_, _, preview) = upload(name, b"fixture corrompida");
@@ -214,10 +255,16 @@ fn preserva_texto_anterior_sem_expor_caminho_local_de_imagem() {
 
     let (home, image, _) = upload("imagem.png", b"fixture de caminho");
     let root = home.path().canonicalize().unwrap();
-    let prompt = append_prompt(&root, "Leia", &[image]);
+    let attachment = std::slice::from_ref(&image);
+    let prompt = append_prompt(&root, "Leia", attachment);
     let record: Value = serde_json::from_str(prompt.lines().nth(3).unwrap()).unwrap();
     assert!(record["estado"].as_str().unwrap().contains("Imagem inválida"));
     assert!(!prompt.contains(root.to_str().unwrap()));
+    let path = super::super::uploads::path_of(&root, &image).unwrap();
+    let mut old = read_prepared(&path).unwrap();
+    old["preview"]["status"] = json!("Formato ainda não preparado pelo Hub.");
+    std::fs::write(path.with_file_name(SIDECAR), serde_json::to_vec(&old).unwrap()).unwrap();
+    assert!(append_prompt(&root, "Leia", attachment).contains("Peça para reenviar"));
 }
 
 #[cfg(unix)]

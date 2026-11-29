@@ -74,7 +74,7 @@ pub fn append(root: &Path, upload: &str, name: &str, offset: u64, data: &[u8], d
         bail!("upload out of order: at {len}, got {offset}");
     }
     if done {
-        super::fork_attachments::save(&path, path.file_name().and_then(std::ffi::OsStr::to_str).unwrap_or_default());
+        super::fork_attachments::save(&path);
     }
     Ok(done.then(|| json!({"id": upload, "name": path.file_name().map(|n| n.to_string_lossy()), "size": end})))
 }

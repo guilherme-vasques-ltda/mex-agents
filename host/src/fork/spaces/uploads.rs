@@ -225,7 +225,8 @@ pub(super) fn append(store: &Store, c: &Conversation, cfg: &BotConfig, b: &Value
     #[cfg(unix)]
     if done && let Ok(original) = open(&dir, &name, false) {
         let directory = crate::fork::motor_exec::fd::Directory(dir);
-        crate::chat::fork_attachments::save_in(&directory, original, &name);
+        let path = crate::chat::uploads::root(cfg).join(id).join(&name);
+        crate::chat::fork_attachments::save_in(&directory, original, &path);
     }
     let mut db = store.db.locked();
     let tx = db.transaction()?;
