@@ -28,6 +28,14 @@ enum Original {
     Context(Context),
     Setup { id: String, connector: String, expires: i64 },
     Open { turn: LocalTurn, connector: String, vinculo: i64 },
+    /// Leitura do Mail Manager pela conta vinculada à caixa; só o Hub a captura, pelo vínculo gravado.
+    MailManager(crate::fork::mail_manager::link::Link),
+}
+
+/// Conta presa a uma caixa do Mail Manager não serve a bot, sessão nem chat.
+fn fora_da_custodia(db: &Connection, connector: &str) -> Result<()> {
+    ensure!(!crate::fork::mail_manager::link::in_custody(db, connector).map_err(|_| denied())?, "{}", denied());
+    Ok(())
 }
 
 fn denied() -> anyhow::Error {
@@ -78,6 +86,18 @@ impl RuntimeIntent {
             late_notification: false,
         };
         intent.validate_db(&db)?;
+        Ok(intent)
+    }
+
+    pub(crate) fn capture_mail(hub: &Hub, link: crate::fork::mail_manager::link::Link) -> Result<Self> {
+        let intent = Self {
+            original: Original::MailManager(link),
+            method: String::new(),
+            execution: None,
+            preparation: None,
+            late_notification: false,
+        };
+        intent.validate_db(&hub.store.db.locked())?;
         Ok(intent)
     }
 
@@ -141,7 +161,7 @@ impl RuntimeIntent {
 
     pub(super) fn matches_target(&self, current: &Connector, expected: &Connector) -> bool {
         oauth_binding::same_target(current, expected)
-            && (!matches!(self.original, Original::Open { .. })
+            && (!matches!(self.original, Original::Open { .. } | Original::MailManager(_))
                 || (current.space == expected.space
                     && current.servico == expected.servico
                     && current.tipo == expected.tipo
@@ -200,7 +220,7 @@ impl RuntimeIntent {
     pub(crate) fn context(&self) -> Option<&Context> {
         match &self.original {
             Original::Context(context) => Some(context),
-            Original::Setup { .. } | Original::Open { .. } => None,
+            Original::Setup { .. } | Original::Open { .. } | Original::MailManager(_) => None,
         }
     }
 
@@ -223,6 +243,7 @@ impl RuntimeIntent {
         match &self.original {
             Original::Context(context) => &context.connector,
             Original::Setup { connector, .. } | Original::Open { connector, .. } => connector,
+            Original::MailManager(link) => &link.connector,
         }
     }
 
@@ -236,6 +257,7 @@ impl RuntimeIntent {
     pub(crate) fn validate_db(&self, db: &Connection) -> Result<Option<i64>> {
         match &self.original {
             Original::Context(expected) => {
+                fora_da_custodia(db, &expected.connector)?;
                 let current = context_row(db, &expected.id)?.ok_or_else(denied)?;
                 ensure!(same_context(&current, expected), "{}", denied());
                 bindings::resolve(db, expected.binding.as_deref().ok_or_else(denied)?, &expected.bot)?;
@@ -267,15 +289,21 @@ impl RuntimeIntent {
                 Ok(None)
             }
             Original::Setup { id, connector, expires } => {
+                fora_da_custodia(db, connector)?;
                 let current = setup::snapshot(db, id, connector, &self.method)?.ok_or_else(denied)?;
                 let deadline = (*expires).min(current);
                 ensure!(deadline > now_ms(), "Contexto de setup indisponível");
                 Ok(Some(deadline))
             }
             Original::Open { turn, connector, vinculo } => {
+                fora_da_custodia(db, connector)?;
                 let bot = turn.check_db(db)?;
                 ensure!(bot.connectors.contains(connector), "{}", denied());
                 market::ferramentas::conferir_vinculo(db, &bot.id, connector, *vinculo)?;
+                Ok(None)
+            }
+            Original::MailManager(link) => {
+                ensure!(crate::fork::mail_manager::link::current(db, link).map_err(|_| denied())?, "{}", denied());
                 Ok(None)
             }
         }
@@ -351,6 +379,9 @@ impl RuntimeIntent {
             }
             if let Original::Open { turn, .. } = &self.original {
                 Self::validate_open_account(saved, &turn.check_db(&store.db.locked())?)?;
+            }
+            if let Original::MailManager(link) = &self.original {
+                crate::fork::mail_manager::gmail::conferir_conta(saved, Some(link)).map_err(|_| denied())?;
             }
             let saved = saved.clone();
             if migrated {

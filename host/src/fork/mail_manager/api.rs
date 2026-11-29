@@ -1,7 +1,7 @@
 //! RPCs administrativas do Mail Manager: estado do plugin, caixas conectadas e
 //! concessões por participante, sem expor conteúdo de mensagens ou credenciais.
 use super::{
-    model::{MailError, Participant, Permission, db_error},
+    model::{MailError, OWNER, Participant, Permission, db_error},
     store,
 };
 use crate::{
@@ -53,6 +53,7 @@ struct DisconnectRequest {
 enum ParticipantKindInput {
     Bot,
     Person,
+    Owner,
 }
 
 #[derive(Deserialize)]
@@ -157,6 +158,8 @@ pub(crate) fn call(hub: &Hub, caller: &Caller, method: &str, mut body: Value) ->
             let who = match req.participant_kind {
                 ParticipantKindInput::Bot => Participant::Bot(req.participant_id),
                 ParticipantKindInput::Person => Participant::Person(req.participant_id),
+                ParticipantKindInput::Owner if req.participant_id == OWNER => Participant::Owner,
+                ParticipantKindInput::Owner => bail!("mail_invalid: identificador inválido."),
             };
             let perm = match req.permission {
                 PermissionInput::View => Permission::View,

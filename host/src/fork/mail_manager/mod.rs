@@ -12,6 +12,8 @@
 //! Hub ter identidade de pessoa. Autorizar a operação não substitui a aprovação de cada
 //! efeito externo, que continua a cargo de quem liga o transporte.
 pub(crate) mod api;
+pub(crate) mod gmail;
+pub(crate) mod link;
 pub(crate) mod model;
 pub(crate) mod ops;
 pub(crate) mod store;

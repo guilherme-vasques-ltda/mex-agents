@@ -40,6 +40,7 @@ pub(crate) fn set_enabled(c: &Connection, on: bool) -> Result<()> {
     .map_err(db_error)?;
     if !on {
         tx.execute("UPDATE mail_manager_grants SET state='revoked' WHERE state='active'", []).map_err(db_error)?;
+        super::link::remove_all(&tx)?;
     }
     tx.commit().map_err(db_error)
 }
@@ -83,6 +84,7 @@ pub(crate) fn connect_mailbox(c: &Connection, label: &str, addresses: &[&str]) -
 /// referências emitidas antes deixam de valer.
 pub(crate) fn disconnect_mailbox(c: &Connection, mailbox: &str) -> Result<()> {
     let tx = c.unchecked_transaction().map_err(db_error)?;
+    super::link::remove(&tx, mailbox)?;
     for table in ["mail_manager_refs", "mail_manager_grants", "mail_manager_addresses"] {
         tx.execute(&format!("DELETE FROM {table} WHERE mailbox_id=?1"), [mailbox]).map_err(db_error)?;
     }
@@ -102,7 +104,6 @@ pub(crate) fn set_grant(
 ) -> Result<()> {
     let tx = c.unchecked_transaction().map_err(db_error)?;
     if want {
-        let Participant::Bot(bot) = who else { return denied("concessão a pessoa ainda não existe") };
         let ok: bool = tx
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM mail_manager_plugin WHERE singleton=1 AND state='enabled')
@@ -111,14 +112,19 @@ pub(crate) fn set_grant(
                 |r| r.get(0),
             )
             .map_err(db_error)?;
-        if !ok || !live_bot(&tx, bot)? {
-            return denied("plugin desligado, caixa inexistente ou bot inválido");
+        let participant_ok = match who {
+            Participant::Bot(bot) => live_bot(&tx, bot)?,
+            Participant::Owner => permission == Permission::View,
+            Participant::Person(_) => false,
+        };
+        if !ok || !participant_ok {
+            return denied("plugin desligado, caixa inexistente ou participante inválido");
         }
         tx.execute(
             "INSERT INTO mail_manager_grants(id,mailbox_id,participant_kind,participant_id,permission,state)
-             SELECT ?1,?2,'bot',?3,?4,'active' WHERE NOT EXISTS(SELECT 1 FROM mail_manager_grants
-               WHERE mailbox_id=?2 AND participant_kind='bot' AND participant_id=?3 AND permission=?4 AND state='active')",
-            params![uuid::Uuid::new_v4().to_string(), mailbox, bot, permission.key()],
+             SELECT ?1,?2,?3,?4,?5,'active' WHERE NOT EXISTS(SELECT 1 FROM mail_manager_grants
+               WHERE mailbox_id=?2 AND participant_kind=?3 AND participant_id=?4 AND permission=?5 AND state='active')",
+            params![uuid::Uuid::new_v4().to_string(), mailbox, who.kind(), who.id(), permission.key()],
         )
         .map_err(db_error)?;
     } else {
@@ -169,7 +175,11 @@ pub(crate) fn mailboxes(c: &Connection) -> Result<Vec<MailboxAdmin>> {
         mailbox.grants = rows
             .into_iter()
             .filter_map(|(kind, id, permission)| {
-                let who = if kind == "bot" { Participant::Bot(id) } else { Participant::Person(id) };
+                let who = match (kind.as_str(), id.as_str()) {
+                    ("bot", _) => Participant::Bot(id),
+                    (_, super::model::OWNER) => Participant::Owner,
+                    _ => Participant::Person(id),
+                };
                 Some((who, Permission::parse(&permission)?))
             })
             .collect();
@@ -180,19 +190,24 @@ pub(crate) fn mailboxes(c: &Connection) -> Result<Vec<MailboxAdmin>> {
 /// A única checagem de permissão: plugin ligado, caixa conectada, bot vivo do Pessoal e
 /// concessão ativa. Pessoa sempre é negada neste recorte.
 pub(super) fn allowed(c: &Connection, mailbox: &str, who: &Participant, permission: Permission) -> Result<bool> {
-    let Participant::Bot(bot) = who else { return Ok(false) };
+    if matches!(who, Participant::Person(_)) {
+        return Ok(false);
+    }
     let granted: bool = c
         .query_row(
             "SELECT EXISTS(SELECT 1 FROM mail_manager_plugin p
-               JOIN mail_manager_mailboxes m ON m.id=?2
+               JOIN mail_manager_mailboxes m ON m.id=?3
                JOIN mail_manager_grants g ON g.mailbox_id=m.id
-             WHERE p.singleton=1 AND p.state='enabled' AND g.participant_kind='bot' AND g.participant_id=?1
-               AND g.permission=?3 AND g.state='active')",
-            params![bot, mailbox, permission.key()],
+             WHERE p.singleton=1 AND p.state='enabled' AND g.participant_kind=?1 AND g.participant_id=?2
+               AND g.permission=?4 AND g.state='active')",
+            params![who.kind(), who.id(), mailbox, permission.key()],
             |r| r.get(0),
         )
         .map_err(db_error)?;
-    Ok(granted && live_bot(c, bot)?)
+    match who {
+        Participant::Bot(bot) => Ok(granted && live_bot(c, bot)?),
+        _ => Ok(granted),
+    }
 }
 
 pub(super) fn require(c: &Connection, mailbox: &str, who: &Participant, permissions: &[Permission]) -> Result<()> {

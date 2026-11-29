@@ -11,19 +11,26 @@ pub(crate) enum Participant {
     /// Previsto no contrato; o Hub ainda não tem identidade de pessoa, então nenhuma
     /// concessão a pessoa é aceita e toda operação de pessoa é negada.
     Person(String),
+    /// O dono do computador, no app local e no Space pessoal. Lê só com concessão Ver explícita;
+    /// gravado como pessoa de ID fixo [`OWNER`].
+    Owner,
 }
+
+/// ID gravado para o dono nas concessões e nos cursores.
+pub(crate) const OWNER: &str = "owner";
 
 impl Participant {
     pub(super) fn kind(&self) -> &'static str {
         match self {
             Self::Bot(_) => "bot",
-            Self::Person(_) => "person",
+            Self::Person(_) | Self::Owner => "person",
         }
     }
 
     pub(super) fn id(&self) -> &str {
         match self {
             Self::Bot(id) | Self::Person(id) => id,
+            Self::Owner => OWNER,
         }
     }
 }

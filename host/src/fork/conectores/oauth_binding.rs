@@ -105,6 +105,13 @@ impl Binding {
     pub(crate) fn clear_registration(&mut self) {
         self.registration_issuer = None;
     }
+    /// Muda a cada novo login ou reconexão: quem guardou a geração antiga perde o vínculo.
+    pub(crate) fn generation(&self) -> &str {
+        &self.generation
+    }
+    pub(crate) fn login_scopes(&self) -> Option<&[String]> {
+        self.scope_validation.declarados_no_login()
+    }
     pub(crate) fn scopes_retained(&self) -> bool {
         self.scope_validation.retido()
     }

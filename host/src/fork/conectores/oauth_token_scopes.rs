@@ -25,6 +25,9 @@ enum Uso {
 pub(crate) struct Estado {
     evidencia: Evidencia,
     uso: Uso,
+    /// A resposta do login trouxe `scope`: o conjunto não é presumido do pedido. Legado fica `false`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    explicito: bool,
 }
 fn resposta(v: &Value) -> Result<Option<Vec<String>>> {
     v.get("scope")
@@ -43,6 +46,7 @@ impl Estado {
     }
     pub(crate) fn login(pedido: &[String], v: &Value) -> Result<Self> {
         let declarado = resposta(v)?;
+        let explicito = declarado.is_some();
         let evidencia = if pedido.is_empty() {
             declarado.map_or(Evidencia::Desconhecido, Evidencia::Declarado)
         } else {
@@ -50,7 +54,7 @@ impl Estado {
             ensure!(declarado.as_ref().is_none_or(|s| iguais(pedido, s)), ERRO);
             Evidencia::Validado(declarado.unwrap_or_else(|| pedido.to_vec()))
         };
-        Ok(Self { evidencia, uso: Uso::Ativo })
+        Ok(Self { evidencia, uso: Uso::Ativo, explicito })
     }
     /// Somente depois de classify=Renewed e de revalidar a fotografia/Authority originais.
     pub(crate) fn refresh(&self, v: &Value) -> Result<()> {
@@ -73,6 +77,13 @@ impl Estado {
     pub(crate) fn conferir(&self) -> Result<()> {
         ensure!(!self.retido(), ERRO);
         Ok(())
+    }
+    /// Escopos que o próprio serviço declarou no login, só enquanto a concessão está ativa.
+    pub(crate) fn declarados_no_login(&self) -> Option<&[String]> {
+        match (&self.evidencia, self.explicito && !self.retido()) {
+            (Evidencia::Declarado(s) | Evidencia::Validado(s), true) => Some(s),
+            _ => None,
+        }
     }
     pub(crate) fn reter(&mut self) {
         self.uso = Uso::Retido;
@@ -124,5 +135,17 @@ mod tests {
         assert!(declarado.refresh(&json!({"scope":"write"})).is_err());
         declarado.reter();
         assert!(declarado.conferir().is_err());
+    }
+
+    #[test]
+    fn so_o_scope_devolvido_no_login_conta_como_declarado() {
+        let pedido = vec!["read".to_owned()];
+        assert_eq!(Estado::login(&pedido, &json!({})).unwrap().declarados_no_login(), None);
+        let mut explicito = Estado::login(&pedido, &json!({"scope":"read"})).unwrap();
+        assert_eq!(explicito.declarados_no_login(), Some(&pedido[..]));
+        let legado: Estado = serde_json::from_value(json!({"evidencia":{"Validado":["read"]},"uso":"Ativo"})).unwrap();
+        assert_eq!(legado.declarados_no_login(), None);
+        explicito.reter();
+        assert_eq!(explicito.declarados_no_login(), None);
     }
 }

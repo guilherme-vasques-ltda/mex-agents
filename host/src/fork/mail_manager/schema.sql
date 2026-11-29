@@ -58,3 +58,30 @@ CREATE TABLE IF NOT EXISTS mail_manager_receipts(
     CHECK((state='done')=(outcome IS NOT NULL)),
     PRIMARY KEY(participant_kind,participant_id,key)
 ) STRICT;
+-- Vínculo de leitura da caixa a uma conta de conector. Enquanto existe, a conta fica sob custódia
+-- exclusiva do Mail Manager. Guarda a instância e a geração do login vinculado: um login novo, a
+-- desconexão da conta ou desfazer o vínculo invalidam a geração, as referências de fio e os cursores.
+CREATE TABLE IF NOT EXISTS mail_manager_links(
+    mailbox_id TEXT PRIMARY KEY NOT NULL REFERENCES mail_manager_mailboxes(id),
+    connector TEXT NOT NULL UNIQUE CHECK(connector<>''),
+    instance TEXT NOT NULL CHECK(instance<>''),
+    binding_generation TEXT NOT NULL CHECK(binding_generation<>''),
+    generation TEXT NOT NULL UNIQUE CHECK(generation<>'')
+) STRICT;
+-- Referência opaca de fio, presa à geração do vínculo. O ID do provedor nunca sai do Hub.
+CREATE TABLE IF NOT EXISTS mail_manager_thread_refs(
+    handle TEXT PRIMARY KEY NOT NULL,
+    link_generation TEXT NOT NULL,
+    thread_id TEXT NOT NULL CHECK(thread_id<>''),
+    UNIQUE(link_generation,thread_id)
+) STRICT;
+-- Cursor de página guardado no Hub, preso a participante, vínculo e busca, com prazo curto.
+CREATE TABLE IF NOT EXISTS mail_manager_cursors(
+    handle TEXT PRIMARY KEY NOT NULL,
+    participant_kind TEXT NOT NULL,
+    participant_id TEXT NOT NULL,
+    link_generation TEXT NOT NULL,
+    query_digest TEXT NOT NULL,
+    page_token TEXT NOT NULL CHECK(page_token<>''),
+    expires INTEGER NOT NULL
+) STRICT;
