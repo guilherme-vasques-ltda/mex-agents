@@ -133,8 +133,8 @@ impl Actor {
                 let result = self.queued_control(entry_id, acao, &autoridade, done_tx).await;
                 let _ = reply.send(result);
             }
-            Cmd::StopReply { space, lane, reply } => {
-                let result = self.stop_reply(&space, &lane).await;
+            Cmd::StopReply { space, lane, visto, reply } => {
+                let result = self.stop_reply(&space, &lane, visto).await;
                 let _ = reply.send(result);
             }
             Cmd::ContextControl { chat, revision, entry_id, reset, reply } => {
