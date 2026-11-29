@@ -67,7 +67,7 @@ pub(super) fn frame(image: &DynamicImage, label: String) -> Result<Frame> {
     Ok(Frame { label, data: STANDARD.encode(bytes) })
 }
 
-pub(super) fn pdf_frames(bytes: Vec<u8>, pages: &[u32]) -> Result<Vec<Frame>> {
+pub(super) fn pdf_frames(bytes: Vec<u8>, pages: &[u32]) -> Result<Vec<(u32, Frame)>> {
     let pdf = Pdf::new(std::sync::Arc::new(bytes)).map_err(|_| anyhow::anyhow!("PDF inválido para renderização"))?;
     let interpreter = InterpreterSettings::default();
     let mut frames = Vec::new();
@@ -99,7 +99,7 @@ pub(super) fn pdf_frames(bytes: Vec<u8>, pages: &[u32]) -> Result<Vec<Frame>> {
             continue;
         };
         if let Ok(preview) = frame(&DynamicImage::ImageRgba8(image), format!("Página {number} do PDF")) {
-            frames.push(preview);
+            frames.push((number, preview));
         }
     }
     Ok(frames)

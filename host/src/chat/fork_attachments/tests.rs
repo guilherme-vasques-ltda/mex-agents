@@ -265,13 +265,19 @@ fn tamanho_corrompido_e_formato_desconhecido_falham_sem_perder_o_original() {
     file.set_len(MAX_INPUT + 1).unwrap();
     let saved: Value = serde_json::from_slice(&prepare(file, Path::new("grande.pdf"), None).unwrap()).unwrap();
     assert!(saved["preview"]["status"].as_str().unwrap().contains("acima do limite"));
+    assert_eq!(saved["preview"]["code"], "grande_demais");
     for name in ["invalido.pdf", "invalido.docx", "invalido.xlsx", "invalido.xls"] {
         let (_, _, preview) = upload(name, b"fixture corrompida");
-        assert!(preview["status"].as_str().unwrap().contains("Arquivo inválido"), "{name}: {preview}");
+        assert_eq!(preview["code"], "corrompido", "{name}: {preview}");
+        assert!(
+            preview["status"].as_str().unwrap().starts_with("Arquivo corrompido ou incompleto ("),
+            "{name}: {preview}"
+        );
     }
     let (_, _, preview) = upload("anexo.bin", b"\0");
     assert_eq!(preview["format"], "bin");
-    assert!(preview["status"].as_str().unwrap().contains("Formato ainda não preparado"));
+    assert_eq!(preview["code"], "formato_nao_suportado");
+    assert!(preview["status"].as_str().unwrap().contains("O Hub ainda não lê arquivos .bin"));
 }
 
 #[test]
@@ -290,7 +296,8 @@ fn preserva_texto_anterior_sem_expor_caminho_local_de_imagem() {
     let attachment = std::slice::from_ref(&image);
     let prompt = append_prompt(&root, "Leia", attachment);
     let record: Value = serde_json::from_str(prompt.lines().nth(3).unwrap()).unwrap();
-    assert!(record["estado"].as_str().unwrap().contains("Imagem inválida"));
+    assert_eq!(record["motivo"], "corrompido");
+    assert!(record["estado"].as_str().unwrap().contains("(imagem inválida)"));
     assert!(!prompt.contains(root.to_str().unwrap()));
     let path = super::super::uploads::path_of(&root, &image).unwrap();
     let mut old = read_prepared(&path).unwrap();
@@ -317,4 +324,218 @@ fn previa_nao_segue_link_e_resolve_serve_so_o_original() {
     assert_eq!(content, b"publico");
     let record = json!({"name":"outro.txt", "id":meta["id"], "size":meta["size"]});
     assert!(!append_prompt(&root, "Leia", &[record]).contains("publico"));
+}
+
+fn pdf_pages(pages: &[Option<String>]) -> Vec<u8> {
+    let mut doc = Document::with_version("1.4");
+    let tree = doc.new_object_id();
+    let font = doc.add_object(dictionary! {"Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica"});
+    let mut kids = Vec::new();
+    for page in pages {
+        let contents = if let Some(text) = page {
+            doc.add_object(Stream::new(dictionary! {}, format!("BT /F1 12 Tf 20 40 Td ({text}) Tj ET").into_bytes()))
+        } else {
+            let mut bomb = Stream::new(dictionary! {}, vec![b' '; 9 * 1024 * 1024]);
+            bomb.compress().unwrap();
+            doc.add_object(bomb)
+        };
+        kids.push(Object::from(doc.add_object(dictionary! {
+            "Type" => "Page", "Parent" => tree, "Contents" => contents,
+            "Resources" => dictionary! {"Font" => dictionary! {"F1" => font}},
+            "MediaBox" => vec![0.into(), 0.into(), 120.into(), 120.into()],
+        })));
+    }
+    let count = i64::try_from(kids.len()).unwrap();
+    doc.objects.insert(tree, Object::Dictionary(dictionary! {"Type" => "Pages", "Kids" => kids, "Count" => count}));
+    let catalog = doc.add_object(dictionary! {"Type" => "Catalog", "Pages" => tree});
+    doc.trailer.set("Root", catalog);
+    let mut out = Vec::new();
+    doc.save_to(&mut out).unwrap();
+    out
+}
+
+#[test]
+fn cada_motivo_tem_codigo_e_mensagem_com_o_detalhe() {
+    let all = [
+        (Motivo::Lido, "lido"),
+        (Motivo::Parcial, "parcial"),
+        (Motivo::PaginasNaoLidas, "paginas_nao_lidas"),
+        (Motivo::SemTexto, "sem_texto"),
+        (Motivo::ProtegidoPorSenha, "protegido_por_senha"),
+        (Motivo::Corrompido, "corrompido"),
+        (Motivo::GrandeDemais, "grande_demais"),
+        (Motivo::TempoEsgotado, "tempo_esgotado"),
+        (Motivo::Memoria, "memoria"),
+        (Motivo::FilaCheia, "fila_cheia"),
+        (Motivo::FormatoNaoSuportado, "formato_nao_suportado"),
+        (Motivo::TextoIlegivel, "texto_ilegivel"),
+        (Motivo::PreviaNaoConfirmada, "previa_nao_confirmada"),
+        (Motivo::FalhaInterna, "falha_interna"),
+    ];
+    for (motivo, code) in all {
+        assert_eq!(motivo.code(), code);
+        assert_eq!(serde_json::to_value(motivo).unwrap(), code);
+        let prepared = serde_json::to_value(Prepared::failed("pdf", Falha(motivo, "detalhe fixo"))).unwrap();
+        assert_eq!(prepared["code"], code);
+        assert_eq!(prepared["detail"], "detalhe fixo");
+        assert!(prepared["status"].as_str().unwrap().contains("detalhe fixo"), "{code}");
+    }
+    assert!(Motivo::ProtegidoPorSenha.message("x").contains("protegido por senha"));
+    assert!(Motivo::TempoEsgotado.message("x").contains("tempo limite"));
+    assert!(Motivo::Memoria.message("x").contains("limite de memória"));
+    assert!(Motivo::FilaCheia.message("x").contains("ao mesmo tempo"));
+    assert_eq!(classify(&anyhow::anyhow!("qualquer")), Falha(Motivo::FalhaInterna, "erro não classificado"));
+    assert_eq!(classify(&lopdf::Error::InvalidPassword.into()).0, Motivo::ProtegidoPorSenha);
+    assert_eq!(classify(&calamine::XlsError::Password.into()).0, Motivo::ProtegidoPorSenha);
+}
+
+#[cfg(unix)]
+#[test]
+fn fim_do_processo_de_preparo_vira_motivo_e_fila_tem_duas_vagas() {
+    use std::os::unix::process::ExitStatusExt as _;
+    let status = |signal| std::process::ExitStatus::from_raw(signal);
+    assert_eq!(exit_failure(status(libc::SIGXCPU)).0, Motivo::TempoEsgotado);
+    assert_eq!(exit_failure(status(libc::SIGKILL)).0, Motivo::TempoEsgotado);
+    assert_eq!(exit_failure(status(libc::SIGABRT)).0, Motivo::Memoria);
+    assert_eq!(exit_failure(status(libc::SIGXFSZ)).0, Motivo::GrandeDemais);
+    assert_eq!(exit_failure(status(1 << 8)).0, Motivo::FalhaInterna);
+    let first = Slot::acquire(std::time::Duration::ZERO).unwrap();
+    let second = Slot::acquire(std::time::Duration::ZERO).unwrap();
+    assert!(Slot::acquire(std::time::Duration::from_millis(60)).is_none());
+    drop(first);
+    assert!(Slot::acquire(std::time::Duration::ZERO).is_some());
+    drop(second);
+}
+
+#[test]
+fn pdf_longo_informa_as_paginas_exatas_lidas() {
+    let body = "Linha ficticia ".repeat(226);
+    let pages: Vec<Option<String>> = (0..30).map(|_| Some(body.clone())).collect();
+    let (_, _, preview) = upload("longo.pdf", &pdf_pages(&pages));
+    assert_eq!(preview["code"], "parcial");
+    assert_eq!(preview["coverage"], "páginas 1 a 7 de 30; fora da prévia: 8 a 30");
+    assert!(preview["text"].as_str().unwrap().contains("## Página 7\n"));
+    assert!(!preview["text"].as_str().unwrap().contains("## Página 8\n"));
+}
+
+#[test]
+fn pagina_ruim_nao_derruba_o_resto_do_pdf() {
+    let pages = [Some("Primeira ficticia".to_owned()), None, Some("Terceira ficticia".to_owned())];
+    let (home, meta, preview) = upload("misto.pdf", &pdf_pages(&pages));
+    assert_eq!(preview["code"], "paginas_nao_lidas", "{preview}");
+    let text = preview["text"].as_str().unwrap();
+    assert!(text.contains("Primeira ficticia") && text.contains("Terceira ficticia"), "{text}");
+    assert!(text.contains("## Página 2\n[não lida: falha ao extrair o texto]"));
+    let coverage = preview["coverage"].as_str().unwrap();
+    assert!(coverage.starts_with("páginas 1, 3 de 3; não lidas por falha no texto: 2"), "{coverage}");
+    let prompt = append_prompt(&home.path().canonicalize().unwrap(), "Leia", &[meta]);
+    let record: Value = serde_json::from_str(prompt.lines().nth(3).unwrap()).unwrap();
+    assert_eq!(record["motivo"], "paginas_nao_lidas");
+    assert_eq!(record["cobertura"], preview["coverage"]);
+}
+
+#[test]
+fn pdf_com_senha_tem_motivo_proprio() {
+    let mut doc = Document::load_mem(&pdf(true)).unwrap();
+    let encrypt = doc.add_object(dictionary! {
+        "Filter" => "Standard", "V" => 1, "R" => 2, "P" => -4,
+        "O" => Object::string_literal(vec![7u8; 32]), "U" => Object::string_literal(vec![9u8; 32]),
+    });
+    doc.trailer.set("Encrypt", encrypt);
+    doc.trailer.set("ID", vec![Object::string_literal(vec![1u8; 16]), Object::string_literal(vec![1u8; 16])]);
+    let mut data = Vec::new();
+    doc.save_to(&mut data).unwrap();
+    let (_, _, preview) = upload("protegido.pdf", &data);
+    assert_eq!(preview["code"], "protegido_por_senha", "{preview}");
+    assert!(preview["status"].as_str().unwrap().contains("protegido por senha"));
+}
+
+#[test]
+fn texto_de_qualquer_extensao_e_formato_pelo_conteudo() {
+    use std::fmt::Write as _;
+    for (name, data) in [
+        ("dados.json", b"{\"conta\": \"ficticia\", \"saldo\": 12}\n".as_slice()),
+        ("servico.log", b"2026-01-01 INFO inicio ficticio\n2026-01-01 WARN fim ficticio\n".as_slice()),
+        ("script.py", b"def soma(a, b):\n    return a + b\n".as_slice()),
+        ("pagina.html", b"<p>Texto ficticio</p>\n".as_slice()),
+        ("sem_extensao", b"apenas texto ficticio\n".as_slice()),
+    ] {
+        let (_, _, preview) = upload(name, data);
+        assert_eq!(preview["code"], "lido", "{name}: {preview}");
+        assert_eq!(preview["readAs"], "txt", "{name}");
+        assert!(preview["text"].as_str().unwrap().contains(std::str::from_utf8(data).unwrap().trim()), "{name}");
+        assert!(preview["coverage"].as_str().unwrap().starts_with("texto completo:"), "{name}");
+    }
+    let mut png = Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(4, 4).write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let (_, _, preview) = upload("na-verdade-imagem.txt", png.get_ref());
+    assert_eq!((preview["readAs"].as_str(), preview["code"].as_str()), (Some("png"), Some("lido")));
+    let (_, _, preview) = upload("binario.dat", &[0u8, 1, 2, 3, 0xff]);
+    assert_eq!(preview["code"], "formato_nao_suportado");
+
+    let log = (1..=5000).fold(String::new(), |mut log, line| {
+        let _ = writeln!(log, "linha {line:04} evento ficticio");
+        log
+    });
+    let (_, _, preview) = upload("grande.log", log.as_bytes());
+    assert_eq!(preview["code"], "parcial");
+    let coverage = preview["coverage"].as_str().unwrap();
+    let shown = preview["text"].as_str().unwrap().lines().filter(|line| line.starts_with("linha ")).count();
+    assert_eq!(coverage, format!("linhas 1 a {shown} de 5000"));
+    assert!(preview["text"].as_str().unwrap().ends_with("evento ficticio\n"));
+}
+
+#[test]
+fn recibo_guarda_so_metadados_dos_ultimos_turnos() {
+    let (home, meta, _) = upload("notas.json", b"{\"segredo\": \"conteudo ficticio\"}");
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &meta).unwrap();
+    let prompt = append_prompt(&root, "Leia", std::slice::from_ref(&meta));
+    assert!(prompt.contains("conteudo ficticio"));
+    let receipt = std::fs::read_to_string(path.with_file_name(RECEIPT)).unwrap();
+    assert!(!receipt.contains("conteudo ficticio") && !receipt.contains("notas.json"), "{receipt}");
+    let entries: Value = serde_json::from_str(&receipt).unwrap();
+    let entry = &entries[0];
+    assert_eq!(entry["formato"], "json");
+    assert_eq!(entry["lidoComo"], "txt");
+    assert_eq!(entry["motivo"], "lido");
+    assert_eq!(entry["incluidoNoPrompt"], true);
+    assert_eq!(entry["bytesEnviados"], entry["bytesPrevia"]);
+    assert!(entry["cobertura"].as_str().unwrap().starts_with("texto completo"));
+    for _ in 0..MAX_RECEIPTS + 5 {
+        append_prompt(&root, "Leia", std::slice::from_ref(&meta));
+    }
+    let entries: Value = serde_json::from_slice(&std::fs::read(path.with_file_name(RECEIPT)).unwrap()).unwrap();
+    assert_eq!(entries.as_array().unwrap().len(), MAX_RECEIPTS);
+    assert_eq!(super::super::uploads::resolve(&root, meta["id"].as_str().unwrap()).unwrap().1, meta);
+}
+
+#[cfg(unix)]
+#[test]
+fn recibo_nao_segue_link() {
+    let (home, meta, _) = upload("dados.txt", b"publico");
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &meta).unwrap();
+    let outside = root.join("fora.json");
+    std::fs::write(&outside, b"[]").unwrap();
+    std::os::unix::fs::symlink(&outside, path.with_file_name(RECEIPT)).unwrap();
+    append_prompt(&root, "Leia", std::slice::from_ref(&meta));
+    assert_eq!(std::fs::read(&outside).unwrap(), b"[]");
+    assert!(!std::fs::symlink_metadata(path.with_file_name(RECEIPT)).unwrap().file_type().is_symlink());
+}
+
+#[test]
+fn log_e_recibo_so_levam_extensao_de_lista_fixa() {
+    assert_eq!(logged_format("pdf"), "pdf");
+    assert_eq!(logged_format("json"), "json");
+    assert_eq!(logged_format("desconhecido"), "desconhecido");
+    assert_eq!(logged_format("fulanodetal"), "outro");
+    let (home, meta, _) = upload("dados.fulanodetal", b"texto ficticio");
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &meta).unwrap();
+    append_prompt(&root, "Leia", std::slice::from_ref(&meta));
+    let receipt = std::fs::read_to_string(path.with_file_name(RECEIPT)).unwrap();
+    assert!(!receipt.contains("fulanodetal"), "{receipt}");
+    let entries: Value = serde_json::from_str(&receipt).unwrap();
+    assert_eq!(entries[0]["formato"], "outro");
 }
