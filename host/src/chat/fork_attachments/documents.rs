@@ -34,7 +34,6 @@ pub(super) fn extract(format: &str, data: &[u8]) -> Result<Option<String>> {
             workbook(Xlsx::new(Cursor::new(data))?)?
         }
         "docx" => docx(data)?,
-        "pdf" => return pdf(data),
         _ => anyhow::bail!("formato não preparado"),
     };
     Ok(Some(text))
@@ -57,7 +56,7 @@ fn decode(data: &[u8]) -> Result<(Cow<'_, str>, &str)> {
     Ok((text, encoding.name()))
 }
 
-fn pdf(data: &[u8]) -> Result<Option<String>> {
+pub(super) fn pdf(data: &[u8]) -> Result<(Option<String>, Vec<u32>)> {
     let document =
         lopdf::Document::load_mem_with_options(data, lopdf::LoadOptions::with_max_decompressed_size(8 * 1024 * 1024))?;
     ensure!(!document.is_encrypted(), "PDF protegido");
@@ -65,9 +64,13 @@ fn pdf(data: &[u8]) -> Result<Option<String>> {
     ensure!(!pages.is_empty(), "PDF sem páginas");
     let mut any_text = false;
     let mut text = String::new();
+    let mut scans = Vec::new();
     for page in pages.keys().take(PAGES) {
         let extracted = document.extract_text_with_limit(&[*page], 8 * 1024 * 1024)?;
         any_text |= !extracted.trim().is_empty();
+        if extracted.trim().is_empty() && scans.len() < 3 {
+            scans.push(*page);
+        }
         let _ = writeln!(text, "## Página {page}\n{}", prefix(extracted.trim(), 8 * 1024));
         if text.len() >= super::MAX_TEXT {
             break;
@@ -78,9 +81,9 @@ fn pdf(data: &[u8]) -> Result<Option<String>> {
     }
     if !any_text && pages.len() > PAGES {
         text.push_str("[Nenhum texto extraível nas páginas verificadas.]");
-        return Ok(Some(text));
+        return Ok((Some(text), scans));
     }
-    Ok(any_text.then_some(text))
+    Ok((any_text.then_some(text), scans))
 }
 
 fn office_zip(data: &[u8]) -> Result<zip::ZipArchive<Cursor<&[u8]>>> {

@@ -577,7 +577,7 @@ impl Engine {
     /// Devolve o texto final da assistente e todos os eventos recebidos (para
     /// provas). O provedor precisa ser o fixado no nascimento do processo.
     pub(crate) async fn prompt(&mut self, provider: &str, model_id: &str, message: &str) -> Result<Turn> {
-        self.prompt_with(provider, model_id, &json!({}), SEM_CACHE, message, &tools::NoTools, &mut |_| {}).await
+        self.prompt_with(provider, model_id, &json!({}), SEM_CACHE, (message, &[]), &tools::NoTools, &mut |_| {}).await
     }
 
     /// Um comando de preparo (envio e resposta) com prazo: um motor que para de ler a entrada ou de responder não segura a
@@ -639,13 +639,13 @@ impl Engine {
         model_id: &str,
         limits: &Value,
         cache: &str,
-        message: &str,
+        prompt: (&str, &[Value]),
         runner: &dyn ToolRunner,
         on_event: &mut (dyn FnMut(&Value) + Send),
     ) -> Result<Turn> {
         ensure!(!self.turn_open, "há um turno aberto neste motor; encerre ou mate o processo antes de outro prompt");
         self.turn_open = true;
-        let result = self.drive(provider, model_id, limits, cache, message, runner, on_event).await;
+        let result = self.drive(provider, model_id, limits, cache, prompt, runner, on_event).await;
         self.turn_open = false;
         result
     }
@@ -660,13 +660,14 @@ impl Engine {
         model_id: &str,
         limits: &Value,
         cache: &str,
-        message: &str,
+        (message, images): (&str, &[Value]),
         runner: &dyn ToolRunner,
         on_event: &mut (dyn FnMut(&Value) + Send),
     ) -> Result<Turn> {
         self.set_model(provider, model_id, limits, cache).await?;
         self.next_id += 1;
-        self.send(json!({"id": format!("p-{}", self.next_id), "type": "prompt", "message": message})).await?;
+        self.send(json!({"id": format!("p-{}", self.next_id), "type": "prompt", "message": message, "images": images}))
+            .await?;
 
         let mut events = Vec::new();
         let mut text = String::new();

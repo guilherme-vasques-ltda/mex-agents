@@ -1,4 +1,5 @@
 use super::*;
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use lopdf::{Document, Object, Stream, dictionary};
 use serde_json::{Value, json};
 use std::io::Cursor;
@@ -62,7 +63,12 @@ fn pdf_texto_por_pagina_e_pdf_de_imagem_sem_texto() {
     assert!(preview["text"].as_str().unwrap().contains("## Página 1\nSaldo ficticio"));
     let (_, _, preview) = upload("escaneado.pdf", &pdf(false));
     assert_eq!(preview["text"], "");
-    assert!(preview["status"].as_str().unwrap().contains("sem texto extraível"));
+    let frames = preview["frames"].as_array().unwrap();
+    assert_eq!(frames.len(), 1);
+    assert_eq!(frames[0]["label"], "Página 1 do PDF");
+    let jpeg = STANDARD.decode(frames[0]["data"].as_str().unwrap()).unwrap();
+    let rgb = image::load_from_memory_with_format(&jpeg, image::ImageFormat::Jpeg).unwrap().into_rgb8();
+    assert!(rgb.pixels().any(|p| p[0] < 70 && p[2] > 180));
 }
 
 #[test]
@@ -80,6 +86,47 @@ fn word_com_titulo_e_tabela() {
     let text = preview["text"].as_str().unwrap();
     assert!(text.contains("## Conta & saldo"));
     assert!(text.contains("| Descrição | Total |\n| --- | --- |\n| Fictício | 24 |"));
+}
+
+#[test]
+fn png_prepara_jpeg_limitado_e_mantem_o_original() {
+    use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
+
+    let mut bytes = Cursor::new(Vec::new());
+    let image = DynamicImage::ImageRgb8(RgbImage::from_pixel(1100, 550, Rgb([20, 80, 140])));
+    image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+    let (home, meta, preview) = upload("desenho.png", bytes.get_ref());
+    assert_eq!(preview["text"], "Imagem (1100 × 550 pixels)");
+    let jpeg = STANDARD.decode(preview["frames"][0]["data"].as_str().unwrap()).unwrap();
+    assert!(jpeg.len() <= media::MAX_IMAGE);
+    let image = image::load_from_memory_with_format(&jpeg, ImageFormat::Jpeg).unwrap();
+    assert_eq!((image.width(), image.height()), (1024, 512));
+    assert_eq!(preview["frames"].as_array().unwrap().len(), 1);
+    let root = home.path().canonicalize().unwrap();
+    let sent = visual_frames(&root, std::slice::from_ref(&meta));
+    assert_eq!(sent[0].0, "desenho.png: Imagem (1100 × 550 pixels)");
+    assert_eq!(
+        visual_frames(tempfile::tempdir().unwrap().path(), std::slice::from_ref(&meta)),
+        [] as [(String, String); 0]
+    );
+    let mut forged = meta;
+    forged["size"] = json!(1);
+    assert_eq!(visual_frames(&root, &[forged]), [] as [(String, String); 0]);
+}
+
+#[test]
+fn mp4_prepara_quadros_distintos_sem_audio() {
+    let bytes = include_bytes!("../../../tests/fixtures/attachment-video.mp4");
+    let (_, _, preview) = upload("amostra.mp4", bytes);
+    assert_eq!(preview["text"], "Vídeo: 3.0 s, 64 × 48 px. Sem áudio.");
+    let frames = preview["frames"].as_array().unwrap();
+    assert_eq!(frames.len(), 3);
+    assert_eq!(frames[0]["label"], "Quadro do vídeo em 0.0 s");
+    assert_eq!(frames[2]["label"], "Quadro do vídeo em 2.0 s");
+    assert_ne!(frames[0]["data"], frames[2]["data"]);
+    let (_, _, invalid) = upload("inválido.mp4", b"not an mp4");
+    assert!(invalid["frames"].is_null());
+    assert!(invalid["status"].as_str().unwrap().contains("Sem áudio"));
 }
 
 #[test]
@@ -169,7 +216,7 @@ fn preserva_texto_anterior_sem_expor_caminho_local_de_imagem() {
     let root = home.path().canonicalize().unwrap();
     let prompt = append_prompt(&root, "Leia", &[image]);
     let record: Value = serde_json::from_str(prompt.lines().nth(3).unwrap()).unwrap();
-    assert!(record["estado"].as_str().unwrap().contains("Formato ainda não preparado"));
+    assert!(record["estado"].as_str().unwrap().contains("Imagem inválida"));
     assert!(!prompt.contains(root.to_str().unwrap()));
 }
 

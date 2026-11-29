@@ -709,6 +709,14 @@ impl Link {
         ensure!(!session.busy.swap(true, Ordering::AcqRel), "a sessão já tem um turno em curso");
         let _busy = BusyGuard(&session.busy);
         let text = acp::content_text(&params["prompt"]);
+        let images = params["prompt"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|block| block["type"] == "image" && block["mimeType"] == "image/jpeg")
+            .take(3)
+            .cloned()
+            .collect::<Vec<_>>();
         let runner = CardRunner { link: self.clone(), session: session.clone(), sid: sid.clone() };
         let mut retried = false;
         // Toda espera do turno (retomada da conversa, preparo do motor, relistagem, envio) confere a parada contra o
@@ -829,7 +837,7 @@ impl Link {
                     session.history.remember(finished.locked().take());
                     false
                 }
-                result = owned.prompt_with(&provider, &model, &limits, &cache, &text, &runner, &mut on_event) => {
+                result = owned.prompt_with(&provider, &model, &limits, &cache, (&text, &images), &runner, &mut on_event) => {
                     // Só marca o endereço como recebedor quando o turno completou ou já entregou eventos (o prompt
                     // já entrou no motor/rede do provedor e a coleta do turno pode conter mensagens). Uma falha
                     // antes de qualquer entrega (ex.: set_model recusado ou queda antes de iniciar) não vincula.
