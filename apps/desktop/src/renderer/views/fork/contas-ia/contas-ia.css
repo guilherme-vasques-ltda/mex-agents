@@ -251,6 +251,12 @@
   font-size: var(--text-caption);
   color: var(--attention);
 }
+.conta-motor-codex {
+  margin: 0 0 12px;
+  font-size: var(--text-caption);
+}
+.conta-motor-codex summary { cursor: pointer; }
+.conta-motor-codex p, .conta-motor-codex ul { margin: 6px 0 0; }
 .conta-motor-acoes {
   display: flex;
   gap: 12px;
