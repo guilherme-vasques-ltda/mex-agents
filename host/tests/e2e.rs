@@ -855,7 +855,11 @@ async fn wire_shape_matches_the_snapshot() {
     }
     shape(&functions, "functionModels", &mut current);
     let checked = host.call("checkFunctionModel", json!({"functionId":"bot_naming"})).await;
-    assert_eq!(checked["unavailable"]["reason"], "codex_subscription_unavailable");
+    assert_eq!(checked["status"], "available", "{checked}");
+    assert_eq!(checked["resolved"]["billing"], "subscription");
+    shape(&checked, "checkFunctionModel", &mut current);
+    let checked = host.call("checkFunctionModel", json!({"functionId":"memory_consolidation"})).await;
+    assert_eq!(checked["unavailable"]["reason"], "default_model_unknown");
     shape(&checked, "checkFunctionModel", &mut current);
     let restored =
         host.call("restoreFunctionModel", json!({"expectedRevision":revision+1,"functionId":"bot_naming"})).await;
