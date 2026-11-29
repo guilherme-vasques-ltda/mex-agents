@@ -521,9 +521,6 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
-html[data-wallpaper] .wa-bub {
-  background: var(--glass-raised);
-}
 .wa-text {
   white-space: pre-wrap;
 }
@@ -795,15 +792,9 @@ button.wa-chip:hover,
 .wa-moldura:focus {
   outline: none;
 }
-[data-theme='light']:not([data-wallpaper]) .wa-moldura {
+[data-theme='light'] .wa-moldura {
   background: var(--raised);
   box-shadow: inset 0 0 0 1px var(--line), var(--shadow-s);
-}
-html[data-wallpaper] .wa-moldura {
-  background: var(--glass-sidebar);
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-  box-shadow: inset 0 0 0 1px var(--glass-edge), var(--shadow-glass);
 }
 @media (prefers-reduced-motion: reduce) {
   .wa-over,

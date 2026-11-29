@@ -1,4 +1,3 @@
-import { setSpaceAppearance } from '../../../lib/appearance'
 import { useEffect, useState } from 'react'
 import { useModel } from '../../../lib/observable'
 import type { BotStore } from '../../../store/bot-store'
@@ -13,10 +12,6 @@ export function useSpaceView(app: AppModel, rail: BotStore | null) {
   const fallback = rail ?? (app.selection ? app.spaceMirrors.root(app.selection.computerId) : null) ?? (app.stores.size === 1 ? [...app.stores.values()][0]! : null)
   const spacesStore = active ? app.spaceMirrors.root(active.computerId) : fallback ? app.spaceMirrors.root(fallback.computer.id) : null
   const openSpaceRecord = active ? spacesStore?.spaces?.spaces.find(s => s.id === active.spaceId) ?? active.record : null
-  useEffect(() => {
-    setSpaceAppearance(openSpaceRecord?.appearanceConfigured ? openSpaceRecord.appearance : null)
-    return () => setSpaceAppearance(null)
-  }, [openSpaceRecord?.id, openSpaceRecord?.revision])
   const closeSpace = () => {
     const root = spacesStore
     app.spaceMirrors.activate(root?.computer.id ?? '')

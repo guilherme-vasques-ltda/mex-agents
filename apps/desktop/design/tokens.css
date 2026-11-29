@@ -39,12 +39,11 @@
   --success: #2e7d32;
   --presence: #1f9d55;
   --principal: #c46a00;
-  --glass-sidebar: rgba(242, 241, 237, 0.78);
-  --glass-rail: rgba(233, 232, 227, 0.55);
-  --glass-raised: rgba(255, 255, 255, 0.80);
-  --glass-strong: rgba(232, 231, 226, 0.88);
-  --glass-edge: rgba(255, 255, 255, 0.70);
-  --wallpaper-veil: rgba(245, 244, 240, 0.18);
+  --glass-sidebar: #f2f1ed;
+  --glass-rail: #e9e8e3;
+  --glass-raised: #ffffff;
+  --glass-strong: #e8e7e2;
+  --glass-edge: rgba(255, 255, 255, 0);
   --scrim: rgba(0, 0, 0, 0.40);
   --tile-violeta: #461dfb;
   --tile-cobre: #9a5b2e;
@@ -94,24 +93,21 @@
   --avatar-coral: #fb7185;
   --avatar-vermelho: #f2414f;
   --avatar-vinho: #9f1239;
-  --shadow-s: 0 2px 20px rgba(0, 0, 0, 0.06);
+  --shadow-s: 0 0 0 0 transparent;
   --shadow-m: 0 4px 32px rgba(0, 0, 0, 0.12);
   --shadow-l: 0 8px 40px rgba(0, 0, 0, 0.25);
   --shadow-xl: 0 12px 60px rgba(0, 0, 0, 0.3);
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(23, 22, 26, 0.06), 0 8px 24px rgba(0, 0, 0, 0.06);
-  --shadow-chip: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-glass: 0 0 0 1px rgba(23, 22, 26, 0.06);
+  --shadow-chip: 0 0 0 0 transparent;
   --focus-ring: 0 0 0 2px #fbfaf7, 0 0 0 4px #461dfb;
-  --glow-halo-pico: 0.08;
-  --glow-halo-vale: 0.058;
-  --glow-halo-parado: 0.069;
   --ink-rgb: 23, 22, 26;
 }
 
 [data-theme="dark"] {
-  --canvas: #0c0c0e;
-  --surface: #141417;
-  --raised: #1d1d21;
-  --rail: #08080a;
+  --canvas: #1c1c1c;
+  --surface: #232323;
+  --raised: #272727;
+  --rail: #151515;
   --ink: #f4f3f1;
   --ink-2: #a9a7b0;
   --ink-3: #8d8b94;
@@ -146,12 +142,11 @@
   --success: #8fd18b;
   --presence: #4cc38a;
   --principal: #c46a00;
-  --glass-sidebar: rgba(20, 20, 23, 0.68);
-  --glass-rail: rgba(8, 8, 10, 0.50);
-  --glass-raised: rgba(30, 30, 35, 0.78);
-  --glass-strong: rgba(56, 56, 62, 0.84);
-  --glass-edge: rgba(255, 255, 255, 0.07);
-  --wallpaper-veil: rgba(0, 0, 0, 0.12);
+  --glass-sidebar: #232323;
+  --glass-rail: #151515;
+  --glass-raised: #272727;
+  --glass-strong: #333333;
+  --glass-edge: rgba(255, 255, 255, 0);
   --scrim: rgba(0, 0, 0, 0.55);
   --tile-violeta: #461dfb;
   --tile-cobre: #9a5b2e;
@@ -177,12 +172,8 @@
   --brand-lilas: #c8a6fc;
   --brand-noite: #0f074d;
   --brand-marfim: #fdfbf7;
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-chip: none;
+  --shadow-glass: 0 0 0 1px rgba(255, 255, 255, 0.06);
   --focus-ring: 0 0 0 2px #0c0c0e, 0 0 0 4px #c8a6fc;
-  --glow-halo-pico: 0.44;
-  --glow-halo-vale: 0.317;
-  --glow-halo-parado: 0.378;
   --ink-rgb: 244, 243, 241;
 }
 
@@ -205,7 +196,7 @@
   --radius-xl: 22px;
   --radius-pill: 999px;
   --rail-width: 42px;
-  --janela-header-h: 29px;
+  --janela-header-h: 39px;
   --sidebar-width: 280px;
   --header-height: 54px;
   --row-height: 30px;
@@ -216,18 +207,12 @@
   --avatar-row: 22px;
   --avatar-member: 18px;
   --composer-min: 48px;
-  --blur-wallpaper: 0px;
   --blur-glass: 28px;
   --blur-raised: 20px;
   --blur-max: 40px;
   --opacity-disabled: 0.4;
   --opacity-glass-floor: 0.55;
   --opacity-veil-max: 0.6;
-  --glow-respira: 9s;
-  --glow-quadros: steps(32);
-  --glow-altura: 40px;
-  --glow-largura: 36%;
-  --glow-linha: 1px;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "Montserrat", "SF Pro Display", -apple-system, system-ui, sans-serif;

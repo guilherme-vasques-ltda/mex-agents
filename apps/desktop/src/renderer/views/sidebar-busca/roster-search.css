@@ -20,7 +20,7 @@
   color: var(--context-ink-2, var(--ink-2));
   transition: background-color var(--motion-hover), box-shadow var(--motion-hover);
 }
-html[data-theme="light"]:not([data-wallpaper]) .roster-search-field {
+html[data-theme="light"] .roster-search-field {
   background: var(--surface);
 }
 .roster-search-field:focus-within {
