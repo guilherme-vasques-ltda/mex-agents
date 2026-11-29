@@ -71,9 +71,8 @@ impl Execucao<'_> {
     fn executar(&self, db: &Connection, worker: &impl Worker) -> Result<Value, Falha> {
         let (nome, escopo, _) = self.acao.regra();
         let ctx = self.contexto;
-        let mut selecionadas = self.contas.iter().filter(|c| {
-            c.alias == ctx.conta && c.titular == ctx.titular && c.space == ctx.space
-        });
+        let mut selecionadas =
+            self.contas.iter().filter(|c| c.alias == ctx.conta && c.titular == ctx.titular && c.space == ctx.space);
         let c = selecionadas.next().ok_or(Falha::Negada)?;
         if ctx.titular.is_empty()
             || ctx.execucao.is_empty()
@@ -110,7 +109,11 @@ impl Execucao<'_> {
             }
         }
         let resultado = worker.executar(&PedidoWorker {
-            toolkit: c.toolkit, acao: nome, conta: c.alias, argumentos: self.argumentos, requisicao: self.requisicao,
+            toolkit: c.toolkit,
+            acao: nome,
+            conta: c.alias,
+            argumentos: self.argumentos,
+            requisicao: self.requisicao,
         });
         if self.escrita() {
             let estado = match &resultado {

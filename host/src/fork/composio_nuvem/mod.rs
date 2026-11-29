@@ -54,7 +54,10 @@ pub(crate) fn catalogo(worker: &impl Worker, servicos: &[Value]) -> CatalogoNuve
     ] {
         if toolkits.contains(&toolkit)
             && servicos.iter().any(|s| {
-                s["id"] == id && s["fonte"] == "composio" && s["conectavel"] == true && s["conferenciaVigente"] == true
+                s["id"] == id
+                    && s["fonte"] == "composio"
+                    && s["conectavel"] == true
+                    && s["conferenciaVigente"] == true
                     && s["emBreve"].is_null()
             })
         {
