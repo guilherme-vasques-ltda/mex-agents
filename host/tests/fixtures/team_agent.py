@@ -270,6 +270,7 @@ for line in sys.stdin:
         cancel = threading.Event()
         permission = threading.Event()
         permission_ids.clear()
+        permission_reply = None
         threading.Thread(target=prompt, args=(request,), daemon=True).start()
     elif method == "session/cancel":
         cancel.set()
