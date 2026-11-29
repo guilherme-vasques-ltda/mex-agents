@@ -5,7 +5,7 @@ export const textos = {
   'projetos.entradaAria': "Abrir Tarefas de {space}",
   'projetos.regiao': "Tarefas de {space}",
   'projetos.titulo': "Tarefas",
-  'projetos.voltar': "Voltar ao Mission Board",
+  'projetos.voltar': "Voltar à Central do Berga",
   'projetos.voltarLista': "Voltar para Tarefas",
   'projetos.chipSpace': "Space",
   'projetos.atualizado': "Atualizado às {hora}",

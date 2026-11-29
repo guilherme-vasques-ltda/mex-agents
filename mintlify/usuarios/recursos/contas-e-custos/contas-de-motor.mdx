@@ -182,7 +182,7 @@ relançar outra conta, modelo ou motor; a troca é a do fallback, abaixo.
 ## Fallback entre contas do mesmo motor
 
 Código em
-`host/src/fork/fallback_contas/` (estado, escolha, prova, API, cartão do Mission Board) e `host/src/agent/bot/fork_fallback.rs`
+`host/src/fork/fallback_contas/` (estado, escolha, prova, API, cartão da Central do Berga) e `host/src/agent/bot/fork_fallback.rs`
 (ganchos do ator). **Só a conversa do dono no Pessoal** (principal e sessões extras); rotina, grupo, canal e conversa de outro Space
 ficam sem fallback entre contas, com o mesmo portão antes do envio e no limite — ficam para uma etapa futura. O que cada um faz ao atingir o limite está em [Espera da assinatura](/usuarios/recursos/contas-e-custos/assinatura-aguardando): por exemplo, turnos de canal encerram com aviso e não entram em Aguardando.
 
@@ -225,7 +225,7 @@ despacho recusa ali, sem recibo e com a mensagem ainda na fila. Sem prova nada �
 conta, passa pelo **mesmo permit** e pelo mesmo [teto de gasto](/usuarios/recursos/contas-e-custos/teto-de-gasto) (reserva, ledger, "desconhecido", falha fechada);
 a troca não contorna teto travado. Só assinatura → assinatura, e o fallback vale na conversa com o dono.
 
-**Mission Board.** `donnaControlTower` ganhou `accountSwitches` (Observation, últimos 7 dias, até 20 cartões: conta de
+**Central do Berga.** `donnaControlTower` ganhou `accountSwitches` (Observation, últimos 7 dias, até 20 cartões: conta de
 origem, destino, motivo, hora e quando volta); seção "Trocas de conta", só informação. `MIRROR_SCHEMA` sobe para **52**: a linha de
 troca é uma entrada de aviso com `Entry.data.contaTroca` e a falha de preparo ganha os códigos `quota_near_limit`, `quota_exhausted` e
 `fallback_no_proof` em `reason`; o cache do schema 50 não tem nada disso (as chamadas `donnaEngineFallback*` em si são RPC fora do

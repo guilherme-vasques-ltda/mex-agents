@@ -19,14 +19,14 @@ test('badge: conta só Precisa de você do Pessoal; sem dado não acende', () =>
   ]
   const base = { online: true, inPessoal: true, personalSpaceId: 'p', bots }
   assert.equal(waitingYouCount(base), 2)
-  assert.equal(railLabel(2, 'pt-BR'), '\u2068Mission Board\u2069, 2 esperando você')
-  assert.equal(railLabel(2, 'en'), '\u2068Mission Board\u2069, 2 waiting for you')
+  assert.equal(railLabel(2, 'pt-BR'), '\u2068Central do Berga\u2069, 2 esperando você')
+  assert.equal(railLabel(2, 'en'), '\u2068Central do Berga\u2069, 2 waiting for you')
   // D341: parado, trabalhando, aguardando, com erro ou sem estado não acendem o ponto.
   assert.equal(waitingYouCount({ ...base, bots: ['idle', 'working', 'waiting', 'error', 'unavailable'].map((status) => ({ status })) }), 0)
-  assert.equal(railLabel(0, 'pt-BR'), 'Mission Board')
+  assert.equal(railLabel(0, 'pt-BR'), 'Central do Berga')
   for (const off of [{ online: false }, { inPessoal: false }, { personalSpaceId: null }]) {
     const n = waitingYouCount({ ...base, ...off })
     assert.equal(n, null)
-    assert.equal(railLabel(n, 'en'), 'Mission Board')
+    assert.equal(railLabel(n, 'en'), 'Central do Berga')
   }
 })

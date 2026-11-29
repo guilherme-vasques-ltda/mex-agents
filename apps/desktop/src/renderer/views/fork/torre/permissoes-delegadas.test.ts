@@ -57,7 +57,7 @@ test('permissão delegada aparece em Pontas soltas com só Abrir, sem aprovar ne
   // Nesta linha o único botão é Abrir; o cartão original continua só em "Esperam você".
   assert.equal((b.match(/<button/g) ?? []).length, 1)
   assert.doesNotMatch(b, /Permitir|Negar|Aprovar|Retomar|Responder/)
-  assert.match(html, /Nada é aprovado, negado ou retomado daqui/)
+  assert.doesNotMatch(html, /pedidos-foot|torre-foot/)
 })
 
 test('sem o campo, indisponível, vazio, offline ou cartão que já saiu: a seção não aparece', () => {

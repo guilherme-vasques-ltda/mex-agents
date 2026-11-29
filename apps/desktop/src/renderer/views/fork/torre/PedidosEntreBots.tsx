@@ -80,7 +80,6 @@ export function PedidosEntreBots({ snapshot, personal, goTo }: {
           ) : null}
         </div>
       )}
-      <p className="torre-foot"><Icon name="info.circle" size={13} /> {t('torre.pedidos.rodape')}</p>
     </section>
   )
 }

@@ -9,6 +9,7 @@ import { parseRoutineCreations, type RoutineCreations } from './fork-torre-rotin
 import { parseTrocasDeConta, type TrocasDeConta } from './fork-torre-trocas.ts'
 import { parseDelegatedPermissions, type DelegatedPermissions } from './fork-torre-permissoes.ts'
 import { parseAttentionObservation, type AttentionQueue } from './fork-torre-esperando.ts'
+import { parseCentral, type Central } from './fork-torre-central.ts'
 export type { InterBotRequests, WhatHappened, RoutineCreations, DelegatedPermissions }
 
 export type TowerStatus = 'idle' | 'working' | 'needsInput' | 'waiting' | 'error'
@@ -60,7 +61,9 @@ export interface TowerSnapshot { version: 1; hubId: string; snapshotId: string; 
   /** MEX-1391 (o).2: um cartão por troca de conta do fallback; Hub anterior sem o campo: indisponível. */
   accountSwitches: Observation<TrocasDeConta>
   /** MX-478: permissões pedidas por turno delegado, só Abrir; Hub anterior sem o campo: indisponível. */
-  delegatedPermissions: Observation<DelegatedPermissions> }
+  delegatedPermissions: Observation<DelegatedPermissions>
+  /** Central do Berga: tarefas, histórico e sessões abertas do Space; Hub anterior sem o campo: indisponível. */
+  central: Observation<Central> }
 
 const STATUSES = new Set<TowerStatus>(['idle', 'working', 'needsInput', 'waiting', 'error'])
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -182,7 +185,7 @@ export function parseTowerSnapshot(answer: unknown, expected: { hubId: string; s
       },
     }
   })
-  return { version: 1, hubId: answer.hubId as string, snapshotId, collectedAt, spaceId: answer.spaceId as string, bots, interBotRequests: observation(answer.interBotRequests, parseInterBotRequests), whatHappened: observation(answer.whatHappened, parseWhatHappened), routineCreations: observation(answer.routineCreations, parseRoutineCreations), accountSwitches: observation(answer.accountSwitches, parseTrocasDeConta), delegatedPermissions: observation(answer.delegatedPermissions, parseDelegatedPermissions), attention: parseAttentionObservation(answer.attention, expected) }
+  return { version: 1, hubId: answer.hubId as string, snapshotId, collectedAt, spaceId: answer.spaceId as string, bots, interBotRequests: observation(answer.interBotRequests, parseInterBotRequests), whatHappened: observation(answer.whatHappened, parseWhatHappened), routineCreations: observation(answer.routineCreations, parseRoutineCreations), accountSwitches: observation(answer.accountSwitches, parseTrocasDeConta), delegatedPermissions: observation(answer.delegatedPermissions, parseDelegatedPermissions), attention: parseAttentionObservation(answer.attention, expected), central: observation(answer.central, parseCentral) }
 }
 
 // MARK: apresentação
