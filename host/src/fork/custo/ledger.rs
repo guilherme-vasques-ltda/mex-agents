@@ -190,7 +190,7 @@ pub(crate) fn parcial_background(store: &Store, id: &str, model: Option<&str>, t
     )?;
     if updated == 0 {
         db.execute(
-            "UPDATE donna_ceiling_detached_usage SET input_tokens=?2,output_tokens=?3 WHERE receipt=?1",
+            "UPDATE donna_ceiling_detached_usage SET input_tokens=?2,output_tokens=?3,parcial=1 WHERE receipt=?1",
             params![id, contar(tokens.input), contar(tokens.output)],
         )?;
     }
@@ -267,7 +267,7 @@ pub(crate) fn complete_background(
     if updated == 0 {
         db.execute(
             "UPDATE donna_ceiling_detached_usage SET receipt=NULL,input_tokens=?2,output_tokens=?3,amount=?4,currency=?5
-             WHERE receipt=?1",
+             WHERE receipt=?1 AND parcial=0",
             params![id, input, output, amount, currency],
         )?;
     }

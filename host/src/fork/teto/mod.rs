@@ -79,22 +79,25 @@ pub(crate) fn migrate(c: &Connection) -> Result<()> {
           BEGIN UPDATE donna_ceiling_ledger_gen SET n=n+1 WHERE id=1; END;
          CREATE TABLE IF NOT EXISTS donna_ceiling_detached_usage(
           receipt TEXT UNIQUE, at INTEGER NOT NULL, input_tokens INTEGER, output_tokens INTEGER,
-          amount REAL, currency TEXT);
+          amount REAL, currency TEXT, parcial INTEGER NOT NULL DEFAULT 0);
          CREATE INDEX IF NOT EXISTS donna_ceiling_detached_usage_at ON donna_ceiling_detached_usage(at);
          CREATE TRIGGER IF NOT EXISTS donna_ceiling_detached_usage_ins AFTER INSERT ON donna_ceiling_detached_usage
           BEGIN UPDATE donna_ceiling_ledger_gen SET n=n+1 WHERE id=1; END;
          CREATE TRIGGER IF NOT EXISTS donna_ceiling_detached_usage_upd AFTER UPDATE ON donna_ceiling_detached_usage
           BEGIN UPDATE donna_ceiling_ledger_gen SET n=n+1 WHERE id=1; END;"
     ))?;
+    if !c.prepare("SELECT 1 FROM pragma_table_info('donna_ceiling_detached_usage') WHERE name='parcial'")?.exists([])? {
+        c.execute("ALTER TABLE donna_ceiling_detached_usage ADD COLUMN parcial INTEGER NOT NULL DEFAULT 0", [])?;
+    }
     migrate_kv_holds(c)?;
     migrate_legacy_d72(c)
 }
 
 pub(crate) fn preservar_uso_e_remover_historico(c: &Connection, account: &str) -> Result<()> {
     c.execute(
-        "INSERT INTO donna_ceiling_detached_usage(receipt,at,input_tokens,output_tokens,amount,currency)
+        "INSERT INTO donna_ceiling_detached_usage(receipt,at,input_tokens,output_tokens,amount,currency,parcial)
          SELECT CASE WHEN source='fundo' AND input_tokens IS NULL AND output_tokens IS NULL THEN id END,
-                at,input_tokens,output_tokens,amount,currency
+                at,input_tokens,output_tokens,amount,currency,source='parcial'
          FROM donna_turn_usage WHERE account_id=?1",
         [account],
     )?;
@@ -597,7 +600,8 @@ pub(crate) fn gate_exceto(c: &Connection, settings: &Settings, exceto: Option<&s
            SELECT input_tokens,output_tokens,amount,currency,source FROM donna_turn_usage
              WHERE at>=?1 AND at<?2 AND id IS NOT ?3
            UNION ALL
-           SELECT input_tokens,output_tokens,amount,currency,NULL FROM donna_ceiling_detached_usage
+           SELECT input_tokens,output_tokens,amount,currency,CASE WHEN parcial=1 THEN 'parcial' END
+             FROM donna_ceiling_detached_usage
              WHERE at>=?1 AND at<?2
          )",
         params![start, end, exceto],

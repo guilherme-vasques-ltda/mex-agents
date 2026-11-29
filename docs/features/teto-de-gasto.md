@@ -118,6 +118,8 @@ O ledger só conhece turnos que gravaram linha. Um turno **interrompido** que n�
 
 No chat local, o turno interrompido (erro, `stop` ou tempo) depois de uma medição do Codex grava os tokens medidos como piso numa linha `parcial`, sem preço. Essa linha conta como não conferida e o teto bloqueia até o dono liberar: só um turno concluído com o total do Codex fecha a linha. A amostra anterior da thread volta, então o próximo turno mede contra ela e o gasto sem registro entra na conta (pode contar o piso duas vezes, nunca de menos). Uma notificação de uso ilegível deixa o turno sem tokens conferidos, e o teto bloqueia do mesmo jeito.
 
+Remover a conta preserva o piso e a marca `parcial` no histórico retido e no registro destacado da delegação: a linha segue não conferida e o teto continua bloqueando, inclusive com teto só de tokens.
+
 A delegação da Open (`ask`) ignora no teto só a linha aberta do turno que a originou, porque esse turno espera a resposta; qualquer outra linha aberta continua barrando.
 
 ## Quem lê e grava
