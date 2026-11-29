@@ -68,6 +68,8 @@ export const textos: Traducao<typeof fonte> = {
   "botSettings.motor.rotulo": "Engine",
   "botSettings.motor.naoInstalado": "{nome} (not installed)",
   "botSettings.motor.comando": "Configure with a command",
+  "botSettings.motor.semConta": "{nome} (no account)",
+  "botSettings.motor.conectarOutro": "Connect another engine",
   "botSettings.motor.comandoCampo": "ACP command",
   "botSettings.motor.rapido": "Fast mode",
   "botSettings.motor.rapidoAjuda": "Faster responses with higher usage, on supported models.",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useSyncExternalStore, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { Button, ChoicePicker } from '../../../components/Controls'
 import { Icon } from '../../../components/Icon'
 import { radioArrowTarget, radioTabStop } from '../../../lib/radio-group'
@@ -7,7 +7,8 @@ import { superficieIdioma, useIdioma, useT, type Tradutor } from '../../../lib/f
 import { useApp } from '../../../store/context'
 import type { BotStore } from '../../../store/bot-store'
 import { BackgroundStore, accountOptions, savedAccountId, validDraft, type AccountWords, type BackgroundState } from '../bot-de-fundo/model'
-import { LEARNINGS, LearningStore, modelFamily, modelNotices, modelPatch, type Learning } from './model'
+import { ConectarInline } from '../contas-ia/ConectarInline'
+import { LEARNINGS, LearningStore, automaticoDisponivel, modelFamily, modelNotices, modelPatch, type Learning } from './model'
 import { CAMPOS, SobreVoceStore, identidade, type Campo } from './sobre-voce'
 import { useEstadoDaPagina } from '../../settings/estado-pagina'
 import './memoria-ajustes.css'
@@ -17,7 +18,6 @@ const STATE = { connected: 'memoria.modelo.conta.conectada', unverified: 'memori
 const accountWords = (t: Tradutor): AccountWords => ({
   legacy: t('memoria.modelo.conta.perfilAntigo'),
   subscription: t('memoria.modelo.conta.assinatura'),
-  refused: t('memoria.modelo.conta.naoFuncionaMemoria'),
   state: (state) => t(Object.hasOwn(STATE, state) ? STATE[state as keyof typeof STATE] : 'memoria.modelo.conta.desconectada'),
 })
 const FAMILY = { haiku: 'memoria.modelo.haiku', sonnet: 'memoria.modelo.sonnet', opus: 'memoria.modelo.opus' } as const
@@ -59,7 +59,7 @@ function MemoriaCard({ host: source }: { host: BotStore }) {
     <h3 id="memoria-cartao-titulo" className="memoria-titulo">{t('memoria.pagina')}</h3>
     <p className="memoria-nota">{t('memoria.cartao.lead')}</p>
     <div className="memoria-colunas">
-      <ModelColumn t={t} state={state} model={background} online={online} off={mode === 'off'} />
+      <ModelColumn t={t} host={host} state={state} model={background} online={online} off={mode === 'off'} />
       <div className="memoria-coluna">
         <h4>{t('memoria.aprende.titulo')}</h4>
         {learning.value
@@ -73,8 +73,9 @@ function MemoriaCard({ host: source }: { host: BotStore }) {
   </section>
 }
 
-function ModelColumn({ t, state, model, online, off }: { t: Tradutor; state: BackgroundState; model: BackgroundStore; online: boolean; off: boolean }) {
+function ModelColumn({ t, host, state, model, online, off }: { t: Tradutor; host: BotStore; state: BackgroundState; model: BackgroundStore; online: boolean; off: boolean }) {
   const idioma = useIdioma()
+  const [conectando, setConectando] = useState(false)
   const data = state.data
   const draft = state.draft
   const row = data?.functions.find((f) => f.definition.id === 'memory_consolidation')
@@ -87,18 +88,21 @@ function ModelColumn({ t, state, model, online, off }: { t: Tradutor; state: Bac
     return family ? t(FAMILY[family]) : id
   }
   const modelId = draft?.mode === 'custom' ? draft.modelId : ''
+  const temAutomatico = automaticoDisponivel(draft?.mode, accounts)
   const notices = row ? modelNotices(row.resolution, state) : null
   const pick = (id: string) => { for (const patch of modelPatch(id)) model.change(patch) }
   return <div className="memoria-coluna">
     <h4>{t('memoria.modelo.titulo')}</h4>
     {state.error && !data ? <p role="status" className="memoria-aviso">{t('memoria.modelo.erro')}</p> : draft && row && <>
+      {!accounts.some((a) => a.state === 'connected') && <div className="memoria-aviso" role="status"><p>{t('memoria.modelo.nenhumaConta')}</p>
+        <div className="memoria-acoes"><Button onClick={() => setConectando(true)}>{t('memoria.modelo.conectarConta')}</Button></div></div>}
       <label className="memoria-campo"><span>{t('memoria.modelo.motor')}</span>
         <ChoicePicker language={superficieIdioma(idioma)} selection={draft.accountId} disabled={disabled}
-          options={[{ id: '', label: t('memoria.modelo.escolhaMotor') }, ...accountOptions(accounts, savedAccountId(row.selection), accountWords(t), 'memory_consolidation')]}
+          options={[{ id: '', label: t('memoria.modelo.escolhaMotor') }, ...accountOptions(accounts, savedAccountId(row.selection), accountWords(t))]}
           onChange={(accountId) => model.change({ accountId })} /></label>
       <label className="memoria-campo"><span>{t('memoria.modelo.modelo')}</span>
         <ChoicePicker language={superficieIdioma(idioma)} selection={modelId} disabled={disabled || !account}
-          options={[{ id: '', label: t('memoria.modelo.automatico') }, ...models.map((m) => ({ id: m.id, label: label(m.id) })),
+          options={[temAutomatico ? { id: '', label: t('memoria.modelo.automatico') } : { id: '', label: t('memoria.modelo.escolhaModelo'), disabled: true }, ...models.map((m) => ({ id: m.id, label: label(m.id) })),
             ...(modelId && !models.some((m) => m.id === modelId) ? [{ id: modelId, label: t('memoria.modelo.indisponivelNaConta') }] : [])]}
           onChange={pick} /></label>
       {notices?.saved && <p role="status" className="memoria-nota">{t(notices.saved)}</p>}
@@ -111,6 +115,7 @@ function ModelColumn({ t, state, model, online, off }: { t: Tradutor; state: Bac
         <Button kind="secondary" disabled={state.busy} onClick={() => void model.load(true)}>{t('memoria.modelo.recarregar')}</Button></div>}
     </>}
     <p className="memoria-nota">{t(off ? 'memoria.frequencia.desligada' : 'memoria.frequencia')}</p>
+    {conectando ? <ConectarInline host={host} onClose={() => { setConectando(false); void model.load() }} /> : null}
   </div>
 }
 

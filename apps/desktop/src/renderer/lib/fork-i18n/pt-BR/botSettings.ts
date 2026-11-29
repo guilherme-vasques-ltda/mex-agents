@@ -65,6 +65,8 @@ export const textos = {
   "botSettings.motor.rotulo": "Motor",
   "botSettings.motor.naoInstalado": "{nome} (não instalado)",
   "botSettings.motor.comando": "Configurar por comando",
+  "botSettings.motor.semConta": "{nome} (sem conta)",
+  "botSettings.motor.conectarOutro": "Conectar outro motor",
   "botSettings.motor.comandoCampo": "Comando ACP",
   "botSettings.motor.rapido": "Modo rápido",
   "botSettings.motor.rapidoAjuda": "Respostas mais rápidas com maior consumo, nos modelos que oferecem esse modo.",

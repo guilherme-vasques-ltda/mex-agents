@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   abaInicialDaFuncao, marcadaDaFuncao, ehPadraoDoMotor, separarPadrao, alternarFavorito, atalho, corpoTroca, destinoDaTroca, engineDaSessao, erroDaTroca, escolhaCruzada,
-  favoritosNoCatalogo, filtrar, intencaoDeTroca, aplicarIntencao, LeituraContas, LIMIAR_CONFIRMAR_TOKENS, modeloNaConta, precisaConfirmar, rotuloChip, tamanhoContexto, type ContaMotor, type Provedor,
+  favoritosNoCatalogo, filtrar, intencaoDeTroca, aplicarIntencao, provedoresComConta, LeituraContas, LIMIAR_CONFIRMAR_TOKENS, modeloNaConta, precisaConfirmar, rotuloChip, tamanhoContexto, type ContaMotor, type Provedor,
 } from './regras.ts'
 
 const esforco = { id: 'effort', name: 'Raciocínio', default: 'high', values: [{ id: 'medium', name: 'Médio' }, { id: 'high', name: 'Alto' }] }
@@ -324,4 +324,21 @@ test('favorito de motor que o Hub deixou de oferecer não aparece nem pode ser e
   assert.deepEqual(favoritosNoCatalogo(favoritos, semKilo).map((f) => f.modelo.id), ['modelo-b'])
   assert.equal(atalho(favoritos, semKilo, 1), null, 'o atalho do favorito sumido não escolhe nada')
   assert.equal(atalho(favoritos, semKilo, 2)?.modelo.id, 'modelo-b')
+})
+
+
+test('provedoresComConta: só motor com conta conectada, mais o motor atual; sem cadastro, nenhum filtro', () => {
+  const contas = [
+    { id: 'c1', backend: 'claude', state: 'connected' },
+    { id: 'c2', backend: 'codex', state: 'disconnected' },
+  ] as never[]
+  // Codex sem conta conectada some do seletor; Claude fica.
+  assert.deepEqual(provedoresComConta(provedores, contas, 'claude').map((p) => p.id), ['claude'])
+  // O motor atual continua à vista mesmo sem conta, para a pessoa entender o que está em uso.
+  assert.deepEqual(provedoresComConta(provedores, contas, 'codex').map((p) => p.id), ['claude', 'codex'])
+  // Um motor fora do cadastro mas atual continua.
+  assert.deepEqual(provedoresComConta(provedores, [], 'claude').map((p) => p.id), ['claude'])
+  // Cadastro lendo ou falho: nenhum filtro (sem esconder o que pode servir).
+  assert.deepEqual(provedoresComConta(provedores, null, 'claude').map((p) => p.id), ['claude', 'codex'])
+  assert.deepEqual(provedoresComConta(provedores, 'falhou', 'claude').map((p) => p.id), ['claude', 'codex'])
 })

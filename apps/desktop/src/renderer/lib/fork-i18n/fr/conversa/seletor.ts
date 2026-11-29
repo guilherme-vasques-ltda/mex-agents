@@ -13,6 +13,7 @@ export const textos: Traducao<typeof fonte> = {
   'conversa.seletor.semResultado': "Aucun modèle avec ce nom.",
   'conversa.seletor.semFavoritos': "Ajoutez une étoile à un modèle pour le voir ici. Les trois premiers ont un raccourci.",
   'conversa.seletor.semModelos': "Ce moteur ne liste pas de modèles.",
+  'conversa.seletor.conectarOutro': "Connecter un autre moteur",
   'conversa.seletor.contexto': "{tamanho} de contexte",
   'conversa.seletor.favoritar': "Ajouter {modelo} aux favoris",
   'conversa.seletor.desfavoritar': "Retirer {modelo} des favoris",
