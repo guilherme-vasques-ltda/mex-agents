@@ -384,6 +384,21 @@ fn efeito_que_falha_desfaz_a_conta_aprovada() {
 }
 
 #[tokio::test]
+async fn bot_fora_do_pessoal_nao_propoe_skill_e_cartao_so_oferece_login() {
+    let hub = hub();
+    let space = novo_space(&hub, "Trabalho").await;
+    let _longe = bot(&hub, "longe", &space);
+    let r = ferramenta(&hub, "longe", "propose_skill", &json!({"catalogId": "brainstorming", "reason": "Ideias"}));
+    assert_eq!(r.unwrap_err().to_string(), "skills_personal_only");
+    let lista = ferramenta(&hub, "longe", "list_catalog", &json!({})).unwrap();
+    assert_eq!(lista["skills"], json!([]));
+    assert!(!skill_instalada(&hub));
+    let c = propor_linear(&hub, "longe");
+    let tipos = c["proposta"]["tipos"].as_array().unwrap();
+    assert!(!tipos.is_empty() && tipos.iter().all(|t| t["auth"] == "entrar"), "o cartão não oferece jeito por chave");
+}
+
+#[tokio::test]
 async fn prazo_space_bots_e_ficha_sao_reconferidos_na_aprovacao() {
     let hub = hub();
     let _ajudante = bot(&hub, "ajudante", PERSONAL);

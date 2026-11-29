@@ -520,7 +520,7 @@ Códigos de recusa: `nome_obrigatorio`, `nome_primeira_obrigatorio`, `nome_repet
 - `list_catalog`: os serviços com algum jeito de conectar disponível (ficha em dia, sem "em breve") e as skills de texto do catálogo.
 - `propose_connection` `{serviceId, reason}` e `propose_skill` `{catalogId, reason}`: põem na conversa um cartão (`Entry.data.catalogProposal`, `MIRROR_SCHEMA` 85) com o que o Hub leu da ficha ou do pacote e o digest exato dela. Id fora do catálogo é recusado (`servico_fora_do_catalogo`, `skill_fora_do_catalogo`); endereço, escopos, cabeçalhos, liberações e bots nunca vêm do bot, e link em mensagem não vale como ficha.
 
-O cartão mostra a conta ou a skill, os jeitos de conectar (como cada um entra, com chave ou login no serviço, quem o mantém e o que a conta libera), a origem, a revisão, os arquivos, a licença e os requisitos da skill, e a lista de bots com **só o bot da conversa marcado** (o Berga do Pessoal incluso, quando é ele). Só o dono responde, pelo app:
+O cartão mostra a conta ou a skill, os jeitos de conectar (só os que entram por login no serviço, porque a conta criada pelo cartão ainda não tem onde receber uma chave; quem mantém cada um e o que a conta libera), a origem, a revisão, os arquivos, a licença e os requisitos da skill, e a lista de bots com **só o bot da conversa marcado** (o Berga do Pessoal incluso, quando é ele). Só o dono responde, pelo app:
 
 | Método | Corpo | Resposta |
 | --- | --- | --- |

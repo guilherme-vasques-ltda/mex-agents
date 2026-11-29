@@ -96,26 +96,28 @@ pub(crate) fn enable_open<T>(
     let changed = crate::fork::skill_catalog::with_installations(&hub.store, &expected, true, |vista| {
         gravar_lote(hub, &expected[0], &bots, reserve, None, vista, in_transaction)
     })?;
-    avisar(hub, &bots, changed)
+    avisar(hub, &[(bot.to_owned(), changed[0])]);
+    Ok(())
 }
 
 /// Lote do cartão de proposta: o registro da skill (quando ainda não instalada), todos os bots e `in_transaction` numa
 /// transação só, sob a autoridade original do pedido. `bots` são pares (bot, versão da seleção lida antes); uma versão
-/// que mudou, uma revogação ou um cartão alterado recusam o lote inteiro, e nada fica instalado nem ligado.
+/// que mudou, uma revogação ou um cartão alterado recusam o lote inteiro, e nada fica instalado nem ligado. Devolve os
+/// avisos dos bots para o chamador publicar com `avisar` depois do próprio evento.
 pub(crate) fn enable_approved(
     hub: &Hub,
     skill: &str,
     digest: &str,
     bots: &[(String, String)],
     in_transaction: impl FnOnce(&Connection) -> Result<()>,
-) -> Result<()> {
+) -> Result<Vec<(String, bool)>> {
     let origem = crate::fork::donna_fixa::pedido::origem_efetiva();
     let conferir = || crate::fork::donna_fixa::pedido::conferir(origem.as_ref());
     let changed =
         crate::fork::skill_catalog::with_open_install(&hub.store, skill, digest, conferir, |vista, installation| {
             gravar_lote(hub, &(skill.to_owned(), installation), bots, || Ok(()), origem.as_ref(), vista, in_transaction)
         })?;
-    avisar(hub, bots, changed)
+    Ok(bots.iter().map(|(bot, _)| bot.clone()).zip(changed).collect())
 }
 
 fn gravar_lote<T>(
@@ -148,11 +150,13 @@ fn gravar_lote<T>(
     })
 }
 
-fn avisar(hub: &Hub, bots: &[(String, String)], changed: Vec<bool>) -> Result<()> {
-    for ((bot, _), changed) in bots.iter().zip(changed) {
-        publish(hub, bot, changed)?;
+/// Avisos depois do commit: um bot que sumiu nesse intervalo não impede os avisos dos outros.
+pub(crate) fn avisar(hub: &Hub, avisos: &[(String, bool)]) {
+    for (bot, changed) in avisos {
+        if let Err(error) = publish(hub, bot, *changed) {
+            tracing::warn!(%error, bot, "seleção de skill gravada; aviso ao app não saiu");
+        }
     }
-    Ok(())
 }
 
 fn publish(hub: &Hub, bot: &str, changed: bool) -> Result<Value> {

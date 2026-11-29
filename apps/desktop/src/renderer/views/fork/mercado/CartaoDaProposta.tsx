@@ -8,10 +8,10 @@ import { HStack, VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { useStore } from '../../../store/context'
-import { mercadoApi } from './api'
+import { aprovarProposta, recusarProposta } from './estado'
 import { EscolherBots, useEscolhasDeBots } from './EscolherBots'
 import { Aviso, Erro, LogoServico, frasesDaRecusa } from './pecas'
-import { botsParaLigar, codigoDaRecusa } from './regras.ts'
+import { botsParaLigar, recusaPedeNomes } from './regras.ts'
 import type { PropostaDoCatalogo } from './tipos.ts'
 
 export function CartaoDaProposta({ entry }: { entry: Entry }) {
@@ -38,17 +38,15 @@ export function CartaoDaProposta({ entry }: { entry: Entry }) {
     setEnviando(true)
     setErro(null)
     try {
-      const cliente = await store.ready()
-      if (!aprovar) await mercadoApi.recusarProposta(cliente, { entryId: entry.id, revisao: entry.rev })
-      else await mercadoApi.aprovarProposta(cliente, {
+      if (!aprovar) await recusarProposta(store, { entryId: entry.id, revisao: entry.rev })
+      else await aprovarProposta(store, {
         entryId: entry.id, revisao: entry.rev, bots,
         ...(conexao && tipo ? { tipo, aceitaCredencialComEscrita: escrita && aceite } : {}),
         ...(nomes.pede && nomes.nome.trim() ? { nome: nomes.nome.trim() } : {}),
         ...(nomes.pede && nomes.primeira.trim() ? { nomePrimeira: nomes.primeira.trim() } : {}),
       })
     } catch (e) {
-      const codigo = codigoDaRecusa(e)
-      if (codigo === 'nome_obrigatorio' || codigo === 'nome_primeira_obrigatorio' || codigo === 'nome_repetido') setNomes((n) => ({ ...n, pede: true }))
+      if (recusaPedeNomes(e)) setNomes((n) => ({ ...n, pede: true }))
       setErro(e)
     } finally {
       setEnviando(false)

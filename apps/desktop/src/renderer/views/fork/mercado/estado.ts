@@ -11,7 +11,7 @@ import { FluxoConectar } from './fluxo'
 import { FluxoGoogle } from './google-fluxo'
 import { cofreTrancado, ehDoGoogle } from './regras'
 import { isOpenDesktop } from '../../../../shared/fork-capacidades'
-import type { AppGoogle, Catalogo, Conta, FerramentasDaConta, PedidoDefinirVinculo, PedidoLigarFerramenta, ResultadoDesconectar, Servico, TipoConexao, VinculosDoBot } from './tipos'
+import type { AppGoogle, Catalogo, Conta, FerramentasDaConta, PedidoAprovarProposta, PedidoDefinirVinculo, PedidoLigarFerramenta, ResultadoDesconectar, Servico, TipoConexao, VinculosDoBot } from './tipos'
 
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -172,6 +172,8 @@ export function mercadoPara(store: BotStore): Mercado {
 export const useMercado = (store: BotStore) => useModel(mercadoPara(store))
 
 /** O pedido de ligar contas em bots, para quem o monta fora do fluxo (tela 05). */
+export const aprovarProposta = (store: BotStore, pedido: PedidoAprovarProposta) => store.ready().then((c) => mercadoApi.aprovarProposta(c, pedido))
+export const recusarProposta = (store: BotStore, pedido: { entryId: string; revisao: number }) => store.ready().then((c) => mercadoApi.recusarProposta(c, pedido))
 export const definirNoBot = (store: BotStore, pedido: PedidoDefinirVinculo): Promise<VinculosDoBot> => store.ready().then((c) => mercadoApi.definirBotContas(c, pedido))
 export const lerDoBot = (store: BotStore, botId: string): Promise<VinculosDoBot> => store.ready().then((c) => mercadoApi.botContas(c, botId))
 

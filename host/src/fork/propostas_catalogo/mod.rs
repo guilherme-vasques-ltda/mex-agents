@@ -68,7 +68,11 @@ pub(crate) fn call(
                 .filter(|s| !tipos_propostos(s, hoje).is_empty())
                 .map(|s| json!({"id": s.id, "nome": s.nome, "categoria": s.categoria, "descricao": s.descricao}))
                 .collect();
-            let skills = skill_catalog::open_catalog(&hub.store, || Ok(()))?["items"].clone();
+            let skills = if space == crate::fork::spaces::PERSONAL {
+                skill_catalog::open_catalog(&hub.store, || Ok(()))?["items"].clone()
+            } else {
+                json!([])
+            };
             Ok(json!({"servicos": servicos, "skills": skills}))
         }
         "propose_connection" => {
@@ -93,6 +97,7 @@ pub(crate) fn call(
         }
         "propose_skill" => {
             campos(args, &["catalogId", "reason"])?;
+            ensure!(space == crate::fork::spaces::PERSONAL, "skills_personal_only");
             let id = texto(args, "catalogId")?;
             let item = skill_do_catalogo(hub, id, None)?;
             let proposta = json!({"protocol": PROTOCOLO, "kind": "skill", "status": "pending", "botId": row.config.id,
@@ -105,8 +110,9 @@ pub(crate) fn call(
     }
 }
 
-/// Os jeitos de conectar que um cartão pode oferecer: conectáveis, com a ficha em dia. A edição sem conta não conecta
-/// jeito que dependa do filtro de ações, como `marketConectar`.
+/// Os jeitos de conectar que um cartão pode oferecer: conectáveis, com a ficha em dia e por login no serviço, porque a
+/// conta criada pelo cartão ainda não tem onde receber uma chave. A edição sem conta não conecta jeito que dependa do
+/// filtro de ações, como `marketConectar`.
 fn tipos_propostos(ficha: &'static Servico, hoje: chrono::NaiveDate) -> Vec<&'static TipoConexao> {
     if ficha.em_breve.is_some() || !ficha.conferencia_vigente(hoje) {
         return Vec::new();
@@ -115,7 +121,7 @@ fn tipos_propostos(ficha: &'static Servico, hoje: chrono::NaiveDate) -> Vec<&'st
     ficha
         .tipos
         .iter()
-        .filter(|t| t.conectavel())
+        .filter(|t| t.conectavel() && !matches!(t.auth, Auth::Chave { .. }))
         .filter(|t| !open || !t.grupos.iter().any(|g| g.imposicao == Some(Imposicao::Filtro)))
         .collect()
 }
@@ -208,12 +214,19 @@ pub(crate) async fn call_method(hub: &Arc<Hub>, caller: &Caller, method: &str, b
     conferir_origem(&hub.store.db.locked(), &entry)?;
     let space = texto(&proposta, "spaceId")?.to_owned();
     let bots = bots_escolhidos(hub, b, &space)?;
-    let baixada = match proposta["kind"].as_str() {
-        Some("connection") => conectar(hub, &entry, &proposta, &space, &bots, b).await?,
-        Some("skill") => ligar_skill(hub, &entry, &proposta, &space, &bots)?,
+    match proposta["kind"].as_str() {
+        Some("connection") => {
+            let baixada = conectar(hub, &entry, &proposta, &space, &bots, b).await?;
+            Ok(Some(emitir(hub, &baixada)))
+        }
+        Some("skill") => {
+            let (baixada, avisos) = ligar_skill(hub, &entry, &proposta, &space, &bots)?;
+            let cartao = emitir(hub, &baixada);
+            skill_selection::avisar(hub, &avisos);
+            Ok(Some(cartao))
+        }
         _ => bail!("proposta_desconhecida"),
-    };
-    Ok(Some(emitir(hub, &baixada)))
+    }
 }
 
 const ALTERADA: &str = "proposta_alterada: o cartão mudou desde que você o abriu; confira de novo.";
@@ -333,8 +346,15 @@ async fn conectar(
 }
 
 /// O registro da skill, os vínculos nos bots e a baixa do cartão entram numa transação só: até lá a skill não existe
-/// para bot nenhum, e uma recusa no commit não deixa nada instalado.
-fn ligar_skill(hub: &Hub, entry: &Entry, proposta: &Value, space: &str, bots: &[String]) -> Result<Entry> {
+/// para bot nenhum, e uma recusa no commit não deixa nada instalado. Devolve o cartão baixado e os avisos dos bots, que
+/// saem depois do cartão.
+fn ligar_skill(
+    hub: &Hub,
+    entry: &Entry,
+    proposta: &Value,
+    space: &str,
+    bots: &[String],
+) -> Result<(Entry, Vec<(String, bool)>)> {
     let id = texto(proposta, "catalogId")?;
     let digest = texto(proposta, "digest")?;
     skill_do_catalogo(hub, id, Some(digest))?;
@@ -350,14 +370,14 @@ fn ligar_skill(hub: &Hub, entry: &Entry, proposta: &Value, space: &str, bots: &[
         })
         .collect::<Result<Vec<_>>>()?;
     let mut baixada = None;
-    skill_selection::enable_approved(hub, id, digest, &versoes, |db| {
+    let avisos = skill_selection::enable_approved(hub, id, digest, &versoes, |db| {
         for bot in bots {
             conferir_bot(db, bot, space)?;
         }
         baixada = Some(baixar(db, entry, "approved", json!({"skillId": id, "bots": bots}))?);
         Ok(())
     })?;
-    baixada.context("cartão sem baixa")
+    Ok((baixada.context("cartão sem baixa")?, avisos))
 }
 
 fn publico(entry: &Entry) -> Value {

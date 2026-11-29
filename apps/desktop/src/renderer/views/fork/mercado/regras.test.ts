@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   acoesQueAPessoaDecide, agruparContas, agruparPorCategoria, alternarGrupo, alternarVarios, blocosDeBots, botsParaLigar, categoriasDoCatalogo, codigoDaRecusa, contarPorCategoria, cofreTrancado, escolhasDeBots, estadoDoServico, filtrarServicos, gruposVisiveis, jeitoDaConta, jeitoEscolhido, jeitoRecomendado, linhasDoBot, listaDeNomes,
-  mostraPersonalizar, motivosDoEmBreve, mudancasDeQuemUsa, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
+  mostraPersonalizar, motivosDoEmBreve, mudancasDeQuemUsa, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, principalBloqueado, recusaPedeNomes, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
 } from './regras.ts'
 import { catalogo, conta, grupo, servico, tipo } from './dados-de-teste.ts'
 
@@ -357,4 +357,17 @@ test('skills sugeridas: Hub antigo sem a lista (ou com ela vazia) não mostra se
   const uma = { id: 'x-fazer-y', titulo: 'Fazer Y', resumo: 'Faz Y só por leitura.' }
   assert.deepEqual(skillsDaFicha({ skills: [uma] }), [uma])
   assert.deepEqual(skillsDaFicha(servico('s', 'S', { skills: [uma], emBreve: 'depois' })), [uma], 'a ficha em breve também sugere')
+})
+
+test('no Pessoal nenhum principal fica bloqueado; fora dele, o principal do Space', () => {
+  assert.equal(principalBloqueado('berga', 'pessoal', 'pessoal'), null)
+  assert.equal(principalBloqueado('berga', 'pessoal', null), null)
+  assert.equal(principalBloqueado('chefe', 'pessoal', 'trabalho'), 'chefe')
+  assert.equal(principalBloqueado('chefe', undefined, 'trabalho'), 'chefe')
+})
+
+test('o cartão pede os nomes só nas recusas de nome', () => {
+  assert.equal(recusaPedeNomes(new Error('nome_obrigatorio: dê um nome')), true)
+  assert.equal(recusaPedeNomes(new Error('nome_repetido: já existe')), true)
+  assert.equal(recusaPedeNomes(new Error('proposta_vencida: peça outra')), false)
 })

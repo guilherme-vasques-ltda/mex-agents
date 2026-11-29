@@ -9,7 +9,7 @@ import { BotAvatar } from '../../../fork/avatars/Avatar'
 import { useT } from '../../../lib/fork-i18n/estado'
 import { useModel } from '../../../lib/observable'
 import { useStore } from '../../../store/context'
-import { alternarVarios, BLOCO_SEM_EQUIPE, BOTS_PARA_BUSCAR, blocosDeBots, escolhasDeBots, type EscolhaDeBot } from './regras.ts'
+import { alternarVarios, BLOCO_SEM_EQUIPE, BOTS_PARA_BUSCAR, blocosDeBots, escolhasDeBots, principalBloqueado, type EscolhaDeBot } from './regras.ts'
 import type { BotDaConta } from './tipos.ts'
 
 /**
@@ -20,9 +20,8 @@ export function useEscolhasDeBots(bots: readonly Pick<BotDaConta, 'id' | 'name'>
   const store = useStore()
   const principal = useModel(store.principal)
   const times = useModel(store.timesRoster)
-  const pessoal = store.spaces?.personalSpaceId
-  const noPessoal = pessoal !== undefined && (store.spaceId ?? pessoal) === pessoal
-  return escolhasDeBots(bots, (id) => store.bots.get(id)?.title, times.snapshot, noPessoal ? null : principal.protectedId)
+  const bloqueado = principalBloqueado(principal.protectedId, store.spaces?.personalSpaceId, store.spaceId)
+  return escolhasDeBots(bots, (id) => store.bots.get(id)?.title, times.snapshot, bloqueado)
 }
 
 export function EscolherBots({ escolhas, marcados, aoMudar, desabilitado }: {

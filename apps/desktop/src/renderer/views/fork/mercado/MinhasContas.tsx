@@ -29,6 +29,7 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
   const [reconectando, setReconectando] = useState<string | null>(null)
   const [desconectando, setDesconectando] = useState<Conta | null>(null)
   const [quemUsa, setQuemUsa] = useState<Conta | null>(null)
+  const [gravandoQuemUsa, setGravandoQuemUsa] = useState<string | null>(null)
   const [avisos, setAvisos] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -80,8 +81,8 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
     } catch (e) { setErro(frasesDaRecusa(t, e)) }
   }
   const trocarQuemUsa = async (c: Conta, ligar: string[], desligar: string[]) => {
-    setErro(null)
-    try { await mercado.trocarQuemUsa(c.id, ligar, desligar) } catch (e) { setErro(frasesDaRecusa(t, e)) }
+    setErro(null); setGravandoQuemUsa(c.id)
+    try { await mercado.trocarQuemUsa(c.id, ligar, desligar) } catch (e) { setErro(frasesDaRecusa(t, e)) } finally { setGravandoQuemUsa(null) }
   }
 
   return (
@@ -105,7 +106,7 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
               <LinhaDaConta key={c.id} jeito={jeitoDaConta(c, catalogo)} conta={c} editando={renomeando === c.id} reconectando={reconectando === c.id}
                 aoRenomear={() => { setRenomeando(c.id); setAvisos(null) }} aoFecharEdicao={() => setRenomeando(null)}
                 salvarNome={(nome) => mercado.renomear(c.id, nome)} aoReconectar={() => void reconectar(c)} aoDesconectar={() => { setAvisos(null); setDesconectando(c) }}
-                aoQuemUsa={() => { setAvisos(null); setQuemUsa(c) }} />
+                gravandoQuemUsa={gravandoQuemUsa === c.id} aoQuemUsa={() => { setAvisos(null); setQuemUsa(c) }} />
             ))}
           </div>
         </section>
@@ -119,10 +120,10 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
   )
 }
 
-function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFecharEdicao, salvarNome, aoReconectar, aoDesconectar, aoQuemUsa }: {
+function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFecharEdicao, salvarNome, aoReconectar, aoDesconectar, gravandoQuemUsa, aoQuemUsa }: {
   jeito: TipoId | null; conta: Conta; editando: boolean; reconectando: boolean
   aoRenomear: () => void; aoFecharEdicao: () => void; salvarNome: (nome: string) => Promise<void>
-  aoReconectar: () => void; aoDesconectar: () => void; aoQuemUsa: () => void
+  aoReconectar: () => void; aoDesconectar: () => void; gravandoQuemUsa: boolean; aoQuemUsa: () => void
 }) {
   const t = useT()
   const idioma = useIdioma()
@@ -145,7 +146,7 @@ function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFech
           <Text size="callout" tone="secondary">{tipo}</Text>
         </>
       )}
-      <button className="mercado-link mercado-conta-bots" aria-label={t('mercado.quemUsa.titulo', { nome: conta.name })} onClick={aoQuemUsa}>
+      <button className="mercado-link mercado-conta-bots" aria-label={t('mercado.quemUsa.titulo', { nome: conta.name })} onClick={aoQuemUsa} disabled={gravandoQuemUsa}>
         <Text size="callout" tone={bots.length ? 'text' : 'secondary'} truncate>{bots.length ? bots.map((b) => b.name).join(', ') : t('mercado.minhas.semBot')}</Text>
       </button>
       <HStack gap={6}>
@@ -157,7 +158,7 @@ function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFech
         <DropdownMenu language={superficieIdioma(idioma)} label={t('mercado.minhas.menu', { nome: conta.name })} title={t('mercado.minhas.menu', { nome: conta.name })} className="icon-button"
           items={() => [
             { title: t('mercado.minhas.renomear'), icon: 'pencil', action: aoRenomear },
-            { title: t('mercado.minhas.quemUsa'), icon: 'person.2', action: aoQuemUsa },
+            { title: t('mercado.minhas.quemUsa'), icon: 'person.2', disabled: gravandoQuemUsa, action: aoQuemUsa },
             { title: t('mercado.minhas.desconectar'), icon: 'trash', destructive: true, action: aoDesconectar },
           ]}>
           <Icon name="ellipsis" size={14} />

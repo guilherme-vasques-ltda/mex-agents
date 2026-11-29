@@ -13,7 +13,7 @@ import { useModel } from '../../../lib/observable'
 import { useStore } from '../../../store/context'
 import { extensoesScreen } from '../extensoes/lugar-atual'
 import { definirNoBot, lerDoBot, mercadoPara, useMercado } from './estado'
-import { linhasDoBot, nomeCurto, temAcoesPerigosas, type LinhaDoBot } from './regras.ts'
+import { linhasDoBot, nomeCurto, principalBloqueado, temAcoesPerigosas, type LinhaDoBot } from './regras.ts'
 import type { PedidoDefinirVinculo, VinculosDoBot } from './tipos.ts'
 import { AcoesDaConta } from './AcoesDaConta'
 import { Aviso, Carregando, Erro, frasesDaRecusa, LogoServico, Titulo } from './pecas'
@@ -23,8 +23,7 @@ export function ContasDoBot({ bot }: { bot: Pick<Bot, 'id' | 'name'> }) {
   const t = useT()
   const mercado = useMercado(store)
   const principal = useModel(store.principal)
-  const pessoal = store.spaces?.personalSpaceId
-  const ehPrincipalDeSpace = principal.id === bot.id && !(pessoal !== undefined && (store.spaceId ?? pessoal) === pessoal)
+  const ehPrincipalDeSpace = principalBloqueado(principal.id, store.spaces?.personalSpaceId, store.spaceId) === bot.id
   const [vinculos, setVinculos] = useState<VinculosDoBot | null>(null)
   const [falhou, setFalhou] = useState(false)
   const [erro, setErro] = useState<string | null>(null)

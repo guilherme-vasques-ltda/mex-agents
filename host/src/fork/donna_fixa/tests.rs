@@ -949,6 +949,12 @@ fn estado_do_dono(hub: &Hub) -> Value {
             "SELECT id,data,rev FROM entries WHERE json_extract(data,'$.routineCreation') IS NOT NULL ORDER BY id"
         )),
     );
+    out.insert(
+        "catalogProposals".into(),
+        json!(dump(
+            "SELECT id,data,rev FROM entries WHERE json_extract(data,'$.catalogProposal') IS NOT NULL ORDER BY id"
+        )),
+    );
     for table in [
         "donna_whatsapp_hub",
         "donna_whatsapp_bots",

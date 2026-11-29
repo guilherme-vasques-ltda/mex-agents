@@ -25,6 +25,17 @@ export function codigoDaRecusa(erro: unknown): CodigoDeRecusa | null {
 }
 
 /** Minúsculas, sem acento nem pontuação, espaços únicos: a mesma régua da busca e do "nome parecido". */
+/** A recusa do Hub pede o nome da conta (ou da primeira conta) no cartão. */
+export function recusaPedeNomes(erro: unknown): boolean {
+  const codigo = codigoDaRecusa(erro)
+  return codigo === 'nome_obrigatorio' || codigo === 'nome_primeira_obrigatorio' || codigo === 'nome_repetido'
+}
+
+/** O principal que não recebe conta: no Pessoal ninguém (o Berga recebe como os outros); fora dele, o principal do Space. */
+export function principalBloqueado(principal: string | null, pessoal: string | undefined, spaceAtual: string | null | undefined): string | null {
+  return pessoal !== undefined && (spaceAtual ?? pessoal) === pessoal ? null : principal
+}
+
 export function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
