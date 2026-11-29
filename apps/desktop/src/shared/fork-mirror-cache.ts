@@ -104,7 +104,7 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 86: o app esvazia a conversa ao receber `chatCleared` (/clear da Open).
 // Schema 87: a entrada da conversa pode trazer `catalogProposal`, o cartão de proposta do catálogo.
 // Schema 88: o cartão de proposta traz `login` (`estado` e a geração opaca do login à espera da confirmação do dono).
-export const MIRROR_SCHEMA = 88
+export const MIRROR_SCHEMA = 89
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`
