@@ -108,7 +108,9 @@ Não aceitam `human`, titular, origem, consentimento ou evidências do modelo:
 
 Para Memória e Títulos, `consumer` é `background_worker` e `execution` é
 `partial`. Uma seleção elegível é conferida novamente no início do trabalho.
-Assinatura Codex retorna `codex_subscription_unavailable`; chave API retorna
+Assinatura Codex retorna `codex_subscription_unavailable`, salvo o login do Codex
+deste computador em macOS e Linux, que responde `available` com `billing`
+`subscription` (ver [login do Codex deste computador](/usuarios/recursos/contas-e-custos/contas-de-motor#login-do-codex-deste-computador-em-abas-novas-e-no-fundo)); chave API retorna
 `api_coming_soon`, ambos com `message` simples; Memória com conta desconectada ou sem modelo também traz `message` (ver acima). `backgroundHistory {}` é local,
 limitado e mostra resultados, falhas, modelos e uso informados, sem conversas.
 Não existe `testFunctionModel`. Mutações incrementam a revisão
