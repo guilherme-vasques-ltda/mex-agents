@@ -18,8 +18,7 @@ const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e))
 // ───────────────────────────── O Marketplace de um computador/Space ─────────────────────────────
 
 // Um Hub da Open não tem o executor isolado da conferência e recusa com open_executor_unavailable: só essa recusa vale
-// como "pronta" (o login só chega aqui com o fim confirmado pelo Hub). Um Hub completo, mesmo ligado à Open por SSH,
-// confere de verdade, e qualquer outra falha fica falha.
+// como "pronta" (o login só chega aqui com o fim confirmado pelo Hub). Qualquer outra falha fica falha.
 const conferirConta = async (c: HostClient, id: string) => {
   try {
     return await market.verifyConnector(c, id)

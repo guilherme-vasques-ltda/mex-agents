@@ -293,6 +293,9 @@ mod tests {
     fn a_conferencia_de_conta_recusa_com_codigo_proprio_e_o_resto_segue_403() {
         assert!(recusa("connectorVerify").to_string().starts_with("open_executor_unavailable:"));
         assert!(recusa("connectorCall").is::<Forbidden>());
+        let (status, message) = crate::api::error_status(&recusa("connectorVerify"));
+        assert_eq!(status, axum::http::StatusCode::BAD_REQUEST);
+        assert!(message.starts_with("open_executor_unavailable:"));
     }
 
     #[test]
