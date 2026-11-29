@@ -495,6 +495,15 @@ pub(crate) fn run(
             crate::fork::open_chat_fila::finish(&hub, &bot);
             return;
         }
+        if let Err(error) = crate::fork::teto::conversation_gate(&hub) {
+            tracing::warn!(%error, "open turn recusado pelo teto");
+            let (code, text) = notice("open_chat_ceiling");
+            hub.add_entry(&lane, EntryKind::Notice, turn, &json!({"text": text, "code": code, "author": bot}));
+            mark_unsent(&hub, &entry_id, code, &account);
+            crate::fork::retornos::entrega::seal(&hub, &lane, turn);
+            crate::fork::open_chat_fila::finish(&hub, &bot);
+            return;
+        }
         let alive = || matches!(hub.store.bot(&bot), Ok(Some(row)) if !row.deleted);
         if !alive() {
             crate::fork::open_chat_fila::finish(&hub, &bot);
@@ -687,6 +696,7 @@ pub(crate) async fn routine_turn(
     let Ticket { bot, account, directory, model, options, mut cancel, done, .. } = ticket;
     let instructions = instructions(hub, cfg);
     let outcome = async {
+        crate::fork::teto::open_gate(hub, "routine")?;
         let turn = hub.store.alloc_turn(&cfg.id)?;
         let mut reply = Stream::new(hub, &lane, turn, &bot);
         let result = {
@@ -793,8 +803,10 @@ async fn turn_in_profile(
     let stopped = cancel.clone();
     let cursor_key = format!("{key}.usage");
     let mut cursor = None;
+    let parcial = Mutex::<Parcial>::default();
     // O ponto em que o texto passa a ser entregue ao Codex: um `stop` aterrissado durante o lançamento e uma
     // exclusão que tenha passado são conferidos aqui, antes de o `turn/start` seguir.
+    let turno = reply.turn;
     let before_text = |thread: &str| {
         #[cfg(test)]
         crate::fork::sessoes::call_tests::before_effect(&hub.store, "open_before_text");
@@ -811,6 +823,12 @@ async fn turn_in_profile(
             "open_chat_cancelled"
         );
         cursor = Some(uso::Cursor::iniciar(&hub.store, &bot, &cursor_key, thread, saved.as_deref() != Some(thread))?);
+        let mut efetivo = cfg.clone();
+        efetivo.model = model.map(str::to_owned);
+        efetivo.fork_editor.engine_account_id = Some(account.to_owned());
+        let linha =
+            crate::fork::custo::Pending::begin(&hub.store, &efetivo, lane, thread, false, None)?.with_turn(Some(turno));
+        parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner).linha = Some(linha);
         if let Some(browser) = &browser {
             browser.activate();
         }
@@ -840,6 +858,12 @@ async fn turn_in_profile(
     } else {
         instructions
     };
+    let before_send = || {
+        let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let linha = parcial.linha.as_mut().context("open_chat_cancelled")?;
+        linha.open(&hub.store)?;
+        linha.dispatched(&hub.store)
+    };
     let mut measured = None;
     let outcome = drive_usage(
         &mut rpc,
@@ -850,6 +874,7 @@ async fn turn_in_profile(
         limit,
         cancel,
         before_text,
+        before_send,
         on_sent,
         |delta| reply.push(delta),
         |used, size| {
@@ -862,6 +887,7 @@ async fn turn_in_profile(
         tools.as_ref(),
         catalog.as_ref(),
         browser.is_some(),
+        &parcial,
     )
     .await;
     drop(browser);
@@ -873,18 +899,20 @@ async fn turn_in_profile(
             }
             reap(&mut rpc).await;
             crate::fork::uso_historico::record_open_codex(hub, account, &concluido.cotas);
-            if let Some(cursor) = cursor {
-                let mut efetivo = cfg.clone();
-                efetivo.model = concluido.model;
-                efetivo.fork_editor.engine_account_id = Some(account.to_owned());
-                if cursor.gravar(&hub.store, &efetivo, lane, reply.turn, concluido.thread, concluido.uso).is_err() {
-                    tracing::warn!("não foi possível gravar o uso do turno local");
+            let linha = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner).linha.take();
+            if let (Some(cursor), Some(linha)) = (cursor, linha) {
+                let linha = linha.with_model(concluido.model);
+                if let Err(error) = cursor.gravar(&hub.store, &bot, linha, concluido.thread, concluido.uso) {
+                    tracing::error!(%error, "não foi possível gravar o uso do turno local");
                 }
             }
             Ok(measured)
         }
         Err(error) => {
             reap(&mut rpc).await;
+            if let Some(cursor) = cursor {
+                gravar_parcial(hub, &bot, cursor, &parcial);
+            }
             Err(error)
         }
     }
@@ -937,11 +965,15 @@ pub(super) async fn delegated_turn(
     };
     let child = crate::fork::motor_exec::start_open_codex(launch).map_err(|_| anyhow!("open_codex_unavailable"))?;
     let mut rpc = Rpc::from_child(child)?;
+    let parcial = Mutex::<Parcial>::default();
     let outcome = tokio::select! {
         biased;
         () = &mut stop => Err(anyhow!("open_chat_cancelled")),
-        result = drive_delegated(&mut rpc, ticket, description, text, dispatch) => result,
+        result = drive_delegated(&mut rpc, ticket, description, text, dispatch, &parcial) => result,
     };
+    if outcome.is_err() {
+        registrar_uso_parcial(dispatch, &parcial);
+    }
     if outcome.is_ok() {
         let _ = tokio::select! {
             biased;
@@ -953,6 +985,33 @@ pub(super) async fn delegated_turn(
     outcome
 }
 
+#[cfg(all(unix, test))]
+pub(super) fn parcial_para_teste(entrada: u64, saida: u64) -> Mutex<Parcial> {
+    Mutex::new(Parcial { uso: Some(uso::Contagem { entrada, saida, ..Default::default() }), ..Default::default() })
+}
+
+#[cfg(unix)]
+fn uso_fundo(uso: Option<uso::Contagem>) -> Option<crate::fork::custo::UsoFundo> {
+    uso.and_then(|total| total.depois_de(uso::Contagem::default())).map(|usage| crate::fork::custo::UsoFundo {
+        input: usage.entrada_sem_cache,
+        output: usage.saida,
+        read: Some(usage.cache_lido),
+        write: Some(usage.cache_gravado),
+        backend: "codex".into(),
+        ..Default::default()
+    })
+}
+
+/// Grava na linha da delegação a última amostra medida de um turno que não concluiu (erro ou `stop`), como piso: a
+/// linha segue `parcial`, não conferida.
+#[cfg(unix)]
+pub(super) fn registrar_uso_parcial(dispatch: &super::open_tool_delegation::Dispatch<'_>, parcial: &Mutex<Parcial>) {
+    let parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(tokens) = uso_fundo(parcial.uso) {
+        dispatch.record_partial(parcial.model.as_deref(), &tokens);
+    }
+}
+
 #[cfg(unix)]
 pub(super) async fn drive_delegated(
     rpc: &mut Rpc,
@@ -960,6 +1019,7 @@ pub(super) async fn drive_delegated(
     description: &str,
     text: &str,
     dispatch: &super::open_tool_delegation::Dispatch<'_>,
+    parcial: &Mutex<Parcial>,
 ) -> Result<String> {
     let mut cancel = ticket.cancel();
     let mut reply = String::new();
@@ -982,6 +1042,7 @@ pub(super) async fn drive_delegated(
         TURN_LIMIT,
         &mut cancel,
         |_| Ok(()),
+        || Ok(()),
         |_| Ok(()),
         |delta| {
             if reply.len() + delta.len() > MAX_REPLY {
@@ -992,19 +1053,11 @@ pub(super) async fn drive_delegated(
         },
         |_, _| {},
         Delivery::Delegated(dispatch),
+        parcial,
     )
     .await?;
-    let tokens = concluido.uso.and_then(|total| total.depois_de(uso::Contagem::default())).map(|usage| {
-        crate::fork::custo::UsoFundo {
-            input: usage.entrada_sem_cache,
-            output: usage.saida,
-            read: Some(usage.cache_lido),
-            write: Some(usage.cache_gravado),
-            backend: "codex".into(),
-            ..Default::default()
-        }
-    });
-    dispatch.record_usage(&ticket.account, &concluido.cotas, concluido.model.as_deref(), tokens);
+    dispatch.record_usage(&ticket.account, &concluido.cotas, concluido.model.as_deref(), uso_fundo(concluido.uso));
+    parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner).uso = None;
     ensure!(
         serde_json::to_string(&reply)?.len() < crate::fork::motor_mexerica::tools::MAX_OUTPUT - 1024,
         "open_chat_too_long"
@@ -1040,9 +1093,10 @@ async fn turn_in_profile(
     bail!("open_codex_platform")
 }
 
-const NOTICE_CODES: [&str; 8] = [
+const NOTICE_CODES: [&str; 9] = [
     "context_cannot_compact",
     "open_chat_cancelled",
+    "open_chat_ceiling",
     "open_chat_too_long",
     "open_chat_tool_refused",
     "open_chat_timeout",
@@ -1061,6 +1115,9 @@ fn notice(message: &str) -> (&'static str, &'static str) {
         "open_chat_tool_refused" => "O motor tentou usar uma ferramenta indisponível neste turno. Resposta encerrada.",
         "open_chat_timeout" => {
             "O Codex demorou demais para responder. Se você pediu uma ação, confira se ela aconteceu antes de reenviar."
+        }
+        "open_chat_ceiling" => {
+            "O teto de gasto foi atingido ou não foi possível conferi-lo, então a resposta não foi iniciada. Revise o teto em Ajustes ou tente de novo."
         }
         "open_chat_too_long" => "A resposta passou do tamanho máximo e foi encerrada.",
         "open_chat_policy" => "A configuração do motor não confirmou o isolamento exigido. Resposta cancelada.",
@@ -1143,6 +1200,61 @@ impl Stream {
     }
 }
 
+/// O que um turno já informou quando termina antes de concluir: o último total de tokens, a thread e o modelo.
+#[derive(Default)]
+pub(super) struct Parcial {
+    uso: Option<uso::Contagem>,
+    thread: Option<String>,
+    model: Option<String>,
+    linha: Option<crate::fork::custo::Pending>,
+}
+
+/// Fecha o que um turno que terminou em erro ou cancelamento deixou: sem envio comprovado a linha some e a amostra
+/// anterior volta; depois do envio a linha guarda o piso medido, mas segue não conferida: só um turno concluído com o
+/// total do Codex fecha a linha.
+fn gravar_parcial(hub: &Hub, bot: &str, cursor: uso::Cursor<'_>, parcial: &Mutex<Parcial>) {
+    let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Some(pendente) = parcial.linha.take() else {
+        if let Err(error) = cursor.restaurar(&hub.store, bot) {
+            tracing::error!(%error, "não foi possível devolver a amostra anterior do turno que não saiu");
+        }
+        return;
+    };
+    if !pendente.sent() {
+        if let Err(error) = pendente.discard(&hub.store).and_then(|()| cursor.restaurar(&hub.store, bot)) {
+            tracing::error!(%error, "não foi possível desfazer o registro do turno que não saiu");
+        }
+        return;
+    }
+    let (Some(total), Some(_)) = (parcial.uso, parcial.thread.as_ref()) else {
+        return;
+    };
+    let pendente = pendente.with_model(parcial.model.clone());
+    if let Err(error) = cursor.gravar_piso(&hub.store, bot, pendente, Some(total)) {
+        tracing::error!(%error, "não foi possível gravar o uso do turno interrompido");
+    }
+}
+
+/// Marca a linha de custo como não enviada se o envio terminar (erro, cancelamento ou timeout, inclusive com o future
+/// descartado) antes de o escritor aceitar qualquer byte.
+struct EnvioNaoIniciado<'a> {
+    parcial: &'a Mutex<Parcial>,
+    started: bool,
+    armed: bool,
+}
+
+impl Drop for EnvioNaoIniciado<'_> {
+    fn drop(&mut self) {
+        if !self.armed || self.started {
+            return;
+        }
+        let mut parcial = self.parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(linha) = parcial.linha.as_mut() {
+            linha.unsent();
+        }
+    }
+}
+
 #[derive(Debug)]
 struct TurnoConcluido {
     thread: String,
@@ -1180,6 +1292,7 @@ async fn drive(
         limit,
         cancel,
         before_text,
+        || Ok(()),
         |_| {
             on_sent();
             Ok(())
@@ -1190,6 +1303,7 @@ async fn drive(
         tools,
         None,
         browser,
+        &Mutex::default(),
     )
     .await
 }
@@ -1208,6 +1322,7 @@ async fn drive_usage(
     limit: Duration,
     cancel: &mut watch::Receiver<bool>,
     before_text: impl FnOnce(&str) -> Result<()>,
+    before_send: impl FnOnce() -> Result<()>,
     on_sent: impl FnOnce(&str) -> Result<()>,
     on_delta: impl FnMut(&str) -> bool,
     on_usage: impl FnMut(u64, u64),
@@ -1215,6 +1330,7 @@ async fn drive_usage(
     tools: Option<&super::open_tools::Turn<'_>>,
     catalog: Option<&catalogo::Catalog<'_>>,
     browser: bool,
+    parcial: &Mutex<Parcial>,
 ) -> Result<TurnoConcluido> {
     drive_inner(
         rpc,
@@ -1225,10 +1341,12 @@ async fn drive_usage(
         limit,
         cancel,
         before_text,
+        before_send,
         on_sent,
         on_delta,
         on_usage,
         Delivery::Chat(authority, tools, catalog, browser),
+        parcial,
     )
     .await
 }
@@ -1251,15 +1369,19 @@ async fn send(
     id: u64,
     method: &str,
     params: Value,
+    started: &mut bool,
 ) -> Result<Result<Value, Value>> {
     match delivery {
         Delivery::Chat(Some(_), _, _, _) | Delivery::Chat(None, _, Some(_), _) => {
-            rpc.request_guarded(id, method, params, |effect| guard_chat(delivery, effect)).await
+            rpc.request_guarded_progress(id, method, params, |effect| guard_chat(delivery, effect), started).await
         }
         Delivery::Delegated(dispatch) if method == "turn/start" => {
-            rpc.request_guarded(id, method, params, |effect| dispatch.write(effect)).await
+            rpc.request_guarded_progress(id, method, params, |effect| dispatch.write(effect), started).await
         }
-        Delivery::Chat(None, _, None, _) | Delivery::Delegated(_) => rpc.request(id, method, params).await,
+        Delivery::Chat(None, _, None, _) | Delivery::Delegated(_) => {
+            *started = true;
+            rpc.request(id, method, params).await
+        }
     }
 }
 
@@ -1299,10 +1421,12 @@ async fn drive_inner(
     limit: Duration,
     cancel: &mut watch::Receiver<bool>,
     before_text: impl FnOnce(&str) -> Result<()>,
+    before_send: impl FnOnce() -> Result<()>,
     on_sent: impl FnOnce(&str) -> Result<()>,
     mut on_delta: impl FnMut(&str) -> bool,
     mut on_usage: impl FnMut(u64, u64),
     delivery: Delivery<'_>,
+    parcial: &Mutex<Parcial>,
 ) -> Result<TurnoConcluido> {
     let delegated = matches!(&delivery, Delivery::Delegated(_));
     let (tools, catalog, browser) = match &delivery {
@@ -1360,7 +1484,7 @@ async fn drive_inner(
                 let mut params = session.clone();
                 params["threadId"] = id.into();
                 params["excludeTurns"] = true.into();
-                match send(rpc, delivery, 2, "thread/resume", params).await? {
+                match send(rpc, delivery, 2, "thread/resume", params, &mut false).await? {
                     Ok(value) => {
                         ensure!(value["thread"]["id"] == id, "open_chat_failed");
                         Some(value)
@@ -1383,7 +1507,7 @@ async fn drive_inner(
             } else if forward.is_some() {
                 session["dynamicTools"] = json!([super::open_tool_delegation::catalog()[0]]);
             }
-            send(rpc, delivery, 3, "thread/start", session)
+            send(rpc, delivery, 3, "thread/start", session, &mut false)
                 .await?
                 .map_err(|_| anyhow!("auth_capability_unavailable"))?
         };
@@ -1413,20 +1537,36 @@ async fn drive_inner(
                 let history = catalog.history()?;
                 let items: Vec<Value> = history.iter().map(|(_, item)| item.clone()).collect();
                 if !items.is_empty() {
-                    send(rpc, delivery, 12, "thread/inject_items", json!({"threadId": thread, "items": items}))
-                        .await?
-                        .map_err(|_| anyhow!("open_chat_failed"))?;
+                    send(
+                        rpc,
+                        delivery,
+                        12,
+                        "thread/inject_items",
+                        json!({"threadId": thread, "items": items}),
+                        &mut false,
+                    )
+                    .await?
+                    .map_err(|_| anyhow!("open_chat_failed"))?;
                     catalog.mark_injected(&history, &thread)?;
                 }
             }
         }
+        {
+            let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            parcial.thread = Some(thread.clone());
+            parcial.model.clone_from(&model);
+        }
         let vision = if let Some(model) = model.as_deref().filter(|_| !images.is_empty()) {
-            send(rpc, delivery, 13, "model/list", json!({"includeHidden": false})).await?.is_ok_and(|catalog| {
-                catalog["data"].as_array().into_iter().flatten().any(|item| {
-                    (item["id"] == model || item["model"] == model)
-                        && item["inputModalities"].as_array().is_some_and(|modes| modes.iter().any(|m| m == "image"))
-                })
-            })
+            send(rpc, delivery, 13, "model/list", json!({"includeHidden": false}), &mut false).await?.is_ok_and(
+                |catalog| {
+                    catalog["data"].as_array().into_iter().flatten().any(|item| {
+                        (item["id"] == model || item["model"] == model)
+                            && item["inputModalities"]
+                                .as_array()
+                                .is_some_and(|modes| modes.iter().any(|m| m == "image"))
+                    })
+                },
+            )
         } else {
             false
         };
@@ -1457,7 +1597,10 @@ async fn drive_inner(
                 params["serviceTier"] = tier;
             }
         }
-        let answer = send(rpc, delivery, 4, method, params).await?;
+        before_send()?;
+        let mut envio = EnvioNaoIniciado { parcial, started: false, armed: true };
+        let answer = send(rpc, delivery, 4, method, params, &mut envio.started).await?;
+        envio.armed = false;
         let turn_id = if matches!(input, Input::Compact) {
             match answer {
                 Ok(_) => String::new(),
@@ -1547,6 +1690,7 @@ async fn drive_inner(
                     if params["threadId"] == thread && (turn_id.is_empty() || params["turnId"] == turn_id) =>
                 {
                     uso = uso::Contagem::do_protocolo(&params["tokenUsage"]["total"]);
+                    parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner).uso = uso;
                     let usage = &params["tokenUsage"];
                     if let Some(used) = usage["last"]["totalTokens"].as_u64() {
                         on_usage(used, usage["modelContextWindow"].as_u64().unwrap_or(0));

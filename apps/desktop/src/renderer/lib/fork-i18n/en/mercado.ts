@@ -29,6 +29,7 @@ export const textos: Traducao<typeof fonte> = {
   "mercado.selo.oficial": "Official",
   "mercado.selo.vencida": "Check out of date",
   "mercado.selo.indisponivel": "Unavailable now",
+  "mercado.nuvem.avancado": "Advanced",
   "mercado.nuvem.titulo": "Cloud connection",
   "mercado.nuvem.privacidade": "Action data passes through Composio, which may retain it for up to a year.",
   "mercado.nuvem.pendente": "Finish in your browser, then come back to check the connection.",

@@ -897,3 +897,26 @@ fn banco_antigo_ganha_a_coluna_do_turno_uma_vez() {
         .unwrap();
     assert_eq!(columns, 1);
 }
+
+#[test]
+fn piso_parcial_de_linha_ja_movida_para_o_uso_destacado_fica_no_registro_destacado() {
+    let store = Store::open(std::path::Path::new(":memory:")).unwrap();
+    store
+        .db
+        .locked()
+        .execute(
+            "INSERT INTO donna_ceiling_detached_usage(at,input_tokens,output_tokens,amount,currency,receipt)
+             VALUES(1,NULL,NULL,NULL,NULL,'linha')",
+            [],
+        )
+        .unwrap();
+    parcial_background(&store, "linha", None, &UsoFundo { input: 60, output: 50, ..Default::default() }).unwrap();
+    let (entrada, saida, preco, recibo): (Option<i64>, Option<i64>, Option<f64>, Option<String>) = store
+        .db
+        .locked()
+        .query_row("SELECT input_tokens,output_tokens,amount,receipt FROM donna_ceiling_detached_usage", [], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+        })
+        .unwrap();
+    assert_eq!((entrada, saida, preco, recibo.as_deref()), (Some(60), Some(50), None, Some("linha")));
+}

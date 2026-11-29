@@ -351,6 +351,7 @@ fn new_actor(hub: Arc<Hub>, cfg: BotConfig) -> Actor {
         queue: VecDeque::new(),
         queue_retry_at: None,
         queue_restore_retry_at: Some(Instant::now()),
+        retidas: HashSet::new(),
         subscription_refusals: BTreeMap::new(),
         #[cfg(test)]
         before_permit: None,
@@ -635,6 +636,8 @@ struct Actor {
     queue_retry_at: Option<Instant>,
     /// Consumidor da enumeração inicial, mesmo antes de existir item na fila.
     queue_restore_retry_at: Option<Instant>,
+    /// Mensagens cuja parada não gravou: seguem queued no banco, mas nunca voltam à fila deste ator.
+    retidas: HashSet<String>,
     subscription_refusals: BTreeMap<String, String>,
     active_request: Option<crate::chat::team::BotRequest>,
     profile_skills: Option<crate::fork::bot_skills::Prepared>,

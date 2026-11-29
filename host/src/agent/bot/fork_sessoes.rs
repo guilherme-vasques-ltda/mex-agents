@@ -296,7 +296,7 @@ impl Actor {
         let ceiling =
             self.drop_ceiling_holds(&super::fork_teto::CeilingDrop::PrimaryRestart { main: &main, entries: &ids });
         self.hub.team.cancel_from_session(&self.cfg.id, &main);
-        let stopped = self.stop_lane(&main, None).await?;
+        let stopped = self.stop_lane(&main, None).await;
         self.set_session(None, None);
         if self.handoff_chat.as_ref() == Some(&main) {
             self.handoff = None;
@@ -312,6 +312,7 @@ impl Actor {
         // O dreamer pertence à identidade/Space original; turnos adicionais não o alimentam.
         let _ = self.dreamer.send(crate::chat::memory::DreamEvent::Flush);
         // O resto do recomeço valeu; o cancelamento não durável de algo parado pelo teto não é anunciado.
+        let stopped = stopped?;
         ceiling?;
         Ok(json!({
             "context": crate::fork::spaces::conversation_context(&conversation),
