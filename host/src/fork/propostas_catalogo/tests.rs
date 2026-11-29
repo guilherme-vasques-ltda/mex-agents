@@ -855,16 +855,22 @@ async fn cancelar_pede_o_dono_com_autoridade_valida() {
     let _ajudante = bot(&hub, "ajudante", PERSONAL);
     let (mac, key) = aparelho(&hub);
     let entry = aprovado(&hub, "ajudante").await;
-    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
-    candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).unwrap();
+    let tentativa = "tentativa-cancelar-recusado-0001";
+    reservar_login(&hub, &entry, tentativa).unwrap();
     let ponte = Caller::Ponte {
         bot: "ajudante".into(),
         sessao: "binding".into(),
         origem: crate::fork::ponte_credencial::Origem::ficticia(),
     };
-    assert!(super::login::cancelar(&hub, &ponte, "tentativa-fixture-0001").is_err());
+    let pedido = json!({"tentativa": tentativa, "error": "cancelado"});
+    assert!(super::login::cancelar(&hub, &ponte, tentativa).is_err());
+    assert!(crate::api::dispatch(&hub, &ponte, "connectorSignInFinish", pedido.clone()).await.is_err());
     hub.revoke_device(&key).unwrap();
-    assert!(super::login::cancelar(&hub, &mac, "tentativa-fixture-0001").is_err());
+    assert!(super::login::cancelar(&hub, &mac, tentativa).is_err());
+    assert!(crate::api::dispatch(&hub, &mac, "connectorSignInFinish", pedido).await.is_err());
+    crate::fork::conectores::oauth_tentativa::viva(Some(tentativa))
+        .expect("cancelamento recusado não marca a tentativa");
+    candidatar_login(&hub, &entry, tentativa, "fixture-x", now_ms()).unwrap();
     assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar");
 }
 
@@ -877,7 +883,15 @@ async fn conta_de_cartao_sem_marca_e_recusada_e_microsoft_por_codigo_fica_fora_d
     let db = hub.store.db.locked();
     assert!(erro(super::login::recusar_sem_marca(&db, &id)).starts_with("conta_de_cartao_antigo"));
     super::login::recusar_sem_marca(&db, "conta-manual").unwrap();
+
+    db.execute_batch("DELETE FROM contas_do_cartao; DELETE FROM kv WHERE k = 'contas_do_cartao';").unwrap();
+    super::login::migrate(&db).unwrap();
+    assert!(erro(super::login::recusar_sem_marca(&db, &id)).starts_with("conta_de_cartao_antigo"), "cartão antigo");
+    db.execute("DELETE FROM entries WHERE id = ?1", [&entry]).unwrap();
+    assert!(erro(super::login::recusar_sem_marca(&db, &id)).starts_with("conta_de_cartao_antigo"), "cartão apagado");
     drop(db);
+    crate::market::remove_connector(&hub.store, &id).unwrap();
+    assert!(super::login::contas_registradas(&hub.store.db.locked()).unwrap().contains(&id));
 
     let hoje = chrono::Utc::now().date_naive();
     for servico in ["outlook", "microsoft-365"] {

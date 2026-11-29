@@ -338,6 +338,7 @@ async fn conectar(
     let _equipe = hub.store.team_lock.lock().await;
     let mut baixada = None;
     contas::conectar_aprovado(&hub.store, &pedido, &entry.id, |db, conta| {
+        login::registrar_conta(db, conta)?;
         for bot in bots {
             let mut cfg = conferir_bot(db, bot, space)?;
             cfg.connectors.push(conta.to_owned());

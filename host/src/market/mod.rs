@@ -331,6 +331,7 @@ fn reserved_connector_ids(store: &crate::store::Store, all: &[Connector]) -> Res
     for row in store.bots()? {
         ids.extend(row.config.connectors);
     }
+    ids.extend(crate::fork::propostas_catalogo::login::contas_registradas(&store.db.locked())?);
     Ok(ids)
 }
 

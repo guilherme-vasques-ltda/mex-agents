@@ -191,15 +191,46 @@ pub(crate) fn cancelar(hub: &Hub, caller: &Caller, tentativa: &str) -> Result<()
     Ok(())
 }
 
-/// Conta sem marca que um cartão criou (antes da marca existir): não entra pelo login manual.
-pub(crate) fn recusar_sem_marca(db: &Connection, conta: &str) -> Result<()> {
-    let do_cartao: bool = db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM entries WHERE instr(data, ?1) > 0 \
-         AND json_extract(data, '$.catalogProposal.protocol') = ?2 \
-         AND json_extract(data, '$.catalogProposal.result.contaId') = ?1)",
-        rusqlite::params![conta, PROTOCOLO],
-        |r| r.get(0),
+/// Registro durável das contas que um cartão criou, fora do cartão: apagar a conversa ou o bot não o apaga, e o ID
+/// registrado nunca volta para outra conta. Na primeira abertura, recebe as contas dos cartões que ainda existem.
+pub(crate) fn migrate(c: &Connection) -> Result<()> {
+    c.execute_batch("CREATE TABLE IF NOT EXISTS contas_do_cartao(conta TEXT PRIMARY KEY) WITHOUT ROWID;")?;
+    let feito: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM kv WHERE k = 'contas_do_cartao')", [], |r| r.get(0))?;
+    if feito {
+        return Ok(());
+    }
+    let tx = c.unchecked_transaction()?;
+    tx.execute(
+        "INSERT OR IGNORE INTO contas_do_cartao(conta) \
+         SELECT json_extract(data, '$.catalogProposal.result.contaId') FROM entries \
+         WHERE instr(data, ?1) > 0 AND json_valid(data) \
+         AND json_extract(data, '$.catalogProposal.protocol') = ?1 \
+         AND json_type(data, '$.catalogProposal.result.contaId') = 'text'",
+        [PROTOCOLO],
     )?;
+    tx.execute("INSERT INTO kv(k, v) VALUES('contas_do_cartao', '1')", [])?;
+    tx.commit()?;
+    Ok(())
+}
+
+/// Grava no registro, na transação da aprovação, a conta que o cartão criou.
+pub(crate) fn registrar_conta(db: &Connection, conta: &str) -> Result<()> {
+    db.execute("INSERT OR IGNORE INTO contas_do_cartao(conta) VALUES(?1)", [conta])?;
+    Ok(())
+}
+
+/// IDs que um cartão já usou: nenhuma conta nova os recebe.
+pub(crate) fn contas_registradas(db: &Connection) -> Result<Vec<String>> {
+    let mut q = db.prepare("SELECT conta FROM contas_do_cartao")?;
+    let ids = q.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    Ok(ids)
+}
+
+/// Conta que um cartão criou não entra pelo login manual nem pelo código da Microsoft, com ou sem a marca na conta e
+/// com ou sem o cartão ainda guardado.
+pub(crate) fn recusar_sem_marca(db: &Connection, conta: &str) -> Result<()> {
+    let do_cartao: bool =
+        db.query_row("SELECT EXISTS(SELECT 1 FROM contas_do_cartao WHERE conta = ?1)", [conta], |r| r.get(0))?;
     ensure!(!do_cartao, SEM_MARCA);
     Ok(())
 }
