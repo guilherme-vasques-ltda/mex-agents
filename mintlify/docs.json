@@ -56,6 +56,7 @@
           {
             "group": "Trabalho e rotinas",
             "pages": [
+              "usuarios/recursos/trabalho/central-do-berga",
               "usuarios/recursos/trabalho/routines",
               "usuarios/recursos/trabalho/heartbeat-rotinas",
               "usuarios/recursos/trabalho/agenda",

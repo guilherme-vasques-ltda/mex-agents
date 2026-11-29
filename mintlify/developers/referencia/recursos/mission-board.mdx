@@ -1,8 +1,8 @@
 ---
-title: "Mission Board — projeção do Hub e primeira tela"
+title: "Central do Berga — projeção do Hub e primeira tela"
 ---
 
-O nome é **Mission Board** (antes “Torre de Controle”). Os nomes internos
+O nome é **Central do Berga** (antes “Mission Board” e “Torre de Controle”). Os nomes internos
 (`control_tower`, `donnaControlTower`, `views/fork/torre/`) continuam como estão.
 
 A projeção do Hub disponibiliza a API de leitura da Mexerica e a primeira
@@ -230,12 +230,12 @@ muda por causa da Torre: segue o valor da main consumida (**14**). A futura UI n
 
 ## Tela no app
 
-Na faixa e no título aparece **Mission Board**.
+Na faixa e no título aparece **Central do Berga**.
 
 `apps/desktop/src/renderer/views/fork/torre/` (modelo em `src/shared/fork-torre.ts`).
 
 - **Entrada.** Botão próprio da faixa, acima de Rotinas. Abre no Hub e no space atuais da
-  faixa: o space aberto, ou o Pessoal desse Hub. Um lugar atual por vez: abrir o Mission Board fecha
+  faixa: o space aberto, ou o Pessoal desse Hub. Um lugar atual por vez: abrir a Central do Berga fecha
   Rotinas, Equipes, Ajustes e Extensões, e vice-versa. **Abrir Equipes** abre a tela Equipes no mesmo Hub/space.
 - **Ciclo.** `TowerSession` assina o stream do space antes de `donnaControlTower {hubId, spaceId}`,
   relê nos sinais listados acima (agrupando avisos e relendo de novo se um chegar durante a
@@ -289,9 +289,39 @@ Na faixa e no título aparece **Mission Board**.
 
 Prova visual feita com componente real e dados sintéticos; não é o app instalado.
 
+## Central: tarefas, threads e subagentes
+
+A tela tem uma barra à esquerda, no formato do Linear: **Tudo**, **Precisa de você**,
+**Tarefas**, **Threads** e **Subagentes**, cada uma com a contagem. Precisa de você mostra só o que espera o dono (perguntas e permissões,
+com resposta ali mesmo no Pessoal), os bots com erro, os pedidos entre bots que falharam e a
+coluna da direita (O que aconteceu e detalhe do bot). Tudo mostra, nesta ordem, o que espera o
+dono, quem está trabalhando, quem aguarda ou falhou e as tarefas por estado. Seção sem dado não
+aparece; não há cartões de contagem nem notas explicativas na tela.
+
+- **Hub.** Campo aditivo `central` do snapshot (`version` continua 1), em
+  `host/src/fork/control_tower/central.rs`, lido na mesma transação e com a mesma autoridade
+  do snapshot. Fonte `donnaProjects+donnaBotSessions`, cobertura `authorizedSpace`; leitura que
+  falhe vira `unavailable`.
+- **Conteúdo.** `tasks` (até 500): tarefas dos Projetos ativos do Space, com Projeto, título,
+  descrição, estado, prioridade, prazo, responsável, sessões e `touchedAt` (última ação do
+  histórico). `activity` (até 300): o histórico das tarefas, com autor dono ou bot. `sessions`
+  (até 200): sessões abertas dos bots do roster, com título, conversa, principal, sessão pai,
+  profundidade e lugar (`computer` ou nuvem). Cada lista tem `*Omitted` com o resto.
+- **Audiência.** Projeto arquivado e de outro Space ficam fora. Bot que não está no roster do
+  Space sai sem id (responsável nulo, autor só `bot`). Nunca envia Alma, pasta, conta, modelo ou
+  papel do bot.
+- **Tela.** Tarefas agrupadas por estado (Concluída fechada), com código curto só da tela (as três
+  primeiras letras do Projeto e o número, como `BER-1`), responsável, thread e prioridade. Abrir uma
+  tarefa leva à página da tarefa dos Projetos, com comentários; **Voltar** devolve à Central.
+  Threads são as sessões principais, com as tarefas e o número de subagentes; Subagentes são as
+  sessões filhas. Sem o campo (Hub anterior): “Não informado”.
+
+App: `src/shared/fork-torre-central.ts` e `views/fork/torre/CentralView.tsx` + `central.css`.
+Testes: `host/src/fork/control_tower/tests.rs` e `views/fork/torre/central.test.ts`.
+
 ## Pedidos entre bots
 
-Seção no fim do Mission Board, depois dos blocos por estado, com os pedidos
+Seção no fim da Central do Berga, depois dos blocos por estado, com os pedidos
 `ask_bot`/`message_bot` dos últimos 7 dias que **não terminaram bem**, do mais novo
 para o mais antigo.
 
