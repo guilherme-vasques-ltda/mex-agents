@@ -650,7 +650,13 @@ pub(crate) fn gate_exceto(c: &Connection, settings: &Settings, exceto: Option<&s
     let observed_reached: Vec<String> = metrics.iter().filter(|m| m.reached).map(|m| m.id.clone()).collect();
     let unverified: Vec<String> = metrics.iter().filter(|m| !m.verified).map(|m| m.id.clone()).collect();
     gate.fingerprint = fingerprint(&month, &observed_reached, &unverified);
-    gate.signature = format!("{}#{}", gate.fingerprint, observe_state(c, &month, &gate.fingerprint)?);
+    let generation = if exceto.is_some() {
+        let (stored, generation) = stored_state(c, &month)?;
+        if stored == gate.fingerprint { generation.max(1) } else { generation + 1 }
+    } else {
+        observe_state(c, &month, &gate.fingerprint)?
+    };
+    gate.signature = format!("{}#{generation}", gate.fingerprint);
     let blocking: Vec<String> = metrics.iter().filter(|m| m.reached).map(|m| m.id.clone()).collect();
     // checkFailure vale só para a geração do estado que existia quando foi gravada.
     let check_failure_applies =

@@ -1022,6 +1022,7 @@ pub(super) async fn drive_delegated(
     )
     .await?;
     dispatch.record_usage(&ticket.account, &concluido.cotas, concluido.model.as_deref(), uso_fundo(concluido.uso));
+    parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner).uso = None;
     ensure!(
         serde_json::to_string(&reply)?.len() < crate::fork::motor_mexerica::tools::MAX_OUTPUT - 1024,
         "open_chat_too_long"

@@ -2382,10 +2382,11 @@ fn o_piso_de_delegacao_ja_destacada_fica_parcial_e_barra() {
         .locked()
         .execute(
             "INSERT INTO donna_ceiling_detached_usage(receipt,at,input_tokens,output_tokens,amount,currency)
-             VALUES('linha',?1,NULL,NULL,NULL,NULL)",
+             VALUES('linha',?1,1,1,NULL,NULL)",
             [now_in_month(&hub.store)],
         )
         .unwrap();
+    assert!(gate(&hub.store).blocked.is_none());
     crate::fork::custo::parcial_background(
         &hub.store,
         "linha",
@@ -2393,6 +2394,17 @@ fn o_piso_de_delegacao_ja_destacada_fica_parcial_e_barra() {
         &crate::fork::custo::UsoFundo { input: 60, output: 50, ..Default::default() },
     )
     .unwrap();
+    let row: (i64, i64, i64) = hub
+        .store
+        .db
+        .locked()
+        .query_row(
+            "SELECT input_tokens,output_tokens,parcial FROM donna_ceiling_detached_usage WHERE receipt='linha'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(row, (60, 50, 1));
     assert!(gate(&hub.store).blocked.is_some());
     std::fs::remove_dir_all(dir).unwrap();
 }
