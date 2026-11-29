@@ -54,11 +54,22 @@ apertou o **x** (`null` se não havia turno na tela):
 ```
 
 Se o turno que roda naquela aba tem outro `startedAt`, ele começou depois do que o
-usuário viu: o Hub não para esse turno e não cancela as mensagens dele, e a resposta traz
-`stopRequested: false`. Mensagens criadas depois de o pedido chegar ao Hub também
-seguem na fila. Sem o campo, o Hub para o que estiver rodando na aba, como antes. Um
-`startedAt` que não é número nem `null` devolve `invalid_reply_selector`. Por enquanto,
-a conferência vale para bots no Hub; num canal e na Open o campo é ignorado.
+usuário viu: o Hub não para esse turno e não cancela as mensagens dele. Mensagens criadas
+depois de o pedido chegar ao Hub também seguem na fila. A resposta é `{}` nos dois casos;
+o estado do bot que chega depois mostra se a resposta parou. Sem o campo, o Hub para o que
+estiver rodando na aba, como antes. Um `startedAt` que não é número nem `null` devolve
+`invalid_reply_selector`.
+
+Limites da conferência:
+
+- Vale só para bots no Hub. Num canal e na Open o campo é ignorado, e a parada vale para
+  o que estiver rodando. Sem `chatId`, a parada continua sendo a do bot inteiro.
+- O corte das mensagens é o instante em que o pedido chega ao Hub, em milissegundos: uma
+  mensagem criada no mesmo milissegundo entra no corte, e um pedido repetido pelo cliente
+  usa um corte novo.
+- Uma resposta que pausou (por exemplo, no limite da assinatura) perde o `startedAt`.
+  Um pedido que ainda trazia o valor antigo não para essa resposta; repita `stop` com
+  `startedAt: null`, como o app faz quando o estado novo chega.
 
 ### Falha ao gravar
 
