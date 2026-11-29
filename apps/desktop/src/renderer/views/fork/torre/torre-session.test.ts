@@ -167,3 +167,36 @@ test('resposta atrasada de uma origem antiga não restaura a fotografia apagada'
   assert.equal(s.phase.kind, 'error')
   s.close()
 })
+
+test('aviso spaces de outro Space relê e descarta a leitura em curso; Space excluído some sem outro evento', async () => {
+  const src = new Source()
+  let release: ((v: unknown) => void) | null = null
+  let deleted = false
+  let calls = 0
+  let emit: ((e: TowerEvent) => void) | null = null
+  src.connectedClient = {
+    call: async () => {
+      calls++
+      if (calls === 1) return snap('h1', 1)
+      if (calls === 2) return new Promise((r) => { release = r })
+      if (deleted) throw Object.assign(new Error('space_not_found'), { status: 400 })
+      return snap('h1', calls)
+    },
+    inSpace: () => ({ events: (_s, _c, onEvent) => { emit = onEvent; return () => {} } }),
+  }
+  const s = new TowerSession(() => 42)
+  s.open(src, 'p')
+  await tick()
+  assert.equal(s.snapshot?.snapshotId, 's1')
+  s.reread()
+  await tick()
+  deleted = true
+  emit!({ type: 'spaces', spaceId: 'outro' })
+  release!(snap('h1', 2))
+  await tick()
+  assert.notEqual(s.snapshot?.snapshotId, 's2', 'a leitura de antes da exclusão não pinta')
+  await tick(300)
+  assert.equal(s.snapshot, null)
+  assert.deepEqual(s.phase, { kind: 'error', codigo: 'semAcesso' })
+  s.close()
+})

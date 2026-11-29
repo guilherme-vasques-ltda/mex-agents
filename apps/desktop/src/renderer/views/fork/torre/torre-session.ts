@@ -153,6 +153,15 @@ export class TowerSession extends Observable {
       if (!this.current(origin)) return
       this.relistenDelay = RELISTEN_MIN
       if (!REREAD_EVENTS.has(e.type)) return
+      if (e.type === 'spaces') {
+        // A lista de Spaces mudou (inclusive exclusão de outro cliente): o aviso traz o id de quem mudou, não o
+        // deste. A leitura em curso pode ser de antes da exclusão, então é descartada e o Hub decide de novo.
+        if (e.hubId !== undefined && e.hubId !== origin.hostId) return
+        this.reads++
+        this.dirty = this.reading === origin
+        this.scheduleRead(origin)
+        return
+      }
       const scoped = e.type === 'donnaAttentionChanged'
       if (scoped && (e.spaceId !== spaceId || e.hubId !== origin.hostId)) return
       if (!scoped && e.spaceId !== undefined && e.spaceId !== spaceId) return
