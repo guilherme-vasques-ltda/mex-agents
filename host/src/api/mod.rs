@@ -134,9 +134,7 @@ pub async fn dispatch(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -
     let mut answer =
         crate::fork::donna_fixa::pedido::com_pedido(hub, caller, Box::pin(dispatch_pedido(hub, caller, method, b)))
             .await?;
-    if !crate::fork::gaveta::abas_visiveis(caller) {
-        crate::fork::gaveta::so_principal(&mut answer);
-    }
+    crate::fork::gaveta::projetar(&mut answer, crate::fork::gaveta::abas_visiveis(caller));
     if let Some(project) = project {
         return project(&answer).ok_or_else(|| Forbidden.into());
     }

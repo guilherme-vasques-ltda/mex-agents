@@ -680,9 +680,10 @@ impl Actor {
         }
         self.files.cancel();
         let stopped = self.stop_requested || matches!(&done, Ok(v) if v["stopReason"] == "cancelled");
+        let incompleto = done.as_ref().is_ok_and(|v| v["stopReason"].as_str().is_some_and(|m| m != "end_turn"));
         let desfecho = if stopped {
             crate::fork::gaveta::Desfecho::Stopped
-        } else if done.is_err() || limited {
+        } else if done.is_err() || limited || incompleto {
             crate::fork::gaveta::Desfecho::Failed
         } else {
             crate::fork::gaveta::Desfecho::Done

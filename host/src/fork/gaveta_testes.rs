@@ -13,13 +13,28 @@ fn hub_de_teste(bot: &str) -> std::sync::Arc<crate::hub::Hub> {
     crate::hub::Hub::new(store, "fixture".into(), identidade, "fixture".into(), 0)
 }
 
+fn sessao(hub: &crate::hub::Hub, bot: &str) -> String {
+    use crate::LockExt;
+    let nova = crate::fork::sessoes::store::NewSession {
+        chat: bot.into(),
+        origin: crate::fork::sessoes::origin::SessionOrigin::Owner,
+        source_session: None,
+        parent_session: None,
+        title: String::new(),
+        runs_on: None,
+    };
+    crate::fork::sessoes::store::create(&hub.store.db.locked(), &nova).unwrap().id
+}
+
 fn aba(bot: &str, sessao: Option<&str>) -> Lane {
     Lane { chat: bot.into(), session: sessao.map(str::to_owned) }
 }
 
 fn gaveta(hub: &crate::hub::Hub, bot: &str) -> Vec<(Option<String>, String)> {
     let row = hub.store.bot(bot).unwrap().unwrap();
-    hub.bot_json(&row)["recentReplies"]
+    let mut estado = hub.bot_json(&row);
+    super::projetar(&mut estado, true);
+    estado["recentReplies"]
         .as_array()
         .unwrap()
         .iter()
@@ -35,22 +50,24 @@ fn gaveta(hub: &crate::hub::Hub, bot: &str) -> Vec<(Option<String>, String)> {
 fn desfecho_de_cada_resposta_vai_ao_app_com_conversa_e_aba() {
     let bot = "gaveta-desfecho";
     let hub = hub_de_teste(bot);
+    let (s1, s2) = (sessao(&hub, bot), sessao(&hub, bot));
     registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
-    registrar(&hub, bot, &aba(bot, Some("s1")), Desfecho::Failed);
-    registrar(&hub, bot, &aba(bot, Some("s2")), Desfecho::Stopped);
+    registrar(&hub, bot, &aba(bot, Some(&s1)), Desfecho::Failed);
+    registrar(&hub, bot, &aba(bot, Some(&s2)), Desfecho::Stopped);
     assert_eq!(
         gaveta(&hub, bot),
-        vec![(Some("s2".into()), "stopped".into()), (Some("s1".into()), "failed".into()), (None, "done".into()),],
+        vec![(Some(s2), "stopped".into()), (Some(s1), "failed".into()), (None, "done".into()),],
         "mais nova primeiro"
     );
     registrar(&hub, bot, &aba(bot, None), Desfecho::Failed);
     assert_eq!(gaveta(&hub, bot)[0], (None, "failed".into()), "uma por conversa e aba: a nova substitui a antiga");
     assert_eq!(gaveta(&hub, bot).len(), 3);
-    for n in 0..6 {
-        registrar(&hub, bot, &aba(bot, Some(&format!("extra{n}"))), Desfecho::Done);
+    let extras: Vec<String> = (0..6).map(|_| sessao(&hub, bot)).collect();
+    for extra in &extras {
+        registrar(&hub, bot, &aba(bot, Some(extra)), Desfecho::Done);
     }
     assert_eq!(gaveta(&hub, bot).len(), 5, "guarda só as últimas");
-    assert_eq!(gaveta(&hub, bot)[0].0.as_deref(), Some("extra5"));
+    assert_eq!(gaveta(&hub, bot)[0].0.as_ref(), extras.last());
 }
 
 #[test]
@@ -85,12 +102,13 @@ fn o_limite_vale_depois_do_filtro_de_audiencia() {
 fn fora_deste_computador_o_estado_do_bot_so_leva_a_principal() {
     let bot = "gaveta-principal";
     let hub = hub_de_teste(bot);
+    let s1 = sessao(&hub, bot);
     registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
-    registrar(&hub, bot, &aba(bot, Some("s1")), Desfecho::Failed);
+    registrar(&hub, bot, &aba(bot, Some(&s1)), Desfecho::Failed);
     let mut resposta =
-        json!({"bots": [hub.bot_json(&hub.store.bot(bot).unwrap().unwrap())], "bot": {"workingSession": "s1"}});
+        json!({"bots": [hub.bot_json(&hub.store.bot(bot).unwrap().unwrap())], "bot": {"workingSession": s1}});
     assert_eq!(resposta["bots"][0]["recentReplies"].as_array().unwrap().len(), 2);
-    super::so_principal(&mut resposta);
+    super::projetar(&mut resposta, false);
     let respostas = resposta["bots"][0]["recentReplies"].as_array().unwrap();
     assert_eq!(respostas.len(), 1);
     assert_eq!(respostas[0]["session"], serde_json::Value::Null);
@@ -103,9 +121,41 @@ fn excluir_a_aba_esquece_o_desfecho_dela() {
     let bot = "gaveta-esquecer";
     let hub = hub_de_teste(bot);
     registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
-    registrar(&hub, bot, &aba(bot, Some("s1")), Desfecho::Done);
-    super::esquecer(&hub, bot, &aba(bot, Some("s1")));
+    let s1 = sessao(&hub, bot);
+    registrar(&hub, bot, &aba(bot, Some(&s1)), Desfecho::Done);
+    super::esquecer(&hub, bot, &aba(bot, Some(&s1)));
     assert_eq!(gaveta(&hub, bot), vec![(None, "done".into())]);
+}
+
+#[test]
+fn aba_fechada_ou_apagada_nao_ganha_desfecho() {
+    use crate::LockExt;
+    let bot = "gaveta-fechada";
+    let hub = hub_de_teste(bot);
+    let fechada = sessao(&hub, bot);
+    crate::fork::sessoes::store::mark_closed_on(&hub.store.db.locked(), &fechada, "teste").unwrap();
+    registrar(&hub, bot, &aba(bot, Some(&fechada)), Desfecho::Stopped);
+    registrar(&hub, bot, &aba(bot, Some("apagada")), Desfecho::Done);
+    assert_eq!(gaveta(&hub, bot), vec![], "turno que termina depois do fechamento não traz a aba de volta");
+}
+
+#[test]
+fn fora_deste_computador_o_limite_conta_so_a_principal() {
+    let bot = "gaveta-limite-principal";
+    let hub = hub_de_teste(bot);
+    registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
+    for _ in 0..5 {
+        let extra = sessao(&hub, bot);
+        registrar(&hub, bot, &aba(bot, Some(&extra)), Desfecho::Done);
+    }
+    let estado = hub.bot_json(&hub.store.bot(bot).unwrap().unwrap());
+    let (mut local, mut fora) = (estado.clone(), estado);
+    super::projetar(&mut local, true);
+    super::projetar(&mut fora, false);
+    assert_eq!(local["recentReplies"].as_array().unwrap().len(), 5);
+    assert!(local["recentReplies"][0]["session"].is_string());
+    assert_eq!(fora["recentReplies"].as_array().unwrap().len(), 1, "cinco abas novas não empurram a principal");
+    assert_eq!(fora["recentReplies"][0]["session"], serde_json::Value::Null);
 }
 
 #[test]

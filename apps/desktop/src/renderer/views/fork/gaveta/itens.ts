@@ -16,7 +16,7 @@ export interface ItemGaveta {
 export function itensDaGaveta(bots: readonly Bot[], chatId: string, abaAberta: string | null, dispensadas: ReadonlySet<string>): ItemGaveta[] {
   const rodando = bots.filter((b) => isWorkingIn(b, chatId)).map((b): ItemGaveta => {
     const session = b.workingSession ?? null
-    return { chave: `${chatId}|${session ?? ''}|rodando`, session, estado: 'working', at: b.startedAt ?? 0 }
+    return { chave: `${chatId}|${session ?? ''}|rodando|${b.startedAt ?? 0}`, session, estado: 'working', at: b.startedAt ?? 0 }
   })
   const terminadas = bots.flatMap((b) => (b.recentReplies ?? []).filter((r) => r.chat === chatId).map((r): ItemGaveta => ({
     chave: `${chatId}|${r.session ?? ''}|${r.at}`, session: r.session, estado: r.outcome, at: r.at,

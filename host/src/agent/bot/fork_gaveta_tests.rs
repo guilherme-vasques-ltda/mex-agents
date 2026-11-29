@@ -72,6 +72,20 @@ async fn o_x_no_ator_para_so_a_fila_e_o_turno_da_aba_escolhida() {
 }
 
 #[tokio::test]
+async fn o_x_cancela_a_mensagem_duravel_da_aba_que_ainda_nao_voltou_a_fila() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let queued = json!({"text": "x", "status": "queued"});
+    let da_a = hub.store.insert_entry(&aba(&a), EntryKind::User, 1, &queued).unwrap().id;
+    let da_principal = hub.store.insert_entry(&Lane::main("b"), EntryKind::User, 1, &queued).unwrap().id;
+    let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
+    assert_eq!(parada["entryIds"], json!([da_a]));
+    assert_eq!(status(&hub, &da_a), "cancelled", "não volta à fila depois da parada confirmada");
+    assert_eq!(status(&hub, &da_principal), "queued");
+}
+
+#[tokio::test]
 async fn o_ator_recusa_seletor_que_nao_e_dele() {
     let hub = fixture();
     let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);

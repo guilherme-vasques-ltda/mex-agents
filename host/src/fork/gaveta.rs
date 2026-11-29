@@ -32,7 +32,16 @@ pub(crate) struct Resposta {
 }
 
 /// Grava o desfecho no runtime do bot, um por conversa e aba; quem chama emite o bot depois.
+/// Aba fechada ou excluída não ganha desfecho, nem de um turno que terminou depois do fechamento.
 pub(crate) fn registrar(hub: &Hub, bot: &str, lane: &Lane, outcome: Desfecho) {
+    if let Some(sessao) = &lane.session
+        && crate::fork::sessoes::store::get(&hub.store.db.locked(), sessao)
+            .ok()
+            .flatten()
+            .is_none_or(|s| s.closed_at.is_some())
+    {
+        return;
+    }
     hub.set_runtime(bot, |rt| {
         rt.respostas.retain(|r| r.chat != lane.chat || r.session != lane.session);
         rt.respostas.insert(
@@ -52,19 +61,23 @@ pub(crate) fn abas_visiveis(caller: &Caller) -> bool {
     matches!(caller, Caller::Local) || !Environment::is_open()
 }
 
-/// Tira de todo estado de bot dentro de `v` o desfecho e a resposta em curso das abas extras.
-pub(crate) fn so_principal(v: &mut Value) {
+/// Último passo de todo estado de bot dentro de `v` antes de sair: sem `abas`, tira o desfecho e a resposta em curso
+/// das abas extras; depois corta a gaveta em [`GUARDADAS`], contadas só entre as que quem pede pode ver.
+pub(crate) fn projetar(v: &mut Value, abas: bool) {
     match v {
         Value::Object(o) => {
             if let Some(Value::Array(respostas)) = o.get_mut("recentReplies") {
-                respostas.retain(|r| r["session"].is_null());
+                if !abas {
+                    respostas.retain(|r| r["session"].is_null());
+                }
+                respostas.truncate(GUARDADAS);
             }
-            if let Some(sessao) = o.get_mut("workingSession") {
+            if !abas && let Some(sessao) = o.get_mut("workingSession") {
                 *sessao = Value::Null;
             }
-            o.values_mut().for_each(so_principal);
+            o.values_mut().for_each(|v| projetar(v, abas));
         }
-        Value::Array(a) => a.iter_mut().for_each(so_principal),
+        Value::Array(a) => a.iter_mut().for_each(|v| projetar(v, abas)),
         _ => {}
     }
 }

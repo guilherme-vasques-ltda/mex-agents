@@ -69,11 +69,21 @@ pub(crate) fn project_in_space(hub: &Hub, cfg: &BotConfig, space: &str, rt: Opti
         return;
     }
     bot["pendingQuestions"] = json!(questions);
+    let guardadas = crate::fork::gaveta::GUARDADAS;
+    let mut principais = 0;
     bot["recentReplies"] = json!(
         rt.respostas
             .iter()
             .filter(|r| audience_in_space(hub, cfg, space, Some(&r.chat), false).unwrap_or(false))
-            .take(crate::fork::gaveta::GUARDADAS)
+            .enumerate()
+            .filter(|(n, r)| {
+                let principal = r.session.is_none() && {
+                    principais += 1;
+                    principais <= guardadas
+                };
+                *n < guardadas || principal
+            })
+            .map(|(_, r)| r)
             .collect::<Vec<_>>()
     );
     bot["status"] = json!(Status::from(rt.shown_status(!questions.is_empty())));

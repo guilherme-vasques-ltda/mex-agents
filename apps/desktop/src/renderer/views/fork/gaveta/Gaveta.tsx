@@ -54,6 +54,7 @@ export function Gaveta({ bots, chatId, openSession, sessions, onOpen, onStop }: 
               onClick={() => {
                 if (item.estado !== 'working') {
                   dispensadas.add(item.chave)
+                  setArmado(null)
                   setVersao((v) => v + 1)
                   return
                 }

@@ -216,9 +216,7 @@ pub fn scoped_events_stream_at(
     });
     let abas = crate::fork::gaveta::abas_visiveis(caller);
     let events = head.chain(tail).filter_map(move |mut event| {
-        if !abas {
-            crate::fork::gaveta::so_principal(&mut event);
-        }
+        crate::fork::gaveta::projetar(&mut event, abas);
         std::future::ready(if web { super::fork_web_chat::event(&event) } else { Some(event) })
     });
     Ok(crate::fork::workspace::cortar(hub, &retrato, events))

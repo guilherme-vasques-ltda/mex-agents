@@ -571,7 +571,8 @@ pub(super) async fn call(
         "stop" => {
             let bot = str_arg(&b, "botId")?;
             if let Some(chat) = b["chatId"].as_str() {
-                let lane = Lane { chat: chat.to_owned(), session: b["sessionId"].as_str().map(str::to_owned) };
+                let session = b["sessionId"].as_str().filter(|s| *s != chat).map(str::to_owned);
+                let lane = Lane { chat: chat.to_owned(), session };
                 crate::fork::gaveta::parar(
                     hub,
                     caller,
