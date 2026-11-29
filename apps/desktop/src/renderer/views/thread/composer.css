@@ -195,15 +195,7 @@
 .composer-surface:focus-within {
   box-shadow: var(--shadow-glass), inset 0 0 0 1px var(--line-strong);
 }
-html[data-wallpaper] .composer-surface {
-  -webkit-backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-}
 @media (prefers-reduced-transparency: reduce) {
-  html[data-wallpaper] .composer-surface {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 /* Ao vivo (the box is empty): an ink circle with the canvas's wave; with text it turns to Enviar in the accent. */
 .composer-send.is-call {

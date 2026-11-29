@@ -133,6 +133,7 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "marketGoogleAppRemover"
         | "marketAppProprioSalvar"
         | "marketAppProprioRemover"
+        | "marketMicrosoftLogin"
         | "connectors"
         | "connectorSignIn"
         | "connectorSignInFinish"
@@ -143,6 +144,10 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "marketFerramentas"
         | "marketFerramentaLigar"
         | "marketFerramentaDesligar"
+        | "marketPropostaAprovar"
+        | "marketPropostaRecusar"
+        | "marketPropostaEntrar"
+        | "marketPropostaConfirmarLogin"
         | "credentialStatus"
         | "credentialLogins"
         | "credentialSaveLogin"
@@ -232,14 +237,19 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "stop"
         | "deleteBot"
         | "reorderBots" => true,
+        // Compactar gasta a conta do motor e muda a thread: só o dono deste computador.
+        "donnaContextCompact" => matches!(caller, Caller::Local),
+        // Limpar apaga a conversa: só o dono deste computador, com a confirmação do app no corpo.
+        crate::fork::open_contexto::CLEAR_METHOD => {
+            matches!(caller, Caller::Local) && body.get("confirm").and_then(Value::as_bool) == Some(true)
+        }
         "createBot" | "updateBot" => {
             body.get("cwd").is_none_or(|cwd| cwd.as_str() == Some(""))
                 && (matches!(caller, Caller::Local)
                     || ["skills", "skillSelection", crate::fork::open_command_settings::FIELD]
                         .iter().all(|key| body.get(key).is_none()))
         }
-        // Compactar gasta a conta do motor e muda a thread: só o dono deste computador.
-        "upload" | "donnaContextCompact" => matches!(caller, Caller::Local),
+        "upload" => matches!(caller, Caller::Local),
         // Sessão extra só do dono local e sem anexos; o Hub confere bot e estado.
         "send" => {
             let no_attachments = body.get("attachments").is_none_or(|a| a.is_null() || a.as_array().is_some_and(Vec::is_empty));
@@ -493,7 +503,7 @@ mod tests {
         }
     }
 
-    const CONECTORES: [&str; 25] = [
+    const CONECTORES: [&str; 26] = [
         "marketPersonalizado",
         "marketServico",
         "marketContas",
@@ -505,6 +515,7 @@ mod tests {
         "marketGoogleAppRemover",
         "marketAppProprioSalvar",
         "marketAppProprioRemover",
+        "marketMicrosoftLogin",
         "connectors",
         "connectorSignIn",
         "connectorSignInFinish",

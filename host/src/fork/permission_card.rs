@@ -535,7 +535,8 @@ pub fn action_title(tool: &Value, recorded: Option<&Value>) -> String {
     .flatten()
     .find(|(s, _)| !s.trim().is_empty());
     let (target, server_claim) = target.unwrap_or(("alvo não informado", false));
-    let verified = server_claim && recorded.is_some_and(|data| data["hubToolOrigin"] == "internal");
+    let verified = server_claim
+        && recorded.is_some_and(|data| matches!(data["hubToolOrigin"].as_str(), Some("internal" | "hubDelivered")));
     let suffix = if server_claim && !verified { " (servidor não verificado)" } else { "" };
     format!("Autorizar {action}: {target}{suffix}")
 }
@@ -583,6 +584,14 @@ mod title_tests {
                 Some(&json!({"title":"mcp.external.test", "mcpServer":"external", "hubToolOrigin":"unknown"}))
             ),
             "Autorizar mcp.external.test: external (servidor não verificado)"
+        );
+        // Servidor entregue pelo Hub e provado pela definição exata também sai sem marca.
+        assert_eq!(
+            action_title(
+                &json!({"kind":"execute"}),
+                Some(&json!({"title":"mcp.team.send_message", "mcpServer":"team", "hubToolOrigin":"hubDelivered"}))
+            ),
+            "Autorizar mcp.team.send_message: team"
         );
         // Sem registro algum, o servidor dos argumentos também sai marcado.
         assert_eq!(

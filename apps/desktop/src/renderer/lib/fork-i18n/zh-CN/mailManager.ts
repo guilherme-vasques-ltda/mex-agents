@@ -4,6 +4,10 @@ import type { textos as fonte } from '../pt-BR/mailManager.ts'
 // Mail Manager（registro.ts）。键完整；docs/guides/idiomas.md。
 export const textos: Traducao<typeof fonte> = {
   "mailManager.nomePlugin": "Mail Manager",
+  "mailManager.spark.titulo": "Spark CLI {versao}",
+  "mailManager.spark.detalhe": "要更新 CLI，请打开 Spark Desktop 并在其中检查更新。",
+  "mailManager.spark.atualizar": "更新",
+  "mailManager.spark.falhou": "无法打开 Spark Desktop。",
   "mailManager.descricao": "邮箱以及每个机器人可以在其中做什么。",
   "mailManager.ligar": "开启 Mail Manager",
   "mailManager.selo.ligado": "已开启",

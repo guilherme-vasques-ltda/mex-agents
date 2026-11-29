@@ -109,14 +109,14 @@ export function CatalogoSkills({ busca, inspecao }: { busca: string; inspecao?: 
     if (itens.length === 0) {
       return loja.hubAntigo
         ? <EmptyState icon="info.circle" title={textos.hubAntigo} detail={textos.hubAntigoDetalhe} />
-        : <EmptyState toque icon="book.pages" title={tx(frase('skills.catalogoVazio'))} detail={tx(frase('skills.catalogoVazioDetalhe'))} />
+        : <EmptyState icon="book.pages" title={tx(frase('skills.catalogoVazio'))} detail={tx(frase('skills.catalogoVazioDetalhe'))} />
     }
     if (achados.length === 0) {
       // Uma frase inteira por caso (busca, categoria), mais a nota do Hub antigo como outra frase.
       const vazio = query
         ? (escolhida === TODAS ? frase('skills.nadaCom', { busca: query }) : frase('skills.nadaComEm', { busca: query, categoria: nomeDaCategoria(escolhida) }))
         : frase('skills.nadaEm', { categoria: nomeDaCategoria(escolhida) })
-      return <EmptyState toque icon="magnifyingglass" title={tx(frase('skills.nenhumaEncontrada'))} detail={loja.hubAntigo ? `${tx(vazio)} ${tx(frase('skills.buscaCompativeis'))}` : tx(vazio)} />
+      return <EmptyState icon="magnifyingglass" title={tx(frase('skills.nenhumaEncontrada'))} detail={loja.hubAntigo ? `${tx(vazio)} ${tx(frase('skills.buscaCompativeis'))}` : tx(vazio)} />
     }
     if (escolhida === TODAS && !query) {
       return porCategoria(achados).map((s, n) => (

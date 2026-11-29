@@ -37,7 +37,12 @@ fn dir(root: &Path, upload: &str) -> Result<PathBuf> {
 /// The file's own name only: no folders, no hidden or empty names.
 fn clean_name(name: &str) -> Result<String> {
     let name = name.rsplit(['/', '\\']).next().unwrap_or_default().trim();
-    if name.is_empty() || name.starts_with('.') || name.len() > 200 {
+    if name.is_empty()
+        || name.starts_with('.')
+        || name.len() > 200
+        || name.contains(':')
+        || name.chars().any(char::is_control)
+    {
         bail!("invalid file name");
     }
     Ok(name.to_owned())
@@ -49,14 +54,15 @@ pub fn append(root: &Path, upload: &str, name: &str, offset: u64, data: &[u8], d
     #[cfg(unix)]
     if crate::fork::motor_exec::configured() {
         let name = clean_name(name)?;
-        let size = crate::fork::motor_uploads::append(root, upload, &name, offset, data)?;
+        let upload = upload.to_ascii_lowercase();
+        let size = crate::fork::motor_uploads::append(root, &upload, &name, offset, data, done)?;
         return Ok(done.then(|| json!({"id":upload,"name":name,"size":size})));
     }
     let dir = dir(root, upload)?;
     let path = dir.join(clean_name(name)?);
     std::fs::create_dir_all(&dir).context("creating the upload folder")?;
     let len = std::fs::metadata(&path).map_or(0, |m| m.len());
-    let end = offset + data.len() as u64;
+    let end = offset.checked_add(data.len() as u64).context("invalid upload offset")?;
     if end > MAX_FILE {
         bail!("file is larger than {} MB", MAX_FILE / 1024 / 1024);
     }
@@ -67,6 +73,10 @@ pub fn append(root: &Path, upload: &str, name: &str, offset: u64, data: &[u8], d
     } else if end != len {
         bail!("upload out of order: at {len}, got {offset}");
     }
+    let received = super::fork_attachments::received_digest(&path, offset, data, done.then_some(end));
+    if done {
+        super::fork_attachments::save(&path, received);
+    }
     Ok(done.then(|| json!({"id": upload, "name": path.file_name().map(|n| n.to_string_lossy()), "size": end})))
 }
 
@@ -74,13 +84,13 @@ pub fn append(root: &Path, upload: &str, name: &str, offset: u64, data: &[u8], d
 pub fn resolve(root: &Path, upload: &str) -> Result<(PathBuf, Value)> {
     #[cfg(unix)]
     if crate::fork::motor_exec::configured() {
-        return crate::fork::motor_uploads::resolve(root, upload);
+        return crate::fork::motor_uploads::resolve(root, &upload.to_ascii_lowercase());
     }
     let dir = dir(root, upload)?;
     let file = std::fs::read_dir(&dir)
         .context("unknown upload")?
         .filter_map(Result::ok)
-        .find(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .find(|e| !e.file_name().to_string_lossy().starts_with('.') && e.file_type().is_ok_and(|t| t.is_file()))
         .context("empty upload")?;
     let size = file.metadata().map_or(0, |m| m.len());
     let name = file.file_name().to_string_lossy().into_owned();
@@ -90,7 +100,14 @@ pub fn resolve(root: &Path, upload: &str) -> Result<(PathBuf, Value)> {
 /// Where a sent attachment (`{id, name}` chat metadata) lives, without touching the disk.
 pub fn path_of(root: &Path, meta: &Value) -> Option<PathBuf> {
     let name = clean_name(meta["name"].as_str()?).ok()?;
-    Some(dir(root, meta["id"].as_str()?).ok()?.join(name))
+    let upload = meta["id"].as_str()?;
+    let folder = if meta["conversationId"].is_string() {
+        uuid::Uuid::parse_str(upload).ok()?;
+        root.join(upload)
+    } else {
+        dir(root, upload).ok()?
+    };
+    Some(folder.join(name))
 }
 
 /// Up to `len` bytes of a finished upload from `offset`, and its full size.
@@ -98,7 +115,7 @@ pub fn read(root: &Path, upload: &str, offset: u64, len: usize) -> Result<(Vec<u
     use std::io::{Read as _, Seek as _, SeekFrom};
     #[cfg(unix)]
     if crate::fork::motor_exec::configured() {
-        return crate::fork::motor_uploads::read(root, upload, offset, len);
+        return crate::fork::motor_uploads::read(root, &upload.to_ascii_lowercase(), offset, len);
     }
     let (path, _) = resolve(root, upload)?;
     let mut file = std::fs::File::open(&path).context("opening the upload")?;
@@ -107,12 +124,6 @@ pub fn read(root: &Path, upload: &str, offset: u64, len: usize) -> Result<(Vec<u
     let mut data = Vec::with_capacity(len);
     file.take(len as u64).read_to_end(&mut data).context("reading the upload")?;
     Ok((data, size))
-}
-
-/// What the agent reads after the message text.
-pub fn prompt_suffix(paths: &[PathBuf]) -> String {
-    let list: Vec<String> = paths.iter().map(|p| format!("- {}", p.display())).collect();
-    format!("\n\n[Attached files — read them from these paths]\n{}", list.join("\n"))
 }
 
 #[cfg(test)]

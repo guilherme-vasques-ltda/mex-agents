@@ -103,6 +103,17 @@ fn open_omite_jeito_que_usa_filtro_e_preserva_leitura_do_fornecedor() {
 
 #[cfg(test)]
 #[test]
+fn canva_aparece_nos_dois_fluxos() {
+    let servico = catalogo::servico("canva").unwrap();
+    let hoje = servico.conferida_em.parse().unwrap();
+    assert!(sem_filtro(servico, servico.tipos[0].id));
+    let completa = ficha(servico, hoje, None, "", false);
+    assert_eq!(completa["conectavel"], true);
+    assert_eq!(ficha(servico, hoje, None, "", true), completa);
+}
+
+#[cfg(test)]
+#[test]
 fn open_mostra_app_proprio_com_escopo_de_leitura_para_o_dono() {
     let servico = catalogo::fixture_app_proprio();
     let hoje = chrono::NaiveDate::parse_from_str(servico.conferida_em, "%Y-%m-%d").unwrap();
@@ -137,6 +148,8 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
     let store = &hub.store;
     let space = contas::space_do_pedido(store, b)?;
     let hoje = catalogo::hoje();
+    let microsoft = super::microsoft_device::dono_local(caller) && super::microsoft_device::instalado().is_ok();
+    let exibir = |s: &catalogo::Servico| !super::microsoft_device::ficha(s.id) || microsoft;
     Ok(Some(match method {
         // O catálogo é dado público; a lista de contas do Space só aparece com o cofre aberto.
         "marketCatalogo" => {
@@ -144,7 +157,7 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
             let catalogo = catalogo::publico();
             let mut apps = Map::new();
             apps.insert("google".into(), json!(super::google_app::publico(store, &space)));
-            for ficha in catalogo.servicos {
+            for ficha in catalogo.servicos.iter().filter(|s| exibir(s)) {
                 for tipo in ficha.tipos.iter().filter(|t| t.conectavel()) {
                     if let Some(app) = AppDaFicha::novo(ficha, tipo) {
                         apps.insert(tipo.id.into(), json!(app.publico(store, &space)));
@@ -163,11 +176,14 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
                     std::iter::once(hub.port).chain(crate::fork::conectores::oauth_desktop::PORTAS)
                         .map(super::oauth::loopback_uri).collect::<Vec<_>>()
                 } else { Vec::new() },
-                "servicos": catalogo.servicos.iter().map(|s| ficha(s, hoje, todas.as_deref(), &space, open)).collect::<Vec<_>>(),
+                "servicos": catalogo.servicos.iter().filter(|s| exibir(s))
+                    .map(|s| ficha(s, hoje, todas.as_deref(), &space, open)).collect::<Vec<_>>(),
             })
         }
         "marketServico" => {
-            let servico = catalogo::servico(texto(b, "id")?).ok_or_else(|| anyhow!("servico_desconhecido"))?;
+            let servico = catalogo::servico(texto(b, "id")?)
+                .filter(|s| exibir(s))
+                .ok_or_else(|| anyhow!("servico_desconhecido"))?;
             let todas = super::connectors(store).ok();
             json!({"servico": ficha(servico, hoje, todas.as_deref(), &space, open), "spaceId": space})
         }
@@ -225,7 +241,12 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
         "marketAppProprioSalvar" | "marketAppProprioRemover" => {
             let app = AppDaFicha::resolver(texto(b, "servico")?, texto(b, "tipo")?)?;
             let dados = if method == "marketAppProprioSalvar" {
-                Some((texto(b, "clientId")?, texto(b, "clientSecret")?))
+                let chave = if app.cliente_publico() {
+                    texto_opcional(b, "clientSecret")?.unwrap_or_default()
+                } else {
+                    texto(b, "clientSecret")?
+                };
+                Some((texto(b, "clientId")?, chave))
             } else {
                 None
             };
@@ -294,7 +315,7 @@ fn desligar_ferramenta(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<Val
 /// Liga/desliga contas, escolhe a conta padrão e o "perguntar qual conta" de UM bot. Passa pelo caminho do dono
 /// (`update_bot_by_user_authorized`): o Berga e os principais de Space seguem protegidos pelos gatilhos, e o Hub
 /// recusa conta de outro Space (`validar_vinculo`).
-async fn definir_vinculo(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<Value> {
+pub(crate) async fn definir_vinculo(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<Value> {
     let bot = texto(b, "botId")?;
     let lista = |campo: &str| -> Result<Vec<String>> {
         match b.get(campo) {
@@ -350,7 +371,7 @@ async fn definir_vinculo(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<V
     }
     let patch =
         json!({"id": bot, "connectors": conectores, "contaPadrao": conta_padrao, "perguntarConta": perguntar_conta});
-    hub.update_bot_by_user_authorized(&patch, None, Some(&owner))?;
+    hub.update_bot_desde(&patch, None, Some(&owner), crate::hub::BaseDasContas::Lida(&row.config))?;
     if let Err(error) = hub.send_cmd(bot, Cmd::RefreshTools) {
         tracing::warn!(%error, bot, "vínculo salvo; atualização das ferramentas do bot pendente");
     }

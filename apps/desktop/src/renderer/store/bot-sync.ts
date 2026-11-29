@@ -17,6 +17,7 @@ import { EmptyRosterWatch } from './fork-empty-roster'
 import { TimesRoster } from './fork-times-roster'
 import { ChatSessionsModel } from './fork-sessions'
 import { acompanharIdioma, enviarIdioma } from './fork-idioma-hub'
+import { restoDepoisDoCorte } from '../../shared/fork-limpar-corte'
 
 declare const __REMOTE_WEB_RENDERER__: boolean | undefined
 
@@ -104,6 +105,11 @@ export class BotSync extends BotMirror {
   /** The `since` the current events connection asked for, and the per-bot floors snapshotted at its `hello`. */
   private requestedSince = 0
   private floors = new Map<string, number>()
+  /** Quantas vezes o /clear esvaziou cada conversa: leitura de histórico em voo que atravessa um /clear é descartada. */
+  private clearGeneration = new Map<string, number>()
+  clearedGeneration(chatId: string) {
+    return this.clearGeneration.get(chatId) ?? 0
+  }
   private readingViews = new Map<string, string>()
 
   // MARK: lifecycle
@@ -451,6 +457,12 @@ export class BotSync extends BotMirror {
         if (this.selection === event.id) this.selection = null
         this.onRosterChanged?.()
         break
+      case 'chatCleared':
+        this.entries.set(event.chatId, restoDepoisDoCorte(this.entries.get(event.chatId) ?? [], event.chatId, event.cutoff))
+        this.floors.delete(event.chatId)
+        this.clearGeneration.set(event.chatId, this.clearedGeneration(event.chatId) + 1)
+        this.bump(event.rev)
+        break
       case 'sessionDeleted': {
         const space = this.spaceId ?? this.spaces?.personalSpaceId
         if (space && event.spaceId !== space) break
@@ -524,13 +536,13 @@ export class BotSync extends BotMirror {
   }
 
   private async refillDeletedWindow(chatId: string) {
-    const client = this.connectedClient, epoch = this.sessions.epoch
+    const client = this.connectedClient, epoch = this.sessions.epoch, cleared = this.clearedGeneration(chatId)
     if (!client) return
     this.historyComplete.delete(chatId)
     this.floors.delete(chatId)
     try {
       const entries = await client.history(chatId, Number.MAX_SAFE_INTEGER, 200)
-      if (this.connectedClient !== client || this.sessions.epoch !== epoch) return
+      if (this.connectedClient !== client || this.sessions.epoch !== epoch || this.clearedGeneration(chatId) !== cleared) return
       for (const entry of entries) this.upsert(entry)
       if (entries.length < 200) this.historyComplete.add(chatId)
       this.changed()

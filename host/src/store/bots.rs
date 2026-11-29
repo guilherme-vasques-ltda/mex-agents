@@ -81,7 +81,11 @@ pub(super) fn read_on(c: &Connection, id: &str) -> Result<Option<BotRow>> {
 
 impl Store {
     pub fn bots(&self) -> Result<Vec<BotRow>> {
-        let c = self.db.locked();
+        Self::bots_on(&self.db.locked())
+    }
+
+    /// Mesma leitura na `Connection` recebida, para conferir dentro de uma transação.
+    pub(crate) fn bots_on(c: &Connection) -> Result<Vec<BotRow>> {
         let mut st = c.prepare(&format!("SELECT {BOT_COLS} FROM bots"))?;
         let rows = st.query_map([], row_bot)?.collect::<rusqlite::Result<Vec<_>>>()?;
         Ok(rows.into_iter().filter_map(parse_bot).collect())
@@ -116,6 +120,21 @@ impl Store {
         drop(c);
         self.guard_cleanup()?;
         Ok(rev)
+    }
+
+    /// Grava só a posição, relendo o bot na mesma transação: o resto do perfil fica como está no banco.
+    pub fn set_bot_position(&self, id: &str, position: i64) -> Result<bool> {
+        let mut c = self.db.locked();
+        let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let Some(mut row) = read_on(&tx, id)?.filter(|r| !r.deleted && r.config.position != position) else {
+            return Ok(false);
+        };
+        row.config.position = position;
+        save_bot(&tx, &row.config)?;
+        tx.commit()?;
+        drop(c);
+        self.guard_cleanup()?;
+        Ok(true)
     }
 
     pub fn touch_bot(&self, id: &str) -> Result<i64> {

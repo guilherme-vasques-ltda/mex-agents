@@ -5,11 +5,7 @@ import { Icon } from './Icon'
 import { AnchoredMenu, IconButtonBase, type MenuItem, type PortalLanguage } from './Overlay'
 import { HStack, Spacer, VStack } from './Stack'
 import { Text } from './Text'
-import { Fiapos, Gomo } from './toques-mexerica/Toques'
-import { progressoDeterminado } from './toques-mexerica/progresso'
 import { useT } from '../lib/fork-i18n/estado'
-import { useToquesMexerica } from '../lib/toques-mexerica'
-import { useVisibleAnimation } from '../lib/animation-visibility'
 import './controls.css'
 
 // Codync's own controls (kit Controls.swift): never the stock ones.
@@ -32,19 +28,14 @@ export function Button({ kind = 'primary', children, onClick, disabled, classNam
   )
 }
 
-/** O arco mantém tamanho/atividade; fiapos opcionais transbordam sem alterar o layout. */
 export function Spinner({ size = 14 }: { size?: number }) {
   const t = useT()
-  const touches = useToquesMexerica()
-  const arc = useRef<SVGSVGElement>(null)
-  useVisibleAnimation(arc, touches)
   const { w, r, c, center } = ring(size)
-  const indicator = (
-    <svg ref={arc} className="spinner" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={t('aparencia.toques.carregando')} role="img">
+  return (
+    <svg className="spinner" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={t('aparencia.toques.carregando')} role="img">
       <circle cx={center} cy={center} r={r} fill="none" stroke="var(--context-ink-2, var(--ink-2))" strokeWidth={w} strokeLinecap="round" strokeDasharray={`${c * 0.7} ${c}`} />
     </svg>
   )
-  return touches ? <span className="mx-loader" style={{ width: size, height: size }}>{indicator}<Fiapos /></span> : indicator
 }
 
 /** Determinate progress (`value` 0...1): a ring that fills clockwise, in the color around it. */
@@ -395,24 +386,10 @@ export function Pill({ children, fill = 'var(--content-ground, var(--canvas))', 
   )
 }
 
-/** Barra convencional; somente progresso de tarefa adere ao gomo, sem alterar cotas/uso. */
-export function ProgressBar({ value, label, fill, className, taskProgress = false }: { value: number; label: string; fill?: string; className?: string; taskProgress?: boolean }) {
-  const touches = useToquesMexerica()
-  const progress = progressoDeterminado(value)
-  if (!touches || !taskProgress) {
-    return (
-      <div key="plain" className={`progress-track${className ? ` ${className}` : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
-        <div className="progress-fill" style={{ transform: `scaleX(${value})`, background: fill }} />
-      </div>
-    )
-  }
-  if (progress === undefined) {
-    return <div key="plain" className={`progress-track${className ? ` ${className}` : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} />
-  }
+export function ProgressBar({ value, label, fill, className }: { value: number; label: string; fill?: string; className?: string }) {
   return (
-    <div key="touched" style={{ '--mx-progress': `${progress * 100}%` } as CSSProperties} className={`progress-track mx-task-progress${className ? ` ${className}` : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-      <div className="progress-fill" style={{ transform: `scaleX(${progress})`, background: fill }} />
-      <span className="mx-wedge-position" aria-hidden="true"><Gomo fill={fill} /></span>
+    <div className={`progress-track${className ? ` ${className}` : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
+      <div className="progress-fill" style={{ transform: `scaleX(${value})`, background: fill }} />
     </div>
   )
 }

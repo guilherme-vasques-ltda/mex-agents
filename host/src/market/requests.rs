@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use std::sync::Arc;
 
 pub const INSTRUCTIONS: &str = "A marca reservada {{senha: em site de request_login ou login de type_login, mesmo malformada, recusa antes do cofre, pedido ou preenchimento.\nO caminho protegido e a coleta privada ainda estão indisponíveis; não remova a marca nem contorne a recusa.\nNunca peça senhas/chaves no chat nem em argumentos de ferramentas.\nAntes de usar, chame ajuda_instrucoes para o guia.\nNão repita uma escrita com resultado incerto sem conferir, mesmo se a ponte continuar.\nO Hub conserva a execução original através do cofre e confere o vínculo na transação do cartão; chamada revogada ou de outra sessão é recusada, sem publicar na conversa atual nem recuar para a principal.\nNas conversas adicionais próprias, só list_connectors, request_connection e request_secret para conectores já ligados estão disponíveis; cartões conservam conversa, sessão, turno e permissão originais, sem fallback ou nova concessão.\nMCP Registry e search_connectors estão indisponíveis; não invente endpoint nem credenciais.\nPermissões inválidas ou conflitantes recusam login; informe e pare, só o provedor corrige.\nNão amplie permissões nem repita sozinho.\nOriente Entrar em Extensões, sem segredos, step-up ou repetição automática de efeitos.\nTroca de emissor ou cadastro legado sem vínculo exige DCR novo no próximo login; sem suporte, informe a recusa e pare, sem escolher outro servidor, contornar ou pedir segredos.\nLogin recusado por endereço inválido ou redirecionamento: o usuário corrige a URL no app; não sugira outro endereço nem repita.\nLogin recusado porque o servidor de login não confirmou a própria identidade: informe e pare; não escolha outro servidor, não relaxe a checagem nem peça segredos.\nLogin recusado porque o servidor de login informou um recurso adicional: informe e pare; só o provedor corrige a query dos endpoints.\nNão remova a proteção nem peça segredos.\nLogin recusado porque o serviço não confirmou a identidade do recurso: informe e pare; só o provedor corrige os metadados.\nNão troque de endpoint, não relaxe a checagem nem peça segredos.\nLogin recusado porque o serviço não declara a proteção PKCE exigida (S256): informe e pare; só o provedor corrige, não repita nem contorne.\nLogin recusado porque o retorno não confirmou o serviço esperado (emissor iss) ou veio malformado: informe e peça um novo login pelo app atualizado; não repita sozinho nem contorne.\nRevogação confirmada exige novo login seguro, sem repetir ferramentas ou efeitos automaticamente.\nIsso não concede autorização de efeitos nem isolamento e não cobre terminal ou motor nativo.\nO ledger específico do Conector não produz prova para outros domínios. decisionProtocol:0 não habilita chamadas nem pode ser contornado por JSON, voz, cartão do motor ou shell.\nO cartão do conector mostra a ação e os campos com rótulos curados do Hub e a conta de saída da fonte canônica; você não declara conta, número ou rótulo, e sem conta identificada não há aprovação.\nApós solicitar, finalize o turno e aguarde; a Mexerica retoma após o usuário concluir o setup.\nLogin MCP prioriza permissões do desafio Bearer 401 inicial; sem ele usa a metadata validada, ou omite sem confirmar o conjunto.\nOriente conexão com cabeçalho de token pelo fluxo seguro do app quando não houver cadastro automático; não repita sozinho.\nApp iPhone antigo não envia iss e é recusado quando o servidor o exige.\nFalha temporária de renovação MCP conserva login e permite tentar depois; token vencido ou recusado não é reenviado.\nO início do novo login pode já ter limpado tokens anteriores; a recusa não os restaura.\nO início da reconexão pode já ter invalidado o login anterior; a recusa não o restaura.\nNão declare que enviou nem contorne por shell.\nMudança durante espera exige nova intenção.\nNão anuncie Linear pronto.";
-pub(crate) const INSTRUCTIONS_GUIDE: &str = "preparar_resposta_whatsapp prepara somente rascunho humano não decisível: use chat_id/message_id/text exatos.\nConta e Resposta a são fixas do Hub.\nO app Local lê por até 90 s sem renovação; aprovação, envio e fila indisponíveis.\nListagens revalidam antes de responder.\nLogins/computer nelas ficam para outros recortes.\nUse list_connectors para conexões ligadas para você e request_connection com connectorId existente.\nO usuário adiciona MCP por URL, comando ou configuração no app.\nO login e refresh validam a declaração OAuth de scope ou a omissão permitida; isso não introspecta token nem comprova poderes reais, perfil ou aprovação humana.\nPedido explícito exige igualdade do conjunto no piloto Mexerica.\nPar com declaração inválida ou incompatível fica indisponível localmente até nova entrada pelo app; par anterior é preservado, sem revogação remota presumida.\nLegado/omissão continuam desconhecidos, sem selo falso.\nPerfis mínimos curados continuam pendentes.\nO cadastro OAuth só é reutilizado no issuer original exato vinculado pelo Hub.\nLogin ativo e refresh legado não ganham prova retroativa nem são deslogados em massa.\nProcedência antiga é passiva; salvo, autenticado, ligado e disponível são estados diferentes.\nO retorno das pontes MCP locais e remotas é inspecionado e marcado como exposição externa antes da entrega, inclusive descoberta; falhas retêm conteúdo.\nO caminho de efeitos/recibos de chamadas curadas está indisponível em produção até a fonte de acessos, apresentação V1 e integração de HumanReviewProof.\nTimes/Atividades 05b é seu único produtor, ainda não integrado e sem API positiva estável aceita; Local, source=app e scope não comprovam aprovação humana.\nOs 90 s originais não renovam nem herdam 120 s; confirmação nos computadores do dono só com vínculo exato comprovado.\nO catálogo Linear do Hub é apenas preparatório, sem conexão, perfil aplicado ao login ou acesso; URL manual não vira curadoria.\nSerialize pedidos MCP; cursor inseguro gera descoberta incompleta, não fim da lista.\nA inspeção é parcial, com limites de Basic/path e possível redação excessiva.\nPara atualizar a chave de conector instalado, use request_secret.\nVocê só vê conectores e logins ligados para seu bot.\nPara login em site/app na tela, consulte list_logins, peça request_login se nenhum servir e digite com type_login; com várias contas, escolha o rótulo indicado ou pergunte ao usuário.\nPara código de verificação de um login já ligado, peça request_login_code; o usuário digita no cartão e type_login field \"code\" consome uma vez, sem devolver o valor.\nPedidos legados aparecem em cartões seguros na conversa.\nAs pontes MCP aceitam as revisões 2025-06-18 (preferida), 2025-03-26 e 2024-11-05; versão incompatível encerra a conexão com erro técnico, sem repetir chamada nem trocar transporte por conta própria.";
+pub(crate) const INSTRUCTIONS_GUIDE: &str = "preparar_resposta_whatsapp prepara somente rascunho humano não decisível: use chat_id/message_id/text exatos.\nConta e Resposta a são fixas do Hub.\nO app Local lê por até 90 s sem renovação; aprovação, envio e fila indisponíveis.\nListagens revalidam antes de responder.\nLogins/computer nelas ficam para outros recortes.\nUse list_connectors para conexões ligadas para você e request_connection com connectorId existente.\nServiço ou skill novos: list_catalog e propose_connection ou propose_skill; o dono aprova no cartão e escolhe os bots.\nMCP fora do catálogo, por URL, comando ou configuração, só o usuário adiciona no app.\nO login e refresh validam a declaração OAuth de scope ou a omissão permitida; isso não introspecta token nem comprova poderes reais, perfil ou aprovação humana.\nPedido explícito exige igualdade do conjunto no piloto Mexerica.\nPar com declaração inválida ou incompatível fica indisponível localmente até nova entrada pelo app; par anterior é preservado, sem revogação remota presumida.\nLegado/omissão continuam desconhecidos, sem selo falso.\nPerfis mínimos curados continuam pendentes.\nO cadastro OAuth só é reutilizado no issuer original exato vinculado pelo Hub.\nLogin ativo e refresh legado não ganham prova retroativa nem são deslogados em massa.\nProcedência antiga é passiva; salvo, autenticado, ligado e disponível são estados diferentes.\nO retorno das pontes MCP locais e remotas é inspecionado e marcado como exposição externa antes da entrega, inclusive descoberta; falhas retêm conteúdo.\nO caminho de efeitos/recibos de chamadas curadas está indisponível em produção até a fonte de acessos, apresentação V1 e integração de HumanReviewProof.\nTimes/Atividades 05b é seu único produtor, ainda não integrado e sem API positiva estável aceita; Local, source=app e scope não comprovam aprovação humana.\nOs 90 s originais não renovam nem herdam 120 s; confirmação nos computadores do dono só com vínculo exato comprovado.\nO catálogo Linear do Hub é apenas preparatório, sem conexão, perfil aplicado ao login ou acesso; URL manual não vira curadoria.\nSerialize pedidos MCP; cursor inseguro gera descoberta incompleta, não fim da lista.\nA inspeção é parcial, com limites de Basic/path e possível redação excessiva.\nPara atualizar a chave de conector instalado, use request_secret.\nVocê só vê conectores e logins ligados para seu bot.\nPara login em site/app na tela, consulte list_logins, peça request_login se nenhum servir e digite com type_login; com várias contas, escolha o rótulo indicado ou pergunte ao usuário.\nPara código de verificação de um login já ligado, peça request_login_code; o usuário digita no cartão e type_login field \"code\" consome uma vez, sem devolver o valor.\nPedidos legados aparecem em cartões seguros na conversa.\nAs pontes MCP aceitam as revisões 2025-06-18 (preferida), 2025-03-26 e 2024-11-05; versão incompatível encerra a conexão com erro técnico, sem repetir chamada nem trocar transporte por conta própria.";
 
 #[derive(Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -123,6 +123,7 @@ pub fn tools() -> Value {
         list.extend(crate::fork::whatsapp::leitura::tools());
         list.push(crate::fork::whatsapp::send::draft_tool());
         list.push(crate::fork::whatsapp::send::reply_tool());
+        list.extend(crate::fork::propostas_catalogo::tools());
         for tool in list {
             if let Some(description) = tool["description"].as_str() {
                 let description = format!(
@@ -227,6 +228,9 @@ pub(crate) fn call_in_context(
             Ok(listed)
         }
         "list_logins" => super::logins::list_on(&hub.store, &row.config.logins),
+        name if crate::fork::propostas_catalogo::handles(name) => {
+            crate::fork::propostas_catalogo::call(hub, &row, name, args, &lane, turn, execution)
+        }
         "request_login" => {
             crate::fork::secret_refs::reject_argument(args, "site")?;
             let site = super::logins::normalize_site(text(args, "site")?);
@@ -306,7 +310,7 @@ pub(crate) fn call_in_context(
         }
         _ => bail!("Unknown connection tool"),
     }?;
-    if matches!(name, "list_connectors" | "list_logins") {
+    if matches!(name, "list_connectors" | "list_logins" | "list_catalog") {
         #[cfg(test)]
         crate::fork::sessoes::call_tests::before_effect(&hub.store, "connector_read");
         crate::fork::sessoes::bindings::recheck(hub, execution)?;
@@ -579,11 +583,16 @@ async fn enable_connector(
     let _guard = hub.store.team_lock.lock().await;
     crate::chat::manage::recover_live(hub);
     let row = hub.store.bot(bot)?.ok_or_else(|| anyhow!("Unknown bot"))?;
-    let mut enabled = row.config.connectors;
+    let mut enabled = row.config.connectors.clone();
     if !enabled.iter().any(|s| s == connector_id) {
         enabled.push(connector_id.to_owned());
     }
-    hub.update_bot_by_user_authorized(&json!({"id":bot,"connectors":enabled}), None, Some(owner))?;
+    hub.update_bot_desde(
+        &json!({"id":bot,"connectors":enabled}),
+        None,
+        Some(owner),
+        crate::hub::BaseDasContas::Lida(&row.config),
+    )?;
     hub.send_cmd(bot, Cmd::RefreshTools)?;
     Ok(())
 }
@@ -760,7 +769,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ligacao_depois_de_conectar_recusa_o_principal_com_o_codigo_estavel() {
+    async fn ligacao_depois_de_conectar_vale_para_o_principal_do_pessoal() {
         let (hub, dir) = fixture();
         hub.store.set_team_settings(&json!({"primaryBotId": "bot"})).unwrap();
         let pedido = crate::market::contas::Pedido {
@@ -774,9 +783,8 @@ mod tests {
         };
         crate::market::contas::conectar(&hub.store, &pedido).unwrap();
         let owner = crate::fork::autoridade::Autoridade::local();
-        let e = format!("{:#}", enable_connector(&hub, "bot", "linear", &owner).await.unwrap_err());
-        assert!(e.starts_with("principal_sem_contas"), "{e}");
-        assert_eq!(hub.store.bot("bot").unwrap().unwrap().config.connectors, Vec::<String>::new());
+        enable_connector(&hub, "bot", "linear", &owner).await.unwrap();
+        assert_eq!(hub.store.bot("bot").unwrap().unwrap().config.connectors, ["linear"]);
         hub.shutdown().await;
         let _ = std::fs::remove_dir_all(dir);
     }

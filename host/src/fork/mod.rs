@@ -8,6 +8,8 @@ pub(crate) mod bridge_http;
 pub(crate) mod cadeias;
 #[cfg(unix)]
 pub(crate) mod desktop_socket;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) mod microsoft_graph;
 pub(crate) mod open_access;
 pub(crate) mod open_canal;
 pub(crate) mod open_chat;
@@ -86,6 +88,7 @@ pub mod escopo;
 pub(crate) mod extensoes_em_todos;
 pub(crate) mod fallback_contas;
 pub(crate) mod funcao;
+pub(crate) mod gaveta;
 pub(crate) mod genui;
 pub(crate) mod governanca;
 pub(crate) mod grupo_entrega;
@@ -129,6 +132,7 @@ pub(crate) mod plugins;
 pub(crate) mod private_fs;
 pub(crate) mod projetos;
 pub(crate) mod propostas;
+pub(crate) mod propostas_catalogo;
 pub(crate) mod prova_health;
 #[cfg(target_os = "linux")]
 pub(crate) mod publicacao_atualizacao;
@@ -141,6 +145,7 @@ pub(crate) mod sandbox;
 pub(crate) mod secret_refs;
 pub(crate) mod sessao_clerk;
 pub(crate) mod sessoes;
+pub(crate) mod shell_do_mac;
 pub(crate) mod skill_catalog;
 pub(crate) mod skill_selection;
 pub(crate) mod skills_doutor;

@@ -12,6 +12,7 @@ use super::{
     oauth, reserved_connector_ids, unique_id, update_connectors_com,
 };
 use crate::fork::conectores::catalogo_servicos::{self as catalogo, Auth, Servico, TipoConexao};
+use crate::fork::conectores::conta_do_cartao;
 use crate::fork::conectores::oauth_binding::Binding;
 use crate::fork::spaces::PERSONAL;
 use crate::store::{BotConfig, Store};
@@ -34,16 +35,6 @@ pub(crate) fn space_do_pedido(store: &Store, body: &Value) -> Result<String> {
     };
     store.require_space(space)?;
     Ok(space.to_owned())
-}
-
-/// Recusa estável (`principal_sem_contas`) de qualquer ligação de conta de serviço no bot principal. O app a lê pelo código.
-pub(crate) const PRINCIPAL_SEM_CONTAS: &str = "principal_sem_contas: o bot principal do Space não usa contas.";
-
-/// O principal do Space: o Berga do Pessoal (`team.settings`) ou o principal de um Space (`principalBotId`). Sempre pelo
-/// id gravado no Hub, nunca pelo nome.
-fn eh_principal(store: &Store, id: &str) -> Result<bool> {
-    Ok(store.team_settings()?.primary_bot_id.as_deref() == Some(id)
-        || store.spaces()?.spaces.iter().any(|s| s.principal_bot_id.as_deref() == Some(id)))
 }
 
 fn conta_de_outro_space() -> anyhow::Error {
@@ -181,12 +172,36 @@ pub(crate) fn conectar(store: &Store, pedido: &Pedido<'_>) -> Result<Value> {
     conectar_em(store, ficha, pedido, catalogo::hoje())
 }
 
+/// A conexão aprovada num cartão de proposta: `efeito` recebe o ID da conta nova e grava na mesma transação que sela a
+/// conta, sob a autoridade original do pedido. Qualquer falha desfaz tudo: não sobra conta, vínculo nem cartão baixado.
+pub(crate) fn conectar_aprovado(
+    store: &Store,
+    pedido: &Pedido<'_>,
+    cartao: &str,
+    efeito: impl FnOnce(&rusqlite::Connection, &str) -> Result<()>,
+) -> Result<Value> {
+    let ficha = catalogo::servico(pedido.servico)
+        .ok_or_else(|| anyhow!("servico_desconhecido: não há ficha para `{}`.", pedido.servico))?;
+    conectar_com(store, ficha, pedido, catalogo::hoje(), Some(cartao), efeito)
+}
+
 /// Mesma conexão sobre uma ficha dada e um "hoje" dado (testes de vencimento e de chave).
 pub(crate) fn conectar_em(
     store: &Store,
     ficha: &'static Servico,
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
+) -> Result<Value> {
+    conectar_com(store, ficha, pedido, hoje, None, |_, _| Ok(()))
+}
+
+fn conectar_com(
+    store: &Store,
+    ficha: &'static Servico,
+    pedido: &Pedido<'_>,
+    hoje: NaiveDate,
+    cartao: Option<&str>,
+    efeito: impl FnOnce(&rusqlite::Connection, &str) -> Result<()>,
 ) -> Result<Value> {
     let tipo = ficha.exigir_conectavel(pedido.tipo, hoje)?;
     let liberacoes = tipo.liberacoes_validas(pedido.liberacoes.as_deref())?;
@@ -212,6 +227,8 @@ pub(crate) fn conectar_em(
         liberacoes,
         space: pedido.space.to_owned(),
         identidade: None,
+        cartao: cartao.map(str::to_owned),
+        candidata: None,
     };
     let proximo = match &tipo.auth {
         Auth::Oauth { .. } => {
@@ -239,30 +256,35 @@ pub(crate) fn conectar_em(
             "entrar"
         }
     };
-    let (publico, _) = update_connectors_com(
-        store,
-        |all| {
-            // Recalculado sob o `connector_lock`: duas conexões simultâneas não furam a regra de nomes.
-            let nomes = planejar_nomes(all, ficha, pedido.space, pedido.nome, pedido.nome_primeira)?;
-            if let Some((id, novo)) = &nomes.primeira
-                && let Some(primeira) = all.iter_mut().find(|c| &c.id == id)
-            {
-                primeira.name.clone_from(novo);
-            }
-            conta.name = nomes.nova;
-            conta.id = unique_id(ficha.id, &reserved_connector_ids(store, all)?);
-            let binding = Binding::new();
-            let instancia = binding.instance().to_owned();
-            conta.oauth_binding = Some(binding);
-            let publico = conta.public();
-            all.push(conta);
-            Ok((publico, instancia))
-        },
-        // O recibo nasce na mesma transação que sela a conta no cofre.
-        |tx, (_, instancia)| {
-            contas_recibos::registrar_em(tx, Acao::Conectar, instancia, Some(ficha.id), pedido.space, "ok")
-        },
-    )?;
+    let licenca = conta_do_cartao::Licenca::Aprovar(cartao.unwrap_or_default().to_owned());
+    let (publico, _) = conta_do_cartao::com_licenca(licenca, || {
+        update_connectors_com(
+            store,
+            |all| {
+                // Recalculado sob o `connector_lock`: duas conexões simultâneas não furam a regra de nomes.
+                let nomes = planejar_nomes(all, ficha, pedido.space, pedido.nome, pedido.nome_primeira)?;
+                if let Some((id, novo)) = &nomes.primeira
+                    && let Some(primeira) = all.iter_mut().find(|c| &c.id == id)
+                {
+                    primeira.name.clone_from(novo);
+                }
+                conta.name = nomes.nova;
+                conta.id = unique_id(ficha.id, &reserved_connector_ids(store, all)?);
+                let binding = Binding::new();
+                let instancia = binding.instance().to_owned();
+                conta.oauth_binding = Some(binding);
+                let publico = conta.public();
+                all.push(conta);
+                Ok((publico, instancia))
+            },
+            // O recibo nasce na mesma transação que sela a conta no cofre.
+            |tx, (publico, instancia)| {
+                contas_recibos::registrar_em(tx, Acao::Conectar, instancia, Some(ficha.id), pedido.space, "ok")?;
+                let id = publico["id"].as_str().filter(|id| !id.is_empty()).ok_or_else(|| anyhow!("conta sem id"))?;
+                efeito(tx, id)
+            },
+        )
+    })?;
     Ok(json!({"connector": publico, "proximoPasso": proximo}))
 }
 
@@ -397,7 +419,7 @@ pub(crate) fn listar(store: &Store, space: &str) -> Result<Value> {
 
 // MARK: vínculo bot × conta
 
-/// Conferido na gravação do bot (`updateBot`, criação, pedido de conexão): o principal não recebe conta nova; conta nova só entra em bot do Space dela;
+/// Conferido na gravação do bot (`updateBot`, criação, pedido de conexão): conta nova só entra em bot do Space dela, o Berga incluso;
 /// o padrão precisa ser uma conta do serviço, do Space e ligada; padrão cuja conta saiu da lista é apagado.
 /// Só abre o cofre quando algo relevante mudou.
 pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mut BotConfig) -> Result<()> {
@@ -426,12 +448,6 @@ pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mu
     }
     let todas = super::connectors(store)?;
     let por_id = |id: &str| todas.iter().find(|c| c.id == id);
-    // O principal não usa contas de serviço: conta nova da ficha (ou padrão novo) nele é recusada em todo caminho que
-    // grava o bot (`marketBotContasDefinir`, `updateBot`, aprovação de pedido de conexão). Tirar conta continua
-    // permitido, e os MCPs próprios do dono seguem pela regra da `donna_fixa` (só o dono mexe nas ferramentas do Berga).
-    if !novos_padroes.is_empty() || novas.iter().any(|id| por_id(id).is_some_and(|c| c.servico.is_some())) {
-        ensure!(!eh_principal(store, &cfg.id)?, "{PRINCIPAL_SEM_CONTAS}");
-    }
     for id in &novas {
         // Id desconhecido continua aceito como antes (sem conta não há ferramenta); conta de outro Space, nunca.
         if let Some(conta) = por_id(id) {
@@ -446,6 +462,32 @@ pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mu
             "conta_padrao_invalida: a conta não é desse serviço."
         );
     }
+    Ok(())
+}
+
+/// Na transação da gravação do bot: conta que saiu dele depois que `lidos` foram lidos (reconexão, desligar) não volta
+/// por uma gravação montada antes; só entra a conta que a própria gravação liga. Padrão de conta fora da lista some.
+/// `base_do_app`: lista de contas em que o app montou o pedido (`expectedConnectors`). Com ela exigida, conta nova só
+/// entra se essa lista ainda é a do bot; um cache de antes da reconexão é recusado em vez de religar a conta.
+pub(crate) fn manter_retiradas(
+    db: &rusqlite::Connection,
+    lidos: &[&BotConfig],
+    base_do_app: Option<&Value>,
+    cfg: &mut BotConfig,
+) -> Result<()> {
+    let atual = Store::bot_on(db, &cfg.id)?.filter(|b| !b.deleted).ok_or_else(|| anyhow!("unknown bot"))?.config;
+    cfg.connectors.retain(|id| atual.connectors.contains(id) || !lidos.iter().any(|l| l.connectors.contains(id)));
+    cfg.conta_padrao.retain(|_, conta| cfg.connectors.contains(conta));
+    let Some(base) = base_do_app else { return Ok(()) };
+    if cfg.connectors.iter().all(|id| atual.connectors.contains(id)) {
+        return Ok(());
+    }
+    ensure!(!base.is_null(), "Atualize o app para ligar uma conta neste bot.");
+    let base: Option<BTreeSet<String>> = serde_json::from_value(base.clone()).ok();
+    ensure!(
+        base.is_some_and(|b| b == atual.connectors.into_iter().collect()),
+        "connectors_stale: as contas do bot mudaram; releia antes de ligar outra."
+    );
     Ok(())
 }
 

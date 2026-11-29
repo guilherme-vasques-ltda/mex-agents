@@ -211,10 +211,19 @@ pub(super) fn observe(
 }
 
 #[derive(Clone, Copy)]
+pub(crate) enum OpenTransport {
+    Http,
+    CatalogLocal,
+    Microsoft,
+}
+
+pub(crate) const MICROSOFT_LIST_LIMIT: usize = 128 * 1024;
+
+#[derive(Clone, Copy)]
 pub(crate) enum Observation<'a> {
     Legacy { intent: &'a RuntimeIntent, transport: &'a str },
     Curated(&'a contexto::Context),
-    Open { turn: &'a crate::fork::open_turn::LocalTurn, catalog_local: bool },
+    Open { turn: &'a crate::fork::open_turn::LocalTurn, transport: OpenTransport },
 }
 
 /// Inspetor e recibo comuns; cada produtor mantém autoridade e gravação transacional próprias.
@@ -228,14 +237,21 @@ pub(crate) fn observe_checked(
     let (context, native, transport, late) = match origin {
         Observation::Legacy { intent, transport } => (intent.context(), None, transport, intent.late_notification()),
         Observation::Curated(context) => (Some(context), None, "http", false),
-        Observation::Open { turn, catalog_local } => {
-            (None, Some(turn), if catalog_local { "catalog-local" } else { "http" }, false)
+        Observation::Open { turn, transport } => {
+            (None, Some(turn), if matches!(transport, OpenTransport::Http) { "http" } else { "catalog-local" }, false)
         }
     };
     let frame = body.get("frame").ok_or_else(|| anyhow!("Mensagem obrigatória"))?;
     let method = body["method"].as_str().unwrap_or("unknown");
     let mut guarded = if let Some(secrets) = secrets {
-        entrada::inspect(frame, method, secrets)
+        if matches!(origin, Observation::Open { transport: OpenTransport::Microsoft, .. })
+            && method == "tools/list"
+            && frame.get("result").is_some()
+        {
+            entrada::inspect_with_limit(frame, method, secrets, MICROSOFT_LIST_LIMIT)
+        } else {
+            entrada::inspect(frame, method, secrets)
+        }
     } else {
         // Cache ausente/descartado: não inspeciona com uma lista vazia e libera raw.
         // Só preserva o id de correlação; o corpo nunca entra na resposta nem no evento.
@@ -287,6 +303,11 @@ pub(crate) fn observe_checked(
 #[cfg(test)]
 pub(crate) fn mediar_para_teste(frame: &Value, method: &str, secrets: &[String]) -> Value {
     json!({"message": entrada::inspect(frame, method, secrets).message})
+}
+
+#[cfg(test)]
+pub(crate) fn mediar_lista_microsoft_para_teste(frame: &Value) -> Option<Value> {
+    entrada::inspect_with_limit(frame, "tools/list", &[], MICROSOFT_LIST_LIMIT).message
 }
 
 #[cfg(test)]

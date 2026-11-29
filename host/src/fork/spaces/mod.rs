@@ -36,7 +36,7 @@ pub use runtime::{
 mod scope;
 mod skill_scope;
 pub use model::*;
-pub use scope::{chat_space, guard, validate_bot};
+pub use scope::{chat_space, chat_space_on, guard, validate_bot};
 pub(crate) use skill_scope::PersonalSkillRequest;
 pub(crate) use store::{is_space_principal, migrate, register_primary, require_space};
 mod conversations;

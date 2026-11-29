@@ -60,6 +60,9 @@ pub struct Runtime {
     /// The user's message that started the running turn; `None` for a turn a routine, a room or another bot
     /// started. Memory cites it as where a fact was learned.
     pub message: Option<String>,
+    /// The user's messages the starting turn took from the queue. They stay `queued` until the engine accepts the
+    /// turn; meanwhile the app shows them as being sent, not as waiting.
+    pub(crate) starting: Vec<String>,
     /// The ACP session the running turn prompts. A memory write made there is one that session already knows.
     pub session: Option<String>,
     /// Uma falha ao marcar a sessão fecha a escrita até o próximo turno.
@@ -76,6 +79,8 @@ pub struct Runtime {
     pub(crate) pending_questions: Vec<crate::fork::owner_question::PendingQuestion>,
     /// Revisão do banco da última lista aplicada; leituras mais antigas são descartadas (MB-1b S1).
     pub(crate) pending_questions_rev: i64,
+    /// Gaveta: desfecho das últimas respostas, uma por conversa e aba, mais nova primeiro.
+    pub(crate) respostas: Vec<crate::fork::gaveta::Resposta>,
 }
 
 impl Runtime {
@@ -109,6 +114,7 @@ pub struct Hub {
     pub groups: crate::chat::group::Rooms,
     pub store: Store,
     pub(crate) conectores: crate::fork::conectores::State,
+    pub(crate) microsoft_logins: crate::market::microsoft_device::Logins,
     pub(crate) browser: crate::fork::browser::State,
     pub(crate) whatsapp: crate::fork::whatsapp::State,
     /// Fase 2b: jobs do gerador de conjuntos 3D (um ativo por Hub).
@@ -169,6 +175,17 @@ pub struct Hub {
     pub(crate) sessao_clerk: crate::fork::sessao_clerk::Estado,
 }
 
+/// De onde vem a lista de contas (`connectors`) de uma gravação de bot.
+#[derive(Clone, Copy)]
+pub(crate) enum BaseDasContas<'a> {
+    /// Hub interno: a lista parte do perfil atual.
+    Interna,
+    /// Ligar ou desligar explícito por conta, montado sobre este perfil.
+    Lida(&'a BotConfig),
+    /// App: a lista vem do cache dele; conta nova só entra com `expectedConnectors` igual à lista atual do bot.
+    App,
+}
+
 impl Hub {
     pub(crate) fn bridge_port(&self) -> u16 {
         if self.desktop_socket.get().is_some() { crate::fork::bridge_http::SOCKET_PORT } else { self.port }
@@ -195,6 +212,7 @@ impl Hub {
             groups: crate::chat::group::Rooms::default(),
             store,
             conectores: crate::fork::conectores::State::default(),
+            microsoft_logins: crate::market::microsoft_device::Logins::default(),
             browser: crate::fork::browser::State::default(),
             whatsapp: crate::fork::whatsapp::State::default(),
             gerador: crate::fork_avatars::gerador::State::default(),
@@ -651,6 +669,17 @@ impl Hub {
         authority: Option<&crate::fork::engine_setup::access::Authority>,
         owner: Option<&crate::fork::autoridade::Autoridade>,
     ) -> Result<Value> {
+        self.update_bot_desde(patch, authority, owner, BaseDasContas::Interna)
+    }
+
+    /// Conta que saiu do bot depois da leitura em que o `patch` foi montado não volta; ver `BaseDasContas`.
+    pub(crate) fn update_bot_desde(
+        &self,
+        patch: &Value,
+        authority: Option<&crate::fork::engine_setup::access::Authority>,
+        owner: Option<&crate::fork::autoridade::Autoridade>,
+        base: BaseDasContas<'_>,
+    ) -> Result<Value> {
         if let Some(authority) = authority {
             authority.require_current(self)?;
         }
@@ -672,7 +701,7 @@ impl Hub {
             if crate::screen::fork_mac_local::is_private(self) && k == "computer" {
                 continue;
             }
-            if !matches!(k.as_str(), "id" | "createdAt" | "createdBy" | "permissionChosenByUser")
+            if !matches!(k.as_str(), "id" | "createdAt" | "createdBy" | "permissionChosenByUser" | "expectedConnectors")
                 && (k != "permission" || permission_chosen)
             {
                 merged[k] = v.clone();
@@ -724,6 +753,12 @@ impl Hub {
             crate::agent::workspace::prepare(&mut cfg)?;
         }
         crate::agent::own_memory::settle(&mut cfg, &row.config, patch);
+        let lido = match base {
+            BaseDasContas::Lida(lido) => Some(lido),
+            BaseDasContas::Interna | BaseDasContas::App => None,
+        };
+        let lidos: Vec<&BotConfig> = std::iter::once(&row.config).chain(lido).collect();
+        let base_do_app = matches!(base, BaseDasContas::App).then(|| &patch["expectedConnectors"]);
         {
             // Mesmo commit de autoridade de memória, team contextual e resposta ACP.
             let _boundary = self.store.memory_boundary.locked();
@@ -741,13 +776,18 @@ impl Hub {
                                 .config
                                 .browser_preference;
                         }
+                        crate::market::contas::manter_retiradas(db, &lidos, base_do_app, &mut cfg)?;
                         crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))
                     })?
                 }
-                (None, Some(authority)) => authority.save_bot(self, &cfg)?,
-                (None, None) => {
-                    crate::fork::donna_fixa::pedido::gravar(&self.store, |db| crate::store::bots::save_bot(db, &cfg))?
-                }
+                (None, Some(authority)) => authority.with_db(self, |db| {
+                    crate::market::contas::manter_retiradas(db, &lidos, base_do_app, &mut cfg)?;
+                    crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))
+                })?,
+                (None, None) => crate::fork::donna_fixa::pedido::gravar(&self.store, |db| {
+                    crate::market::contas::manter_retiradas(db, &lidos, base_do_app, &mut cfg)?;
+                    crate::store::bots::save_bot(db, &cfg)
+                })?,
             };
             self.store.guard_cleanup()?;
         }

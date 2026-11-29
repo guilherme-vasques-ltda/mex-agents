@@ -42,24 +42,18 @@ const HISTORY_STAGES: readonly string[] = ['selection', 'account', 'usage', 'exe
 const HISTORY_UNAVAILABLE: HistoryError = 'indisponivel'
 
 /** Textos de cada tela (o Bot de fundo em português, a Memória por `useT`); a regra é a mesma. */
-export interface AccountWords { legacy: string; subscription: string; refused: string; state: (state: string) => string }
+export interface AccountWords { legacy: string; subscription: string; state: (state: string) => string }
 
-/** Espelho explícito do Hub, `host/src/fork/background_selection.rs`: `resolve` só atende memória e títulos (linhas
- * 28-31) e recusa toda conta Codex nelas (linhas 51-52, `Problem::Codex`). `functionModels` não manda isso por conta.
- * As outras funções não passam por ali e continuam aceitando Codex (algumas usam Codex por padrão). */
-export function codexRefused(functionId: string, account: Pick<Account, 'backend'>): boolean {
-  return FUNCOES_DE_FUNDO.includes(functionId) && account.backend === 'codex'
-}
 /** Funções que aceitam a escolha explícita da API Anthropic. */
 export const FUNCOES_DE_FUNDO: readonly string[] = ['memory_consolidation', 'bot_naming']
-/** Por que uma conta não serve à função agora. */
-export type Motivo = 'desconectada' | 'indisponivel' | 'naoConfirmada' | 'motorRecusado' | 'apiEmBreve' | 'semAssinatura' | 'semModelo'
+/** Por que uma conta não serve à função agora. Motor nunca é motivo: a tela não fixa recusa própria; o que o Hub não
+ * resolve aparece na resolução (`fundo.motivo.*`). */
+export type Motivo = 'desconectada' | 'indisponivel' | 'naoConfirmada' | 'apiEmBreve' | 'semAssinatura' | 'semModelo'
 
 export function motivoDaConta(account: Pick<Account, 'backend' | 'state' | 'billing' | 'models' | 'origin'>, functionId: string): Motivo | null {
   if (account.state === 'disconnected') return 'desconectada'
   if (account.state === 'unverified') return 'naoConfirmada'
   if (account.state !== 'connected') return 'indisponivel'
-  if (codexRefused(functionId, account)) return 'motorRecusado'
   if (account.billing === 'paid_api' || account.billing === 'api') {
     const api = account.billing === 'paid_api' && account.backend === 'claude' && account.origin === 'managed' && FUNCOES_DE_FUNDO.includes(functionId)
     return api ? (account.models.length ? null : 'semModelo') : 'apiEmBreve'
@@ -78,23 +72,23 @@ export function automaticoResolvivel(account: Pick<Account, 'backend' | 'models'
 /** Minutos parado antes da rodada da memória: `IDLE_MS` (30 min) em `host/src/fork/memory_auto/sleep.rs`; uma rodada por bot por dia de calendário. */
 export const MEMORIA_OCIOSA_MIN = 30
 
-/** 0: conectada com assinatura confirmada; 1: outra conectada; 2: conectada recusada pelo Hub nesta função; 3: não conectada
- * (inclusive Codex: a desconexão vem antes da recusa). */
-const standing = (a: Account, functionId: string) => a.state !== 'connected' ? 3 : codexRefused(functionId, a) ? 2 : a.billing === 'subscription' ? 0 : 1
+/** 0: conectada com assinatura confirmada; 1: outra conectada; 2: não conectada. */
+const standing = (a: Account) => a.state !== 'connected' ? 2 : a.billing === 'subscription' ? 0 : 1
 
 /** Contas dos seletores do Bot de fundo e da Memória: nome de Contas de IA (`accountTitle`), motor e estado.
- * Ordem: conectadas com assinatura confirmada, outras conectadas, recusadas pelo Hub, não conectadas (estável em cada grupo).
- * Recusada e não conectada ficam marcadas e desabilitadas, salvo se for a escolha salva. Dois textos nunca são iguais. */
-export function accountOptions(accounts: Account[], selected: string, words: AccountWords, functionId: string): { id: string; label: string; disabled: boolean }[] {
+ * Só as conectadas; a conta da escolha salva continua à vista em qualquer estado, marcada com ele, para a
+ * pessoa entender por que o bot parou. Desconectada fica desabilitada, salvo se for a escolha salva. Dois textos nunca são iguais. */
+export function accountOptions(accounts: Account[], selected: string, words: AccountWords): { id: string; label: string; disabled: boolean }[] {
+  const mostradas = accounts.filter((a) => a.state === 'connected' || a.id === selected)
   // Mesmo nome (mesmo motor): o identificador curto da conta vai junto do nome, mesmo que o estado difira.
   const names = new Map<string, number>()
-  for (const a of accounts) { const k = accountTitle(a, words.legacy) + '|' + a.backend; names.set(k, (names.get(k) ?? 0) + 1) }
-  const rows = [...accounts].sort((a, b) => standing(a, functionId) - standing(b, functionId)).map((a) => {
-    const group = standing(a, functionId)
+  for (const a of mostradas) { const k = accountTitle(a, words.legacy) + '|' + a.backend; names.set(k, (names.get(k) ?? 0) + 1) }
+  const rows = [...mostradas].sort((a, b) => standing(a) - standing(b)).map((a) => {
+    const group = standing(a)
     const title = accountTitle(a, words.legacy)
     return {
       id: a.id,
-      label: [names.get(title + '|' + a.backend)! > 1 ? `${title} ${shortId(a.id)}` : title, a.origin === 'legacy' ? null : engineName(a.backend as Engine), words.state(a.state), group === 0 ? words.subscription : group === 2 ? words.refused : null].filter(Boolean).join(' · '),
+      label: [names.get(title + '|' + a.backend)! > 1 ? `${title} ${shortId(a.id)}` : title, a.origin === 'legacy' ? null : engineName(a.backend as Engine), words.state(a.state), group === 0 ? words.subscription : null].filter(Boolean).join(' · '),
       disabled: group >= 2 && a.id !== selected,
     }
   })
@@ -111,11 +105,11 @@ export function accountOptions(accounts: Account[], selected: string, words: Acc
 /** Duplicatas de nome ganham um identificador curto (fim do id da conta), para o leigo distinguir. */
 const shortId = (id: string) => `#${id.replace(/[^a-zA-Z0-9]/g, '').slice(-4)}`
 
-/** A primeira conta que o Hub aceita para a função, na mesma ordem dos seletores: a que `motivoDaConta` não recusa (conectada,
- * assinatura confirmada, sem API nem cobrança desconhecida, Codex fora da memória/nomes, com modelos informados). No modo
+/** A primeira conta que serve à função, na mesma ordem dos seletores: a que `motivoDaConta` não recusa (conectada,
+ * assinatura confirmada, sem API nem cobrança desconhecida, com modelos informados). No modo
  * Automático (`automatico`) também precisa de receita que o Hub resolve (`automaticoResolvivel`). Sem conta elegível, null. */
 export function suggestedAccount(accounts: Account[], functionId: string, automatico = false): Account | null {
-  return [...accounts].sort((a, b) => standing(a, functionId) - standing(b, functionId)).find((a) => motivoDaConta(a, functionId) === null && (!automatico || automaticoResolvivel(a, functionId))) ?? null
+  return [...accounts].sort((a, b) => standing(a) - standing(b)).find((a) => motivoDaConta(a, functionId) === null && (!automatico || automaticoResolvivel(a, functionId))) ?? null
 }
 /** A conta a que a escolha da função se refere (a salva ou a do rascunho). O Hub resolve `disconnected` e `unavailable` (cadastro)
  * como `account_disconnected`; a tela avisa nos dois. */

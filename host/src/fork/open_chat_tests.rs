@@ -47,7 +47,10 @@ for line in sys.stdin:
     elif method == "thread/inject_items" and mode == "catalog":
         send({"id": message["id"], "result": {}})
     elif method == "thread/start":
-        send({"id": message["id"], "result": {"thread": {"id": os.environ.get("FAKE_STARTED_THREAD", "thread-1")}, **policy}})
+        send({"id": message["id"], "result": {"thread": {"id": os.environ.get("FAKE_STARTED_THREAD", "thread-1")}, "model": "modelo-fixture" if mode.startswith("visual-") else None, **policy}})
+    elif method == "model/list":
+        modalities = ["text", "image"] if mode == "visual-yes" else ["text"]
+        send({"id": message["id"], "result": {"data": [{"id": "modelo-fixture", "inputModalities": modalities}]}})
     elif method == "turn/start":
         send({"id": message["id"], "result": {"turn": {"id": "turn-1", "status": "inProgress"}}})
         if mode.startswith("browser"):
@@ -218,12 +221,14 @@ async fn fixture_turn(
     let (_cancel_tx, mut cancel) = watch::channel(false);
     let mut text = String::new();
     let mut kept = None;
-    let result = drive(
+    let images =
+        if mode.starts_with("visual-") { vec![("desenho.png: Imagem".into(), "/9j/2Q==".into())] } else { Vec::new() };
+    let result = drive_usage(
         &mut rpc,
         thread,
         ("Fixture instructions", model),
         options,
-        "Oi",
+        (Input::Text("Oi"), &images),
         Duration::from_secs(600),
         &mut cancel,
         |id| {
@@ -233,11 +238,13 @@ async fn fixture_turn(
             }
             Ok(())
         },
-        || {},
+        |_| Ok(()),
         |delta| {
             text.push_str(delta);
             true
         },
+        |_, _| {},
+        None,
         None,
         None,
         bridge.is_some(),
@@ -347,6 +354,22 @@ fn custo_local_separa_turnos_contas_e_lacunas() {
 
 fn find<'a>(sent: &'a [Value], method: &str) -> Option<&'a Value> {
     sent.iter().find(|m| m["method"] == method)
+}
+
+#[tokio::test]
+async fn codex_recebe_previa_inline_apenas_se_o_catalogo_confirma_visao() {
+    let (result, _, sent) = turn("visual-yes", None).await;
+    assert!(result.is_ok());
+    assert!(find(&sent, "model/list").is_some());
+    let input = &find(&sent, "turn/start").unwrap()["params"]["input"];
+    assert!(input[1]["text"].as_str().unwrap().contains("desenho.png"));
+    assert_eq!(input[2], serde_json::json!({"type": "image", "url": "data:image/jpeg;base64,/9j/2Q=="}));
+
+    let (result, _, sent) = turn("visual-no", None).await;
+    assert!(result.is_ok());
+    let input = find(&sent, "turn/start").unwrap()["params"]["input"].to_string();
+    assert!(input.contains("não informou suporte a imagens"));
+    assert!(!input.contains("image/jpeg"));
 }
 
 #[tokio::test]
@@ -498,6 +521,7 @@ fn an_account_in_use_by_an_open_reply_refuses_changes_until_it_ends() {
             cancel,
             done: done_rx,
             nonce: uuid::Uuid::new_v4(),
+            lane: None,
         },
     );
     let busy = with_idle_account("fence-account", || Ok(()));
@@ -1017,13 +1041,15 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
             &json!({"text":"Pergunta atual","contentOrigin":{"ingress":{"caller":"local"}}}),
         )
         .unwrap();
-    hub.add_entry(
-        &lane,
-        EntryKind::Agent,
-        after_cut.turn,
-        &json!({"text":"Resposta anterior","final":true,"author":bot}),
-    )
-    .unwrap();
+    let reply_entry = hub
+        .add_entry(
+            &lane,
+            EntryKind::Agent,
+            after_cut.turn,
+            &json!({"text":"Resposta anterior","final":true,"author":bot}),
+        )
+        .unwrap();
+    let truncada = add_turn(&"x".repeat(9000), "", "local", account);
     hub.set_runtime(bot, |runtime| {
         runtime.status = BotStatus::Working;
         runtime.lane = Some(lane.clone());
@@ -1108,9 +1134,14 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
                 method("thread/inject_items").unwrap()["params"]["items"],
                 json!([
                     {"type":"message","role":"user","content":[{"type":"input_text","text":"Pergunta anterior"}]},
-                    {"type":"message","role":"assistant","content":[{"type":"output_text","text":"Resposta anterior"}]}
+                    {"type":"message","role":"assistant","content":[{"type":"output_text","text":"Resposta anterior"}]},
+                    {"type":"message","role":"user","content":[{"type":"input_text","text":"x".repeat(8192)}]}
                 ])
             );
+            let delivered = if opt_in { "thread-2" } else { "thread-1" };
+            assert_eq!(hub.store.entry(&after_cut.id).unwrap().data["deliveredThread"], delivered);
+            assert_eq!(hub.store.entry(&reply_entry.id).unwrap().data["thread"], delivered);
+            assert!(hub.store.entry(&truncada.id).unwrap().data["deliveredThread"].is_null(), "truncada não é prova");
         } else {
             assert!(method("thread/inject_items").is_none());
         }
@@ -1131,7 +1162,7 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
     assert!(latest.guard(|| panic!("corte vencido não pode enviar histórico")).is_err());
     let after = Catalog::read(&hub.store, &key, &lane, &current.id, account, tools.offered_catalog()).unwrap();
     assert_eq!(after.resume(), None);
-    assert_eq!(after.history().unwrap(), [] as [Value; 0]);
+    assert_eq!(after.history().unwrap(), [] as [(Option<String>, Value); 0]);
     assert_eq!(hub.store.entry(&current.id).unwrap().session_id, bot);
     drop(ticket);
     drop(hub);
@@ -1726,6 +1757,7 @@ async fn o_encerramento_do_hub_espera_a_reserva_viva_em_vez_de_retornar_antes() 
             cancel,
             done: done_rx,
             nonce: uuid::Uuid::new_v4(),
+            lane: None,
         },
     );
     // A reserva fictícia só cai depois de ~300 ms; o encerramento precisa esperar ela cair.

@@ -1,7 +1,7 @@
 // DON-907 (D431): a fila de mensagens como bandeja em cima do campo (docs/reference/design/don-907-fila-proposta). Só regras
 // puras: quais entradas estão na fila desta conversa e em que ordem, os atalhos e o erro do Hub em código estável.
 // As ações vão ao Hub (`queuedRemove`/`queuedEdit`/`queuedMove`/`queuedSendNow`, host/src/agent/bot/fork_fila.rs).
-import { isHostMessage, type Entry } from '../../../../shared/models.ts'
+import { isHostMessage, type Bot, type Entry } from '../../../../shared/models.ts'
 
 /**
  * D431 provisória: Shift+Enter com o campo VAZIO manda a 1ª da fila (o mesmo que "Mandar agora" nela). Com texto,
@@ -18,6 +18,16 @@ export function pedidoDaAcao(method: MetodoFila, botId: string, entry: Entry, ex
 
 /** Mensagem que ainda espera na fila: aparece na bandeja, não na conversa (entra nela quando é mandada). */
 export const naFila = (e: Entry): boolean => e.kind === 'user' && !isHostMessage(e) && e.data.status === 'queued'
+
+/**
+ * As mensagens que o turno em preparo já tirou da fila (`startingEntries`) saem da bandeja e aparecem na conversa como
+ * "enviando" até o motor aceitar o turno. Sem nenhuma, devolve a mesma lista.
+ */
+export function comEnvioEmCurso(entries: Entry[], bot: Pick<Bot, 'startingEntries'> | null): Entry[] {
+  const ids = bot?.startingEntries
+  if (!ids?.length || !entries.some((e) => naFila(e) && ids.includes(e.id))) return entries
+  return entries.map((e) => (naFila(e) && ids.includes(e.id) ? { ...e, data: { ...e.data, status: 'sending' } } : e))
+}
 
 /** As mensagens ainda na fila desta conversa (a principal ou a extra aberta), na ordem que o Hub vai mandar. */
 export function filaDaConversa(entries: readonly Entry[], chatId: string, sessionId: string | null): Entry[] {

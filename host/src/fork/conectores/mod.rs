@@ -11,9 +11,12 @@ pub(crate) mod catalogo_servicos;
 mod catalogo_servicos_tests;
 #[cfg(test)]
 mod catalogo_tests;
+pub(crate) mod conta_do_cartao;
 mod contexto;
 mod lifecycle;
 pub(crate) mod mcp_version;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) mod microsoft_artifact;
 pub(crate) mod whatsapp_human;
 pub(crate) use lifecycle::{Definitions, Pool};
 pub(crate) mod oauth_binding;

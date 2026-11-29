@@ -222,6 +222,15 @@ pub(super) fn append(store: &Store, c: &Conversation, cfg: &BotConfig, b: &Value
         ensure!(m.digest == hash, "upload_file_changed");
         return Ok(json!({"attachment":value(c,id,m),"replayed":true}));
     }
+    #[cfg(unix)]
+    {
+        let path = crate::chat::uploads::root(cfg).join(id).join(&name);
+        let received = crate::chat::fork_attachments::received_digest(&path, offset, &bytes, done.then_some(size));
+        if done && let Ok(original) = open(&dir, &name, false) {
+            let directory = crate::fork::motor_exec::fd::Directory(dir);
+            crate::chat::fork_attachments::save_in(&directory, original, &path, received);
+        }
+    }
     let mut db = store.db.locked();
     let tx = db.transaction()?;
     let rev = crate::store::next_rev(&tx)?;

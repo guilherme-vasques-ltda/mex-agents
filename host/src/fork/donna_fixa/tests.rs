@@ -479,7 +479,7 @@ async fn revogacao_durante_a_espera_nao_grava() {
         let (_, caller) = crate::fork::autoridade::autenticar(&hub, &device.key).unwrap();
         let guard = hub.store.team_lock.clone().lock_owned().await;
         let worker = hub.clone();
-        let body = json!({"id":"donna","connectors":["c"],"ownerPreferences":"P","permission":"ask","permissionChosenByUser":true});
+        let body = json!({"id":"donna","connectors":["c"],"expectedConnectors":[],"ownerPreferences":"P","permission":"ask","permissionChosenByUser":true});
         let pending = tokio::spawn(async move { dispatch(&worker, &caller, "updateBot", body).await });
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
         if revoke {
@@ -535,7 +535,7 @@ async fn cada_caller_e_caminho_de_api() {
         Caller::Pairing { key: "p".into() },
     ] {
         for (method, body) in [
-            ("updateBot", json!({"id":"donna","connectors":["c"]})),
+            ("updateBot", json!({"id":"donna","connectors":["c"],"expectedConnectors":[]})),
             ("updateBot", json!({"id":"donna","ownerPreferences":"x"})),
             ("donnaBotEditorSave", json!({"botId":"donna","expectedVersion":"v","patch":{"model":"m"}})),
             ("setTeamSettings", json!({"primaryBotId":"dev"})),
@@ -552,10 +552,20 @@ async fn cada_caller_e_caminho_de_api() {
     }
     assert_eq!(profile(&hub.store), before);
     // Device sem a autoridade original do transporte não chega à escrita.
-    assert!(dispatch(&hub, &owner_device, "updateBot", json!({"id":"donna","connectors":["x"]})).await.is_err());
+    assert!(
+        dispatch(&hub, &owner_device, "updateBot", json!({"id":"donna","connectors":["x"],"expectedConnectors":[]}))
+            .await
+            .is_err()
+    );
     assert_eq!(profile(&hub.store), before);
     // O app do dono ajusta ferramentas, Pedir/Liberar e preferências (Device: `revogacao_durante_a_espera_nao_grava`).
-    let _ = dispatch(&hub, &Caller::Local, "updateBot", json!({"id":"donna","connectors":["local"]})).await;
+    let _ = dispatch(
+        &hub,
+        &Caller::Local,
+        "updateBot",
+        json!({"id":"donna","connectors":["local"],"expectedConnectors":[]}),
+    )
+    .await;
     assert_eq!(hub.store.bot("donna").unwrap().unwrap().config.connectors, ["local"]);
     let _ = dispatch(
         &hub,
@@ -657,8 +667,13 @@ async fn app_do_dono_pareado_salva_bot_comum_e_donna() {
         let dev = hub.store.bot("dev").unwrap().unwrap().config;
         assert_eq!((dev.name.as_str(), dev.description.as_str()), ("Dev do Mac", "Novas"), "{source:?}");
         // Donna: campos só do dono, pelo updateBot e pelo editor.
-        let _ =
-            dispatch(&hub, &app, "updateBot", json!({"id":"donna","connectors":["c"],"ownerPreferences":"P"})).await;
+        let _ = dispatch(
+            &hub,
+            &app,
+            "updateBot",
+            json!({"id":"donna","connectors":["c"],"expectedConnectors":[],"ownerPreferences":"P"}),
+        )
+        .await;
         let read = dispatch(&hub, &app, "donnaBotEditor", json!({"botId":"donna"})).await.unwrap();
         dispatch(
             &hub,
@@ -934,6 +949,12 @@ fn estado_do_dono(hub: &Hub) -> Value {
             "SELECT id,data,rev FROM entries WHERE json_extract(data,'$.routineCreation') IS NOT NULL ORDER BY id"
         )),
     );
+    out.insert(
+        "catalogProposals".into(),
+        json!(dump(
+            "SELECT id,data,rev FROM entries WHERE json_extract(data,'$.catalogProposal') IS NOT NULL ORDER BY id"
+        )),
+    );
     for table in [
         "donna_whatsapp_hub",
         "donna_whatsapp_bots",
@@ -1050,6 +1071,11 @@ async fn revogacao_antes_da_gravacao_em_todo_metodo_do_dono() {
             false,
         ),
         ("marketFerramentaDesligar", json!({"botId":"donna","conta":"$conector","ferramenta":"x"}), true),
+        ("marketPropostaAprovar", json!({"bots":["donna"],"tipo":"linear.oficial_oauth"}), true),
+        ("marketPropostaRecusar", json!({}), true),
+        // Cartão ainda pendente: recusa antes de gravar. A revogação com candidata está em `propostas_catalogo::tests`.
+        ("marketPropostaEntrar", json!({"tentativa":"tentativa-fixture-0001"}), false),
+        ("marketPropostaConfirmarLogin", json!({"geracao":"g","confirmar":true}), false),
         ("importConnectors", json!({"config":"{\"mcpServers\":{\"Importado\":{\"command\":\"imp-mcp\"}}}"}), true),
         ("credentialSaveLogin", json!({"site":"exemplo.com","username":"novo","password":"segredo"}), true),
         ("credentialLabelLogin", json!({"id":"$login","label":"Rótulo"}), true),
@@ -1212,6 +1238,11 @@ async fn revogacao_antes_da_gravacao_em_todo_metodo_do_dono() {
             let created = local_call("donnaProjectCreate", json!({"hubId":HUB_PORTA,"spaceId":crate::fork::spaces::PERSONAL,"clientRequestId":uuid::Uuid::new_v4().to_string(),"name":"Projeto fictício","objective":"Manual","coordinatorBotId":null})).await.unwrap();
             let p = &created["snapshot"]["project"];
             body = json!({"hubId":HUB_PORTA,"spaceId":crate::fork::spaces::PERSONAL,"projectId":p["id"],"clientRequestId":uuid::Uuid::new_v4().to_string(),"expectedRevision":p["revision"],"name":"Alterado","objective":p["objective"],"coordinatorBotId":null,"state":"active","tasks":[]});
+        }
+        if method.starts_with("marketProposta") {
+            let cartao = crate::fork::propostas_catalogo::tests::cartao_de_conexao(&hub, "donna");
+            body["entryId"] = cartao["entryId"].clone();
+            body["revisao"] = cartao["revisao"].clone();
         }
         if method == "donnaRoutineCreationReview" {
             let (_, entry, _) = hub

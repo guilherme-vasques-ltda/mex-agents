@@ -51,7 +51,9 @@ pub(super) async fn call(
     if local && !intent.late_notification() {
         crate::market::vault::unlock(hub.clone()).await?;
         let saved = intent.snapshot(hub)?;
-        let artifact = catalogo_local::da_conta(&saved).ok_or_else(|| anyhow!("Artefato MCP não fixado"))?;
+        let artifact = catalogo_local::da_conta(&saved)
+            .filter(catalogo_local::Artefato::legado)
+            .ok_or_else(|| anyhow!("Artefato não usa a ponte MCP local"))?;
         ensure!(crate::market::ferramentas::politica(&saved)?.is_some(), "Ficha MCP local indisponível");
         ensure!(
             saved.oauth.as_ref().is_none_or(crate::market::oauth::OAuth::signed_in),

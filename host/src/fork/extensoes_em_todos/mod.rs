@@ -23,7 +23,6 @@ use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, sync::Arc};
 
 pub(crate) const METHODS: &[&str] = &["extensaoEmTodosPrevia", "extensaoEmTodosAplicar", "extensaoNovosBotsDefinir"];
-const MOTIVO_SEM_CONTAS: &str = "principal_sem_contas";
 pub(crate) const CONFLICT: &str = "extensoes_em_todos_conflito";
 pub(crate) const INDISPONIVEL: &str = "extensoes_em_todos_indisponivel";
 pub(crate) const UNSUPPORTED: &str = "extensoes_em_todos_unsupported";
@@ -98,7 +97,7 @@ enum Detalhe {
     Skill { installation_id: String },
     /// Raws do cofre (`connectors`) a reconferir byte a byte na Tx:
     /// qualquer escrita, até rotação de cifra, invalida a prévia.
-    Conector { cofres: Vec<(String, Option<String>)>, space: String, servico: bool },
+    Conector { cofres: Vec<(String, Option<String>)>, space: String },
 }
 
 struct Recebedor {
@@ -355,7 +354,6 @@ fn resolver_conector(hub: &Arc<Hub>, id: &str) -> Result<Alvo> {
     let mut itens = Vec::new();
     let mut encontrado = false;
     let mut space_da_conta = spaces::PERSONAL.to_owned();
-    let mut conta_de_servico = false;
     for c in &mcp {
         let mut public = c.public();
         if let Some(o) = public.as_object_mut() {
@@ -365,7 +363,6 @@ fn resolver_conector(hub: &Arc<Hub>, id: &str) -> Result<Alvo> {
         if c.id == id && c.configured() {
             encontrado = true;
             space_da_conta.clone_from(&c.space);
-            conta_de_servico = c.servico.is_some();
         }
     }
     ensure!(encontrado, INDISPONIVEL);
@@ -388,7 +385,7 @@ fn resolver_conector(hub: &Arc<Hub>, id: &str) -> Result<Alvo> {
         tipo: Tipo::Conector,
         id: id.to_owned(),
         fingerprint: json!({"itens": itens, "cofres": cofres_digest}),
-        detalhe: Detalhe::Conector { cofres, space: space_da_conta, servico: conta_de_servico },
+        detalhe: Detalhe::Conector { cofres, space: space_da_conta },
     })
 }
 
@@ -421,17 +418,12 @@ fn avaliar(c: &Connection, alvo: &Alvo) -> Result<Avaliacao> {
     drop(st);
     // O retrato dos Spaces é lido uma vez; a principal de Space nunca recebe
     // conector (persona/poderes fixos) e bot fora do Pessoal nunca recebe skill.
+    // O Berga do Pessoal recebe conta de serviço como os outros bots.
     let spaces = (alvo.tipo == Tipo::Conector).then(|| spaces::store::read(c)).transpose()?;
     // Marketplace: a conta só vale para bots do Space dela (o Hub recusa ligar conta de outro Space).
     let space_da_conta = match &alvo.detalhe {
         Detalhe::Conector { space, .. } => Some(space.as_str()),
         Detalhe::Skill { .. } => None,
-    };
-    // O Berga do Pessoal (`team.settings`) não recebe conta de serviço do Marketplace, como o principal de um Space
-    // (`principal_sem_contas`); MCP próprio do dono continua valendo para ele.
-    let berga_pessoal = match &alvo.detalhe {
-        Detalhe::Conector { servico: true, .. } => crate::store::read_team_settings(c)?.primary_bot_id,
-        _ => None,
     };
     let mut entradas = Vec::with_capacity(linhas.len());
     let mut recebedores = Vec::new();
@@ -452,7 +444,6 @@ fn avaliar(c: &Connection, alvo: &Alvo) -> Result<Avaliacao> {
         let principal = spaces.as_ref().is_some_and(|s| {
             s.spaces.iter().any(|sp| sp.id != spaces::PERSONAL && sp.principal_bot_id.as_deref() == Some(id.as_str()))
         });
-        let sem_contas = berga_pessoal.as_deref() == Some(id.as_str());
         entradas.push(json!([
             id,
             deleted,
@@ -463,7 +454,6 @@ fn avaliar(c: &Connection, alvo: &Alvo) -> Result<Avaliacao> {
             versao_skills,
             principal,
             config[alvo.tipo.campo()].clone(),
-            sem_contas,
         ]));
         let motivo = if deleted {
             Some("apagado")
@@ -475,8 +465,6 @@ fn avaliar(c: &Connection, alvo: &Alvo) -> Result<Avaliacao> {
             Some("fora_do_pessoal")
         } else if alvo.tipo == Tipo::Conector && principal {
             Some("principal_de_space")
-        } else if sem_contas {
-            Some(MOTIVO_SEM_CONTAS)
         } else if space_da_conta.is_some_and(|conta| conta != space) {
             Some("space_diferente")
         } else if tem {
@@ -527,15 +515,6 @@ fn conferir_cofres(c: &Connection, esperados: &[(String, Option<String>)]) -> Re
 fn escrever_em_lote(c: &Connection, alvo: &Alvo, bot_ids: &[String], versao: &str) -> Result<Vec<String>> {
     let aval = avaliar(c, alvo)?;
     ensure!(aval.versao == versao, CONFLICT);
-    // Pedir o principal explicitamente recusa com o código estável do Marketplace, não com "conflito".
-    let de_servico = matches!(alvo.detalhe, Detalhe::Conector { servico: true, .. });
-    let principal_pedido = bot_ids.iter().any(|id| {
-        aval.excluidos.iter().any(|e| {
-            e["botId"] == id.as_str()
-                && (e["motivo"] == MOTIVO_SEM_CONTAS || (de_servico && e["motivo"] == "principal_de_space"))
-        })
-    });
-    ensure!(!principal_pedido, "{}", crate::market::contas::PRINCIPAL_SEM_CONTAS);
     let alvos: BTreeSet<&str> = aval.recebedores.iter().map(|r| r.id.as_str()).collect();
     let pedidos: BTreeSet<&str> = bot_ids.iter().map(String::as_str).collect();
     ensure!(pedidos.iter().all(|id| alvos.contains(id)), CONFLICT);

@@ -30,6 +30,9 @@ pub(super) async fn call(
     if let Some(value) = market::contas_api::call(hub, caller, method, &b).await? {
         return Ok(ControlFlow::Break(value));
     }
+    if let Some(value) = crate::fork::propostas_catalogo::call_method(hub, caller, method, &b).await? {
+        return Ok(ControlFlow::Break(value));
+    }
     Ok(ControlFlow::Break(match method {
         "credentialUpdateConnector" => {
             let id = str_arg(&b, "id")?;
@@ -149,7 +152,7 @@ pub(super) async fn call(
             if crate::fork::conectores::oauth_tentativa::e_cancelamento(&b) {
                 let tentativa = crate::fork::conectores::oauth_tentativa::do_pedido(&b)?
                     .ok_or_else(|| anyhow!("A tentativa de login a cancelar não foi informada."))?;
-                market::oauth::cancelar_tentativa(&tentativa);
+                crate::fork::propostas_catalogo::login::cancelar(hub, caller, &tentativa)?;
                 return Ok(ControlFlow::Break(json!({})));
             }
             let c = market::oauth::finish(

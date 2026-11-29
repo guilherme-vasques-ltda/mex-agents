@@ -95,6 +95,40 @@ export interface Catalogo {
   oauthRedirectUris?: string[]
 }
 
+/** Uma proposta do catálogo como o Hub a grava na conversa (`catalogProposal`): o que ele leu da ficha ou do pacote. */
+export interface PropostaDoCatalogo {
+  kind: 'connection' | 'skill'
+  status: 'pending' | 'approved' | 'declined'
+  botId: string
+  title: string
+  description?: string | null
+  aviso?: string | null
+  tipos?: { id: string; rotulo: string; recomendado: boolean; auth: 'chave' | 'entrar'; escrita: boolean; mantidoPor?: string; permissoes?: string[] }[]
+  origem?: string | null
+  licenca?: string | null
+  requisitos?: string[] | null
+  revisao?: string | null
+  arquivos?: { path: string; bytes: number }[] | null
+  result?: { proximoPasso?: 'chave' | 'entrar' | 'pronto'; contaId?: string; bots?: string[] } | null
+  /** O login da conta do cartão: `entrando` (tentativa reservada), `confirmar` (à espera do dono) ou `conectado`. */
+  login?: LoginDoCartao | null
+}
+
+/** O login de uma conta de cartão que o dono ainda precisa confirmar; a `geracao` é opaca e só volta ao Hub. */
+export interface LoginDoCartao { estado: 'entrar' | 'entrando' | 'confirmar' | 'conectado'; geracao?: string; expira?: number }
+
+export interface PedidoConfirmarLogin { entryId: string; revisao?: number; geracao: string; confirmar: boolean }
+
+export interface PedidoAprovarProposta {
+  entryId: string
+  revisao: number
+  bots: string[]
+  tipo?: string
+  aceitaCredencialComEscrita?: boolean
+  nome?: string
+  nomePrimeira?: string
+}
+
 export interface BotDaConta { id: string; name: string; ligada: boolean; padraoDoServico: boolean }
 
 /** Uma conta do Space como `marketContas` a devolve (`auth`: `none`, `signedIn` ou `signedOut` = expirou). */
@@ -110,6 +144,10 @@ export interface Conta {
   origem: 'catalogo' | 'usuario' | string
   naoVerificado: boolean
   bots: BotDaConta[]
+  /** O cartão de proposta que criou a conta (ausente nas contas criadas à mão). */
+  cartao?: string | null
+  /** O login pelo navegador que espera a confirmação do dono; sem ele, a conta não tem login pendente. */
+  login?: LoginDoCartao | null
 }
 
 export interface VinculoConta { conta: string; nome: string; servico: string; ligada: boolean; padraoDoServico: boolean }

@@ -471,7 +471,7 @@ impl Autoridade {
     pub(crate) fn commit_and_admit<T, R>(
         &self,
         hub: &Hub,
-        contas: &Authority,
+        contas: Option<&Authority>,
         write: impl FnOnce(&Connection) -> Result<T>,
         admit: impl FnOnce(T) -> R,
     ) -> Result<R> {
@@ -485,7 +485,7 @@ impl Autoridade {
                 generation,
                 sync.epoca(),
                 hub.cloud_synced.load(Ordering::Acquire),
-                Some(contas),
+                contas,
             )?;
             let value = write(&tx)?;
             self.conferir_guardas(
@@ -494,7 +494,7 @@ impl Autoridade {
                 generation,
                 sync.epoca(),
                 hub.cloud_synced.load(Ordering::Acquire),
-                Some(contas),
+                contas,
             )?;
             tx.commit()?;
             Ok(admit(value))

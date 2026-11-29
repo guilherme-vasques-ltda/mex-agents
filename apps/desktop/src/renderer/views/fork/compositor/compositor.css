@@ -5,12 +5,12 @@
   --d533-pad: var(--sp-4);
   --d533-text-scale: 1;
   --d533-icon-scale: 1;
-  --d533-button-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 14%, transparent);
+  --d533-button-shadow: 0 0 0 transparent;
   padding-block-end: 0;
 }
 /* A largura só organiza o espaço; tamanhos seguem os tokens e a preferência de texto. */
 .composer .composer-surface {
-  --d533-warm: 0 10px 28px color-mix(in srgb, var(--accent) 6%, transparent);
+  --d533-warm: 0 0 0 transparent;
   min-block-size: calc(var(--d533-action) + 2 * var(--d533-pad));
   margin-block-end: max(12px, var(--d533-pad));
   border-radius: calc(var(--d533-action) / 2 + var(--d533-pad));
@@ -88,22 +88,16 @@
 /* Não substituir o box-shadow canônico do chip no foco. */
 .ctx-barra .ctx-inicio :is(.composer-mode, .chip-modelo):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .ctx-barra .ctx-anel { block-size: calc(var(--d533-chip-height) + 8px); padding-inline: var(--sp-4); gap: var(--sp-8); background: transparent; box-shadow: none; }
-html[data-wallpaper] .ctx-barra .ctx-anel { background: var(--glass-raised); box-shadow: var(--shadow-glass); }
 .ctx-barra .ctx-anel:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .ctx-barra .ctx-pct { font-size: calc(var(--conversation) * var(--d533-footer-scale)); }
 .ctx-barra .ctx-gomos { inline-size: var(--d533-chip-height); block-size: var(--d533-chip-height); }
 .ctx-barra .ctx-gomos :is(.ctx-trilho, .ctx-arco) { stroke-width: 7; stroke-linecap: butt; }
 .ctx-barra .ctx-gomos .ctx-trilho { stroke: color-mix(in srgb, var(--accent-marca, var(--accent)) 24%, transparent); }
 .ctx-barra .ctx-gomos .ctx-arco { stroke: var(--accent-marca, var(--accent)); }
-/* appearance.ts escreve --legible-danger em todos os caminhos, com/sem wallpaper. */
 .ctx-barra .ctx-medidor.is-alto .ctx-anel { color: var(--legible-danger, var(--danger)); }
 .ctx-barra .ctx-medidor.is-alto .ctx-gomos .ctx-arco { stroke: currentColor; }
 
-:root[data-toques-mexerica="off"] .composer { --d533-button-shadow: 0 0 0 transparent; }
-:root[data-toques-mexerica="off"] .composer .composer-surface { --d533-warm: 0 0 0 transparent; }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .composer.idioma-superficie { --d533-button-shadow: 0 0 0 transparent; }
-  .composer .composer-surface { --d533-warm: 0 0 0 transparent; }
   .ctx-barra .ctx-gomos .ctx-trilho { stroke: var(--line-strong); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -120,13 +114,6 @@ html[data-wallpaper] .ctx-barra .ctx-anel { background: var(--glass-raised); box
 @media (prefers-contrast: no-preference) and (forced-colors: none) {
   :root[data-theme="light"] .composer { --d533-vivid: hsl(from var(--accent) h s max(l, 54)); }
   :root[data-theme="light"] .composer .composer-send:is(.is-call, .is-send):not(:disabled) { background: var(--d533-vivid); color: var(--on-accent); }
-  :root[data-theme="light"]:not([data-toques-mexerica="off"]) .composer .composer-surface {
-    --d533-warm: 0 10px 28px color-mix(in srgb, var(--d533-vivid) 12%, transparent);
-    box-shadow: inset 0 0 0 1px var(--line), 0 2px 6px color-mix(in srgb, var(--d533-vivid) 6%, transparent), var(--d533-warm);
-  }
-  :root[data-theme="light"]:not([data-toques-mexerica="off"]) .composer .composer-surface:focus-within {
-    box-shadow: inset 0 0 0 1px var(--line-strong), 0 2px 6px color-mix(in srgb, var(--d533-vivid) 6%, transparent), var(--d533-warm), var(--mx-halo, 0 0 0 transparent);
-  }
 }
 
 /* Hover só acrescenta profundidade; não substitui o foco. */
@@ -154,13 +141,6 @@ html[data-wallpaper] .ctx-barra .ctx-anel { background: var(--glass-raised); box
   background: var(--glass-raised);
   border-radius: var(--radius-l);
   box-shadow: inset 0 0 0 1px var(--line);
-}
-html[data-wallpaper] .aviso-senha {
-  -webkit-backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-wallpaper] .aviso-senha { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .aviso-senha-selo {
   display: grid;

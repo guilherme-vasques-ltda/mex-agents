@@ -38,7 +38,7 @@ permissão pode ser ampliada depois, sem voltar atrás; o contrário não vale.
 | --- | --- | ---: |
 | Fundos de chat e papéis de parede | `brand/assets/fundos-chat/`, `apps/desktop/src/renderer/assets/wallpapers/` | 128 |
 | Personagens por papel | `brand/assets/personagens/` | 11 |
-| Logo, mascote, símbolo, ícone do app, favicons e ícone da barra de menus | `brand/assets/logo/`, `apps/desktop/resources/icon.png`, `apps/desktop/resources/icon.svg`, `apps/desktop/resources/icon-tray.png`, `apps/desktop/resources/brand/Donnabot.icns`, `apps/desktop/resources/AppIcon.icon/`, `apps/desktop/resources/brand/`, `apps/desktop/resources/tray/`, `apps/desktop/src/renderer/assets/brand/` | 136 |
+| Logo, mascote, símbolo, ícone do app, favicons e ícone da barra de menus | `brand/assets/logo/`, `apps/desktop/resources/icon.png`, `apps/desktop/resources/icon.svg`, `apps/desktop/resources/icon-tray.png`, `apps/desktop/resources/brand/Donnabot.icns`, `apps/desktop/resources/AppIcon.icon/`, `apps/desktop/resources/brand/`, `apps/desktop/resources/tray/`, `apps/desktop/src/renderer/assets/brand/`, `mintlify/logo-claro.svg`, `mintlify/logo-escuro.svg`, `mintlify/favicon.svg` (cópias dos arquivos de `brand/assets/logo/` para a documentação) | 139 |
 | Variantes e fontes do ícone do app | `brand/assets/icon/` (fora `brand/assets/icon/mexerica/`) | 185 |
 | Ícones de interface da Mexerica (159 SVGs, `manifesto.json`, `HASHES.tsv` e `LEIA-ME.md`); os desenhos também entram no app, nos botões | `brand/assets/icon/mexerica/` | 162 |
 | Ícone padrão da grade de Ajustes (é o ícone oficial reduzido) | `apps/desktop/resources/app-icons/padrao.png` | 1 |

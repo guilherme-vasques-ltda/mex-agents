@@ -2,10 +2,10 @@
 // o resto arrasta a janela. Valores aprovados na proposta (docs/reference/design/header-logo).
 
 /** Altura da faixa, em px. Também a altura dos controles do sistema no Windows/Linux (titleBarOverlay). */
-export const FAIXA_ALTURA = 29
+export const FAIXA_ALTURA = 39
 
-/** Botões da janela do Mac centrados na faixa: 12 px da borda, e o centro (botões de 12 px) a 14,5 px do topo. */
-export const SEMAFOROS = { x: 12, y: 8 } as const
+/** Botões da janela do Mac centrados na faixa: 12 px da borda, e o centro (botões de 12 px) a 19,5 px do topo. */
+export const SEMAFOROS = { x: 12, y: 13 } as const
 
 /** Logo plana com nome: 89 × 23 px (exceção da marca para a barra do app; brand/assets/logo/LEIA-ME.txt). */
 export const LOGO_NOME_LARGURA = 89

@@ -21,7 +21,7 @@ const chaves = readdirSync(pastaFichas).filter((f) => f.endsWith('.json')).map((
 })
 
 test('toda ficha do Hub tem a logo do fornecedor ou usa deliberadamente o ícone genérico', () => {
-  const semRedistribuicaoComprovada = new Set(['planetscale'])
+  const semRedistribuicaoComprovada = new Set(['microsoft-365', 'planetscale'])
   for (const chave of chaves) {
     const arquivo = arquivos.find((a) => stem(a) === chave)
     if (semRedistribuicaoComprovada.delete(chave)) {
@@ -47,4 +47,15 @@ test('todo arquivo de logo tem origem e SHA-256 registrados em THIRD_PARTY.md, e
 test('nenhuma logo fica sem ficha, e a chave de marcas.ts existe como arquivo', () => {
   const importadas = [...marcasTs.matchAll(/'\.\.\/\.\.\/assets\/marcas\/([^']+)'/g)].map((m) => m[1])
   assert.deepEqual([...importadas].sort(), [...arquivos].sort(), 'marcas.ts e a pasta têm de ter os mesmos arquivos')
+})
+
+test('todo serviço do grupo Google tem logo, a própria ou a do Google, e nunca o globo', () => {
+  const google = readFileSync(join(raiz, 'host/src/fork/conectores/catalogo_google.rs'), 'utf8')
+  const marcas = [...google.matchAll(/marca: "([^"]+)"/g)].map((m) => m[1])
+  assert.ok(marcas.length >= 9)
+  assert.ok(marcasTs.includes("import google from '../../assets/google.svg'"))
+  for (const marca of [...marcas, 'google']) {
+    const chave = marca.includes('-') ? `'${marca}'` : marca
+    assert.match(marcasTs, new RegExp(`^  ${chave}(: \\w+)?,$`, 'm'), `a marca \`${marca}\` não está em marcas.ts`)
+  }
 })

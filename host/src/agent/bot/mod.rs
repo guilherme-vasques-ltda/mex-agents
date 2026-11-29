@@ -24,6 +24,7 @@ mod files;
 mod fork_admission;
 #[cfg(all(test, unix))]
 mod fork_antigravity_tests;
+mod fork_attachment_frames;
 #[path = "../../fork/compressao/actor.rs"]
 mod fork_compressao;
 #[path = "../../fork/contexto/actor.rs"]
@@ -32,6 +33,7 @@ mod fork_contexto;
 mod fork_custo;
 mod fork_fallback;
 mod fork_fila;
+mod fork_gaveta;
 mod fork_genui;
 mod fork_motor_mudo;
 mod fork_owner_question;
@@ -242,6 +244,12 @@ pub enum Cmd {
         reset: bool,
         reply: tokio::sync::oneshot::Sender<Result<Value>>,
     },
+    /// O x da gaveta: para só a resposta e a fila desta conversa e aba, conferidas no ator.
+    StopReply {
+        space: String,
+        lane: Lane,
+        reply: tokio::sync::oneshot::Sender<Result<Value>>,
+    },
     /// DON-907 (D431): remover, editar, mover ou mandar agora uma mensagem da fila, com a autoridade ORIGINAL.
     QueuedControl(Box<fork_fila::Pedido>),
     Reconfigure(Box<BotConfig>),
@@ -401,6 +409,7 @@ fn activity(title: &str) -> (&str, crate::fork::activity_code::ActivityKind) {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy)]
 struct SessionCaps {
+    image: bool,
     /// `session/load`: resume a session after a restart.
     load: bool,
     /// `session/close`: an idle session can be released while the agent keeps running.

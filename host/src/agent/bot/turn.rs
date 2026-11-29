@@ -130,7 +130,11 @@ impl Actor {
             if self.cfg.context.is_some() {
                 String::new()
             } else {
-                crate::computers::context::block(&self.hub, &self.cfg, self.active_routine.is_some())
+                format!(
+                    "{}{}",
+                    crate::fork::shell_do_mac::turno(&self.hub),
+                    crate::computers::context::block(&self.hub, &self.cfg, self.active_routine.is_some())
+                )
             }
         );
         Ok(turn_layout(head, &context::turn_context(), &prompt))
@@ -431,6 +435,7 @@ impl Actor {
             r.session = None;
             r.lane = Some(lane.clone());
             r.message = if from_user { entry_ids.last().cloned() } else { None };
+            r.starting = if from_user { entry_ids.to_vec() } else { Vec::new() };
         })?;
         let fresh_dispatch = self.dispatch.is_none();
         if let Err(error) = self.reserve_dispatch() {
@@ -675,6 +680,15 @@ impl Actor {
         }
         self.files.cancel();
         let stopped = self.stop_requested || matches!(&done, Ok(v) if v["stopReason"] == "cancelled");
+        let incompleto = done.as_ref().is_ok_and(|v| v["stopReason"].as_str() != Some("end_turn"));
+        let desfecho = if stopped {
+            crate::fork::gaveta::Desfecho::Stopped
+        } else if done.is_err() || limited || incompleto {
+            crate::fork::gaveta::Desfecho::Failed
+        } else {
+            crate::fork::gaveta::Desfecho::Done
+        };
+        crate::fork::gaveta::registrar(&self.hub, &self.cfg.id, &self.lane, desfecho);
         // Turno cortado: o trecho aberto vai inteiro para o disco ainda com `streaming`, que só a marca de interrompida
         // tira; se ela falhar, a varredura sem ator marca depois.
         let cut_early = stopped || done.is_err() || limited;

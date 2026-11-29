@@ -75,6 +75,9 @@
 .mercado-campo-linha { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: var(--sp-12); align-items: start; }
 .mercado-campo { width: 100%; min-height: 36px; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--raised); color: var(--text-primary, var(--ink)); font: inherit; }
 .mercado-campo:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.mercado-proposta-icone { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-s); background: var(--raised); color: var(--text-secondary, var(--ink)); }
+.mercado-proposta-tipos { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; }
+.mercado-proposta-tipos .mercado-bot:last-child { border-bottom: 0; }
 .mercado-campo[aria-invalid='true'] { border-color: var(--danger-fill); }
 .mercado-erro { display: flex; gap: var(--sp-6); align-items: flex-start; color: var(--danger-fill); }
 .mercado-liberacoes { display: flex; flex-direction: column; border-radius: var(--radius-m); background: var(--group); overflow: hidden; }
@@ -120,6 +123,7 @@
 .mercado-conta { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) auto; gap: var(--sp-12); align-items: center; padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-m); background: var(--group); }
 .mercado-conta + .mercado-conta { margin-top: var(--sp-4); }
 .mercado-conta-nome { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.mercado-conta-bots { min-width: 0; max-width: 100%; }
 .mercado-conta-fim { display: flex; align-items: center; gap: var(--sp-8); justify-content: flex-end; }
 .mercado-renomear { display: flex; align-items: center; gap: var(--sp-8); }
 .mercado-chips { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
@@ -161,7 +165,10 @@
 .mercado-acao-descricao { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--sp-8) var(--sp-10); border-radius: var(--radius-s); background: var(--group); }
 
 /* Google direto: o grupo no catálogo, o guia com o cartão seguro e a escolha dos serviços */
-.mercado-google { background: var(--group); }
+.mercado-google { flex-wrap: wrap; }
+.mercado-google:hover { background: none; }
+.mercado-google > .mercado-card-texto { flex: 1 1 240px; }
+.mercado-google > button { flex: none; }
 .mercado-google-logos { display: inline-flex; flex: none; }
 .mercado-google-logos > * + * { margin-inline-start: calc(var(--sp-8) * -1); }
 .mercado-guia { display: flex; flex-direction: column; }

@@ -13,6 +13,7 @@ export const textos: Traducao<typeof fonte> = {
   'conversa.seletor.semResultado': "没有这个名称的模型。",
   'conversa.seletor.semFavoritos': "给模型加星标即可在这里看到它。前三个有快捷键。",
   'conversa.seletor.semModelos': "此引擎不列出模型。",
+  'conversa.seletor.conectarOutro': "连接其他引擎",
   'conversa.seletor.contexto': "{tamanho} 上下文",
   'conversa.seletor.favoritar': "收藏 {modelo}",
   'conversa.seletor.desfavoritar': "取消收藏 {modelo}",

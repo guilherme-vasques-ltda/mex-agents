@@ -6,7 +6,6 @@ import { isGroup, type Bot } from '@shared/models'
 import { BotAvatar } from '../../components/Avatar'
 import { Button, ChoicePicker, IconButton, SearchField, SegmentedChoice } from '../../components/Controls'
 import { Icon } from '../../components/Icon'
-import { CascaVazia } from '../../components/toques-mexerica/Toques'
 import { groupRoster, inGroup, UNGROUPED } from '../../lib/bot-groups'
 import { superficieIdioma, useIdioma, useT } from '../../lib/fork-i18n/estado'
 import { useModel } from '../../lib/observable'
@@ -290,7 +289,7 @@ const RoutinesPage = memo(function RoutinesPage({ hubLocal }: { hubLocal: boolea
             <LoadState loading={overview.loading} error={overview.error} retry={overview.reload} />
           ) : data.routines.length === 0 ? (
             <div className="rc-empty">
-              <CascaVazia fallback={<span className="rc-empty-icon" aria-hidden><Icon name="calendar" size={20} /></span>} />
+              <span className="rc-empty-icon" aria-hidden><Icon name="calendar" size={20} /></span>
               <h2>{texts.emptyTitle}</h2>
               <p>{texts.emptyBody}</p>
               <Button disabled={disabled} onClick={() => create(null, null)}>
@@ -302,7 +301,7 @@ const RoutinesPage = memo(function RoutinesPage({ hubLocal }: { hubLocal: boolea
             <div className="rc-empty" role="status">
               {filters.query.trim() ? (
                 <>
-                  <CascaVazia fallback={<span className="rc-empty-icon" aria-hidden><Icon name="magnifyingglass" size={18} /></span>} />
+                  <span className="rc-empty-icon" aria-hidden><Icon name="magnifyingglass" size={18} /></span>
                   <h2>{texts.noResults}</h2>
                   <p>{texts.noResultsFor(filters.query.trim())}</p>
                   <Button kind="secondary" onClick={() => setQuery('')}>{texts.clearSearch}</Button>

@@ -15,7 +15,6 @@
   height: 100%;
 }
 
-/* The conversations column: the sidebar's own ruler and glass (surface without a wallpaper). */
 .space-view-side {
   display: flex;
   flex-direction: column;
@@ -24,10 +23,6 @@
   border-radius: var(--radius-l);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
-}
-html[data-wallpaper] .space-view-side {
-  background: var(--glass-sidebar);
-  box-shadow: none;
 }
 .space-view-head {
   display: flex;
@@ -103,9 +98,6 @@ html[data-wallpaper] .space-view-side {
   margin-top: var(--sp-8);
 }
 
-/* The chosen conversation, on the space's ground like a conversation. As in Pessoal, nothing reads straight off a
-   wallpaper (sistema.md "Leitura primeiro"): the title, notes and links sit in small glass pills, the messages in
-   glass bubbles, and the history on the conversation's own plate (Aparência → Fundo da conversa). */
 .space-view-main {
   /* Pessoal's conversation (thread.css): the chosen text size, and one readable column for messages and bar. */
   --conversation: var(--chat);
@@ -175,9 +167,6 @@ html[data-wallpaper] .space-view-side {
   display: flex;
   flex-direction: column;
   gap: var(--sp-8);
-}
-html[data-wallpaper] .space-view-history {
-  background: linear-gradient(to bottom, transparent 0, var(--glass-conversation, transparent) var(--sp-20));
 }
 .space-view-older {
   margin-bottom: var(--sp-8);
@@ -265,18 +254,6 @@ html[data-wallpaper] .space-view-history {
   box-shadow: var(--shadow-glass);
   font-size: var(--text-callout);
   color: var(--context-ink-2, var(--ink-2));
-}
-html[data-wallpaper] :is(.space-view-heading, .space-view-runinfo, .space-view-banner, .space-view-bubble, .space-view-older, .space-view-note,
-  .space-view-history .space-view-empty, .space-view-history .space-view-problem, .space-view-bar) {
-  -webkit-backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-wallpaper] :is(.space-view-heading, .space-view-runinfo, .space-view-banner, .space-view-bubble, .space-view-older, .space-view-note,
-    .space-view-history .space-view-empty, .space-view-history .space-view-problem, .space-view-bar) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 .space-view-reserve {
   display: flex;

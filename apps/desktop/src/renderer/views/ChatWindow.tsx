@@ -90,7 +90,6 @@ import { RosterSearch, rosterSearch, useRosterFilter } from './sidebar-busca/Ros
 import { DonnaCard } from './fork/donna/DonnaCard'
 import { useDefaultSelection } from './fork/donna/use-default-selection'
 import { principalListEmpty, shownHubsOffline } from '../lib/principal'
-import { WallpaperLayers } from './settings/AppearanceSettings'
 import './chat-window.css'
 import './sidebar-header.css'
 import './shell/sidebar.css'
@@ -923,7 +922,6 @@ function ChatSplitView() {
   return (
     <OpenBotSettings.Provider value={(store, botId, section) => { const bot = store.bots.get(botId); if (bot) openEditor(bot, store, section) }}>
     <div className={`split ${showAccount || contextBot ? 'covered' : ''}${openSpaceRecord ? ' in-space' : ''}`}>
-      <WallpaperLayers />
       {/* MX-122 v3: a faixa do topo da janela, com o seletor de Space à esquerda e a logo no centro. */}
       <JanelaHeader>
         {spacesStore ? <SpaceSelector app={app} root={spacesStore} active={openSpaceRecord} onOpen={id => openSpace(spacesStore, id)} onPersonal={closeSpace}

@@ -103,6 +103,12 @@ export interface Bot {
   resumeAt?: number | null
   startedAt?: number | null
   workingChat?: string | null
+  /** Aba da resposta em curso; null na principal ou com Hub antigo. */
+  workingSession?: string | null
+  /** Desfecho das últimas respostas, uma por conversa e aba, mais novas primeiro; `[]` com Hub antigo. */
+  recentReplies?: RecentReply[]
+  /** Mensagens que o turno em preparo já tirou da fila; seguem `queued` no Hub até o motor aceitar o turno. */
+  startingEntries?: string[]
   /** MB-1b: perguntas `ask_owner` pendentes (até 5, mais novas primeiro); `[]` com Hub antigo. */
   pendingQuestions: PendingQuestion[]
   unread: number
@@ -164,6 +170,9 @@ export function normalizeBot(raw: Partial<Bot> & { id: string }): Bot {
     resumeAt: raw.resumeAt ?? null,
     startedAt: raw.startedAt ?? null,
     workingChat: raw.workingChat ?? null,
+    workingSession: typeof raw.workingSession === 'string' ? raw.workingSession : null,
+    recentReplies: readRecentReplies(raw.recentReplies),
+    startingEntries: Array.isArray(raw.startingEntries) ? raw.startingEntries.filter((id): id is string => typeof id === 'string') : [],
     pendingQuestions: readPendingQuestions(raw.pendingQuestions),
     unread: raw.unread ?? 0,
     lastMessage: raw.lastMessage ?? null,
@@ -181,8 +190,19 @@ function withRuntime(bot: Omit<Bot, 'status'> & { status?: unknown }, status: un
 }
 
 /** Apaga o runtime de um bot e o marca como Estado indisponível; o resto (perfil, prévia, não lidas) fica. */
-export function unavailableRuntime<T extends object>(bot: T): T & Pick<Bot, 'status' | 'activity' | 'activityCode' | 'startedAt' | 'resumeAt' | 'workingChat' | 'pendingQuestions'> {
-  return { ...bot, status: 'unavailable', activity: '', activityCode: null, startedAt: null, resumeAt: null, workingChat: null, pendingQuestions: [] }
+export function unavailableRuntime<T extends object>(bot: T): T & Pick<Bot, 'status' | 'activity' | 'activityCode' | 'startedAt' | 'resumeAt' | 'workingChat' | 'workingSession' | 'recentReplies' | 'startingEntries' | 'pendingQuestions'> {
+  return { ...bot, status: 'unavailable', activity: '', activityCode: null, startedAt: null, resumeAt: null, workingChat: null, workingSession: null, recentReplies: [], startingEntries: [], pendingQuestions: [] }
+}
+
+export type ReplyOutcome = 'done' | 'failed' | 'stopped'
+export interface RecentReply { chat: string; session: string | null; outcome: ReplyOutcome; at: number }
+
+function readRecentReplies(raw: unknown): RecentReply[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((r) => r && typeof r === 'object' && typeof r.chat === 'string' && (r.session === null || r.session === undefined || typeof r.session === 'string')
+    && (r.outcome === 'done' || r.outcome === 'failed' || r.outcome === 'stopped') && typeof r.at === 'number'
+    ? [{ chat: r.chat, session: r.session ?? null, outcome: r.outcome, at: r.at }]
+    : [])
 }
 
 export const isGroup = (b: Bot) => b.kind === 'group'
@@ -452,6 +472,8 @@ export interface EntryData {
   sourceChat?: string
   sourceSession?: string | null
   connectionRequest?: ConnectionRequest
+  /** Cartão de uma proposta do catálogo (`propose_connection`/`propose_skill`); só o dono aprova, pelo Hub. */
+  catalogProposal?: Record<string, unknown>
   /** A bot's memory write in its chat: "Lembrei: …" with an undo (see `MemoryNotice`). */
   memory?: MemoryWrite
   /** A memory-file line an older host put in the chat. Notes live in the bot's memory settings, so it isn't shown. */

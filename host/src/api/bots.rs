@@ -261,7 +261,7 @@ pub(super) async fn call(
             }
             let authority = engine_authority.cloned();
             let hub = hub.clone();
-            json!({"bot": tokio::task::spawn_blocking(move || { let _guard = guard; hub.update_bot_by_user_authorized(&b, authority.as_ref(), Some(&owner)) }).await??})
+            json!({"bot": tokio::task::spawn_blocking(move || { let _guard = guard; hub.update_bot_desde(&b, authority.as_ref(), Some(&owner), crate::hub::BaseDasContas::App) }).await??})
         }
         // The roster as the user dragged it, top first.
         "reorderBots" => {
@@ -570,13 +570,25 @@ pub(super) async fn call(
         }
         "stop" => {
             let bot = str_arg(&b, "botId")?;
+            if let Some(lane) = crate::fork::gaveta::seletor(&b)? {
+                crate::fork::gaveta::parar(
+                    hub,
+                    caller,
+                    b["spaceId"].as_str().unwrap_or(crate::fork::spaces::PERSONAL),
+                    bot,
+                    &lane,
+                )
+                .await?;
+                return Ok(ControlFlow::Break(json!({})));
+            }
             match hub.store.bot(bot)? {
                 Some(row) if crate::environment::Environment::is_open() && row.config.is_group() => {
+                    let sala = Lane::main(bot);
                     for member in &row.config.members {
-                        crate::fork::open_chat::stop(member);
+                        crate::fork::open_chat::stop_lane(member, &sala)?;
                     }
                 }
-                _ if crate::environment::Environment::is_open() => crate::fork::open_chat::stop(bot),
+                _ if crate::environment::Environment::is_open() => crate::fork::open_chat::stop(bot)?,
                 Some(row) if row.config.is_group() => {
                     // Gravada antes da confirmação: a mensagem parada nunca é retomada no boot.
                     crate::fork::grupo_entrega::stop(hub, bot)?;

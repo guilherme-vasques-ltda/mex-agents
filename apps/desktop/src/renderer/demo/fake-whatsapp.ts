@@ -19,8 +19,8 @@ export class FakeWhatsapp {
   falhar = false
   /** Só para prints: wacli ausente e falha ao avisar o WhatsApp no Desconectar. */
   /** R7: o download do wacli; `instalado` só com `ready`. */
-  wacli: { state: 'ready' | 'downloading' | 'failed' | 'unsupported'; reason?: string } = { state: 'ready' }
-  get instalado() { return this.wacli.state === 'ready' }
+  wacli: { state: 'ready' | 'update_available' | 'downloading' | 'failed' | 'unsupported'; reason?: string; installedVersion?: string } = { state: 'ready' }
+  get instalado() { return this.wacli.state === 'ready' || !!this.wacli.installedVersion }
   set instalado(v: boolean) { this.wacli = v ? { state: 'ready' } : { state: 'failed', reason: 'wacli_download: não foi possível baixar do GitHub.' } }
   logoutFalha = false
   private bots = new Map<string, Ajustes>()
@@ -158,6 +158,7 @@ export class FakeWhatsapp {
       this.avisar(id)
     } else if (method === 'donnaWhatsappWacliRetry') {
       if (this.wacli.state === 'failed') this.wacli = { state: 'downloading' }
+      else if (this.wacli.state === 'update_available') this.wacli = { state: 'ready' }
     } else if (method === 'donnaWhatsappPairCancel') {
       this.concluir(String(b.botId), 'cancelled')
     } else if (method === 'donnaWhatsappDisconnect') {
@@ -174,7 +175,11 @@ export class FakeWhatsapp {
   private ler() {
     const donna = this.donna()
     return {
-      plugin: { enabled: this.enabled, mode: this.mode, wacli: this.enabled ? { installed: this.instalado, version: 'v0.25.1', ...this.wacli } : { installed: this.instalado, state: 'off', version: 'v0.25.1' } },
+      plugin: { enabled: this.enabled, mode: this.mode, wacli: {
+        installed: this.instalado, version: '0.26.1',
+        ...(this.enabled || this.instalado ? this.wacli : { state: 'off' }),
+        installedVersion: this.wacli.state === 'ready' ? '0.26.1' : this.wacli.installedVersion,
+      } },
       transcription: { provider: 'openai', model: 'gpt-4o-mini-transcribe', source: 'default', keyOnHub: true },
       bots: this.agentes().map((id) => {
         const settings = this.bots.get(id) ?? padrao()

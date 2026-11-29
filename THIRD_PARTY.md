@@ -17,7 +17,7 @@ Conferido em 22/11/2026 contra a árvore deste repositório e, para cada trecho 
 Não é parecer jurídico.
 
 - Código derivado do Codync v2.20.3 (modificações em `MODIFICACOES.md`) e trechos de commits posteriores do Codync (tabela abaixo).
-- Padrões de redação do ai-memory (MIT) em `host/crates/memory/src/redact.rs` e receitas de fundos do Opensource UI (MIT) em `apps/desktop/src/renderer/lib/fork-wallpapers-code.ts`.
+- Padrões de redação do ai-memory (MIT) em `host/crates/memory/src/redact.rs`.
 - Código do OpenMausBot (Apache-2.0) em `apps/desktop/src/renderer/lib/routine-calendar.ts`.
 - Fixture de teste com o esquema do wacli (MIT) em `host/src/fork/whatsapp/wacli_fixture.sql`.
 - `LICENSE` de Exa e de Supabase (MIT), empacotada pelo Hub com as skills de conector em `host/catalogo/skills/`.
@@ -45,7 +45,6 @@ Registre abaixo cada cópia de código ou de ativo de terceiros, inclusive com a
 | [Codync](https://github.com/leepokai/Codync) | `57537a1e5d52f27c595af7415cc4f69a79dff080`, `bb242a7df4a9479fac622657a70f4007cb690fe3` | `host/src/service/addresses.rs` | `host/src/fork/pairing_addresses.rs` (modificado) | [Apache-2.0](https://github.com/leepokai/Codync/blob/57537a1e5d52f27c595af7415cc4f69a79dff080/LICENSE), [LICENSE do segundo commit](https://github.com/leepokai/Codync/blob/bb242a7df4a9479fac622657a70f4007cb690fe3/LICENSE) | 2026-11-06 |
 | [Codync](https://github.com/leepokai/Codync) | `25202822c17e12d0581cd043e331b11afea3ff8e` | `host/src/market/vault.rs` (desbloqueio do chaveiro) | `host/src/market/vault_unlock.rs` (modificado) | [Apache-2.0](https://github.com/leepokai/Codync/blob/25202822c17e12d0581cd043e331b11afea3ff8e/LICENSE) | 2026-11-06 |
 | [ai-memory](https://github.com/akitaonrails/ai-memory) — Fabio Akita | `a295983828901aa612d37dabd6045500346d457a` | `crates/ai-memory-core/src/sanitize.rs` (padrões de redação) | `host/crates/memory/src/redact.rs` (modificado) | MIT (aviso abaixo) | 2026-10-20 |
-| [Opensource UI](https://github.com/bidyut10/opensourceui) — Bidyut Kundu | `892f486fdf0d46a44b21ddf3fa32a41a3a71173a` | `components/background-gradient/*` | `apps/desktop/src/renderer/lib/fork-wallpapers-code.ts` (receitas dos fundos) | MIT (aviso abaixo) | 2026-11-06 |
 | [OpenMausBot](https://github.com/milind-soni/OpenMausBot) | `615fe65e17f88d99f12d34682750d9ae2fa402bc` | `src/lib/routine-calendar.ts` (datas, encaixe, colunas de sobreposição, rótulo GMT) | `apps/desktop/src/renderer/lib/routine-calendar.ts` (modificado) | Apache-2.0 (aviso abaixo) | 2026-10-21 |
 | [tstack](https://github.com/t3dotgg/tstack) — Theo Browne | `1085050f3baed1ac724caa4a8166145fb2ac88af` | `skills/babysit-pr/scripts/pr-wait` | `.claude/skills/acompanhar-pr/scripts/pr-wait` (cópia sem alteração) | MIT (aviso abaixo) | 2026-11-04 |
 | [tstack](https://github.com/t3dotgg/tstack) — Theo Browne | `1085050f3baed1ac724caa4a8166145fb2ac88af` | `skills/sol-loop`, `babysit-pr`, `file-pr`, `full-send`, `full-stop` e `leaving-pr-comments` (`SKILL.md`, texto adaptado) | `AGENTS.md` (Rodadas de revisão, escopo e PR), `.claude/skills/{abrir-pr,acompanhar-pr,full-stop}/SKILL.md`, `.github/pull_request_template.md` (reescritos em PT-BR para as regras da Mexerica) | MIT (aviso abaixo) | 2026-11-04 |
@@ -55,6 +54,12 @@ Registre abaixo cada cópia de código ou de ativo de terceiros, inclusive com a
 | [@anthropic-ai/sdk](https://www.npmjs.com/package/@anthropic-ai/sdk) — Anthropic | `0.129.0` (versão fixa no `motor/package-lock.json`) | SDK oficial da Anthropic, dependência do pi-ai vendorizado | `motor/node_modules` (instalação; declaração fixa em `motor/vendor/pi-mono/packages/ai/package.json` e `motor/package-lock.json`) | MIT | 2026-11-16 |
 | [openai](https://www.npmjs.com/package/openai) — OpenAI | `7.19.0` (versão fixa no `motor/package-lock.json`) | SDK oficial da OpenAI, dependência do pi-ai vendorizado | `motor/node_modules` (instalação; declaração fixa em `motor/vendor/pi-mono/packages/ai/package.json` e `motor/package-lock.json`) | Apache-2.0 | 2026-11-16 |
 | [@google/genai](https://www.npmjs.com/package/@google/genai) — Google | `2.32.0` (versão fixa no `motor/package-lock.json`) | SDK oficial do Google, dependência do pi-ai vendorizado | `motor/node_modules` (instalação; declaração fixa em `motor/vendor/pi-mono/packages/ai/package.json` e `motor/package-lock.json`) | Apache-2.0 | 2026-11-16 |
+| [image](https://github.com/image-rs/image) | `76e57184f22772dad1138e96954e57945406b15e` | crate `image` 0.25.10 | Hub (decodificação e normalização de imagens) | [MIT](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [Hayro](https://github.com/LaurenzV/hayro) | `916f0d69d4dbb16e62b82754a42fa8b9de837f55`; CCITT: `6c843cf5c20516a7ee9829e4b8202db392f8bd55` | crates `hayro` e componentes no lockfile | Hub (renderização de páginas do PDF, sem os recursos padrão de fontes incorporadas) | [MIT](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [mp4](https://github.com/alfg/mp4-rust) | `18f1718b70955e2982f81b9827aa396b533c4fbc` | crate `mp4` 0.14.0 | Hub (leitura do contêiner de vídeo) | [MIT](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [rusty_h264](https://github.com/remade-with-rust/rusty_h264) | `5064349037b29a4a45cba162ab81745e681ecfb4`; common: `d4b6c952d30fef0838c3d28355f58bf419eef7ed` | crates `rusty_h264-decoder` 0.17.3 e `rusty_h264-common` 0.17.4 | Hub (quadros de vídeo, sem código nativo externo) | [BSD-2-Clause](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [foldhash](https://github.com/orlp/foldhash) | `42461756c3760f9165c90d9626a49e36980a1e47` | crate `foldhash` 0.1.5 | Hub (transitiva do renderizador) | [Zlib](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [wide](https://github.com/Lokathor/wide) | `7a18c367fbfbf7980f75d89f1854818022b5d0d9` | crate `wide` 0.7.33 | Hub (transitiva do renderizador) | [Zlib](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
 
 Antes de distribuir ou entrar em uso de empresa, revise as licenças registradas.
 
@@ -66,32 +71,6 @@ Antes de distribuir ou entrar em uso de empresa, revise as licenças registradas
 MIT License
 
 Copyright (c) 2026 Fabio Akita
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### Opensource UI
-
-```text
-MIT License
-
-Copyright (c) 2026 Bidyut Kundu
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -466,7 +445,8 @@ conectores seguem na seção seguinte.
 Cada serviço do catálogo de conectores (Marketplace) aparece com a logo do próprio fornecedor, em vez do globo genérico.
 Os arquivos ficam no app, em `apps/desktop/src/renderer/assets/marcas/`, e são mapeados por `views/marketplace/marcas.ts`
 (id da ficha do Hub → arquivo). **Nada é baixado em execução**: cada arquivo foi baixado uma vez, em 17/11/2026, da fonte
-oficial do próprio fornecedor listada abaixo, sem alteração (nem recorte nem recolorização). Sem arquivo para o serviço, o
+oficial do próprio fornecedor listada abaixo, sem alteração (nem recorte nem recolorização). Os serviços do Google sem arquivo próprio (Docs, Planilhas, Contatos,
+Slides, Analytics e Tarefas) e o grupo Google do catálogo usam `assets/google.svg`. Sem arquivo para o serviço, o
 app mostra o globo.
 
 **Uso e titularidade.** Todas são marcas e logos de seus titulares (os fornecedores da tabela abaixo, como Linear, Composio, Slack/Salesforce, Google,
@@ -489,6 +469,7 @@ conferir a política do titular. Ver também [TRADEMARK.md](TRADEMARK.md).
 | Google Drive | `google-drive.png` | https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/web-64dp/logo_drive_2020q4_color_2x_web_64dp.png (logo de produto publicado pelo Google) | `11d3364e146a17cedd74c6a76d70f0b33b1d74a9136525e042d86d53acc56918` |
 | Google Agenda | `google-agenda.png` | https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v13/web-64dp/logo_calendar_2020q4_color_2x_web_64dp.png (logo de produto publicado pelo Google) | `3834801ccb9e2fccaf81912e3fb46772b94673ff60624f340ba30ede23805f2c` |
 | Outlook | `outlook.png` | https://res.cdn.office.net/assets/mail/pwa/v1/pngs/apple-touch-icon.png (ícone do Outlook na web, servido pela Microsoft) | `2344bf99eba344e5340c3a4ffca47a65ca036e7d5764e4f1fbcb8179d0fc11d4` |
+| Microsoft 365 | `microsoft-365.png` | https://www.microsoft.com/favicon.ico?v2 (marca da página oficial, extraída do ICO para PNG) | `1c23ade6432a13866957ed9d0184039a8201963cdbbc7536bb4de7f1abe895b7` |
 | Instagram | `instagram.webp` | https://static.cdninstagram.com/rsrc.php/yr/r/rzWiSjZRxk5.webp (ícone do site oficial, declarado no <link rel="icon"> de https://www.instagram.com/) | `5ea73220ab5bda046e21d3f0cba26eafadeb3cc2bbd07a91978774048c84b6ee` |
 | Context7 | `context7.svg` | https://context7.com/brand (kit de marca/imprensa do fornecedor). Regra de uso: Página Brand Assets do Context7; sem regra escrita além dos arquivos. | `e057ac467afe0d9177a0ca6393226368dea8fdea427e52a82f20286070a2b84a` |
 | Exa | `exa.svg` | https://exa.ai/brand (kit de marca/imprensa do fornecedor). Regra de uso: Brand Guidelines da Exa; usar o logo azul sem alterações. | `a59e80ffefefffe15172857ac631b4e5b710c1946045fa4b5ddbf2d42d3d2bcf` |
@@ -511,6 +492,7 @@ conferir a política do titular. Ver também [TRADEMARK.md](TRADEMARK.md).
 | Cal.com | `cal-com.svg` | https://cal.com/brand (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Use os assets e guidelines para representar o Cal.com adequadamente (brand kit disponível em cal.com/brand com zip de assets) | `449335d3618b314f15b07225057e44721697c0b22c89769f794c55249e1ac2ef` |
 | Calendly | `calendly.svg` | https://calendly.com/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Página de marca imprensa (calendly.com/press) não publica kit nem regras legíveis; logo (símbolo) obtida do arquivo SVG oficial servido pelo próprio site Calendly, uso nominativo para indicar integração, sem alterar cores ou forma. | `ef2004d8cc8278f8036e3a0a3f57aa1ce11a28289aa64f16356ae74712b7bcfd` |
 | Camtasia (TechSmith) | `camtasia.svg` | https://camtasia.techsmith.com/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Página de marca não encontrada: logo tirada do site oficial do Camtasia, uso nominativo | `07c2ceaef2cb23430803ddd9593a738d4e36e5e72f5e4b7ff92c716b023ac987` |
+| Canva | `canva.svg` | https://www.canva.dev/assets/connect/Canva-logos.zip (pacote oficial de logos da página de marca https://www.canva.dev/docs/apps/rest-apis/brand-guidelines/, baixado em 2026-11-28; arquivo `Canva logos/svg/Canva Icon logo.svg`). Regra de uso: as diretrizes de marca do Canva mandam usar o ícone (icon logo) dentro da interface de produtos que integram o Canva, sem mudar forma, cores ou proporção e sem combiná-lo com outras marcas; usado o ícone sem nenhuma alteração do arquivo. | `fbbd91cfb0dcc0f9e9eeabc7ea5a6393974167bb06902c27df0b5b50c1fe798f` |
 | Cloudflare | `cloudflare.svg` | https://www.cloudflare.com/brand/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Brand guidelines oficiais: usar as cores oficiais do logo (logomarca laranja tangerina #F6821F e manga #FBAD41, logotipo preto) sem alterar cores; em fundos coloridos usar a versão branca; espaço livre mínimo de 100% da altura da logomarca e tamanho mínimo de 100 px de largura na versão horizontal. Logo baixada do próprio site oficial cloudflare.com. | `c9ec1d5d5e4b0924666756a70179395c26b010372f8d7eec3539575281cebf1b` |
 | Coda (Superhuman Docs) | `coda.png` | https://coda.io/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Página de marca não encontrada: logo tirada do site oficial (favicon), uso nominativo | `4fc7c9baa8c1e306cbdcff58e039b7b58c6931e17c8204caa5489393428ad980` |
 | Descript | `descript.svg` | https://static-cdn.descript.com/descript-website/images/descript-nav-logo-light.svg (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: página de marca não encontrada: logo (wordmark) tirada do site oficial, uso nominativo | `879e70492770525e8a0c92d7dcdb8c02cbfff6331a2165f2b18924058ddcd5b8` |
@@ -592,6 +574,28 @@ real, antes de distribuir. Licenças permissivas (MIT, Apache-2.0,
 BSD, ISC, Zlib, Unicode) são a grande maioria. Pontos de atenção: o crate `option-ext` (MPL-2.0, licença de arquivo: os arquivos do
 crate são usados sem modificação e seu código-fonte está público em crates.io) e o pacote `argparse` 2.0.1 (Python-2.0, licença permissiva da Python Software Foundation,
 dependência de produção do app Electron). Os crates `r-efi` oferecem MIT ou Apache-2.0 além de LGPL; vale a opção permissiva.
+
+### MCP Microsoft 365 (Softeria)
+
+O [ms-365-mcp-server](https://github.com/Softeria/ms-365-mcp-server) v0.191.1 (commit `0b67243ca95d49cc699c625f8b7eda508bcd89a9`, MIT, conferido em 27/11/2026) e a árvore npm de produção sem opcionais são empacotados sem alteração pelo script em `packaging/softeria/`. A árvore inclui dependências sob MIT, Apache-2.0, BSD, ISC e Python-2.0; os textos de licença seguem no pacote com os módulos. O [Node.js](https://nodejs.org/dist/v24.22.3/) v24.22.3, MIT com avisos de terceiros, acompanha o pacote como executável oficial verificado; o arquivo `LICENSE` da distribuição segue ao lado do executável.
+
+### Preparo de anexos no Hub
+
+Bibliotecas baixadas pelo Cargo na compilação; o código-fonte não foi copiado para este repositório.
+As versões e os hashes estão fixados em `host/Cargo.lock`.
+
+| Crate e origem | Versão | Licença |
+| --- | --- | --- |
+| [calamine](https://crates.io/crates/calamine/0.38.0) | 0.38.0 | MIT |
+| [chardetng](https://crates.io/crates/chardetng/1.0.0) | 1.0.0 | Apache-2.0 OR MIT |
+| [csv](https://crates.io/crates/csv/1.4.0) | 1.4.0 | MIT (opção oferecida pelo pacote) |
+| [encoding_rs](https://crates.io/crates/encoding_rs/0.8.44) | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+| [lopdf](https://crates.io/crates/lopdf/0.47.0) | 0.47.0 | MIT |
+| [quick-xml](https://crates.io/crates/quick-xml/0.42.0) | 0.42.0 | MIT |
+
+`csv-core` também oferece a opção MIT. Os dados Unicode usados por
+[`unicode-properties`](https://crates.io/crates/unicode-properties) têm o
+[aviso Unicode-3.0](https://www.unicode.org/license.txt), junto à opção MIT ou Apache-2.0 para o código do crate.
 
 ### Helper de tela do Linux (apps/screen-linux)
 

@@ -1,5 +1,6 @@
 // Telas 06 e 06b: Minhas contas. Renomear na própria linha, reconectar a conta que expirou e desconectar só uma, com
-// o diálogo dizendo quais bots a usavam e, com honestidade, que só se apaga o acesso neste computador.
+// o diálogo dizendo quais bots a usavam e, com honestidade, que só se apaga o acesso neste computador. "Quem usa" escolhe
+// ali mesmo os bots da conta; quem grava e confere, bot a bot, é o Hub.
 import { useEffect, useRef, useState } from 'react'
 import { Button, DropdownMenu } from '../../../components/Controls'
 import { Icon } from '../../../components/Icon'
@@ -8,15 +9,18 @@ import { HStack, VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import type { Mercado } from './estado'
-import { agruparContas, botsQueUsam, contaExpirada, jeitoDaConta, jeitoRecomendado, podeConectar, type GrupoDeContas } from './regras.ts'
+import { ConfirmarLogin } from './ConfirmarLogin'
+import { EscolherBots, useEscolhasDeBots } from './EscolherBots'
+import { agruparContas, botsQueUsam, contaExpirada, loginAConfirmar, jeitoDaConta, jeitoRecomendado, mudancasDeQuemUsa, podeConectar, type GrupoDeContas } from './regras.ts'
 import type { Conta, Servico, TipoId } from './tipos.ts'
 import { Aviso, Carregando, Erro, frasesDaRecusa, LogoServico, PontoDeEstado } from './pecas'
 
-export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
+export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar, aoReconectarLocal }: {
   mercado: Mercado
   aoVerCatalogo: () => void
   /** Começa a conectar mais uma conta do mesmo serviço (a mesma tela de Conectar da ficha). */
   aoAdicionar: (servico: Servico) => void
+  aoReconectarLocal: (conta: Conta) => boolean
 }) {
   const t = useT()
   const idioma = useIdioma()
@@ -26,6 +30,8 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
   const [renomeando, setRenomeando] = useState<string | null>(null)
   const [reconectando, setReconectando] = useState<string | null>(null)
   const [desconectando, setDesconectando] = useState<Conta | null>(null)
+  const [quemUsa, setQuemUsa] = useState<Conta | null>(null)
+  const [gravandoQuemUsa, setGravandoQuemUsa] = useState<string | null>(null)
   const [avisos, setAvisos] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -57,6 +63,7 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
   }
 
   const reconectar = async (c: Conta) => {
+    if (aoReconectarLocal(c)) return
     setReconectando(c.id); setErro(null)
     try { await mercado.reconectar(c.id) } catch (e) { setErro(frasesDaRecusa(t, e)) } finally { setReconectando(null) }
   }
@@ -76,6 +83,10 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
       setAvisos(servico && !r.revogadoNoFornecedor ? t('mercado.desc.feito', { nome: c.name, servico }) : t('mercado.desc.feitoMcp', { nome: c.name }))
     } catch (e) { setErro(frasesDaRecusa(t, e)) }
   }
+  const trocarQuemUsa = async (c: Conta, ligar: string[], desligar: string[]) => {
+    setErro(null); setGravandoQuemUsa(c.id)
+    try { await mercado.trocarQuemUsa(c.id, ligar, desligar) } catch (e) { setErro(frasesDaRecusa(t, e)) } finally { setGravandoQuemUsa(null) }
+  }
 
   return (
     <div className="mercado">
@@ -94,30 +105,43 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
             })()}
           </div>
           <div>
-            {g.contas.map((c) => (
-              <LinhaDaConta key={c.id} jeito={jeitoDaConta(c, catalogo)} conta={c} editando={renomeando === c.id} reconectando={reconectando === c.id}
-                aoRenomear={() => { setRenomeando(c.id); setAvisos(null) }} aoFecharEdicao={() => setRenomeando(null)}
-                salvarNome={(nome) => mercado.renomear(c.id, nome)} aoReconectar={() => void reconectar(c)} aoDesconectar={() => { setAvisos(null); setDesconectando(c) }} />
-            ))}
+            {g.contas.map((c) => {
+              const pendente = loginAConfirmar(c)
+              return (
+                <div key={c.id}>
+                  <LinhaDaConta jeito={jeitoDaConta(c, catalogo)} conta={c} editando={renomeando === c.id} reconectando={reconectando === c.id}
+                    aoRenomear={() => { setRenomeando(c.id); setAvisos(null) }} aoFecharEdicao={() => setRenomeando(null)}
+                    salvarNome={(nome) => mercado.renomear(c.id, nome)} aoReconectar={() => void reconectar(c)} aoDesconectar={() => { setAvisos(null); setDesconectando(c) }}
+                    gravandoQuemUsa={gravandoQuemUsa === c.id} aoQuemUsa={() => { setAvisos(null); setQuemUsa(c) }} />
+                  {pendente ? (
+                    <ConfirmarLogin entryId={pendente.cartao} geracao={pendente.geracao} servico={nomeDoServico(c) ?? c.name}
+                      bots={botsQueUsam(c).map((b) => b.name)} aoDecidir={() => void mercado.ler()} />
+                  ) : null}
+                </div>
+              )
+            })}
           </div>
         </section>
       ))}
       <HStack gap={8}><Icon name="info.circle" size={13} /><Text size="callout" tone="secondary">{t('mercado.minhas.rodape')}</Text></HStack>
       <DialogoDesconectar conta={desconectando} servico={desconectando ? nomeDoServico(desconectando) : null} idioma={idioma}
         aoFechar={() => setDesconectando(null)} aoConfirmar={(c) => void desconectar(c)} />
+      {quemUsa ? <DialogoQuemUsa key={quemUsa.id} conta={quemUsa} idioma={idioma} aoFechar={() => setQuemUsa(null)}
+        aoSalvar={(ligar, desligar) => void trocarQuemUsa(quemUsa, ligar, desligar)} /> : null}
     </div>
   )
 }
 
-function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFecharEdicao, salvarNome, aoReconectar, aoDesconectar }: {
+function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFecharEdicao, salvarNome, aoReconectar, aoDesconectar, gravandoQuemUsa, aoQuemUsa }: {
   jeito: TipoId | null; conta: Conta; editando: boolean; reconectando: boolean
   aoRenomear: () => void; aoFecharEdicao: () => void; salvarNome: (nome: string) => Promise<void>
-  aoReconectar: () => void; aoDesconectar: () => void
+  aoReconectar: () => void; aoDesconectar: () => void; gravandoQuemUsa: boolean; aoQuemUsa: () => void
 }) {
   const t = useT()
   const idioma = useIdioma()
   const bots = botsQueUsam(conta)
-  const expirada = contaExpirada(conta)
+  const aConfirmar = loginAConfirmar(conta) !== null
+  const expirada = !aConfirmar && contaExpirada(conta)
   const tipo = conta.servico === null ? t('mercado.minhas.mcp') : jeito === 'oficial_chave' ? t('mercado.minhas.chave') : t('mercado.minhas.entrou')
   return (
     <div className="mercado-conta">
@@ -135,16 +159,19 @@ function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFech
           <Text size="callout" tone="secondary">{tipo}</Text>
         </>
       )}
-      <Text size="callout" tone={bots.length ? 'text' : 'secondary'} truncate>{bots.length ? bots.map((b) => b.name).join(', ') : t('mercado.minhas.semBot')}</Text>
+      <button className="mercado-link mercado-conta-bots" aria-label={t('mercado.quemUsa.titulo', { nome: conta.name })} onClick={aoQuemUsa} disabled={gravandoQuemUsa}>
+        <Text size="callout" tone={bots.length ? 'text' : 'secondary'} truncate>{bots.length ? bots.map((b) => b.name).join(', ') : t('mercado.minhas.semBot')}</Text>
+      </button>
       <HStack gap={6}>
-        <PontoDeEstado alerta={expirada} />
-        <Text size="callout" tone={expirada ? 'attention' : 'text'}>{expirada ? t('mercado.minhas.expirou') : t('mercado.minhas.ok')}</Text>
+        <PontoDeEstado alerta={expirada || aConfirmar} />
+        <Text size="callout" tone={expirada || aConfirmar ? 'attention' : 'text'}>{aConfirmar ? t('mercado.minhas.aConfirmar') : expirada ? t('mercado.minhas.expirou') : t('mercado.minhas.ok')}</Text>
       </HStack>
       <div className="mercado-conta-fim">
         {expirada ? <Button onClick={aoReconectar} disabled={reconectando}><Icon name="arrow.clockwise" size={12} />{reconectando ? t('mercado.minhas.reconectando') : t('mercado.minhas.reconectar')}</Button> : null}
         <DropdownMenu language={superficieIdioma(idioma)} label={t('mercado.minhas.menu', { nome: conta.name })} title={t('mercado.minhas.menu', { nome: conta.name })} className="icon-button"
           items={() => [
             { title: t('mercado.minhas.renomear'), icon: 'pencil', action: aoRenomear },
+            { title: t('mercado.minhas.quemUsa'), icon: 'person.2', disabled: gravandoQuemUsa, action: aoQuemUsa },
             { title: t('mercado.minhas.desconectar'), icon: 'trash', destructive: true, action: aoDesconectar },
           ]}>
           <Icon name="ellipsis" size={14} />
@@ -179,6 +206,31 @@ function EdicaoDoNome({ inicial, salvar, aoFechar }: { inicial: string; salvar: 
       </div>
       {erro ? <Erro>{erro}</Erro> : null}
     </VStack>
+  )
+}
+
+/** "Quem usa": os bots do Space com os que já usam a conta marcados; marcar uma equipe marca os bots dela agora. */
+function DialogoQuemUsa({ conta, idioma, aoFechar, aoSalvar }: {
+  conta: Conta; idioma: ReturnType<typeof useIdioma>; aoFechar: () => void; aoSalvar: (ligar: string[], desligar: string[]) => void
+}) {
+  const t = useT()
+  const escolhas = useEscolhasDeBots(conta.bots)
+  const [antes] = useState(() => new Set(botsQueUsam(conta).map((b) => b.id)))
+  const [marcados, setMarcados] = useState<Set<string>>(() => new Set(antes))
+  const salvar = () => {
+    const { ligar, desligar } = mudancasDeQuemUsa(antes, marcados, escolhas)
+    if (ligar.length || desligar.length) aoSalvar(ligar, desligar)
+  }
+  return (
+    <Dialog open title={t('mercado.quemUsa.titulo', { nome: conta.name })} cancel={t('mercado.minhas.cancelar')} onClose={aoFechar} language={superficieIdioma(idioma)}
+      actions={[{ title: t('mercado.minhas.salvar'), action: salvar }]}
+      message={(
+        <VStack gap={10}>
+          {conta.bots.length === 0 ? <Text size="body" tone="secondary">{t('mercado.bots.nenhum')}</Text>
+            : <EscolherBots escolhas={escolhas} marcados={marcados} aoMudar={setMarcados} desabilitado={false} />}
+          <Text size="callout" tone="secondary">{t('mercado.quemUsa.equipe')}</Text>
+        </VStack>
+      )} />
   )
 }
 
