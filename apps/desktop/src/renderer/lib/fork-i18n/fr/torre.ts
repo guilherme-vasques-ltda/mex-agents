@@ -329,5 +329,6 @@ export const textos: Traducao<typeof fonte> = {
   "torre.central.falar.enviar": "Envoyer",
   "torre.central.falar.nota": "Il part dans la conversation du bot, comme si vous y écriviez.",
   "torre.central.falar.soConversaDoBot": "D’ici, vous ne pouvez écrire que dans la conversation du bot. Ouvrez celle-ci dans la conversation.",
+  "torre.central.falar.senhaColada": "Ceci ressemble à un mot de passe et n’a pas été ajouté ici. Collez-le dans la conversation, où vous pouvez le déplacer vers le coffre.",
   "torre.central.falar.semResponsavel": "Sans responsable, personne à qui parler.",
 }

@@ -136,6 +136,8 @@ function TarefasPageIn({ session, spaceId, spaceName, computerName, onBack, onRe
     if (!opened) session.openProject(null)
   }
   const pendingInitial = useRef(initial)
+  const entry = useRef(initial)
+  const leaves = !opened || (entry.current?.projectId === opened.projectId && entry.current.taskId === opened.taskId)
   useEffect(() => {
     if (!list || !pendingInitial.current) return
     const o = pendingInitial.current
@@ -198,8 +200,8 @@ function TarefasPageIn({ session, spaceId, spaceName, computerName, onBack, onRe
   return (
     <div ref={page} className="torre-page pk-page tf-page" role="region" aria-label={t('projetos.regiao', { space: spaceName })} {...language}>
       <header className="torre-header drag tf-header">
-        <button ref={back} className="torre-back no-drag" aria-label={opened ? t('projetos.voltarLista') : t('projetos.voltar')} title={opened ? t('projetos.voltarLista') : t('projetos.voltar')}
-          onClick={() => (opened ? open(null) : onBack())}>
+        <button ref={back} className="torre-back no-drag" aria-label={leaves ? t('projetos.voltar') : t('projetos.voltarLista')} title={leaves ? t('projetos.voltar') : t('projetos.voltarLista')}
+          onClick={() => (leaves ? onBack() : open(null))}>
           <Icon name="arrow.left" size={14} weight="medium" />
         </button>
         <h1 className="torre-title">{t('projetos.titulo')}</h1>

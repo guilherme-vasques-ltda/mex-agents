@@ -42,7 +42,6 @@ class TorreScreen extends Observable {
     this.changed()
   }
 
-  /** Só guarda; não redesenha nada. */
   rememberCentral(view: CentralView, open: CentralOpen | null) {
     this.central = { view, open }
   }

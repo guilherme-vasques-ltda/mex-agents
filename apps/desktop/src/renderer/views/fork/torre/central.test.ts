@@ -154,6 +154,13 @@ test('falar com o bot: só no Pessoal, com conexão, e só na conversa do própr
   assert.match(sub, /de Viagem a Lisboa/)
   assert.match(sub, /Daqui só dá para escrever na conversa do bot\./)
   assert.doesNotMatch(sub, /<textarea/)
+  const extra = { ...work, sessions: [...work.sessions, session('s3', { conversationId: 'b1', title: 'Lisboa' })] }
+  const outra = render(observed(extra), { open: { kind: 'session', sessionId: 's3' }, responder })
+  assert.match(outra, /data-page-session="s3"/)
+  assert.match(outra, /Daqui só dá para escrever na conversa do bot\./)
+  assert.doesNotMatch(outra, /<textarea/)
+  const principal = render(observed({ ...work, sessions: [...work.sessions, session('s4', { conversationId: 'b1', principal: true })] }), { open: { kind: 'session', sessionId: 's4' }, responder })
+  assert.match(principal, /<textarea/)
 })
 
 test('página da thread: tarefas e subagentes dela; página que saiu da fotografia avisa', () => {

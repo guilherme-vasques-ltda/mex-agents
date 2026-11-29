@@ -6,6 +6,7 @@ import {
   type Central, type CentralActivity, type CentralSession, type CentralTask,
 } from '@shared/fork-torre-central'
 import { editOrigin } from '@shared/composer-segments'
+import { tratarColagem } from '@shared/fork-senha-colada-campo'
 import { useComposerInput } from '../../../lib/use-composer-input'
 import { answerView, type QuestionView, type Responder } from './responder'
 import { submitDraft, type QuestionDrafts } from './rascunhos-pergunta'
@@ -274,7 +275,7 @@ function TaskPage({ central, task, bots, now, face, onOpen, onOpenFull, goTo, ta
           {sessions.map((s) => <SessionRow key={s.sessionId} session={s} bots={bots} now={now} onOpen={onOpen} />)}
         </Group>
       ) : null}
-      {bot ? <TalkBox chat={bot.botId} botId={bot.botId} name={bot.name} talk={talk} onOpen={goTo(bot.botId, bot.botId)} /> : <p className="central-note">{t('torre.central.falar.semResponsavel')}</p>}
+      {bot ? <TalkBox chat={bot.botId} botId={bot.botId} main name={bot.name} talk={talk} onOpen={goTo(bot.botId, bot.botId)} /> : <p className="central-note">{t('torre.central.falar.semResponsavel')}</p>}
     </section>
   )
 }
@@ -309,7 +310,7 @@ function SessionPage({ central, session, bots, now, face, onOpen, goTo, talk, ba
           {children.map((s) => <SessionRow key={s.sessionId} session={s} bots={bots} now={now} onOpen={onOpen} />)}
         </Group>
       ) : null}
-      <TalkBox chat={session.conversationId} botId={session.botId} name={bot?.name ?? ''} talk={talk} onOpen={open} />
+      <TalkBox chat={session.conversationId} botId={session.botId} main={session.principal} name={bot?.name ?? ''} talk={talk} onOpen={open} />
     </section>
   )
 }
@@ -367,8 +368,9 @@ const noSubscribe = () => () => {}
 /**
  * Falar com o bot daqui: escrever na conversa dele, pelo mesmo `send` e a mesma origem humana do composer (a mesma
  * intenção de responder uma pergunta). Fora do Pessoal ou sem conexão, só Abrir conversa, com o motivo.
+ * Colagem que parece senha não entra: aqui não há o aviso do cofre do composer, então a caixa recusa e manda para a conversa.
  */
-function TalkBox({ chat, botId, name, talk, onOpen }: { chat: string; botId: string; name: string; talk: CentralPageProps['talk']; onOpen: (() => void) | null }) {
+function TalkBox({ chat, botId, main, name, talk, onOpen }: { chat: string; botId: string; main: boolean; name: string; talk: CentralPageProps['talk']; onOpen: (() => void) | null }) {
   const t = useT()
   const { input, bind } = useComposerInput<HTMLTextAreaElement>()
   const { responder, drafts } = talk
@@ -376,6 +378,7 @@ function TalkBox({ chat, botId, name, talk, onOpen }: { chat: string; botId: str
   const read = () => drafts.get(id)
   const draft = useSyncExternalStore(drafts.subscribe, read, read)
   const [sent, setSent] = useState(false)
+  const [senhaRecusada, setSenhaRecusada] = useState(false)
   const readState = () => (responder && draft.nonce ? responder.sendState(chat, draft.nonce) : null)
   const state = useSyncExternalStore(responder?.subscribe ?? noSubscribe, readState, readState)
   const bloqueado = useSyncExternalStore(responder?.subscribeBloqueio ?? noSubscribe, () => responder?.envioBloqueado?.(chat) ?? false, () => false)
@@ -384,7 +387,7 @@ function TalkBox({ chat, botId, name, talk, onOpen }: { chat: string; botId: str
     drafts.discard(id)
     setSent(true)
   }, [state, drafts, id])
-  const canTalk = talk.view.kind === 'answer' && !!responder && chat === botId
+  const canTalk = talk.view.kind === 'answer' && !!responder && chat === botId && main
   const step = answerView(state)
   const submit = () => { if (responder && canTalk) submitDraft(responder, drafts, id, chat) }
   return (
@@ -397,7 +400,14 @@ function TalkBox({ chat, botId, name, talk, onOpen }: { chat: string; botId: str
             onChange={(e) => {
               const { kind, range } = input.change(draft.text, e.target.value)
               setSent(false)
+              setSenhaRecusada(false)
               drafts.set(id, { botId, text: e.target.value, origin: editOrigin(draft.text, e.target.value, draft.origin, kind, range) })
+            }}
+            onPaste={(e) => {
+              const colado = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n')
+              if (!colado || !tratarColagem(draft.text, e.currentTarget.selectionStart, e.currentTarget.selectionEnd, colado)) return
+              e.preventDefault()
+              setSenhaRecusada(true)
             }}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submit() } }} />
           <button type="submit" className="torre-button is-primary" disabled={!step.editable || bloqueado || !draft.text.trim()} aria-busy={step.busy || undefined}>{t(step.button === 'torre.resp.enviar' ? 'torre.central.falar.enviar' : step.button)}</button>
@@ -408,6 +418,7 @@ function TalkBox({ chat, botId, name, talk, onOpen }: { chat: string; botId: str
           : talk.view.kind === 'answer' ? t('torre.central.falar.soConversaDoBot') : t(talk.view.nota)}
         {' '}<button className="torre-link" disabled={!onOpen} onClick={() => onOpen?.()}>{t('torre.abrirConversa')}</button>
       </p>
+      {senhaRecusada && canTalk ? <p className="torre-question-alert" role="alert">{t('torre.central.falar.senhaColada')}</p> : null}
       {bloqueado && canTalk ? <p className="torre-question-alert" role="alert">{t('conversa.compositor.senha.envioBloqueado')}</p> : null}
       {step.alert ? <p className="torre-question-alert" role="alert">{t('torre.alertaTexto', { alerta: t(step.alert) })}</p> : null}
     </section>

@@ -326,5 +326,6 @@ export const textos = {
   "torre.central.falar.enviar": "Enviar",
   "torre.central.falar.nota": "Vai para a conversa do bot, como se você escrevesse lá.",
   "torre.central.falar.soConversaDoBot": "Daqui só dá para escrever na conversa do bot. Esta você abre na conversa.",
+  "torre.central.falar.senhaColada": "Isto parece uma senha e não entrou aqui. Cole na conversa, onde dá para mover para o cofre.",
   "torre.central.falar.semResponsavel": "Sem responsável, não há com quem falar.",
 } as const

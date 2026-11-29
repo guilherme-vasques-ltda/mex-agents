@@ -315,5 +315,6 @@ export const textos: Traducao<typeof fonte> = {
   "torre.central.falar.enviar": "发送",
   "torre.central.falar.nota": "消息会进入机器人的对话，就像你在那里写的一样。",
   "torre.central.falar.soConversaDoBot": "这里只能在机器人的对话中写消息。请在对话中打开这个。",
+  "torre.central.falar.senhaColada": "这看起来像密码，所以没有添加到这里。请粘贴到对话中，在那里可以移到保险库。",
   "torre.central.falar.semResponsavel": "没有负责人，无人可对话。",
 }

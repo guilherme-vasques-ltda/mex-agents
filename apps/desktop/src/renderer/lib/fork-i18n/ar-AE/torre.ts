@@ -349,5 +349,6 @@ export const textos: Traducao<typeof fonte> = {
   "torre.central.falar.enviar": "إرسال",
   "torre.central.falar.nota": "تذهب إلى محادثة البوت كأنك كتبت هناك.",
   "torre.central.falar.soConversaDoBot": "من هنا يمكنك الكتابة في محادثة البوت فقط. افتح هذه في المحادثة.",
+  "torre.central.falar.senhaColada": "يبدو هذا ككلمة مرور، لذلك لم تتم إضافته هنا. الصقه في المحادثة، حيث يمكنك نقله إلى الخزنة.",
   "torre.central.falar.semResponsavel": "لا يوجد مسؤول، فلا أحد للتحدث معه.",
 }

@@ -322,8 +322,9 @@ aparece; não há cartões de contagem nem notas explicativas na tela.
   diz isso em vez de mostrar dado velho.
 - **Falar com o bot.** A caixa da página escreve na conversa do bot pelo mesmo `send` e a mesma
   origem humana do composer, como a resposta a uma pergunta: não há RPC nova. Vale a mesma regra:
-  só no Pessoal, com conexão, e só na conversa do próprio bot; fora disso, só **Abrir conversa**,
-  com o motivo. O rascunho fica em memória, por Hub e Space, separado dos rascunhos de resposta.
+  só no Pessoal, com conexão, e só na sessão principal da conversa do próprio bot (o envio não leva
+  sessão); fora disso, só **Abrir conversa**, com o motivo. Colagem que parece senha é recusada: a
+  caixa não tem o aviso do cofre do composer. O rascunho fica em memória, por Hub e Space, separado dos rascunhos de resposta.
 - **Precisa de você.** A lista continua à vista quando há lacuna de cobertura ou itens resolvidos
   hoje, mesmo sem nada aberto.
 

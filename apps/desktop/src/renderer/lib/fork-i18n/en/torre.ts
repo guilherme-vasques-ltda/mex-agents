@@ -322,5 +322,6 @@ export const textos: Traducao<typeof fonte> = {
   "torre.central.falar.enviar": "Send",
   "torre.central.falar.nota": "It goes to the bot’s conversation, as if you wrote there.",
   "torre.central.falar.soConversaDoBot": "From here you can only write in the bot’s conversation. Open this one in the conversation.",
+  "torre.central.falar.senhaColada": "This looks like a password, so it wasn’t added here. Paste it in the conversation, where you can move it to the vault.",
   "torre.central.falar.semResponsavel": "No assignee, so there is no one to talk to.",
 }
