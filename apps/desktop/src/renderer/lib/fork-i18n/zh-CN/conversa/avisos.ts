@@ -91,4 +91,7 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.motorMudo.minutos.other": "{n} 分钟",
   "conversa.avisos.motorMudo.texto": "机器人已有 {tempo}没有任何动静。如果看起来卡住了，请点击“停止”；否则请耐心等待。",
   "conversa.avisos.motorMudo.voltou": "机器人已恢复响应或本轮已结束，此提示不再有效。",
+  "conversa.avisos.perguntaPendente.titulo": "{bot} 正在等你回答",
+  "conversa.avisos.perguntaPendente.mais": "另有 {n} 个",
+  "conversa.avisos.perguntaPendente.responder": "回答",
 }

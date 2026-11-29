@@ -96,4 +96,7 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.motorMudo.minutos.other": "{n} دقيقة",
   "conversa.avisos.motorMudo.texto": "لم يُظهر البوت أي نشاط منذ {tempo}. إذا بدا عالقًا فاستخدم إيقاف، وإلا فانتظر فحسب.",
   "conversa.avisos.motorMudo.voltou": "عاد البوت إلى الاستجابة أو انتهى الدور؛ لم يعد هذا التنبيه صالحًا.",
+  "conversa.avisos.perguntaPendente.titulo": "{bot} ينتظر ردك",
+  "conversa.avisos.perguntaPendente.mais": "و{n} أخرى",
+  "conversa.avisos.perguntaPendente.responder": "رد",
 }
