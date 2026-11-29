@@ -129,7 +129,7 @@ export const textos: Traducao<typeof fonte> = {
   'contexto.limpar.erro.resumo': 'No se pudo resumir la conversación. No se borró nada.',
   'contexto.limpar.erro.incerto': 'No se pudo confirmar el resultado. Revisa la conversación antes de intentarlo de nuevo.',
   'contexto.limpar.erro.legado': 'Esta conversación tiene historial de una versión anterior y no se puede limpiar. No se borró nada.',
-  'contexto.limpar.erro.pendente': 'Hay un mensaje que no llegó al bot. Envíalo de nuevo o bórralo e inténtalo otra vez. No se borró nada.',
+  'contexto.limpar.erro.pendente': 'No se puede comprobar que todos los mensajes llegaron al bot. No se borró nada.',
   'contexto.limpar.erro.ocupada': 'El bot está respondiendo. Espera a que termine e inténtalo de nuevo. No se borró nada.',
   'contexto.limpar.erro.generico': 'No se pudo limpiar la conversación. No se borró nada.',
 }

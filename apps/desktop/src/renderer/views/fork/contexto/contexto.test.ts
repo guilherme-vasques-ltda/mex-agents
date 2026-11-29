@@ -694,7 +694,7 @@ test('/clear: só o código do Hub garante que nada foi apagado; timeout e queda
   assert.equal(falhaLimpar(new Error('clear_summary_too_long')), 'resumo')
   assert.equal(falhaLimpar(new Error('context_busy')), 'ocupada')
   assert.equal(falhaLimpar(new Error('clear_legacy_thread')), 'legado')
-  assert.equal(falhaLimpar(new Error('clear_unsent_messages')), 'pendente')
+  assert.equal(falhaLimpar(new Error('clear_unproven_messages')), 'pendente')
   assert.equal(falhaLimpar(new Error('clear_thread_changed')), 'generico')
   assert.equal(falhaLimpar(new Error('timeout')), 'incerto')
   assert.equal(falhaLimpar(new Error('connection lost')), 'incerto')

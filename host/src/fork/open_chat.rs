@@ -777,6 +777,7 @@ async fn turn_in_profile(
         if let Some(entry) = hub.store.entry(entry_id) {
             let mut data = entry.data;
             data["status"] = "sent".into();
+            data["deliveredThread"] = thread.into();
             hub.set_entry(entry_id, &data);
         }
         if let Some(catalog) = &catalog

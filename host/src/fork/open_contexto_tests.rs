@@ -35,7 +35,8 @@ fn chat(hub: &Hub, account: &str) -> Chat {
 
 fn entries(hub: &Hub, session: Option<&str>) {
     let lane = Lane { chat: "bot-a".into(), session: session.map(str::to_owned) };
-    hub.add_entry(&lane, EntryKind::User, 1, &json!({"text": "oi", "status": "sent"})).unwrap();
+    hub.add_entry(&lane, EntryKind::User, 1, &json!({"text": "oi", "status": "sent", "deliveredThread": "t-a"}))
+        .unwrap();
 }
 
 fn count(hub: &Hub, session: Option<&str>) -> i64 {
@@ -192,18 +193,38 @@ fn clear_recusa_mensagem_depois_do_corte() {
 }
 
 #[test]
-fn clear_recusa_mensagem_que_nao_chegou_ao_motor() {
-    for status in ["queued", "sending", "failed", "cancelled"] {
+fn clear_recusa_mensagem_sem_prova_de_entrega_a_thread_resumida() {
+    let casos = [
+        json!({"text": "x", "status": "queued"}),
+        json!({"text": "x", "status": "sending"}),
+        json!({"text": "x", "status": "failed"}),
+        json!({"text": "x", "status": "cancelled"}),
+        json!({"text": "x", "status": "novo"}),
+        json!({"text": "x"}),
+        json!({"text": "x", "status": "sent"}),
+        json!({"text": "x", "status": "sent", "deliveredThread": "t-outra"}),
+    ];
+    for data in casos {
         let (hub, dir) = hub_de_teste();
         v4(&hub, "conta-a", "t-a", "p");
         entries(&hub, None);
-        let lane = Lane::main("bot-a");
-        hub.add_entry(&lane, EntryKind::User, 2, &json!({"text": "perdida", "status": status})).unwrap();
+        hub.add_entry(&Lane::main("bot-a"), EntryKind::User, 2, &data).unwrap();
         let error = clear_as(&hub, "conta-a").unwrap_err().to_string();
-        assert_eq!(error, "clear_unsent_messages", "{status}");
+        assert_eq!(error, "clear_unproven_messages", "{data}");
         assert_eq!(count(&hub, None), 2, "nada foi apagado");
         let _ = std::fs::remove_dir_all(dir);
     }
+}
+
+#[test]
+fn clear_recusa_se_a_thread_trocou_depois_da_entrega() {
+    let (hub, dir) = hub_de_teste();
+    v4(&hub, "conta-a", "t-nova", "p");
+    entries(&hub, None);
+    let error = clear_as(&hub, "conta-a").unwrap_err().to_string();
+    assert_eq!(error, "clear_unproven_messages");
+    assert_eq!(count(&hub, None), 1);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]

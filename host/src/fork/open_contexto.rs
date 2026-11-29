@@ -339,17 +339,20 @@ fn read_source(hub: &Hub, chat: &Chat) -> Result<(i64, Option<Source>)> {
         [&chat.id],
         |row| row.get(0),
     )?;
-    ensure!(!undelivered(&db, &chat.id, cutoff)?, "clear_unsent_messages");
+    ensure!(
+        source.is_none() || !unproven(&db, &chat.id, cutoff, source.as_ref().map_or("", |(_, thread, _)| thread))?,
+        "clear_unproven_messages"
+    );
     Ok((cutoff, source))
 }
 
-/// Mensagem da pessoa que não chegou ao motor (na fila, falhou ou foi cancelada) não está na thread: apagá-la a perderia
-/// sem entrar no resumo.
-fn undelivered(db: &Connection, chat: &str, cutoff: i64) -> Result<bool> {
+/// Só a mensagem entregue à própria thread resumida entra no resumo. Estado ausente, desconhecido ou entrega a outra
+/// thread não prova isso: apagá-la a perderia.
+fn unproven(db: &Connection, chat: &str, cutoff: i64, thread: &str) -> Result<bool> {
     Ok(db.query_row(
         "SELECT EXISTS(SELECT 1 FROM entries WHERE bot_id = ?1 AND session IS NULL AND seq <= ?2 AND kind = 'user'
-         AND json_extract(data, '$.status') IN ('queued', 'sending', 'failed', 'cancelled'))",
-        rusqlite::params![chat, cutoff],
+         AND (json_extract(data, '$.status') IS NOT 'sent' OR json_extract(data, '$.deliveredThread') IS NOT ?3))",
+        rusqlite::params![chat, cutoff, thread],
         |row| row.get(0),
     )?)
 }
@@ -397,7 +400,7 @@ async fn clear_chat(
 
 /// Só sai o que foi resumido: as entradas da aba principal até o corte lido junto com a thread e as chaves desta
 /// conta. As outras abas e contas ficam como estão. Histórico, thread e resumo mudam numa transação só; se a thread ou o
-/// vínculo mudou, apareceu chave nova, há mensagem depois do corte ou mensagem que não chegou ao motor, nada é apagado.
+/// vínculo mudou, apareceu chave nova, há mensagem depois do corte ou sem prova de entrega à thread resumida, nada é apagado.
 /// O resumo guarda o vínculo da thread e só volta a quem tem o mesmo vínculo.
 fn apply_clear(
     hub: &Arc<Hub>,
@@ -434,7 +437,10 @@ fn apply_clear(
             |row| row.get(0),
         )?;
         ensure!(newest == cutoff, "clear_messages_changed");
-        ensure!(!undelivered(tx, &chat.id, cutoff)?, "clear_unsent_messages");
+        ensure!(
+            source.is_none() || !unproven(tx, &chat.id, cutoff, source.map_or("", |(_, thread, _)| thread))?,
+            "clear_unproven_messages"
+        );
         if source.is_none() {
             ensure!(cutoff == 0, "clear_no_thread");
         }

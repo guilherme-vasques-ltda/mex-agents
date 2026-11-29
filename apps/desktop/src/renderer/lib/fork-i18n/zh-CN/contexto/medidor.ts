@@ -129,7 +129,7 @@ export const textos: Traducao<typeof fonte> = {
   'contexto.limpar.erro.resumo': '无法总结对话，未删除任何内容。',
   'contexto.limpar.erro.incerto': '无法确认结果。请先查看对话，再决定是否重试。',
   'contexto.limpar.erro.legado': '这段对话含有旧版本的记录，无法清空。未删除任何内容。',
-  'contexto.limpar.erro.pendente': '有一条消息没有送达机器人。请重新发送或删除后再试。未删除任何内容。',
+  'contexto.limpar.erro.pendente': '无法确认所有消息都已送达机器人。未删除任何内容。',
   'contexto.limpar.erro.ocupada': '机器人正在回复。请等它结束后再试，未删除任何内容。',
   'contexto.limpar.erro.generico': '无法清空对话，未删除任何内容。',
 }

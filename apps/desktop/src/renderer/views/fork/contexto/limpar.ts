@@ -22,7 +22,7 @@ export function falhaLimpar(erro: unknown): FalhaLimpar {
   if (bruto.includes('clear_summary')) return 'resumo'
   if (/open_chat_busy|context_busy/.test(bruto)) return 'ocupada'
   if (bruto.includes('clear_legacy_thread')) return 'legado'
-  if (bruto.includes('clear_unsent_messages')) return 'pendente'
+  if (bruto.includes('clear_unproven_messages')) return 'pendente'
   if (/clear_[a-z_]+|bot_not_found|not_allowed|invalid_clear_request/.test(bruto)) return 'generico'
   return 'incerto'
 }
