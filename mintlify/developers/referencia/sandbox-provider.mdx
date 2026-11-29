@@ -44,8 +44,8 @@ nenhum código foi copiado.
   contexto e o guarda mata o grupo. Ao fim normal, o grupo
   também é morto: filho deixado para trás não sobrevive nem trava a leitura da saída.
 - **Cancelamento:** se a future de `executar` for descartada (`timeout`, `select!`), um
-  guarda mata o grupo (SIGKILL) e aborta os leitores em qualquer saída. O estado fica
-  `Desconhecido` durante toda a execução e só volta a `Preparado` quando ela conclui com
+  guarda mata o grupo (SIGKILL) e aborta os leitores em qualquer saída. Durante
+  `executar`, o estado observável em `Sandbox::estado` é `Desconhecido` (o Hub o marca assim de forma pessimista antes de lançar o processo) e só volta a `Preparado` quando ela conclui com
   sucesso.
 - **Saída:** teto somado de stdout+stderr, aplicado durante a captura com um orçamento
   compartilhado pelos dois leitores (nunca se guarda mais que o teto; vale a ordem de
@@ -54,7 +54,7 @@ nenhum código foi copiado.
   esvaziarem pipes já fechados quando a carência é 0): se um processo escapado segurar
   um pipe, a saída volta parcial e marcada `incompleta` em cerca de uma carência.
 - **Ciclo de vida:** `Preparado` → `Executando` → `Preparado` (execuções em
-  sequência). Falha ou cancelamento sem prova vira `Desconhecido`: não executa nem copia
+  sequência); `Executando` é só a etapa da máquina de estados e nunca é observável por `Sandbox::estado` durante `executar`, que mostra `Desconhecido`. Falha ou cancelamento sem prova vira `Desconhecido`: não executa nem copia
   de novo, só encerra. `Encerrado` recusa tudo e só é marcado com a limpeza concluída.
 - **Origens ancoradas:** cópia, home, tmp e pasta privada são conferidos no preparo
   (identidade dispositivo+inode) e reabertos sem seguir links (`O_NOFOLLOW` em todos os componentes,

@@ -494,9 +494,9 @@ Verified on a real host (2026-10-18): a Codex bot got its profile again on the f
 and still knew its name and the user's allergy; a Copilot bot reported no `store_memory` tool; a Claude bot
 answered from its memory as before.
 
-**File access.** The memory folders a bot can see go as `additionalDirectories` on every session request, when
+**File access (historical).** In earlier versions, the memory folders a bot can see go as `additionalDirectories` on every session request, when
 the agent advertises the capability. Agents that can't reach them read and write through `read_memory` and
-`edit_memory`.
+`edit_memory`. The current contract excludes the memory folders from writable `additionalDirectories`: a direct edit is restored, not saved as a new version. For current integrations use `edit_memory` where the engine offers it, and the Hub screen for the owner's edits.
 
 **The harness's own memory.** For every bot and every background job, Codync turns each harness's own memory off
 where it can, so the bot has one memory and it is visible (`agent/own_memory.rs`, surveyed 2026-10-18). Where it

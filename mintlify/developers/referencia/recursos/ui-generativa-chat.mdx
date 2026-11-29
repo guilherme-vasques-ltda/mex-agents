@@ -76,7 +76,7 @@ Ordem do caminho, toda no Hub:
 
    `answered` acrescenta `answer` (`Answer`) e `answeredAt`; `cancelled`/`expired`
    acrescentam `at`. `snapshot` é o mesmo texto de `choiceSnapshot` do app (ordem fixa de
-   chaves). A audiência é a da entrada (filtro de Space existente). `MIRROR_SCHEMA` 18.
+   chaves). A audiência é a da entrada (filtro de Space existente). `MIRROR_SCHEMA` 18 naquela etapa (histórico; o valor vigente está em `fork-mirror-cache.ts`).
 5. **Resposta.** `donnaConversationChoiceAnswer` (ver [Spaces](/developers/referencia/spaces)):
    mesma audiência de `donnaConversationSend`; CAS `pending`+`revision`; a resposta
    vira entrada `user` com `choice_response`, `status: queued`, selo da conversa e turno
@@ -127,16 +127,16 @@ O que o app faz nesta etapa, sem navegação nova e sem tocar no compositor:
   (`unsupported`, ou `closed` se a extra já está encerrada). Relê `sessions {botId}` no mesmo link,
   exige `choice` no anúncio relido, a extra aberta e legível e usa a `revision` dela como
   `expectedRevision`; confere link/época em volta da releitura, antes da RPC e antes de aceitar o
-  resultado (troca = `link`, sem adoção). Envia só `\{botId, sessionId, expectedRevision, questionId,
-  revision, answer\}`, sem `hubId`/`spaceId`/`conversationId`. O resultado
+  resultado (troca = `link`, sem adoção). Envia só `{botId, sessionId, expectedRevision, questionId,
+  revision, answer}`, sem `hubId`/`spaceId`/`conversationId`. O resultado
   `{session, question, entry, replayed}` só é aceito se `entry` e `session` são desta extra e deste
   bot e `question` é a mesma pergunta; senão `scope`. `choice` não depende de `send`. Sem cache,
   geração ou fila paralelos; `replayed: true` é o mesmo recibo.
 - **Envio na conversa (Space).** `store/fork-genui-choice.ts` (um modelo por store do computador) lê
   `donnaConversations {hubId, spaceId}` para achar a `SpaceConversation` da entrada e usa a
   `revision` dela como `expectedRevision`; então chama `ConversationClient.answerChoice`
-  (`donnaConversationChoiceAnswer \{hubId, spaceId, conversationId, expectedRevision, questionId,
-  revision, answer\}`), com `revision` = `genuiChoice.revision`. O destino é o da própria entrada:
+  (`donnaConversationChoiceAnswer {hubId, spaceId, conversationId, expectedRevision, questionId,
+  revision, answer}`), com `revision` = `genuiChoice.revision`. O destino é o da própria entrada:
   `spaceId` (ou o Pessoal, no histórico legado sem o campo) e `conversationId` (ou `botId`, que no
   fio é o id da conversa). Conversa principal (`id === botId`), ausente ou fechada **não recebe
   RPC**. Um envio por pergunta por vez; nada é durável nem reenviado sozinho.
@@ -170,8 +170,8 @@ compositor; não haverá navegação "Conversas à parte". Divisão:
 - **Hub (frente Sessões):** aceitar o cartão em slot `session:<id>` (ponte MCP
   e selo por sessão), `ToolContext` de sessão com o vínculo correspondente, RPC de resposta por sessão,
   cancelamento na mesma transação de arquivar/limpar a sessão e os testes de fronteira. A forma
-  `sessionChoiceAnswer \{botId, sessionId, expectedRevision (da SessionRow), questionId, revision,
-  answer\}` foi congelada como v1 e está implementada no Hub
+  `sessionChoiceAnswer {botId, sessionId, expectedRevision (da SessionRow), questionId, revision,
+  answer}` foi congelada como v1 e está implementada no Hub
   (parte A, acima). O armazenamento ganhou a variante de sessão igualmente estrita (`Domain::PersonalSession`),
   sem mudar o JOIN de `storage::context` da conversa de Space.
 - **App:** consome o contrato congelado (seção [No app](#no-app-preparado), "Envio numa
@@ -237,8 +237,8 @@ JSON igual cria pergunta distinta. Ordem de chaves/espaços não alteram o hash
 SHA-256 do snapshot tipado. A ponte produz a identidade (envelope acima).
 
 Perguntas têm estados `pending`, `answered`, `cancelled`, `expired` e revisão.
-CAS confere revisão e estado pendente; resposta duplicada/antiga ou após estado
-final falha sem efeito quando a transação é descartada. Não existe operação de
+CAS confere revisão e estado pendente; resposta divergente, antiga ou após estado
+final falha sem efeito quando a transação é descartada. A repetição idêntica de uma resposta já gravada devolve a mesma entrada, com `replayed: true` (como em [Spaces](/developers/referencia/spaces)). Não existe operação de
 reabertura ou revisão. Prazo é opcional, interno do Hub, sem default; o relógio
 do Hub decide validade. Sem produtor de expiração ativo, apenas passar o prazo
 não grava estado novo; resposta tardia já é recusada. Sessão fechada recusa as
@@ -274,7 +274,7 @@ São testes de armazenamento/procedência, sem afirmar autoridade ponta a ponta.
 
 Isso não ativa o percurso público. Cada etapa posterior tem suas próprias conferências antes de declarar a
 entrega; os testes escritos desta seção não substituem esses resultados. Montagem do cartão
-no app e gráficos seguem em entregas posteriores.
+na conversa adicional do Pessoal e gráficos seguem em entregas posteriores; o cartão da extra aberta de Sessões já é criado pelo Hub e respondido pelo app por `sessionChoiceAnswer`.
 
 ## Gráficos: contrato preparatório
 
@@ -374,7 +374,7 @@ usa essa expansão; snapshot, fallback e normalização preservam os dados origi
 O desktop tem o componente real `ChoiceCard` em
 `apps/desktop/src/renderer/views/fork/genui/`, com modelo puro, testes de fronteira e preview.
 Ele é montado na lista de mensagens a partir de `entry.data.genuiChoice` (seção
-[No app](#no-app-preparado)); ainda não aparece para o dono pelos motivos de lá.
+[No app](#no-app-preparado)); ainda não aparece para o dono na conversa adicional do Pessoal, pelos motivos de lá (a extra de Sessões não tem essa limitação).
 
 O cartão lê o `choice` v1 deste contrato e o valida de novo, defensivamente, com os mesmos
 limites e o objeto fechado. Esse parser não substitui o validador do Hub nem dá confiança ao

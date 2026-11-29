@@ -193,7 +193,7 @@ one, so app and host always match, plus the Codync Screen helper (`tools/native-
 `dev-app` profile, and signatures without Apple's timestamp server (only notarized builds need it;
 asking it for every file adds about 5 minutes). Extra electron-builder flags go after `--`. The speech
 helper at the top of `electron-builder.yml` doesn't depend on the environment; place it first
-(the release workflow, `.github/workflows/release-desktop.yml`, shows how).
+(the release workflow, `.github/workflows/release.yml`, shows how).
 Mexerica: os scripts não trazem mais o certificado nem a notarização do upstream (D48). O app
 instalado no Mac sai de `npm run dist:mac:local` (`tools/local-builder.cjs`): só o cliente do
 Hub, sem host nem helper de tela, assinado ad-hoc ou com `DONNABOT_MAC_IDENTITY`. Veja

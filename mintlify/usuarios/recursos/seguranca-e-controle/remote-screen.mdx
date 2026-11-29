@@ -10,7 +10,7 @@ Remote screen lets an authorized phone view and control a computer. Signaling tr
 2. The host checks the `screen` scope and that screen access is enabled. For relay connections it signs `POST /v1/host/screen-ice {deviceKey}`. The Worker requires a registered, active computer belonging to an active account. The host attests the device's local authorization, so account grants and local QR pairing both work on a claimed computer.
 3. The Worker issues Cloudflare Realtime credentials with a one-hour TTL, tags usage with `computerId:deviceFingerprint` (the fingerprint is the base64url encoding of the first 16 bytes of SHA-256 of the device public key; the resulting 45-character tag fits Cloudflare’s 64-character limit), and returns `Cache-Control: no-store`. Permanent TURN keys stay in Worker secrets.
 4. The host reserves a random session ID bound to the calling device and keeps the exact ICE configuration in memory. The phone and helper use that configuration. Clients cannot supply arbitrary ICE servers to the host.
-5. `screenOffer {session, sdp, display?}` carries the completed offer to the helper. Both peers gather for up to ten seconds. ICE prefers direct candidates and uses TURN when necessary, with UDP, TCP and TLS on port 443 available.
+5. `screenOffer {session, sdp, display?}` carries the completed offer to the helper. Both peers gather for up to ten seconds. ICE prefers direct candidates and uses TURN when necessary: UDP, TCP (3478/tcp and 80/tcp) and TLS (443/tcp).
 6. The phone reconnects with fresh credentials five minutes before expiry. O Host verifica sessões ativas a cada cinco segundos e pede fechamento para expiração, dispositivo revogado ou lease expirado. Em erro de controle, mantém a monitoração periódica do mesmo registro/Link, sem adotar sucessor; resposta de controle não confirma término nativo. A prepared session must start within one minute.
 
 Connections prepared through the cloud use a **4 Mbps / 30 fps** encoding limit even if ICE subsequently finds a direct path. Direct sessions retain their platform defaults (Mac: 16 Mbps / 60 fps). These are encoding limits, not exact bandwidth or billing caps. TURN does not carry plaintext desktop content; WebRTC DTLS-SRTP and data-channel encryption remain between the phone and helper.
@@ -71,7 +71,7 @@ Live acceptance requires the configured Worker and fresh host/helper/phone build
   in both directions. Check video fitting and direct taps after each turn. Repeat
   with rotation lock on and with the Rotate button; closing returns to portrait.
 - Repeat with the phone on cellular and the computer on a different network, without Tailscale. Verify a selected ICE candidate pair with `candidateType=relay` in WebRTC diagnostics and observe Realtime egress; signaling via Cloudflare alone is insufficient.
-- Verify UDP-blocked connectivity using TURN over TCP/TLS 443.
+- Verify UDP-blocked connectivity: the relay should be selected as TURN over TLS on 443/tcp (plain TURN over TCP uses 3478/tcp and 80/tcp).
 - Verify Wi-Fi/cellular changes, reconnect after sleep and renewal before the one-hour expiry.
 - Revoke the phone or disable screen access while streaming; input and media must stop. Verify a control-only device cannot call `screenPrepare` or `screenOffer`.
 - Verify LAN/direct-only mode without internet access, and the explicit error when relay secrets are absent.

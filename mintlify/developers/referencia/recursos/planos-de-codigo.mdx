@@ -57,13 +57,13 @@ Quando ligado, o repasse encaminha ao plano só `chat/completions` (`https://api
 - `planoCodigoSalvar { plano, chave }`: testa e só então grava a chave no cofre.
 - `planoCodigoRemover { plano }`: apaga a chave, a lista de modelos e o perfil do plano.
 
-O resultado do teste é `{ok: true, estado: "modelos_no_catalogo" | "acesso_nao_confirmado", modelos}` ou `{ok: false, erro, estado}`. `erro` usa os
+Antes da rede, `planoCodigoTestar` pode recusar localmente: com o plano desligado ele devolve `plano_desligado`. Esse código não vem do fornecedor. O resultado do teste é `{ok: true, estado: "modelos_no_catalogo" | "acesso_nao_confirmado", modelos}` ou `{ok: false, erro, estado}`. `erro` usa os
 mesmos códigos do teste das chaves de API (`chave_invalida`, `sem_permissao`, `limite`, `fornecedor_falhou`,
-`sem_resposta`, `resposta_invalida`, `sem_chave`), escolhidos só pelo status HTTP: o corpo de um erro nunca é lido, porque o
+`sem_resposta`, `resposta_invalida`, `sem_chave`), escolhidos só pelo status HTTP (as recusas locais, como `plano_desligado`, vêm antes da rede): o corpo de um erro nunca é lido, porque o
 fornecedor pode repetir a chave nele. `estado` é `recusada` (o fornecedor disse que a chave não vale) ou
 `nao_verificado` (falha que não diz nada sobre a chave). Com `modelos_no_catalogo`, a lista de modelos prova que o
 fornecedor respondeu à chave, não que há saldo ou permissão de conversar com cada modelo; com `acesso_nao_confirmado` a
-lista é a da documentação e nada foi confirmado.
+lista é a da documentação e nada foi confirmado (para o Kimi, esse estado pode vir só da validação do formato da chave).
 
 ## Onde a chave vive
 

@@ -150,12 +150,12 @@ servidor. O servidor `chat` não foi liberado em outros Spaces.
   do membro. As perguntas são revalidadas pela conversa de cada uma, independentemente da disponibilidade
   do runtime, com o mesmo resultado no snapshot e no evento: runtime indisponível (atividade em contexto
   sem audiência) não esconde as perguntas autorizadas nem revela a atividade. No snapshot, `questions` é
-  `\{availability:"available", source:"hub.runtime.pendingQuestions",
-  coverage:"ownerQuestionsInAuthorizedConversations", value:[\{entryId, conversation, sessionId?, text,
-  askedAt\}]\}` só com conversa aberta capturada na coleta; sem runtime observado, indisponível.
+  `{availability:"available", source:"hub.runtime.pendingQuestions",
+  coverage:"ownerQuestionsInAuthorizedConversations", value:[{entryId, conversation, sessionId?, text,
+  askedAt}]}` só com conversa aberta capturada na coleta; sem runtime observado, indisponível.
 - **App.** `Bot.pendingQuestions` (Hub antigo sem o campo → `[]`); o cartão no chat mostra o texto e o
-  estado; a Voz diz “tem uma pergunta para você no chat”, não aprovação. `MIRROR_SCHEMA` = **16** (15 é do
-  líder do canal).
+  estado; a Voz diz “tem uma pergunta para você no chat”, não aprovação. `MIRROR_SCHEMA` foi para **16** nesta etapa (15 é do
+  líder do canal); o valor vigente está em `fork-mirror-cache.ts`.
 - **Board.** Pergunta coloca o bot em “Esperam você”. Cada pergunta mostra o texto e, no Pessoal com
   conexão, um campo **Enviar resposta** que usa o MESMO `send` do composer, com o mesmo relatório de
   origem humana (`desktopComposer`), na conversa da pergunta; o estado só muda quando o Hub registra a
@@ -226,7 +226,7 @@ ou misturá-los entre Hubs. A implementação da UI e desse ciclo está na seç�
 
 A projeção não adicionou campo a bot/hello/entrada (as perguntas ao dono adicionaram `pendingQuestions`, ver acima). O DTO é
 retornado somente pela RPC efêmera, e a invalidação não é estado espelhado; por isso `MIRROR_SCHEMA` não
-muda por causa da Torre: segue o valor da main consumida (**14**). A futura UI não deve incluir o DTO no mirror persistente.
+muda por causa da Torre (a main consumida então estava em **14**; o valor vigente está em `fork-mirror-cache.ts`). A futura UI não deve incluir o DTO no mirror persistente.
 
 ## Tela no app
 
@@ -243,7 +243,7 @@ Na faixa e no título aparece **Central do Berga**.
   diferentes do pedido é recusada. Sem link ou com o stream parado, a última fotografia fica só em
   memória como **Última atualização às…**, com “Sem conexão” em cada cartão e o estado antigo
   esmaecido; nada vira Livre. Outro Hub no mesmo computador apaga a fotografia; 403 também.
-  Nada vai para o mirror, `localStorage` ou disco; `MIRROR_SCHEMA` não muda (segue **14**, da main).
+  Nada vai para o mirror, `localStorage` ou disco; `MIRROR_SCHEMA` não muda (o valor vigente está em `fork-mirror-cache.ts`).
 - **Só o que precisa de atenção.** O Board lista Esperam você (Precisa de você,
   permissão ou pergunta pendente), Trabalhando agora e Aguardando e com erro, além das seções de
   Equipes. Bot `idle` (Livre) e bot com runtime indisponível ou status desconhecido não aparecem:
@@ -419,14 +419,14 @@ contadores do topo e sem "atualizar agora".
   Haiku, fora do resumo). Pausa global (conferida antes de cada bot) e pausa do bot impedem sem
   consumir o dia. Resumos recebidos valem só no próprio dia. Idempotente por bot e dia;
   reinício retoma uma vez.
-- **Contrato.** `\{enabled, time, timeZone, day, closesAt, nextAt, teams:[\{teamId, name,
-  line, bots:[\{botId, line\}]\}], loose:[\{botId, line\}], out:[\{botId, reason\}]\}`, com
+- **Contrato.** `{enabled, time, timeZone, day, closesAt, nextAt, teams:[{teamId, name,
+  line, bots:[{botId, line}]}], loose:[{botId, line}], out:[{botId, reason}]}`, com
   `line = {text, joined}`. Fonte `resumo_diario`, cobertura `personalLastClosedDay`.
   Outro space: `unavailable`, sem ler nada; a tela explica que o resumo existe só no
   Pessoal. Só o snapshot efêmero; `MIRROR_SCHEMA` não muda.
 - **RPC.** `donnaResumoDiarioSave {enabled, time, timeZone}`, com a mesma guarda do
   snapshot (`control_tower::require`, Local ou Control). Emite
-  `donnaControlTowerChanged` com `rosterChanged`; o fim de cada passada também.
+  `donnaControlTowerChanged`; `rosterChanged` fica só no broadcast interno, e o corpo externo (`type`, `hubId`, `spaceId`) não inclui esse campo. O fim de cada passada também.
 
 App: `src/shared/fork-torre-resumo.ts` e `views/fork/torre/OQueAconteceu.tsx` +
 `o-que-aconteceu.css`. Testes: `host/src/fork/resumo_diario/testes.rs` e
@@ -468,6 +468,6 @@ Stop inicial da UI será somente Abrir para parar pelo fluxo já existente. Sem
 RequestRef exata de execução aceita, Ver andamento fica indisponível; não
 inferir execução por bot, nome, Lane, estado ou catálogo nativo. Ficha/avanço/uso
 de ajudantes e árvore por etapa dependem de identidades duráveis e
-permanecem futuras, sem painel nesta etapa. Torre própria/navegação de Equipes
-virá depois da RPC na main. Não há consulta engine.accounts, probe privado
+permanecem futuras, sem painel nesta etapa. Torre própria
+virá depois da RPC na main; a navegação **Abrir Equipes** já está disponível, como descrito acima. Não há consulta engine.accounts, probe privado
 ou rede de provedor por render.
