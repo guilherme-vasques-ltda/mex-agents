@@ -91,6 +91,10 @@ export interface Catalogo {
   hoje: string
   spaceId: string
   servicos: Servico[]
+  nuvem?: {
+    disponivel: boolean
+    substituicoes: readonly { gerenciado: string; proprios: readonly string[] }[]
+  }
   /** O app OAuth da pessoa por Space; `google` é `null` com o cofre trancado (e ausente em Hub antigo). */
   appsProprios?: Record<string, AppProprio | null> & { google: AppGoogle | null }
   oauthRedirectUris?: string[]
