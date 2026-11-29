@@ -14,7 +14,7 @@ export const APP_FONTS = [
 ] as const
 
 export type AppFont = (typeof APP_FONTS)[number]['id']
-export const DEFAULT_APP_FONT: AppFont = 'dmsans'
+export const DEFAULT_APP_FONT: AppFont = 'sistema'
 export const isAppFont = (value: unknown): value is AppFont => APP_FONTS.some((f) => f.id === value)
 
 /**

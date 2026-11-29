@@ -1,7 +1,8 @@
-const { accessSync } = require('node:fs')
+const { accessSync, existsSync } = require('node:fs')
 const { join } = require('node:path')
 const macArch = require('./mac-arch.cjs')
 const open = require('../config/open.json')
+const mcpArtifacts = 'build/native/mcp-artifacts'
 
 module.exports = {
   appId: open.appId,
@@ -13,6 +14,7 @@ module.exports = {
     { from: 'config/open.json', to: 'open-profile.json' },
     { from: 'build/native/mexerica-open-hub', to: 'mexerica-open-hub' },
     { from: 'build/native/mexerica-hub-supervisor', to: 'mexerica-hub-supervisor' },
+    ...(existsSync(join(__dirname, '..', mcpArtifacts)) ? [{ from: mcpArtifacts, to: 'mcp-artifacts', filter: ['*.gz', '*.LICENSE'] }] : []),
     ...['LICENSE', 'NOTICE', 'THIRD_PARTY.md', 'TRADEMARK.md', 'MODIFICACOES.md'].map((file) => ({
       from: join('../..', file), to: join('avisos', file),
     })),

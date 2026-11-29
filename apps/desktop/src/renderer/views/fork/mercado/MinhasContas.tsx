@@ -12,11 +12,12 @@ import { agruparContas, botsQueUsam, contaExpirada, jeitoDaConta, jeitoRecomenda
 import type { Conta, Servico, TipoId } from './tipos.ts'
 import { Aviso, Carregando, Erro, frasesDaRecusa, LogoServico, PontoDeEstado } from './pecas'
 
-export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
+export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar, aoReconectarLocal }: {
   mercado: Mercado
   aoVerCatalogo: () => void
   /** Começa a conectar mais uma conta do mesmo serviço (a mesma tela de Conectar da ficha). */
   aoAdicionar: (servico: Servico) => void
+  aoReconectarLocal: (conta: Conta) => boolean
 }) {
   const t = useT()
   const idioma = useIdioma()
@@ -57,6 +58,7 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar }: {
   }
 
   const reconectar = async (c: Conta) => {
+    if (aoReconectarLocal(c)) return
     setReconectando(c.id); setErro(null)
     try { await mercado.reconectar(c.id) } catch (e) { setErro(frasesDaRecusa(t, e)) } finally { setReconectando(null) }
   }

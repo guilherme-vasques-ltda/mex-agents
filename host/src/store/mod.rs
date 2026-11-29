@@ -68,6 +68,8 @@ pub struct Store {
     #[cfg(test)]
     pub(crate) espera_equipe: tokio::sync::Notify,
     pub(crate) connector_lock: Mutex<()>,
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) microsoft_graph: crate::fork::microsoft_graph::Sessions,
     /// Barreira de autoridade do turno: exposição/memória, Stop, revogação do perfil,
     /// admissão contextual de team e commit no pipe de permissões. Nunca atravessa await.
     pub(crate) memory_boundary: Mutex<()>,

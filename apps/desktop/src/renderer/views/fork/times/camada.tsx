@@ -19,7 +19,7 @@ export function WithTimesScreen({ children }: { children: ReactNode }) {
     if (!screen.open || !root) return
     const marked = new Set<Element>()
     const mark = () => {
-      for (const el of root.querySelectorAll('.split > :not(.space-rail, .janela-header, .app-wallpaper, .app-veil)')) {
+      for (const el of root.querySelectorAll('.split > :not(.space-rail, .janela-header)')) {
         if (el.hasAttribute('inert')) continue
         el.setAttribute('inert', '')
         marked.add(el)

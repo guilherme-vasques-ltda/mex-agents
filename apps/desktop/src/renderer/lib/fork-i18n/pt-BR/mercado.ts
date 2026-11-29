@@ -1,5 +1,10 @@
 // Marketplace de conectores (fatia 1b): Extensões → Conectores e Contas no bot. Chaves completas; docs/guides/idiomas.md.
 export const textos = {
+  "mercado.microsoft.cadastro": "No Microsoft Entra, habilite fluxos de cliente público e copie o ID do aplicativo (cliente). Não crie uma chave secreta.",
+  "mercado.microsoft.avisoLocal": "O conector roda no computador que hospeda o Hub, com o mesmo acesso da pessoa que o executa. Entendo e quero continuar.",
+  "mercado.microsoft.codigo": "Abra o site da Microsoft e digite este código para entrar.",
+  "mercado.microsoft.abrirLogin": "Abrir login da Microsoft",
+  "mercado.microsoft.autorizada": "Login autorizado. As ferramentas serão conferidas no primeiro uso aprovado no chat.",
   "mercado.appProprio.titulo": "Seu app OAuth",
   "mercado.appProprio.salvar": "Salvar app no cofre",
   "mercado.appProprio.editar": "Configurar app",

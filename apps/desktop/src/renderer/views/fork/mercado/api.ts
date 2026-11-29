@@ -12,6 +12,7 @@ export interface PedidoConectar {
   nomePrimeira?: string
   liberacoes?: string[]
   aceitaCredencialComEscrita?: true
+  aceitaExecucaoLocal?: true
 }
 
 /** O MCP do próprio usuário (`marketPersonalizado`): link ou comando; a chave segue no cabeçalho e vai direto ao cofre. */
@@ -27,6 +28,12 @@ export const mercadoApi = {
   contas: async (c: HostClient) => (await c.call<{ items: Conta[] }>('marketContas', {}, s(30))).items,
   conectar: (c: HostClient, pedido: PedidoConectar) =>
     c.call<{ connector: Conta; proximoPasso: ProximoPasso }>('marketConectar', pedido, s(60)),
+  iniciarLoginDispositivo: (c: HostClient, id: string) =>
+    c.call<{ callback: string; url: string; deviceCode: string; deviceTicket: string }>('marketMicrosoftLogin', { action: 'start', id }, s(60)),
+  estadoLoginDispositivo: (c: HostClient, ticket: string) =>
+    c.call<{ status: 'pending' | 'authorized' | 'failed' | 'expired' | 'cancelled' }>('marketMicrosoftLogin', { action: 'status', ticket }, s(30)),
+  cancelarLoginDispositivo: (c: HostClient, ticket: string) =>
+    c.call('marketMicrosoftLogin', { action: 'cancel', ticket }, s(30)),
   renomear: async (c: HostClient, id: string, nome: string) => (await c.call<{ connector: Conta }>('marketContaRenomear', { id, nome }, s(30))).connector,
   personalizado: (c: HostClient, pedido: PedidoPersonalizado) =>
     c.call<{ connector: Conta; proximoPasso: 'entrar' | 'verificar' }>('marketPersonalizado', pedido, s(60)),

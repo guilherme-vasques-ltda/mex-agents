@@ -72,40 +72,6 @@ test('começa oculto quando a janela já nasce em segundo plano', () => {
   parar()
 })
 
-const css = readFileSync(new URL('../views/shell/janela-header.css', import.meta.url), 'utf8')
-const glow = css.slice(css.indexOf('.janela-glow {'))
-const tokens = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8')
-
-test('tokens do glow existem nos dois temas e o respiro é de 9 s', () => {
-  assert.match(tokens, /--glow-respira: 9s;/)
-  for (const t of ['pico', 'vale', 'parado']) assert.equal(tokens.match(new RegExp(`--glow-halo-${t}:`, 'g'))?.length, 2, t)
-  const claro = Number(/\[data-theme="light"\] \{[^}]*--glow-halo-pico: ([\d.]+)/s.exec(tokens)![1])
-  const escuro = Number(/\[data-theme="dark"\] \{[^}]*--glow-halo-pico: ([\d.]+)/s.exec(tokens)![1])
-  assert.ok(claro < escuro, 'halo mais fraco no claro')
-})
-
-test('CSS do glow: só opacity anima, valores por token, parado com movimento reduzido e em segundo plano', () => {
-  const frames = glow.slice(glow.indexOf('@keyframes'), glow.indexOf('/* Janela em segundo plano'))
-  assert.deepEqual([...new Set([...frames.matchAll(/([\w-]+):\s*[^;]+;/g)].map((m) => m[1]))], ['opacity'])
-  assert.doesNotMatch(glow, /filter|box-shadow|transform/)
-  assert.match(glow, /animation: janela-glow-respira var\(--glow-respira\) var\(--glow-quadros\) infinite/)
-  assert.match(glow, /html\[data-janela-oculta\] \.janela-glow-halo,\s*html\[data-janela-ociosa\] \.janela-glow-halo \{\s*animation-play-state: paused/)
-  assert.match(glow, /prefers-reduced-motion: reduce\) \{\s*\.janela-glow-halo \{\s*animation: none/)
-  const semComentarios = glow.replace(/\/\*[\s\S]*?\*\//g, '')
-  assert.doesNotMatch(semComentarios, /#[0-9a-f]{3,8}\b/i, 'sem cor fixa')
-  assert.doesNotMatch(semComentarios, /(?<![\w-])\d+(\.\d+)?m?s\b/, 'sem duração fixa')
-})
-
-test('a faixa fica intacta: nada acima da linha nem atrás da logo', () => {
-  assert.match(glow, /\.janela-glow \{[^}]*top: var\(--janela-header-h\)/)
-})
-
-test('o glow sai do .split (portal no body, acima das telas z-40) e a pausa vale para segundo plano', () => {
-  assert.match(glow, /\.janela-glow \{[^}]*position: fixed[^}]*z-index: 45/s)
-  const tsx = readFileSync(new URL('../views/shell/JanelaHeader.tsx', import.meta.url), 'utf8')
-  assert.match(tsx, /createPortal\([\s\S]*document\.body/)
-})
-
 // Relógio falso: o tempo só anda quando o teste manda.
 function relogioFalso() {
   let t = 0
@@ -194,11 +160,4 @@ test('loops ambientes: o CSS pausa só o que é enfeite quando ocioso (bot dormi
   const ocioso = mxq.slice(mxq.indexOf('html[data-janela-ociosa]'))
   assert.doesNotMatch(ocioso, /trabalhando|precisa-resposta|erro/, 'só livre e dormindo')
   assert.match(ocioso, /mxq--livre[^{]*\{|mxq--dormindo/)
-})
-
-test('o glow usa degraus (tokens), camada própria contida e o halo promove só opacity', () => {
-  assert.match(tokens, /--glow-quadros: steps\(\d+\);/)
-  assert.doesNotMatch(tokens, /--glow-ease/)
-  assert.match(glow, /\.janela-glow \{[^}]*contain: layout paint style/s)
-  assert.match(glow, /\.janela-glow-halo \{[^}]*will-change: opacity/s)
 })

@@ -2,8 +2,7 @@
 /* The approval card in the chat, and the command and diff boxes it shares with the trace. */
 .permission-card {
   padding: 16px;
-  /* A card in the chat: the bots' bubble glass (opaque `raised` without a wallpaper), never a bare tint. */
-  background: var(--glass-raised);
+    background: var(--glass-raised);
   border-radius: var(--radius-xl);
 }
 .permission-card-dot {
