@@ -247,8 +247,8 @@ isolamento nem substitui o fechamento futuro.
 1. Abrir uma sessão nova de um bot Codex de teste em **Pedir** e pedir um comando
    simples com rede, como `curl -I https://example.com`. Deve aparecer o cartão
    de escalonamento antes de executar com rede; testar Negar e depois Permitir. Use um bot de
-   teste sem regras `allow` que já cubram o comando, para o cartão aparecer de fato.
-2. Repetir em **Liberar**: o pedido deve aparecer em cartão. Reabrir uma
+   teste sem regras `allow` que já cubram o comando e sem regra **Recusar** aplicável, para o cartão aparecer de fato. Se uma regra Recusar casar, a recusa sem cartão é o resultado esperado.
+2. Repetir em **Liberar**: o pedido deve aparecer em cartão, exceto quando uma regra **Recusar** casar: o Hub nega antes do cartão, e isso é o resultado esperado. Reabrir uma
    conversa existente para conferir o modo também na recarga.
 3. Conferir que o Codex edita um arquivo de teste na própria pasta e que a
    memória continua acessível. Se um bot precisa de outra pasta ou rede, o

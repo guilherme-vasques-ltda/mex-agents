@@ -15,7 +15,7 @@ As novas RPCs recebem `hubId` além dos campos abaixo. Ele é capturado de `hell
 - `donnaSpaceUpdate SpaceUpdate` → `SpacesSnapshot`. `expectedRevision` é a revisão da coleção recebida; revisão obsoleta retorna conflito.
 - `donnaSpaceReorder SpaceReorder` → `SpacesSnapshot`. A lista contém todos os IDs uma vez, Pessoal primeiro.
 - `donnaOwnerPresentation {expectedRevision, owner: OwnerPresentation}` → `SpacesSnapshot`. Não altera ID/nome/ordem de Pessoal.
-- `donnaConversations {spaceId}` → `{spaceId, conversations: SpaceConversation[]}`.
+- `donnaConversations {spaceId}` → `{spaceId, conversations: SpaceConversation[], principal}`, em que `principal` traz os dados de apresentação do Berga do Space, ou `null` num Space legado sem principal.
 - `donnaConversationCreate {spaceId, botId, title?}` → `{conversation: SpaceConversation}`. Conversas legadas podem referenciar a identidade principal existente; isso não transforma essa identidade no principal de outro Space. Nenhuma execução ocorre ao criar.
 - `donnaConversationUpdate {spaceId, conversationId, expectedRevision, title?, closed?, engineAccountId?, engineSelection?, expectedAccountRevision?}` → `{conversation}`. Seleção contém `{backend, model, modelOptions}`. Binding exige revisão atual da conta e modelo comprovado no catálogo; `null` remove o binding e impede execução adicional. Metadados só mudam com o ator ocioso. A conversa principal não pode ser fechada; fechamento conserva histórico e não substitui Stop.
 - `donnaConversationHistory {spaceId, conversationId, beforeSeq?, limit?, query?}` → `{context: SpaceContext, entries, hasMore}`. Busca, corte e paginação validam o mesmo destino antes de consultar.
@@ -38,7 +38,7 @@ As mutações de metadados exigem transporte local autenticado e não criam gran
 
 ## Contexto, compatibilidade e eventos
 
-`spaceId` acompanha chamadas contextuais, bots e eventos. Omissão no protocolo legado significa exclusivamente Pessoal; um ID de outro Space nunca muda esse destino. Seletores explícitos legados também vinculam o recurso efetivamente consultado: `conversationId` diferente do destino de `botId`/`chatId`/`peerId` ou da entrada é recusado antes da consulta, sem redirecionar para outra conversa. Recursos adicionais de memória/upload usam as RPCs contextuais, sem fallback pelo bot original. Clientes novos devem fixar o Space em um wrapper por montagem e descartar resposta/evento cujo contexto/geração já mudou. Persistência local e rascunhos devem ser chaveados por Hub/Space/conversa. MIRROR_SCHEMA 37 invalida os caches anteriores, inclusive os que não registram `activityCode`. O Hub preserva `activity` como texto legado e projeta `activityCode` opcional com a mesma audiência e redação; clientes que não reconhecem o código usam o texto legado. BotSync só projeta hello/Spaces/conversas e respostas auxiliares se o cliente e a geração capturados ainda estiverem vivos, inclusive A→B→A ou substituição de store/transporte; nomes e Computer.id não validam identidade de Hub.
+`spaceId` acompanha chamadas contextuais, bots e eventos. Omissão no protocolo legado significa exclusivamente Pessoal; um ID de outro Space nunca muda esse destino. Seletores explícitos legados também vinculam o recurso efetivamente consultado: `conversationId` diferente do destino de `botId`/`chatId`/`peerId` ou da entrada é recusado antes da consulta, sem redirecionar para outra conversa. Recursos adicionais de memória/upload usam as RPCs contextuais, sem fallback pelo bot original. Clientes novos devem fixar o Space em um wrapper por montagem e descartar resposta/evento cujo contexto/geração já mudou. Persistência local e rascunhos devem ser chaveados por Hub/Space/conversa. O `MIRROR_SCHEMA` daquela etapa (37) invalidava os caches anteriores (o valor vigente está em `apps/desktop/src/shared/fork-mirror-cache.ts`), , inclusive os que não registram `activityCode`. O Hub preserva `activity` como texto legado e projeta `activityCode` opcional com a mesma audiência e redação; clientes que não reconhecem o código usam o texto legado. BotSync só projeta hello/Spaces/conversas e respostas auxiliares se o cliente e a geração capturados ainda estiverem vivos, inclusive A→B→A ou substituição de store/transporte; nomes e Computer.id não validam identidade de Hub.
 
 O catálogo/registro de skills atual é exclusivo de Pessoal. Os métodos `skills`,
 `marketSkills`, `skillDetails`, `installSkill` (catálogo/manual) e `removeSkill` recusam
@@ -87,7 +87,7 @@ O hello RPC confirma o Space solicitado; Space inexistente é recusado. O hello 
 stream traz `spaceId` e as conversas canônicas, inclusive a de cada bot não principal.
 Eventos são filtrados no Hub e no cliente. A reconexão invalida respostas da geração
 anterior; seleção, cache, rascunho e anexo não atravessam Space. Cache novo usa
-contexto da conta, computador, `hello.hostId` confirmado e Space; schema 36 descarta
+contexto da conta, computador, `hello.hostId` confirmado e Space; o schema daquela etapa (36) descartava
 transcript antigo sem remover os rascunhos. Rascunhos sem namespace de Hub são
 copiados uma vez, mantendo a chave original. Anexos de rascunho ficam só em memória.
 
@@ -162,7 +162,7 @@ sem resposta também conserva o ticket. Com contexto comprovado, os estados
 reais e o fio móvel existente são preservados; não há nova mensagem móvel de
 indisponibilidade, relay habilitado ou alteração de cliente iOS/Android.
 
-A UI de Screen usa `MIRROR_SCHEMA` 13: o app
+A UI de Screen usava `MIRROR_SCHEMA` 13 naquela etapa (histórico; o valor vigente está em `fork-mirror-cache.ts`): o app
 normaliza todo estado de tela, só nomeia com `using` e, ao perder o link (ou
 com resposta de outro link), fica sem a identidade de quem usa, mantendo
 `computerUse`, conexão e permissões. A vista de um space lê o estado e os nomes
@@ -179,8 +179,8 @@ sempre visível e confirmada. A referência padrão conectada pode ser sugerida;
 nenhum perfil, credencial ou autorização é copiado. Hub antigo bloqueia esse fluxo
 com orientação de atualização, sem voltar à criação vazia.
 
-`donnaSpaceBirth \{hubId, expectedRevision, clientNonce, name, tile,
-principal:\{name?,backend,engineAccountId,appearance?\}\}` devolve Snapshot. Space, bot nativo,
+`donnaSpaceBirth {hubId, expectedRevision, clientNonce, name, tile,
+principal:{name?,backend,engineAccountId,appearance?}}` devolve Snapshot. Space, bot nativo,
 conversa canônica e recibo de idempotência são gravados juntos. Conta/autoridade
 são verificadas no Hub; `hubId` só determina origem, nunca concede acesso. Retry
 conserva a intenção: mesmo nonce e conteúdo não duplicam; conteúdo divergente
@@ -203,8 +203,8 @@ A garantia de principal próprio cobre somente o novo fluxo Birth. O endpoint le
 
 O desktop exige `hello.spaceLifecycleContract === 1`. Um Space `kind:"space"` sem
 `principalBotId` mostra "Ativar o Berga" na vista e na folha de edição; a ativação é explícita,
-nunca migrada. `donnaSpacePrincipal \{hubId, spaceId, expectedRevision, clientNonce,
-principal:\{name?,backend,engineAccountId,appearance?\}\}` devolve Snapshot. Nome é
+nunca migrada. `donnaSpacePrincipal {hubId, spaceId, expectedRevision, clientNonce,
+principal:{name?,backend,engineAccountId,appearance?}}` devolve Snapshot. Nome é
 fixo "Berga" e a persona é `donna_fixa::BASE_SPACE`, sem promessa de gestão; `appearance` aceita somente o estilo
 Simples v2 sem `modeloId` (figuras do app são conveniência de UI). Mesma autoridade
 do Birth, mesma idempotência por nonce+digest em `donna_space_principal_receipts`;

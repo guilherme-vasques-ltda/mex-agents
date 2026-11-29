@@ -151,9 +151,11 @@ perder ao encerrar o app.
 Os métodos são intenções de cliente autenticado, sem registro como ferramentas MCP:
 
 - `donnaBotEditor {botId}` lê o perfil canônico e uma `settingsVersion` opaca.
-- `donnaBotEditorSave {botId, expectedVersion, patch}` salva apenas `name`,
-  `description` e `avatarConfig`. As capabilities informam essa lista e as áreas
-  ainda indisponíveis. O contrato do desktop é `shared/fork-bot-editor.ts`.
+- `donnaBotEditorSave {botId, expectedVersion, patch}` salva os campos `name`, `description`, `avatarConfig`,
+  `mexeriquinha`, `title`, `backend`, `model`, `modelOptions`, `fastMode`, `browserPreference` e `forkEditor`.
+  A conta e o modelo do bot passam por `forkEditor`, só com a autoridade do dono. Num Hub aberto,
+  o patch fica restrito a `name`, `description`, `avatarConfig`, `mexeriquinha` e `title`. As capabilities informam
+  essa lista e as áreas ainda indisponíveis.
 
 Cliente local e dispositivo com controle autorizado podem usar os métodos.
 Executor e canal de pareamento são recusados. Não existe `actor` no corpo do

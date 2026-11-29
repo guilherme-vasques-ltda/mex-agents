@@ -9,8 +9,9 @@ Os valores privados são sementes fixas de teste, não credenciais reais. Os byt
 [remote-relay-vectors.py](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/docs/reference/fixtures/remote-relay-vectors.py) escreve JSON em stdout e depende de Python 3 com `cryptography`. Em verificação autorizada, a partir da raiz, é possível comparar sem sobrescrever a fixture rastreada:
 
 ```sh
-python3 docs/reference/fixtures/remote-relay-vectors.py > /tmp/donnabot-relay-vectors.json
-cmp docs/reference/fixtures/remote-relay-vectors.json /tmp/donnabot-relay-vectors.json
+tmp=$(mktemp)
+python3 docs/reference/fixtures/remote-relay-vectors.py > "$tmp" && cmp docs/reference/fixtures/remote-relay-vectors.json "$tmp"
+rm -f "$tmp"
 ```
 
 [browser-socket-subprotocol.json](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/docs/reference/fixtures/browser-socket-subprotocol.json) (MX-199/MX-212) fixa o valor exato que o navegador manda no WebSocket (`codync-sig.v1` + `base64url(utf8(Codync-Sig))`, até 512 bytes decodificados), conferido no desktop contra o `browserSocket` e contra a função de parse do servidor.
