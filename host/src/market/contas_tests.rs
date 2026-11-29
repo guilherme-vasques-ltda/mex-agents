@@ -6,7 +6,7 @@ use super::contas_recibos;
 use super::{Connector, connectors, oauth, update_connectors};
 use crate::LockExt;
 use crate::api::devices::Caller;
-use crate::fork::conectores::catalogo_servicos::{Auth, Grupo, Links, Servico, Tipo, TipoConexao, servico};
+use crate::fork::conectores::catalogo_servicos::{Auth, Fonte, Grupo, Links, Servico, Tipo, TipoConexao, servico};
 use crate::fork::spaces::PERSONAL;
 use crate::hub::Hub;
 use crate::store::BotConfig;
@@ -195,6 +195,7 @@ async fn conectar_so_pela_ficha_vigente_e_so_com_liberacao_da_ficha() {
 
 static CHAVE: Servico = Servico {
     id: "teste",
+    fonte: Fonte::Mexerica,
     marca: "teste",
     nome: "Teste",
     categoria: "Teste",
@@ -804,6 +805,8 @@ async fn api_do_marketplace_catalogo_ficha_contas_e_renomear() {
     for em_breve in ["slack", "instagram", "composio"] {
         assert_eq!(por_id(em_breve)["conectavel"], false, "{em_breve}");
     }
+    assert_eq!(por_id("composio")["fonte"], "composio");
+    assert_eq!(por_id("composio")["tipos"], json!([]));
     // O Google conecta com o app da própria pessoa: a ficha avisa o jeito, e o catálogo só diz se há app (nunca a chave).
     for google in ["gmail", "google-drive", "google-agenda", "google-docs", "google-planilhas"] {
         assert_eq!(por_id(google)["conectavel"], true, "{google}");
