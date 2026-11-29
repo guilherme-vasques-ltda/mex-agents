@@ -75,43 +75,6 @@
   .appearance-font:active { transform: none; }
 }
 
-/* Wallpaper thumbnails: Nenhum, the house wallpapers, the person's own picture, and picking one. */
-.appearance-wallpapers {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 10px;
-}
-.appearance-thumb {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 42px;
-  border-radius: var(--radius-s);
-  background: var(--thumb, none) center / cover var(--field);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--context-ink-2, var(--ink-2));
-}
-.appearance-thumb.plain {
-  background: var(--canvas);
-}
-.appearance-thumb[aria-checked="true"] {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-.appearance-thumb.pick {
-  gap: 0;
-  background: none;
-  box-shadow: none;
-  border: 1.5px dashed var(--line-strong);
-  grid-template-rows: auto auto;
-  align-content: center;
-}
-.appearance-thumb-label {
-  font-size: var(--text-caption);
-  font-weight: 500;
-  line-height: 1.2;
-  text-align: center;
-  color: var(--context-ink-2, var(--ink-2));
-}
 .appearance-link {
   font-size: var(--text-callout);
   color: var(--accent);
@@ -135,22 +98,6 @@
   box-shadow: inset 0 0 0 1px var(--line);
   flex: none;
 }
-.appearance-preview-wallpaper,
-.appearance-preview-veil {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-.appearance-preview-wallpaper {
-  inset: calc(var(--wp-blur, 0px) / -2);
-  background: var(--wp-image, none) center / cover no-repeat var(--canvas);
-  /* The window's blur, at the preview's scale. */
-  filter: blur(calc(var(--wp-blur, 0px) / 4));
-}
-.appearance-preview-veil {
-  inset: 0;
-  background: var(--wallpaper-veil);
-}
 .appearance-preview-sidebar {
   display: flex;
   flex-direction: column;
@@ -159,19 +106,6 @@
   padding: 12px 10px;
   border-radius: var(--radius-m);
   background: var(--surface);
-}
-/* Glass on the same picture as the chat, with no ring or shadow, as the window's docked sidebar (D169 fundo contínuo). */
-.appearance-preview:not(.plain) .appearance-preview-sidebar {
-  background: var(--glass-sidebar);
-  -webkit-backdrop-filter: blur(8px) saturate(1.4);
-  backdrop-filter: blur(8px) saturate(1.4);
-}
-/* aparencia-01: with the Mac's reduced transparency the window's glass has no blur (theme.css); nor has the preview's. */
-@media (prefers-reduced-transparency: reduce) {
-  .appearance-preview:not(.plain) .appearance-preview-sidebar {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 .appearance-preview-line {
   height: 9px;
@@ -203,15 +137,6 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--preview-gap);
-}
-/* D169: Fundo da conversa's plate, none at 100%, with the window's reach: behind the messages only, ending
-   before the message box so the box shows the wallpaper through its own glass alone (R2-F1, as the
-   window's R1-F1). There is no conversation header here, so it starts full at the top. */
-.appearance-preview:not(.plain) .appearance-preview-chat {
-  background: linear-gradient(to bottom,
-    var(--glass-conversation, transparent) 0,
-    var(--glass-conversation, transparent) calc(100% - var(--preview-composer) - var(--preview-gap) - 8px),
-    transparent calc(100% - var(--preview-composer) - var(--preview-gap)));
 }
 .appearance-preview-bubble {
   align-self: flex-start;
@@ -305,8 +230,7 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-.appearance-controls .appearance-swatch,
-.appearance-controls .appearance-thumb {
+.appearance-controls .appearance-swatch {
   flex: none;
 }
 .appearance-controls .appearance-fonts {

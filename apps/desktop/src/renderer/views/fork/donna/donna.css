@@ -20,7 +20,6 @@
 .donna-open:hover, .donna-menu-button:hover { background: var(--hover); }
 .donna-avatar { position: relative; display: block; margin-bottom: var(--sp-2); }
 .donna-star { position: absolute; right: -3px; bottom: -1px; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: var(--principal); color: var(--on-tile); box-shadow: 0 0 0 2px var(--surface); }
-html[data-wallpaper] .donna-star { box-shadow: none; }
 .donna-name { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: var(--text-body); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; color: var(--text-primary, var(--ink)); }
 .donna-computer, .donna-secondary { color: var(--text-secondary, var(--context-ink-2, var(--ink-2))); font-size: var(--text-caption); overflow-wrap: anywhere; }
 .donna-status { color: var(--text-secondary, var(--context-ink-2, var(--ink-2))); font-size: var(--text-caption); }

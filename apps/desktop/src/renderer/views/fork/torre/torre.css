@@ -14,7 +14,7 @@
   right: 0;
   animation: fade-in var(--fade) both;
 }
-.torre-host[data-coberto] .split > :not(.space-rail, .janela-header, .app-wallpaper, .app-veil) {
+.torre-host[data-coberto] .split > :not(.space-rail, .janela-header) {
   visibility: hidden;
 }
 
@@ -27,17 +27,6 @@
   background: var(--content-ground, var(--canvas));
   color: var(--ink);
   padding: 0 20px 20px;
-}
-html[data-wallpaper] .torre-layer .torre-page {
-  background: var(--glass-plate);
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-wallpaper] .torre-layer .torre-page {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 .torre-header {

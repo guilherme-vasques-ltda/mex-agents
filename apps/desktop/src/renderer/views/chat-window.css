@@ -39,23 +39,9 @@
   height: 100%;
   /* MX-122 v3: a faixa do topo da janela (JanelaHeader) fica no alto; o fundo de tela passa por baixo dela. */
   padding-top: var(--janela-header-h);
+  background: var(--rail);
   overflow: hidden;
-  /* The wallpaper and veil (theme.css) paint under the sidebar and the conversation. */
-  isolation: isolate;
-}
-.split > .app-wallpaper,
-.split > .app-veil {
-  z-index: -1;
-}
-/* D165: with a wallpaper, the sidebar is glass over it and the conversation sits on a plate of the
-   canvas at the same effective opacity (lib/appearance.ts keeps both above the legibility floor).
-   Without one, both stay opaque, as before. */
-html[data-wallpaper] .sidebar {
-  background: var(--glass-sidebar);
-  box-shadow: inset -1px 0 0 var(--line);
-}
-html[data-wallpaper] .detail {
-  background: var(--glass-plate);
+    isolation: isolate;
 }
 /* An open account panel or action menu takes the clicks. */
 .split.covered {
@@ -226,7 +212,11 @@ html[data-wallpaper] .detail {
 .detail {
   flex: 1;
   min-width: 420px;
-  height: 100%;
+  height: auto;
+  margin: var(--sp-8);
+  border-radius: var(--radius-l);
+  background: var(--canvas);
+  box-shadow: 0 0 0 1px var(--line);
   position: relative;
   overflow: hidden;
 }
@@ -354,10 +344,6 @@ html[data-wallpaper] .detail {
   background: var(--raised);
   box-shadow: var(--shadow-l), 0 0 0 1px var(--line);
   animation: fade-in var(--fade) both;
-}
-html[data-wallpaper] .sidebar.floating {
-  background: var(--glass-sidebar);
-  box-shadow: var(--shadow-glass), var(--shadow-l);
 }
 .sidebar-peek-edge {
   position: absolute;

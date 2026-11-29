@@ -1,13 +1,8 @@
-/* D165 fase C: the space's sidebar (components/SidebarHeader, SidebarRow, ChannelList, BotRow).
-   A floating panel beside the rail: `surface` without a wallpaper, glass over one. */
 .sidebar:not(.floating) {
   height: auto;
-  margin: var(--sp-8) 0 var(--sp-8) var(--sp-6);
+  margin: var(--sp-8) 0 var(--sp-8) var(--sp-8);
   border-radius: var(--radius-l);
   box-shadow: 0 0 0 1px var(--line);
-}
-html[data-wallpaper] .sidebar:not(.floating) {
-  box-shadow: var(--shadow-glass);
 }
 
 /* Barra05: sem o cabeçalho "Pessoal +". Uma faixa de 10px no alto move a janela e dá a folga da Donna. */
@@ -17,7 +12,7 @@ html[data-wallpaper] .sidebar:not(.floating) {
 }
 
 /* Barra05 (TeamGroup): sem fundo, no tema claro, a barra é um cartão `raised` (branco) com `line` e `shadow-s`. */
-html[data-theme="light"]:not([data-wallpaper]) .sidebar:not(.floating) {
+html[data-theme="light"] .sidebar:not(.floating) {
   background: var(--raised);
   box-shadow: inset 0 0 0 1px var(--line), var(--shadow-s);
 }
@@ -262,7 +257,7 @@ html[data-theme="light"]:not([data-wallpaper]) .sidebar:not(.floating) {
 .bot-row-tag.tag-l1 { color: var(--tag-l1-ink); background: var(--tag-l1-bg); font-weight: 600; }
 .bot-row-tag.tag-l2 { color: var(--tag-l2-ink); background: var(--tag-l2-bg); font-weight: 600; }
 .bot-row-tag.tag-l3 { color: var(--tag-l3-ink); background: var(--tag-l3-bg); font-weight: 600; }
-html[data-theme="light"]:not([data-wallpaper]) .bot-row-tag.tag-l0 { background: var(--surface); }
+html[data-theme="light"] .bot-row-tag.tag-l0 { background: var(--surface); }
 /* Padrão até lib/appearance.ts aplicar a escolha (e na prévia do site): tudo Grafite. */
 :root {
   --tag-l0-bg: var(--tag-grafite-bg); --tag-l0-ink: var(--tag-grafite-ink);
