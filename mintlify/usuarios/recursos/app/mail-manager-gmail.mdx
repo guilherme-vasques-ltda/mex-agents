@@ -1,0 +1,31 @@
+---
+title: "Mail Manager: ler o Gmail pela caixa vinculada"
+---
+
+O Mail Manager pode mostrar uma caixa real do Gmail. A leitura passa sempre pelo Hub: o
+app e os bots nunca recebem o token da conta, e o Hub só fala com o servidor oficial do
+Gmail, num endereço fixo.
+
+## Vincular a conta
+
+1. Conecte o Gmail no catálogo de conectores, no Space Pessoal, só com a permissão de
+   leitura.
+2. No Mail Manager, abra a caixa e escolha a conta em **Conta da caixa**. Clique em
+   **Vincular**.
+3. Para ler a caixa você mesmo no app, ligue **Eu leio esta caixa no app**. Para um bot ler,
+   dê a ele a permissão **Ver** nessa caixa.
+
+O Hub só aceita o vínculo quando o Google confirma que o login concedeu apenas a leitura
+do Gmail. Uma conta que já está ligada a um bot fica fora do Mail Manager.
+
+## O que a leitura faz
+
+- Lista os fios da caixa e abre cada fio, sem marcar nada como lido.
+- Quem não tem **Ver** na caixa não lê nada, e o Hub nem chama o Gmail.
+- **Desvincular** corta a leitura na hora.
+- Se o login vencer ou mudar, a caixa pede para reconectar.
+
+## O que ainda não existe
+
+Enviar, responder, rascunho e mandar para a lixeira não estão disponíveis nesta caixa.
+Anexos aparecem só como nome e tamanho.
