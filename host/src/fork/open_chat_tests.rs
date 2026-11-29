@@ -242,6 +242,7 @@ async fn fixture_turn(
             }
             Ok(())
         },
+        || Ok(()),
         |_| Ok(()),
         |delta| {
             text.push_str(delta);
@@ -252,6 +253,7 @@ async fn fixture_turn(
         None,
         None,
         bridge.is_some(),
+        &std::sync::Mutex::default(),
     )
     .await;
     // Fecha a entrada e espera o fictício gravar o último pedido antes de ler o registro.
