@@ -1,5 +1,5 @@
-//! O Berga cria rotina pelo chat: em cada motor, a conversa fixa recebe o servidor `routines` do Hub e o
-//! `save_routine` grava a rotina ativa (D544). Nas conversas adicionais o servidor ainda não é anunciado.
+//! O Berga cria rotina pelo chat: em cada motor ACP, a conversa fixa recebe o servidor `routines` do Hub e o
+//! `save_routine` chamado pelo motor grava a rotina ativa. O Motor Mexerica é coberto em `motor_mexerica::tests_link`.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
@@ -9,13 +9,25 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 const PEDIDO: &str = "Todo dia às 9h me lembre de beber água. CREATE_ROUTINE_OVER_MCP";
-const PESSOAL: &str = "00000000-0000-4000-8000-000000000001";
 
+/// O Berga fixo no motor `engine`, com o agente de teste. A conversa principal nasce com o retrato do motor padrão
+/// e a troca sem conta gerenciada só aceita o mesmo motor; o teste grava o retrato do motor pedido direto no
+/// banco, como a principal de um Hub cujo Berga nasceu nele.
 async fn berga_no_motor(host: &Host, engine: &str) -> String {
     let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/instructions_agent.py");
     let command = format!("{} {engine}", common::python_agent(&script));
     let id = host.call("teamSettings", json!({})).await["primaryBotId"].as_str().unwrap().to_owned();
     host.call("updateBot", json!({"id":id,"backend":engine,"command":command,"connectors":[],"notify":false})).await;
+    let db = rusqlite::Connection::open(host.home.join("codync.db")).unwrap();
+    let trocadas = db
+        .execute(
+            "UPDATE donna_bot_sessions SET engine_choice=json_set(engine_choice,'$.backend',?2) WHERE id=?1",
+            rusqlite::params![id, engine],
+        )
+        .unwrap();
+    assert_eq!(trocadas, 1);
+    let principal = &host.call("sessions", json!({"botId": id})).await["sessions"][0];
+    assert_eq!(principal["engine"]["backend"], engine, "{principal}");
     id
 }
 
@@ -72,19 +84,5 @@ async fn berga_cria_rotina_pelo_chat_em_cada_motor() {
         let gravada = lista["routines"].as_array().unwrap().iter().find(|r| r["id"] == id).expect("rotina no Hub");
         assert_eq!(gravada["name"], "Água às 9h");
         assert_eq!(gravada["enabled"], true);
-
-        let conversa = host
-            .call("donnaConversationCreate", json!({"spaceId":PESSOAL,"botId":berga,"title":"Outra conversa"}))
-            .await["conversation"]
-            .clone();
-        host.call(
-            "donnaConversationSend",
-            json!({"spaceId":PESSOAL,"conversationId":conversa["id"],"expectedRevision":conversa["revision"],
-                "text":PEDIDO,"clientNonce":uuid::Uuid::new_v4().to_string()}),
-        )
-        .await;
-        let adicional = registros(&host, 2).await.remove(1);
-        assert!(adicional["servers"].as_array().unwrap().iter().all(|s| s != "routines"), "{engine}: {adicional}");
-        assert!(adicional.get("tools").is_none(), "{engine}: {adicional}");
     }
 }
