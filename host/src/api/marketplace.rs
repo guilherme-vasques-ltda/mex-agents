@@ -30,6 +30,9 @@ pub(super) async fn call(
     if let Some(value) = market::contas_api::call(hub, caller, method, &b).await? {
         return Ok(ControlFlow::Break(value));
     }
+    if let Some(value) = crate::fork::propostas_catalogo::call_method(hub, caller, method, &b).await? {
+        return Ok(ControlFlow::Break(value));
+    }
     Ok(ControlFlow::Break(match method {
         "credentialUpdateConnector" => {
             let id = str_arg(&b, "id")?;

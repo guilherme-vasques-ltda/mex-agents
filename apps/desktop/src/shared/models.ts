@@ -455,6 +455,8 @@ export interface EntryData {
   sourceChat?: string
   sourceSession?: string | null
   connectionRequest?: ConnectionRequest
+  /** Cartão de uma proposta do catálogo (`propose_connection`/`propose_skill`); só o dono aprova, pelo Hub. */
+  catalogProposal?: Record<string, unknown>
   /** A bot's memory write in its chat: "Lembrei: …" with an undo (see `MemoryNotice`). */
   memory?: MemoryWrite
   /** A memory-file line an older host put in the chat. Notes live in the bot's memory settings, so it isn't shown. */

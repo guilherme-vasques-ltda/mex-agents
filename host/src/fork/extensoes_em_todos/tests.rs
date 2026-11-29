@@ -242,7 +242,7 @@ async fn aplicar_conector_liga_em_todos_e_so_neles_e_respeita_principal() {
 }
 
 #[tokio::test]
-async fn lote_de_conta_de_servico_nao_liga_no_berga_do_pessoal() {
+async fn lote_de_conta_de_servico_liga_no_berga_do_pessoal() {
     let a = Ambiente::novo();
     // O Hub cria o Berga do Pessoal na abertura; o id vem de `team.settings`.
     let berga = a.hub.store.team_settings().unwrap().primary_bot_id.unwrap();
@@ -251,22 +251,15 @@ async fn lote_de_conta_de_servico_nao_liga_no_berga_do_pessoal() {
     a.instalar_conector("mcp-proprio");
     a.instalar_conta_de_servico("linear", "00000000-0000-4000-8000-000000000001");
 
-    // Conta de serviço: o Berga fica de fora, com o motivo estável, na prévia.
+    // Conta de serviço: o Berga do Pessoal recebe como os outros bots (decisão do dono, 29/11/2026).
     let previa = a.previa("conector", "linear").await.unwrap();
     let recebidos = Ambiente::recebedores(&previa);
     assert!(recebidos.iter().any(|b| b == "alvo"));
-    assert!(!recebidos.iter().any(|b| b == berga));
-    assert_eq!(Ambiente::motivo(&previa, berga).as_deref(), Some("principal_sem_contas"));
+    assert!(recebidos.iter().any(|b| b == berga));
     let versao = previa["versao"].as_str().unwrap().to_owned();
-    // Pedir o Berga à mão recusa com o código estável e não grava nada (nem no outro bot).
-    let e = codigo(a.aplicar(&Caller::Local, "conector", "linear", &["alvo", berga], &versao).await);
-    assert!(e.starts_with("principal_sem_contas"), "{e}");
-    assert_eq!(a.lista("alvo", "connectors"), Vec::<String>::new());
-    assert_eq!(a.lista(berga, "connectors"), Vec::<String>::new());
-    // O lote só com quem a prévia confirmou funciona.
-    a.aplicar(&Caller::Local, "conector", "linear", &["alvo"], &versao).await.unwrap();
+    a.aplicar(&Caller::Local, "conector", "linear", &["alvo", berga], &versao).await.unwrap();
     assert_eq!(a.lista("alvo", "connectors"), ["linear"]);
-    assert_eq!(a.lista(berga, "connectors"), Vec::<String>::new());
+    assert_eq!(a.lista(berga, "connectors"), ["linear"]);
     // MCP próprio do dono (sem ficha) segue como antes: o Berga do Pessoal ainda é recebedor.
     let mcp = a.previa("conector", "mcp-proprio").await.unwrap();
     assert!(Ambiente::recebedores(&mcp).iter().any(|b| b == berga));
@@ -285,7 +278,7 @@ async fn lote_de_conta_de_servico_nao_liga_no_principal_de_space() {
     assert_eq!(Ambiente::motivo(&previa, "berga-space").as_deref(), Some("principal_de_space"));
     let versao = previa["versao"].as_str().unwrap().to_owned();
     let e = codigo(a.aplicar(&Caller::Local, "conector", "linear-time", &["berga-space"], &versao).await);
-    assert!(e.starts_with("principal_sem_contas"), "{e}");
+    assert!(e.contains(CONFLICT), "{e}");
     assert_eq!(a.lista("berga-space", "connectors"), Vec::<String>::new());
     a.aplicar(&Caller::Local, "conector", "linear-time", &["membro"], &versao).await.unwrap();
     assert_eq!(a.lista("membro", "connectors"), ["linear-time"]);
