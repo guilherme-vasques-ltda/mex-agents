@@ -331,16 +331,17 @@ pub(super) async fn call(
             let root = crate::chat::uploads::root(&row.ok_or_else(|| anyhow!("unknown bot"))?.config);
             let id = str_arg(&b, "uploadId")?.to_ascii_lowercase();
             uuid::Uuid::parse_str(&id).context("invalid upload")?;
-            anyhow::ensure!(
-                crate::chat::fork_attachments::unlock_attempt(&id),
-                "too many password attempts; wait a few minutes"
-            );
             let authority = crate::fork::autoridade::Autoridade::de_requisicao(caller).cloned();
             let hub = hub.clone();
             let (code, needs_password) = tokio::task::spawn_blocking(move || {
                 use crate::fork::autoridade::Autoridade;
                 Autoridade::no_efeito(&hub, authority.as_ref(), || Ok(()))?;
                 let (path, _) = crate::chat::uploads::resolve(&root, &id)?;
+                anyhow::ensure!(crate::chat::fork_attachments::needs_password(&path), "anexo sem senha pendente");
+                anyhow::ensure!(
+                    crate::chat::fork_attachments::unlock_attempt(&id),
+                    "too many password attempts; wait a few minutes"
+                );
                 let (code, prepared) = crate::chat::fork_attachments::unlock(&path, &password)?;
                 drop(password);
                 if let Some(prepared) = prepared {

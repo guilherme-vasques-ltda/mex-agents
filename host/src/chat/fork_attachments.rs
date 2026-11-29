@@ -21,6 +21,8 @@ use std::{
 use zeroize::Zeroizing;
 
 pub(crate) const WORKER: &str = "__prepare-attachment";
+/// Avisa o processo de preparo de que a entrada começa pelo cabeçalho da senha; sem ele, a entrada é só o arquivo.
+const WITH_PASSWORD: &str = "--senha";
 pub(crate) const SIDECAR: &str = ".mexerica-prepared.json";
 pub(crate) const RECEIPT: &str = ".mexerica-recibo.json";
 pub(crate) const GUIDANCE: &str = "O Hub já prepara os anexos. Use o material preparado que veio na mensagem. \
@@ -434,17 +436,19 @@ fn run_worker(mut original: File, format: &str, password: Option<&str>) -> Resul
         time::{Duration, Instant},
     };
 
-    let secret = password.unwrap_or_default().as_bytes();
-    ensure!(secret.len() <= MAX_PASSWORD, "senha acima de {MAX_PASSWORD} bytes");
-    let mut header = Zeroizing::new(Vec::with_capacity(2 + secret.len()));
-    header.extend_from_slice(&u16::try_from(secret.len())?.to_be_bytes());
-    header.extend_from_slice(secret);
+    let mut header = Zeroizing::new(Vec::new());
+    if let Some(secret) = password.map(str::as_bytes) {
+        ensure!(secret.len() <= MAX_PASSWORD, "senha acima de {MAX_PASSWORD} bytes");
+        header.extend_from_slice(&u16::try_from(secret.len())?.to_be_bytes());
+        header.extend_from_slice(secret);
+    }
     let Some(_slot) = Slot::acquire(Duration::from_secs(8)) else {
         anyhow::bail!(Falha(Motivo::FilaCheia, "dois preparos ocupados por mais de 8 s"));
     };
     let output = tempfile::tempfile()?;
     let mut child = Command::new(std::env::current_exe()?)
         .args([WORKER, format])
+        .args(password.map(|_| WITH_PASSWORD))
         .env_clear()
         .stdin(Stdio::piped())
         .stdout(Stdio::from(output.try_clone()?))
@@ -541,6 +545,11 @@ fn limited_read(reader: impl Read, limit: u64) -> Result<Vec<u8>> {
 pub(crate) fn worker() -> Result<()> {
     let mut args = std::env::args().skip(2);
     let format = args.next().ok_or_else(|| anyhow::anyhow!("formato ausente"))?;
+    let with_password = match args.next() {
+        None => false,
+        Some(flag) if flag == WITH_PASSWORD => true,
+        Some(_) => anyhow::bail!("argumentos inválidos"),
+    };
     ensure!(args.next().is_none(), "argumentos inválidos");
     #[cfg(not(test))]
     memory::limit_worker();
@@ -561,12 +570,13 @@ pub(crate) fn worker() -> Result<()> {
         limit(libc::RLIMIT_AS, 512 * 1024 * 1024)?;
     }
     let mut input = std::io::stdin().lock();
-    let password = read_password(&mut input)?;
+    let password = if with_password { read_password(&mut input)? } else { None };
     std::io::stdout().lock().write_all(&parse(input, &format, password.as_deref().map(String::as_str))?)?;
     Ok(())
 }
 
-/// Cabeçalho do pedido ao processo de preparo, antes do arquivo: 2 bytes (big-endian) com o tamanho da senha e a senha.
+/// Cabeçalho do pedido ao processo de preparo com `--senha`, antes do arquivo: 2 bytes (big-endian) com o tamanho da
+/// senha e a senha.
 fn read_password(input: &mut impl Read) -> Result<Option<Zeroizing<String>>> {
     let mut len = [0u8; 2];
     input.read_exact(&mut len)?;

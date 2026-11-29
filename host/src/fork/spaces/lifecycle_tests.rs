@@ -871,6 +871,9 @@ async fn d543_delete_apaga_camadas_jobs_kv_e_arquivos_sem_tocar_outro_space() {
     let files = f.dir.join("spaces").join(&space).join("conversations/chat/workspace/uploads");
     std::fs::create_dir_all(&files).unwrap();
     std::fs::write(files.join("alvo.txt"), "apagar").unwrap();
+    let uploads = crate::chat::uploads::root(&f.hub.store.bot(&bot.id).unwrap().unwrap().config);
+    std::fs::create_dir_all(uploads.join("previa")).unwrap();
+    std::fs::write(uploads.join("previa/.mexerica-prepared.json"), "apagar").unwrap();
     let untouched = f.dir.join("spaces/outro/workspace");
     std::fs::create_dir_all(&untouched).unwrap();
     std::fs::write(untouched.join("manter.txt"), "manter").unwrap();
@@ -907,7 +910,7 @@ async fn d543_delete_apaga_camadas_jobs_kv_e_arquivos_sem_tocar_outro_space() {
     assert_eq!(serde_json::to_value(f.hub.store.bot("personal-principal").unwrap().unwrap().config).unwrap(), personal);
     assert_eq!(f.hub.store.kv_get(crate::fork::engine_accounts::SLOT).unwrap(), accounts);
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
-        while files.exists() {
+        while files.exists() || uploads.exists() {
             tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         }
     })

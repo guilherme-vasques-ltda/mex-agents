@@ -25,7 +25,7 @@ export function PdfSenhaSheet() {
   }
   const erro = estado === 'errada' ? t('conversa.pdfSenha.errada') : estado === 'limite' ? t('conversa.pdfSenha.limite') : estado === 'falhou' ? t('conversa.pdfSenha.falhou') : null
   return (
-    <Sheet language={superficieIdioma(idioma)} open={pedido !== null} onClose={() => pdfSenha.pular()} width={440}>
+    <Sheet language={superficieIdioma(idioma)} open={pedido !== null} onClose={() => { pdfSenha.pular() }} width={440}>
       {pedido ? <SheetPage>
         <ModalHeader closeTitle={t('conversa.pdfSenha.semSenha')} title={t('conversa.pdfSenha.titulo')} subtitle={pedido.nome} />
         <VStack gap={10} style={{ padding: '4px 20px 20px' }}>
@@ -37,7 +37,7 @@ export function PdfSenhaSheet() {
           {erro ? <Text size="caption" tone="danger" role="alert">{erro}</Text> : null}
           <HStack gap={8} justify="flex-end">
             {estado === 'ocupado' ? <Spinner /> : null}
-            <Button kind="secondary" onClick={() => pdfSenha.pular()} disabled={estado === 'ocupado'}>{t('conversa.pdfSenha.semSenha')}</Button>
+            <Button kind="secondary" onClick={() => { pdfSenha.pular() }} disabled={estado === 'ocupado'}>{t('conversa.pdfSenha.semSenha')}</Button>
             <Button onClick={() => void abrir()} disabled={estado === 'ocupado' || !senha}>{t('conversa.pdfSenha.abrir')}</Button>
           </HStack>
         </VStack>

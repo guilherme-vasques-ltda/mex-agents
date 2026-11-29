@@ -101,10 +101,13 @@ pub(crate) async fn call(hub: &Arc<Hub>, authority: &access::Authority, body: Va
         // o próprio cwd. Pasta de projeto do dono (não gerenciada) nunca entra aqui.
         let mut workspaces = Vec::new();
         for id in &pre_bots {
-            if let Some(row) = hub.store.bot(id)?
-                && crate::agent::workspace::is_managed(&row.config)
-            {
-                workspaces.push(std::path::PathBuf::from(&row.config.cwd));
+            if let Some(row) = hub.store.bot(id)? {
+                if crate::agent::workspace::is_managed(&row.config) {
+                    workspaces.push(std::path::PathBuf::from(&row.config.cwd));
+                }
+                if row.config.context.is_none() && !row.config.is_group() {
+                    workspaces.push(crate::chat::uploads::root(&row.config));
+                }
             }
             workspaces.push(crate::agent::workspace::path(id));
         }

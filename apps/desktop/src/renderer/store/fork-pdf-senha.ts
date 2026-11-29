@@ -9,6 +9,12 @@ type Pedido = { id: number; nome: string; tentar: (senha: string) => Promise<Res
 class PdfSenha extends Observable {
   private fila: Pedido[] = []
   private proximo = 0
+  private tentando = false
+
+  /** Uma tentativa está no Hub: até ela terminar, o pedido não aceita outra senha nem o envio sem a senha. */
+  get ocupado(): boolean {
+    return this.tentando
+  }
 
   get atual(): { id: number; nome: string } | null {
     const pedido = this.fila[0]
@@ -25,15 +31,22 @@ class PdfSenha extends Observable {
 
   async enviar(senha: string): Promise<ResultadoSenha> {
     const pedido = this.fila[0]
-    if (!pedido) return 'falhou'
+    if (!pedido || this.tentando) return 'falhou'
+    this.tentando = true
+    this.changed()
     const resultado = await pedido.tentar(senha).catch((): ResultadoSenha => 'falhou')
+    this.tentando = false
     if (resultado === 'aberto') this.encerrar(pedido)
+    else this.changed()
     return resultado
   }
 
-  pular() {
+  /** Envia sem a senha; recusado enquanto uma tentativa está no Hub. */
+  pular(): boolean {
     const pedido = this.fila[0]
-    if (pedido) this.encerrar(pedido)
+    if (!pedido || this.tentando) return false
+    this.encerrar(pedido)
+    return true
   }
 
   private encerrar(pedido: Pedido) {

@@ -18,7 +18,7 @@ const settle = async () => { for (let i = 0; i < 12; i++) await tick() }
 const bridge: unknown = new Proxy(function () {}, { get: (_t, key) => key === 'then' ? undefined : bridge, apply: () => bridge })
 const SENHA = 'senha-ficticia-42'
 
-async function abrir() {
+async function abrir(espera: Promise<void> = Promise.resolve()) {
   const calls: { method: string; body: Record<string, unknown> }[] = []
   let tentativas = 0
   const transport: HostTransport = {
@@ -29,6 +29,7 @@ async function abrir() {
         case 'hello': return { version: '2.20.3', minApp: '2.20.1', name: 'Fixture', backends: [] }
         case 'upload': return body.done ? { attachment: { id: body.uploadId }, needsPassword: String(body.name).endsWith('.pdf') } : null
         case 'unlockUpload':
+          await espera
           if (++tentativas > 2) throw new Error('too many password attempts; wait a few minutes')
           return { code: body.password === SENHA ? 'lido' : 'senha_incorreta', needsPassword: body.password !== SENHA }
         case 'send':
@@ -97,5 +98,28 @@ test('PDF com senha: enviar sem a senha segue o envio; o limite de tentativas ap
     store.send('sem pdf', 'byte', { files: [arquivo('nota.txt')] })
     await settle()
     assert.equal(pdfSenha.atual, null, 'arquivo sem senha não abre o diálogo')
+  } finally { store.retire() }
+})
+
+test('PDF com senha: fechar ou enviar sem a senha espera a tentativa que está no Hub', async () => {
+  let liberar = () => {}
+  const { store, enviados, pdfSenha } = await abrir(new Promise<void>((resolve) => { liberar = resolve }))
+  try {
+    store.send('leia o extrato', 'byte', { files: [arquivo('extrato.pdf')] })
+    await settle()
+    const tentativa = pdfSenha.enviar(SENHA)
+    await settle()
+    assert.equal(pdfSenha.ocupado, true)
+    assert.equal(pdfSenha.pular(), false, 'sem a senha só depois da resposta do Hub')
+    assert.equal(await pdfSenha.enviar('outra'), 'falhou', 'uma tentativa por vez')
+    await settle()
+    assert.equal(enviados().length, 0, 'nada sai enquanto o Hub responde')
+    assert.equal(pdfSenha.atual?.nome, 'extrato.pdf')
+    liberar()
+    assert.equal(await tentativa, 'aberto')
+    await settle()
+    assert.equal(pdfSenha.ocupado, false)
+    assert.equal(pdfSenha.atual, null)
+    assert.equal(enviados().length, 1)
   } finally { store.retire() }
 })

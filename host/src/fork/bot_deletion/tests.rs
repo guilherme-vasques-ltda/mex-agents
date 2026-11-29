@@ -369,3 +369,26 @@ async fn account_and_deletion_fences_keep_the_same_lock_order() {
     .await
     .expect("as duas ordens completam sem trancar");
 }
+
+#[tokio::test]
+async fn hub_delete_remove_os_uploads_e_a_previa_do_bot_apagado() {
+    let mut f = Fixture::new();
+    let root = |id: &str| crate::chat::uploads::root(&f.hub.store.bot(id).unwrap().unwrap().config);
+    let (target, other) = (root(&f.bot), root(&f.other));
+    for dir in [&target, &other] {
+        let upload = dir.join(uuid::Uuid::new_v4().to_string());
+        std::fs::create_dir_all(&upload).unwrap();
+        std::fs::write(upload.join(".mexerica-prepared.json"), "{\"preview\":{\"text\":\"texto ficticio\"}}").unwrap();
+    }
+    f.hub.delete_bot(&f.bot).unwrap();
+    assert_eq!(f.next_actor_event().await, ActorEvent::Shutdown { committed: true });
+    for _ in 0..200 {
+        if !target.exists() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(!target.exists(), "uploads do bot apagado continuam no disco");
+    assert!(other.exists(), "uploads de outro bot não saem");
+    let _ = std::fs::remove_dir_all(&other);
+}
