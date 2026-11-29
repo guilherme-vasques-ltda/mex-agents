@@ -5,7 +5,11 @@ use super::runtime;
 use crate::fork::conectores::{
     catalogo_local, catalogo_servicos::TipoConexao, oauth_binding, oauth_runtime::RuntimeIntent,
 };
-use crate::{LockExt, hub::Hub};
+use crate::{
+    LockExt,
+    fork::aprovacao_escrita::{self, Desfecho, Fase},
+    hub::Hub,
+};
 use anyhow::{Result, anyhow, bail, ensure};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -101,7 +105,7 @@ pub(super) async fn call(
                 let _boundary = hub.store.memory_boundary.locked();
                 intent.validate_live(hub)?;
                 intent.validate_db(&hub.store.db.locked())?;
-                if super::chamada_recusada(hub, context, Some(&saved), method, &body["params"]) {
+                if super::chamada_recusada(hub, context, Some(&saved), method, body, Fase::Conferir) {
                     return Ok(json!({"ruleDenied":true}));
                 }
             }
@@ -257,7 +261,7 @@ pub(super) async fn call(
             let _boundary = hub.store.memory_boundary.locked();
             intent.validate_live(hub)?;
             intent.validate_db(&hub.store.db.locked())?;
-            if super::chamada_recusada(hub, context, Some(&saved), method, &body["params"]) {
+            if super::chamada_recusada(hub, context, Some(&saved), method, body, Fase::Conferir) {
                 return Ok(json!({"ruleDenied":true}));
             }
         }
@@ -292,6 +296,14 @@ pub(super) async fn call(
         secrets.as_deref().map(Vec::as_slice),
         if local { "catalog-local" } else { "http" },
     )?;
+    if method == "tools/call"
+        && let Some(desfecho) = Desfecho::do_frame(&body["frame"])
+        && let Some(requisicao) = body["requestId"].as_str()
+        && let Err(error) =
+            aprovacao_escrita::assentar(&hub.store.db.locked(), requisicao, desfecho, crate::store::now_ms())
+    {
+        tracing::warn!(%error, "desfecho da escrita não registrado");
+    }
     if method == "tools/list" {
         // Marketplace, fatia 2: o digest sai do frame original; o que a conta não pode usar não chega ao bot.
         let (geracao, params) = if local {

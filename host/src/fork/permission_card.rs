@@ -257,18 +257,8 @@ pub(crate) async fn respond(hub: &Arc<Hub>, body: &Value) -> Result<Value> {
 
 /// CF-14: grava a resposta na Tx da guarda da origem ORIGINAL (`emit_lock` → Cloud → DB), sem await;
 /// recusa da guarda não grava. Evento só depois do commit. Fora de pedido (Hub interno): Tx comum.
-pub(crate) fn commit(
-    hub: &Hub,
-    id: &str,
-    data: &Value,
-    execution: Option<&crate::fork::sessoes::ExecutionRef>,
-    origem: Option<&crate::fork::donna_fixa::pedido::Origem>,
-) -> Result<Option<Entry>> {
-    commit_checked(hub, id, data, execution, origem, |_| Ok(()))
-}
-
-/// `commit` com uma conferência síncrona na mesma `Connection` da guarda, antes de gravar.
-pub(super) fn commit_checked(
+/// `check` roda síncrono na mesma `Connection` e transação da guarda, antes de gravar; erro nele não grava nada.
+pub(crate) fn commit_checked(
     hub: &Hub,
     id: &str,
     data: &Value,

@@ -237,6 +237,24 @@ fn pedido_fields(params: &Value, recorded: Option<&Value>, adapter: Adapter) -> 
     Fields { ferramenta, acao, alvo }
 }
 
+/// Servidor, ferramenta e argumentos de um pedido MCP, com a identidade comprovada pelo adaptador (a mesma prova das
+/// regras). `None`: o pedido não prova servidor e ferramenta.
+pub(crate) fn chamada_mcp(
+    params: &Value,
+    recorded: Option<&Value>,
+    adapter: Adapter,
+) -> Option<(String, String, Value)> {
+    let fields = pedido_fields(params, recorded, adapter);
+    let (server, tool) = fields.ferramenta.strip_prefix("mcp__")?.split_once("__")?;
+    if server.is_empty() || tool.is_empty() {
+        return None;
+    }
+    let raw = &params["toolCall"]["rawInput"];
+    let envelope = adapter == Adapter::Codex && (raw.get("server").is_some() || raw.get("serverName").is_some());
+    let args = if envelope { raw["arguments"].clone() } else { raw.clone() };
+    Some((server.to_owned(), tool.to_owned(), args))
+}
+
 /// `mcp__<servidor>__<método>` a partir da entrada gravada: `mcpServer` só é
 /// preenchido quando a identidade foi comprovada na gravação, e o título
 /// `mcp.<servidor>.<método>` traz o método da notificação do motor.
