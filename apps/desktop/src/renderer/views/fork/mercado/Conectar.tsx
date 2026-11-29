@@ -6,11 +6,10 @@ import { Icon } from '../../../components/Icon'
 import { HStack, VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { useModel } from '../../../lib/observable'
-import { useStore } from '../../../store/context'
 import { useT } from '../../../lib/fork-i18n/estado'
 import type { FluxoConectar, Passo } from './fluxo.ts'
-import { EscolherBots } from './EscolherBots'
-import { botsParaLigar, escolhasDeBots, gruposEscondidos, gruposVisiveis, mostraPersonalizar, padraoSeguro, perigosasDoTipo } from './regras.ts'
+import { EscolherBots, useEscolhasDeBots } from './EscolherBots'
+import { botsParaLigar, gruposEscondidos, gruposVisiveis, mostraPersonalizar, padraoSeguro, perigosasDoTipo } from './regras.ts'
 import type { Conta } from './tipos.ts'
 import { SkillsSugeridas } from './SkillsSugeridas'
 import { Aviso, Erro, frasesDaRecusa, LogoServico, Titulo } from './pecas'
@@ -377,15 +376,8 @@ function Pronto({ fluxo, conta, usarNosBots, aoConcluir }: { fluxo: FluxoConecta
   const [marcados, setMarcados] = useState<Set<string>>(new Set())
   const [salvando, setSalvando] = useState(false)
   const [falha, setFalha] = useState<string | null>(null)
-  const store = useStore()
-  const principal = useModel(store.principal)
-  const times = useModel(store.timesRoster)
   const bots = conta?.bots ?? []
-  // O principal vem do mesmo lugar da tabela "Contas no bot" (`principal.protectedId`), nunca do nome. No Pessoal ele é o
-  // Berga, que recebe conta como os outros bots; só o principal de um Space fica bloqueado.
-  const pessoal = store.spaces?.personalSpaceId
-  const noPessoal = pessoal !== undefined && (store.spaceId ?? pessoal) === pessoal
-  const escolhas = escolhasDeBots(bots, (id) => store.bots.get(id)?.title, times.snapshot, noPessoal ? null : principal.protectedId)
+  const escolhas = useEscolhasDeBots(bots)
   const nome = conta?.name ?? fluxo.conta?.name ?? fluxo.servico.nome
   const concluir = async () => {
     // O principal nunca sai daqui (o Hub o recusa de qualquer jeito): botsParaLigar o tira da lista.

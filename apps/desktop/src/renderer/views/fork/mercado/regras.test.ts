@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   acoesQueAPessoaDecide, agruparContas, agruparPorCategoria, alternarGrupo, alternarVarios, blocosDeBots, botsParaLigar, categoriasDoCatalogo, codigoDaRecusa, contarPorCategoria, cofreTrancado, escolhasDeBots, estadoDoServico, filtrarServicos, gruposVisiveis, jeitoDaConta, jeitoEscolhido, jeitoRecomendado, linhasDoBot, listaDeNomes,
-  mostraPersonalizar, motivosDoEmBreve, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
+  mostraPersonalizar, motivosDoEmBreve, mudancasDeQuemUsa, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
 } from './regras.ts'
 import { catalogo, conta, grupo, servico, tipo } from './dados-de-teste.ts'
 
@@ -243,6 +243,18 @@ test('"Marcar todos do grupo": marca só os marcáveis visíveis; com todos marc
 
 test('o que vai ao Hub nunca leva o principal, mesmo marcado por engano', () => {
   assert.deepEqual(botsParaLigar(new Set(['ber', 'vit', 'zzz']), escolhas()), ['vit'])
+})
+
+test('quem usa: liga os recém-marcados, desliga os desmarcados, só entre os bots da lista e nunca mexe no principal bloqueado', () => {
+  const antes = new Set(['vit', 'ber', 'str'])
+  assert.deepEqual(mudancasDeQuemUsa(antes, new Set(['joi', 'str', 'zzz']), escolhas()), { ligar: ['joi'], desligar: ['vit'] })
+  assert.deepEqual(mudancasDeQuemUsa(antes, new Set(antes), escolhas()), { ligar: [], desligar: [] })
+  // No Pessoal o Berga não vem bloqueado: marcar e desmarcar valem para ele como para os outros.
+  const pessoal = escolhasDeBots(botsDaConta, (id) => funcoes[id], times, null)
+  assert.deepEqual(mudancasDeQuemUsa(new Set(['vit']), new Set(['ber']), pessoal), { ligar: ['ber'], desligar: ['vit'] })
+  // Marcar a equipe só marca os bots dela naquele momento: o que sai são ids de bots, nunca a equipe.
+  const marketing = blocosDeBots(escolhas(), '').find((b) => b.titulo === 'Marketing › Social')!.marcaveis
+  assert.deepEqual(mudancasDeQuemUsa(new Set(), alternarVarios(new Set(), marketing), escolhas()).ligar, marketing)
 })
 
 test('a recusa do principal de um Space vem do código estável do Hub', () => {

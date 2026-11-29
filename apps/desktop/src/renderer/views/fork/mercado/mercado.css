@@ -120,6 +120,7 @@
 .mercado-conta { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) auto; gap: var(--sp-12); align-items: center; padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-m); background: var(--group); }
 .mercado-conta + .mercado-conta { margin-top: var(--sp-4); }
 .mercado-conta-nome { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.mercado-conta-bots { min-width: 0; max-width: 100%; }
 .mercado-conta-fim { display: flex; align-items: center; gap: var(--sp-8); justify-content: flex-end; }
 .mercado-renomear { display: flex; align-items: center; gap: var(--sp-8); }
 .mercado-chips { display: flex; flex-wrap: wrap; gap: var(--sp-6); }

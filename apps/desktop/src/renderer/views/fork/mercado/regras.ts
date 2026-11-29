@@ -462,3 +462,14 @@ export function alternarVarios(marcados: ReadonlySet<string>, ids: readonly stri
 /** O que sai para o Hub: nunca o principal, mesmo que algo o tenha marcado (o Hub recusa de qualquer jeito). */
 export const botsParaLigar = (marcados: ReadonlySet<string>, escolhas: readonly EscolhaDeBot[]): string[] =>
   escolhas.filter((b) => marcados.has(b.id) && !b.principal).map((b) => b.id)
+
+/**
+ * "Quem usa" de uma conta: os bots da lista em que ela passa a ligar e os em que passa a desligar. Equipe não é
+ * guardada: marcar uma equipe só marcou os bots dela naquele momento. O principal bloqueado nunca muda.
+ */
+export function mudancasDeQuemUsa(antes: ReadonlySet<string>, marcados: ReadonlySet<string>, escolhas: readonly EscolhaDeBot[]) {
+  return {
+    ligar: botsParaLigar(marcados, escolhas).filter((id) => !antes.has(id)),
+    desligar: escolhas.filter((b) => !b.principal && antes.has(b.id) && !marcados.has(b.id)).map((b) => b.id),
+  }
+}

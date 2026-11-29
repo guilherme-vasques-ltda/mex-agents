@@ -1,4 +1,4 @@
-// Passo 3 de conectar ("Usar em quais bots?"): a lista de bots do Space com busca, quem é cada um (rosto, nome,
+// Passo 3 de conectar ("Usar em quais bots?") e "Quem usa" de Minhas contas: a lista de bots do Space com busca, quem é cada um (rosto, nome,
 // função), a equipe como título de grupo e "Marcar todos do grupo". O principal do Space aparece desabilitado, com o
 // motivo na linha. Só desenha: quem agrupa e filtra é regras.ts; quem recusa o principal é o Hub.
 import { useState } from 'react'
@@ -7,8 +7,23 @@ import { VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { BotAvatar } from '../../../fork/avatars/Avatar'
 import { useT } from '../../../lib/fork-i18n/estado'
+import { useModel } from '../../../lib/observable'
 import { useStore } from '../../../store/context'
-import { alternarVarios, BLOCO_SEM_EQUIPE, BOTS_PARA_BUSCAR, blocosDeBots, type EscolhaDeBot } from './regras.ts'
+import { alternarVarios, BLOCO_SEM_EQUIPE, BOTS_PARA_BUSCAR, blocosDeBots, escolhasDeBots, type EscolhaDeBot } from './regras.ts'
+import type { BotDaConta } from './tipos.ts'
+
+/**
+ * Os bots de uma conta com função e equipe. O principal vem de `principal.protectedId`, nunca do nome; no Pessoal ele é
+ * o Berga, que recebe conta como os outros bots, então só o principal de um Space fica bloqueado.
+ */
+export function useEscolhasDeBots(bots: readonly Pick<BotDaConta, 'id' | 'name'>[]): EscolhaDeBot[] {
+  const store = useStore()
+  const principal = useModel(store.principal)
+  const times = useModel(store.timesRoster)
+  const pessoal = store.spaces?.personalSpaceId
+  const noPessoal = pessoal !== undefined && (store.spaceId ?? pessoal) === pessoal
+  return escolhasDeBots(bots, (id) => store.bots.get(id)?.title, times.snapshot, noPessoal ? null : principal.protectedId)
+}
 
 export function EscolherBots({ escolhas, marcados, aoMudar, desabilitado }: {
   escolhas: readonly EscolhaDeBot[]

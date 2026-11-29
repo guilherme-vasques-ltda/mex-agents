@@ -110,10 +110,16 @@ export class Mercado extends Observable {
   }
 
   /** Liga estas contas nos bots marcados (nasce tudo desligado); um bot por vez, parando no primeiro erro. */
-  async usarNosBots(contaId: string, botIds: readonly string[]): Promise<void> {
+  usarNosBots(contaId: string, botIds: readonly string[]): Promise<void> {
+    return this.trocarQuemUsa(contaId, botIds, [])
+  }
+
+  /** "Quem usa": liga e desliga a conta bot a bot pelo mesmo pedido de "Contas no bot", parando no primeiro erro. */
+  async trocarQuemUsa(contaId: string, ligar: readonly string[], desligar: readonly string[]): Promise<void> {
     const cliente = await this.store.ready()
     try {
-      for (const botId of botIds) await mercadoApi.definirBotContas(cliente, { botId, ligar: [contaId] })
+      for (const botId of ligar) await mercadoApi.definirBotContas(cliente, { botId, ligar: [contaId] })
+      for (const botId of desligar) await mercadoApi.definirBotContas(cliente, { botId, desligar: [contaId] })
     } finally {
       await this.ler()
     }
