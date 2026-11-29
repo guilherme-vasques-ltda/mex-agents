@@ -64,7 +64,11 @@ pub(crate) async fn prepare_job(
     tokio::fs::create_dir_all(&cwd).await?;
     let cwd = cwd.to_string_lossy().into_owned();
     let mut selected = crate::fork::engine_accounts::managed::resolve_for_bot(&hub.store, cfg)?;
-    let sealed = crate::fork::engine_accounts::managed::prove_unmanaged(&hub.store, cfg, &mut selected).await?;
+    let sealed = if cfg.backend == "codex" {
+        crate::fork::engine_accounts::managed::prove_unmanaged(&hub.store, cfg, &mut selected).await?
+    } else {
+        None
+    };
     if cfg.backend == "codex"
         && let Some(launch) = &selected
     {
@@ -101,6 +105,9 @@ pub(crate) async fn prepare_job(
     }
     let isolation =
         Isolation::prepare(&mut env, selected_api_key, cfg.backend == "codex", sealed.as_ref().map(|s| &s.bytes[..]))?;
+    if cfg.backend != "codex" {
+        crate::fork::engine_accounts::managed::prove_unmanaged(&hub.store, cfg, &mut None).await?;
+    }
     if cfg.backend == "claude" {
         env.retain(|(key, _)| key != "CLAUDE_CODE_MAX_OUTPUT_TOKENS");
         env.push(("CLAUDE_CODE_MAX_OUTPUT_TOKENS".into(), "4096".into()));

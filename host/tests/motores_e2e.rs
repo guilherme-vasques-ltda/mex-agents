@@ -461,7 +461,7 @@ fn login_codex(host: &Host, dono: &str, exp: i64) -> Vec<u8> {
     let conteudo = json!({"OPENAI_API_KEY": null, "tokens": {
         "id_token": jwt(json!({"email": format!("{dono}@example.invalid"), "exp": exp})),
         "access_token": jwt(json!({"exp": exp})), "refresh_token": RENOVACAO, "account_id": "conta-ficticia"},
-        "last_refresh": "2026-11-01T00:00:00Z"})
+        "last_refresh": chrono::Utc::now().to_rfc3339()})
     .to_string()
     .into_bytes();
     std::fs::create_dir_all(host.home.join("codex")).unwrap();
@@ -1232,8 +1232,14 @@ async fn aba_antiga_so_fixa_o_login_quando_o_envio_entra_e_recusa_se_o_login_mud
         assert!(std::time::Instant::now() < prazo, "a aba não respondeu: {}", historico().await);
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }
-    let respostas =
-        |visto: &Value| visto["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "agent").count();
+    let respostas = |visto: &Value| {
+        visto["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "agent" && e["data"]["final"] == true && e["data"]["text"] == "ok")
+            .count()
+    };
     let recusado = |texto: &'static str| async move {
         let prazo = std::time::Instant::now() + std::time::Duration::from_secs(60);
         loop {

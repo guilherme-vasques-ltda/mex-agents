@@ -213,8 +213,13 @@ pub(crate) async fn verify_identity(store: &Store, resolved: &Resolved) -> Resul
         use crate::fork::engine_accounts::copia_selada;
         ensure!(copia_selada::applies(account), Problem::Codex);
         copia_selada::seal(&registry, account).await.map_err(|error| -> anyhow::Error {
-            if error.to_string() == copia_selada::EXPIRED { Problem::LoginExpired } else { Problem::AccountChanged }
-                .into()
+            match error.to_string().as_str() {
+                copia_selada::EXPIRED => Problem::LoginExpired,
+                copia_selada::UNPROVEN => Problem::AccountChanged,
+                copia_selada::API_KEY => Problem::Api,
+                _ => Problem::Codex,
+            }
+            .into()
         })?;
         return revalidate(store, resolved);
     }

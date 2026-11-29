@@ -290,7 +290,7 @@ pub(crate) fn bind_account(
 /// Fora do Open, sem conta no padrão do bot, fixa na seleção o login deste computador do mesmo motor, o perfil com que a
 /// principal roda sem conta. Sem esse login conectado, a seleção continua sem conta e a extra recusa no envio.
 pub(crate) fn bind_computer_login(c: &Connection, engine: &mut SessionEngine) -> Result<()> {
-    if engine.account_id.is_some() {
+    if engine.account_id.is_some() || !matches!(engine.backend.as_str(), "codex" | "claude") {
         return Ok(());
     }
     let registry = crate::fork::engine_accounts::Registry::load_db(c)?;

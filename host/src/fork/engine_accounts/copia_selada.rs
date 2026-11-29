@@ -15,6 +15,12 @@ pub(crate) const UNPROVEN: &str = "account_identity_unproven: o login deste comp
 const UNREADABLE: &str =
     "account_unavailable: não deu para ler o login do Codex deste computador; entre de novo pelo chat principal.";
 const SEPARATE: &str = "account_unavailable: com o motor em usuário separado, use uma conta conectada em Contas de IA.";
+pub(crate) const API_KEY: &str = "account_unavailable: o Codex deste computador entrou com chave de API; para abas e tarefas de fundo, conecte a chave em Contas de IA.";
+/// Codex 0.x (`codex-rs/core/src/auth.rs`, `TOKEN_REFRESH_INTERVAL`): com `last_refresh` mais antigo que 8 dias o CLI
+/// tenta renovar o login, o que a cópia sem token de renovação não consegue.
+const REFRESH_INTERVAL_SECS: i64 = 8 * 24 * 60 * 60;
+/// Uma cópia por vez: quem lê a origem depois publica depois, então a cópia publicada nunca é mais velha que a lida.
+static PUBLISH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 /// Folga antes do vencimento: um token que vence no meio da rodada conta como vencido.
 const MARGIN_SECS: i64 = 120;
 
@@ -40,12 +46,19 @@ pub(crate) fn sealed_bytes(source: &[u8], now: i64) -> Result<zeroize::Zeroizing
     let value: zeroize::Zeroizing<String> =
         zeroize::Zeroizing::new(String::from_utf8(source.to_vec()).map_err(|_| anyhow!(UNREADABLE))?);
     let value: Value = serde_json::from_str(&value).map_err(|_| anyhow!(UNREADABLE))?;
-    ensure!(value.get("OPENAI_API_KEY").is_none_or(Value::is_null), UNREADABLE);
+    ensure!(value.get("OPENAI_API_KEY").is_none_or(Value::is_null), API_KEY);
     let tokens = value.get("tokens").and_then(Value::as_object).ok_or_else(|| anyhow!(UNREADABLE))?;
     let text = |key: &str| tokens.get(key).and_then(Value::as_str).filter(|token| !token.is_empty());
     let access = text("access_token").ok_or_else(|| anyhow!(UNREADABLE))?;
     let id_token = text("id_token").ok_or_else(|| anyhow!(UNREADABLE))?;
     ensure!(expiry(access).is_some_and(|exp| exp > now + MARGIN_SECS), EXPIRED);
+    if let Some(last) = value.get("last_refresh").filter(|last| !last.is_null()) {
+        let last = last
+            .as_str()
+            .and_then(|last| chrono::DateTime::parse_from_rfc3339(last).ok())
+            .ok_or_else(|| anyhow!(UNREADABLE))?;
+        ensure!(last.timestamp() > now - REFRESH_INTERVAL_SECS, EXPIRED);
+    }
     let sealed = json!({
         "OPENAI_API_KEY": null,
         "tokens": {
@@ -77,6 +90,7 @@ pub(crate) async fn seal(registry: &Registry, account: &Account) -> Result<Seale
         return Err(anyhow!(UNREADABLE));
     };
     ensure!(!crate::fork::motor_exec::configured(), SEPARATE);
+    let _publishing = PUBLISH.lock().await;
     let source = zeroize::Zeroizing::new(std::fs::read(directory.join("auth.json")).map_err(|_| anyhow!(UNREADABLE))?);
     let bytes = sealed_bytes(&source, chrono::Utc::now().timestamp())?;
     let fingerprint = registry.fingerprint(Backend::Codex, "sealed", &String::from_utf8_lossy(&bytes));
@@ -184,9 +198,17 @@ mod tests {
     }
 
     #[test]
+    fn login_sem_renovar_ha_mais_de_8_dias_recusa_com_aviso_de_renovar_no_chat_principal() {
+        let renovado = chrono::DateTime::parse_from_rfc3339("2026-11-01T00:00:00Z").unwrap().timestamp();
+        assert!(sealed_bytes(&origem(renovado + 30 * 86_400), renovado + 7 * 86_400).is_ok());
+        let erro = sealed_bytes(&origem(renovado + 30 * 86_400), renovado + 8 * 86_400).unwrap_err().to_string();
+        assert_eq!(erro, EXPIRED);
+    }
+
+    #[test]
     fn chave_de_api_ou_arquivo_sem_login_nao_vira_copia() {
         let chave = json!({"OPENAI_API_KEY": "chave-ficticia", "tokens": null}).to_string();
-        assert_eq!(sealed_bytes(chave.as_bytes(), 0).unwrap_err().to_string(), UNREADABLE);
+        assert_eq!(sealed_bytes(chave.as_bytes(), 0).unwrap_err().to_string(), API_KEY);
         assert_eq!(sealed_bytes(b"{}", 0).unwrap_err().to_string(), UNREADABLE);
         assert_eq!(sealed_bytes(b"nao e json", 0).unwrap_err().to_string(), UNREADABLE);
     }
