@@ -413,7 +413,7 @@ mod tests {
             acp,
             rx,
             skill_reads: tokio::task::JoinSet::new(),
-            sessions: SessionCaps { load: true, close: false, system_prompt: false },
+            sessions: SessionCaps { image: false, load: true, close: false, system_prompt: false },
             adapter: Adapter::Claude,
             adapter_version: None,
             codex_config: false,

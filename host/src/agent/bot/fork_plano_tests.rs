@@ -286,7 +286,7 @@ async fn recusa_de_uso_automatico_nao_mata_a_sessao_viva_do_dono() {
         acp,
         rx,
         skill_reads: tokio::task::JoinSet::new(),
-        sessions: SessionCaps { load: true, close: true, system_prompt: true },
+        sessions: SessionCaps { image: false, load: true, close: true, system_prompt: true },
         adapter: Adapter::Other,
         adapter_version: None,
         codex_config: false,
