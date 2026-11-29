@@ -51,7 +51,7 @@ impl Authority {
         admit: impl FnOnce(T) -> R,
     ) -> Result<R> {
         match self {
-            Self::Owner { transporte, .. } => transporte.commit_and_admit(hub, self, write, admit),
+            Self::Owner { transporte, .. } => transporte.commit_and_admit(hub, Some(self), write, admit),
             Self::Local => {
                 let mut db = hub.store.db.locked();
                 let tx = db.transaction()?;

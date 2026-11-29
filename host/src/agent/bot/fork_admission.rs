@@ -745,7 +745,9 @@ impl Actor {
         if let Some(request) = self.active_request.as_mut() {
             request.mark_started(&self.hub);
         }
-        let acp = self.conn.as_ref().ok_or_else(|| anyhow!("agent not running"))?.acp.clone();
+        let conn = self.conn.as_ref().ok_or_else(|| anyhow!("agent not running"))?;
+        let acp = conn.acp.clone();
+        self.append_attachment_frames(&mut params, &entries, conn.sessions.image);
         // Depois do commit a pausa não revoga esta tentativa. Não há outro await
         // antes de entrar no envio, nem lock SQLite atravessando o await.
         self.context_compaction_guard()?;

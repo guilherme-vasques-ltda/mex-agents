@@ -81,7 +81,11 @@ pub(super) fn read_on(c: &Connection, id: &str) -> Result<Option<BotRow>> {
 
 impl Store {
     pub fn bots(&self) -> Result<Vec<BotRow>> {
-        let c = self.db.locked();
+        Self::bots_on(&self.db.locked())
+    }
+
+    /// Mesma leitura na `Connection` recebida, para conferir dentro de uma transação.
+    pub(crate) fn bots_on(c: &Connection) -> Result<Vec<BotRow>> {
         let mut st = c.prepare(&format!("SELECT {BOT_COLS} FROM bots"))?;
         let rows = st.query_map([], row_bot)?.collect::<rusqlite::Result<Vec<_>>>()?;
         Ok(rows.into_iter().filter_map(parse_bot).collect())

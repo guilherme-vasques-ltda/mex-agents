@@ -8,6 +8,8 @@ import { HStack, VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { useStore } from '../../../store/context'
+import { pluginsFor } from '../../marketplace/plugins'
+import { ConfirmarLogin } from './ConfirmarLogin'
 import { aprovarProposta, recusarProposta } from './estado'
 import { EscolherBots, useEscolhasDeBots } from './EscolherBots'
 import { Aviso, Erro, LogoServico, frasesDaRecusa } from './pecas'
@@ -33,6 +35,16 @@ export function CartaoDaProposta({ entry }: { entry: Entry }) {
   const escrita = escolhido?.escrita === true
   const bots = botsParaLigar(marcados, escolhas)
   const podeAprovar = !enviando && bots.length > 0 && (!conexao || tipo !== null) && (!escrita || aceite)
+  const login = proposta.login
+  const contaId = proposta.result?.contaId
+  const botsAprovados = (proposta.result?.bots ?? []).map((id) => store.bots.get(id)?.name ?? id)
+
+  const entrar = async () => {
+    if (!contaId) return
+    setEnviando(true)
+    setErro(null)
+    try { await pluginsFor(store).signIn(contaId) } catch (e) { setErro(e) } finally { setEnviando(false) }
+  }
 
   const responder = async (aprovar: boolean) => {
     setEnviando(true)
@@ -127,8 +139,19 @@ export function CartaoDaProposta({ entry }: { entry: Entry }) {
             <Button kind="secondary" disabled={enviando} onClick={() => void responder(false)}>{t('mercado.proposta.recusar')}</Button>
           </HStack>
         </VStack>
+      ) : proposta.status === 'approved' && login?.estado === 'confirmar' && login.geracao ? (
+        <ConfirmarLogin entryId={entry.id} revisao={entry.rev} geracao={login.geracao} servico={proposta.title} bots={botsAprovados} />
+      ) : proposta.status === 'approved' && proposta.result?.proximoPasso === 'entrar' ? (
+        <VStack gap={8}>
+          <Text size="caption" tone="secondary">{t('mercado.proposta.proximoEntrar')}</Text>
+          {erro ? <Erro>{frasesDaRecusa(t, erro)}</Erro> : null}
+          <HStack gap={8}>
+            {enviando ? <Spinner /> : null}
+            <Button disabled={enviando || !contaId} onClick={() => void entrar()}>{t('mercado.proposta.entrar')}</Button>
+          </HStack>
+        </VStack>
       ) : proposta.status === 'approved' ? (
-        <Text size="caption" tone="secondary">{t(proposta.result?.proximoPasso === 'chave' ? 'mercado.proposta.proximoChave' : proposta.result?.proximoPasso === 'entrar' ? 'mercado.proposta.proximoEntrar' : 'mercado.proposta.skillLigada')}</Text>
+        <Text size="caption" tone="secondary">{t(proposta.result?.proximoPasso === 'chave' ? 'mercado.proposta.proximoChave' : proposta.result?.proximoPasso === 'pronto' ? 'mercado.proposta.conectada' : 'mercado.proposta.skillLigada')}</Text>
       ) : null}
     </VStack>
   )

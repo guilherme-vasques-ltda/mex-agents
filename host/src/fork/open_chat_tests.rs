@@ -47,7 +47,10 @@ for line in sys.stdin:
     elif method == "thread/inject_items" and mode == "catalog":
         send({"id": message["id"], "result": {}})
     elif method == "thread/start":
-        send({"id": message["id"], "result": {"thread": {"id": os.environ.get("FAKE_STARTED_THREAD", "thread-1")}, **policy}})
+        send({"id": message["id"], "result": {"thread": {"id": os.environ.get("FAKE_STARTED_THREAD", "thread-1")}, "model": "modelo-fixture" if mode.startswith("visual-") else None, **policy}})
+    elif method == "model/list":
+        modalities = ["text", "image"] if mode == "visual-yes" else ["text"]
+        send({"id": message["id"], "result": {"data": [{"id": "modelo-fixture", "inputModalities": modalities}]}})
     elif method == "turn/start":
         send({"id": message["id"], "result": {"turn": {"id": "turn-1", "status": "inProgress"}}})
         if mode.startswith("browser"):
@@ -218,12 +221,14 @@ async fn fixture_turn(
     let (_cancel_tx, mut cancel) = watch::channel(false);
     let mut text = String::new();
     let mut kept = None;
-    let result = drive(
+    let images =
+        if mode.starts_with("visual-") { vec![("desenho.png: Imagem".into(), "/9j/2Q==".into())] } else { Vec::new() };
+    let result = drive_usage(
         &mut rpc,
         thread,
         ("Fixture instructions", model),
         options,
-        "Oi",
+        (Input::Text("Oi"), &images),
         Duration::from_secs(600),
         &mut cancel,
         |id| {
@@ -233,11 +238,13 @@ async fn fixture_turn(
             }
             Ok(())
         },
-        || {},
+        |_| Ok(()),
         |delta| {
             text.push_str(delta);
             true
         },
+        |_, _| {},
+        None,
         None,
         None,
         bridge.is_some(),
@@ -347,6 +354,22 @@ fn custo_local_separa_turnos_contas_e_lacunas() {
 
 fn find<'a>(sent: &'a [Value], method: &str) -> Option<&'a Value> {
     sent.iter().find(|m| m["method"] == method)
+}
+
+#[tokio::test]
+async fn codex_recebe_previa_inline_apenas_se_o_catalogo_confirma_visao() {
+    let (result, _, sent) = turn("visual-yes", None).await;
+    assert!(result.is_ok());
+    assert!(find(&sent, "model/list").is_some());
+    let input = &find(&sent, "turn/start").unwrap()["params"]["input"];
+    assert!(input[1]["text"].as_str().unwrap().contains("desenho.png"));
+    assert_eq!(input[2], serde_json::json!({"type": "image", "url": "data:image/jpeg;base64,/9j/2Q=="}));
+
+    let (result, _, sent) = turn("visual-no", None).await;
+    assert!(result.is_ok());
+    let input = find(&sent, "turn/start").unwrap()["params"]["input"].to_string();
+    assert!(input.contains("não informou suporte a imagens"));
+    assert!(!input.contains("image/jpeg"));
 }
 
 #[tokio::test]

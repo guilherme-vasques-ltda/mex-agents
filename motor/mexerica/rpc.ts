@@ -10,7 +10,7 @@
 // `credential.read`/`credential.modify`); o AuthContext é vazio e o ambiente
 // chega higienizado pelo Hub.
 import { Agent, type AgentEvent } from "@earendil-works/pi-agent-core";
-import { createModels, type AssistantMessageEvent, type Model } from "@earendil-works/pi-ai";
+import { createModels, type AssistantMessageEvent, type ImageContent, type Model, type UserMessage } from "@earendil-works/pi-ai";
 import { attachJsonlLineReader, serializeJsonLine } from "../vendor/pi-mono/packages/coding-agent/src/modes/rpc/jsonl.ts";
 import { emptyAuthContext } from "./src/auth-context.ts";
 import { identidadeDeCache } from "./src/cache.ts";
@@ -44,6 +44,7 @@ type Command = { id?: string; type: string } & Record<string, unknown>;
 const segredos = new Set<string>();
 const saneado = (texto: string): string => {
 	for (const segredo of segredos) texto = texto.split(segredo).join("***");
+	for (const image of visual?.images ?? []) texto = texto.split(image.data).join("[imagem omitida]");
 	return texto;
 };
 const write = (obj: unknown) => {
@@ -80,16 +81,29 @@ const fetchDoTeste = comPrazoDeSilencio(semRedirecionar, prazoDeTeste);
 const PRAZO_DO_TESTE_MS = prazoDeTeste * 2;
 /** O endereço próprio desta conversa conecta só pelo portão de `destino.ts`. */
 const fetchPorProvedor = new Map<string, typeof globalThis.fetch>();
+let visual: { message: UserMessage; images: ImageContent[] } | undefined;
 const agent = new Agent({
 	// O pedido leva a identidade de cache da conversa e a política de repetição do motor; a rede é a do provedor.
-	streamFn: (model, context, options) =>
-		models.streamSimple(model, context, {
+	streamFn: (model, context, options) => {
+		const current = visual;
+		const outbound = current && model.input.includes("image") ? {
+			...context,
+			messages: context.messages.map((message) => message === current.message ? {
+				...current.message,
+				content: [
+					...(typeof current.message.content === "string" ? [{ type: "text" as const, text: current.message.content }] : current.message.content),
+					...current.images,
+				],
+			} : message),
+		} : context;
+		return models.streamSimple(model, outbound, {
 			...options,
 			...OPCOES_DE_REPETICAO,
 			retryBudget: orcamento,
 			sessionId: cache,
 			fetch: fetchPorProvedor.get(model.provider) ?? fetchDoFornecedor,
-		}),
+		});
+	},
 	toolExecution: "parallel",
 	// Os tetos da conversa valem em cada chamada ao provedor, também no meio de um turno gigante. O corte vale
 	// também para a lista do próprio laço (ela é a mesma que chega aqui), que então não cresce sem limite.
@@ -150,15 +164,32 @@ let model: Model<string> | undefined;
 const handlers: Record<string, (command: Command) => Promise<void> | void> = {
 	async prompt(command) {
 		if (!model) throw new Error("nenhum modelo escolhido (set_model antes do prompt)");
+		if (streaming || agent.state.isStreaming) throw new Error("já existe um turno em curso");
+		const images: ImageContent[] = Array.isArray(command.images) ? command.images.slice(0, 3).flatMap((block) => {
+			const data = block?.data;
+			return block?.type === "image" && block.mimeType === "image/jpeg" &&
+				typeof data === "string" && data.length <= 524288 && data.startsWith("/9j/") && /^[A-Za-z0-9+/]+={0,2}$/.test(data)
+				? [{ type: "image" as const, mimeType: "image/jpeg", data }] : [];
+		}) : [];
+		const text = String(command.message ?? "");
+		const message: UserMessage = {
+			role: "user",
+			content: [{ type: "text", text: images.length && !model.input.includes("image")
+				? text + "\nO modelo selecionado não informou suporte a imagens. As prévias visuais não foram enviadas."
+				: text }],
+			timestamp: Date.now(),
+		};
 		respond(command.id, "prompt", { disposition: "started" });
 		streaming = true;
 		// O teto de espera de repetição vale para o turno inteiro, não para cada chamada dele.
 		orcamento = orcamentoDoTurno();
+		if (images.length && model.input.includes("image")) visual = { message, images };
 		try {
-			await agent.prompt(String(command.message ?? ""));
+			await agent.prompt(message);
 		} catch (error) {
 			write({ type: "error", error: error instanceof Error ? error.message : String(error) });
 		} finally {
+			visual = undefined;
 			streaming = false;
 			// O processo vivo também respeita os tetos entre turnos.
 			agent.state.messages = fitMessages(agent.state.messages);

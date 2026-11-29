@@ -103,9 +103,10 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 78: a lista de skills (`skills`) traz `internas`, as que vêm com o app, só leitura.
 // Schema 86: o app esvazia a conversa ao receber `chatCleared` (/clear da Open).
 // Schema 87: a entrada da conversa pode trazer `catalogProposal`, o cartão de proposta do catálogo.
-// Schema 88: a falha de preparo ganha os códigos `account_token_expired` e `account_identity_unproven` em `reason` (login
+// Schema 88: o cartão de proposta traz `login` (`estado` e a geração opaca do login à espera da confirmação do dono).
+// Schema 89: a falha de preparo ganha os códigos `account_token_expired` e `account_identity_unproven` em `reason` (login
 // do Codex deste computador vencido ou trocado); cache anterior não sabe a frase desses códigos e cairia no texto genérico.
-export const MIRROR_SCHEMA = 88
+export const MIRROR_SCHEMA = 89
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`

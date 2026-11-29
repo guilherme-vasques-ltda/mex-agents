@@ -24,6 +24,7 @@ mod files;
 mod fork_admission;
 #[cfg(all(test, unix))]
 mod fork_antigravity_tests;
+mod fork_attachment_frames;
 #[path = "../../fork/compressao/actor.rs"]
 mod fork_compressao;
 #[path = "../../fork/contexto/actor.rs"]
@@ -402,6 +403,7 @@ fn activity(title: &str) -> (&str, crate::fork::activity_code::ActivityKind) {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy)]
 struct SessionCaps {
+    image: bool,
     /// `session/load`: resume a session after a restart.
     load: bool,
     /// `session/close`: an idle session can be released while the agent keeps running.
