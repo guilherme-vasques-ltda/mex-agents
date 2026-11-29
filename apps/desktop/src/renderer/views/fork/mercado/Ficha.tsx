@@ -1,6 +1,6 @@
 // Tela 02: a ficha do serviço. Pedidos de exemplo, os jeitos oficiais de conectar, o que dá para liberar, as contas
 // deste Space, os links do fornecedor e "Conferida em". Em breve, a ficha só explica.
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '../../../components/Controls'
 import { Icon } from '../../../components/Icon'
 import { HStack, VStack } from '../../../components/Stack'
@@ -22,13 +22,14 @@ const nomeDaSkill = (url: string) => {
   return ultimo ? `${hostname.replace(/^www\./, '')} · ${ultimo}` : hostname.replace(/^www\./, '')
 }
 
-export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar }: {
+export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar, conexaoNuvem }: {
   servico: Servico
   /** Os dias que o Hub dá a uma conferência (90). */
   prazoDias: number
   aoVoltar: () => void
   aoConectar?: (tipo: TipoConexao) => void
   aoGerenciar: () => void
+  conexaoNuvem?: ReactNode
 }) {
   const t = useT()
   const idioma = useIdioma()
@@ -82,6 +83,7 @@ export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar }:
                 </section>
               ) : null}
 
+              {conexaoNuvem}
               {aoConectar ? <section className="mercado-secao">
                 <Titulo titulo={t('mercado.ficha.como.titulo')} sub={t('mercado.ficha.como.sub')} />
                 {servico.tipos.length === 0 ? <Text size="callout" tone="secondary">{t('mercado.ficha.semJeito')}</Text> : (
