@@ -9,7 +9,7 @@ WhatsApp própria de cada bot**, fora do chat normal, e o **envio de respostas c
 fila gravada**: o bot responde a quem escreveu, dentro dos limites, em dois modos por bot
 — "peço antes de enviar" (cartão; o dono aperta Enviar; rotina não envia) e "enviar
 sozinho dentro dos limites" (só aqui a rotina envia, e só para conversas marcadas pelo
-dono). Áudio, imagem e outros tipos chegam como "recebida (em breve)". O dono também
+dono). Foto, vídeo e outros tipos chegam como "recebida (em breve)". Mensagem de voz é a exceção: com "Ver" e "Transcrever áudios recebidos" ativos, a caixa pode mostrar o texto transcrito. O dono também
 escreve direto no mini WhatsApp.
 
 ## Direção do envio autônomo
@@ -63,7 +63,7 @@ A deduplicação e a conferência da entrega continuam obrigatórias: envio ince
 | Intervalo entre mensagens (X) | 15 s | 8 a 300 s (piso de 8 s); variação de +0 a 30 % **acima** de X |
 | Limite de mensagens por hora | 30 | 1 a 200 (trava de 200; o dono pode baixar) |
 | Limite de mensagens por dia | 100 | 1 a 500, por bot × número, ao lado do por hora |
-| Horário de silêncio | ligado, 22h–8h | no fuso do dono; fora do horário o item fica "segurado" e sai na abertura; o envio direto do dono não é segurado |
+| Horário de silêncio | ligado, 22h–8h | no fuso do dono; durante o horário de silêncio o item fica "segurado"; o envio direto do dono não é segurado |
 | Guardar as mensagens por | 30 dias | 7, 30 ou 90 dias |
 | Transcrever áudios | ligado | — |
 
@@ -82,7 +82,7 @@ A deduplicação e a conferência da entrega continuam obrigatórias: envio ince
 - **Envio de respostas:** o envio está **aberto**
   como produto. O bot só responde a quem escreveu para o número; nunca começa conversa,
   nunca manda para lista, só texto de até 4096 caracteres, sempre citando a mensagem
-  recebida (`--reply-to`; o wacli exige). Conteúdo recebido continua **conteúdo de fora**:
+  recebida (a Mexerica passa `--reply-to` em cada resposta; o wacli aceitaria enviar sem ele). Conteúdo recebido continua **conteúdo de fora**:
   nunca vira ordem. Dois modos por bot, escolhidos em "Como responde":
   - **"Peço antes de enviar"** (padrão, `approval`): o bot prepara o rascunho de 90 s
     (`preparar_resposta_whatsapp`, a mesma captura `WhatsappCardSource` de antes) e o
@@ -105,7 +105,7 @@ A deduplicação e a conferência da entrega continuam obrigatórias: envio ince
     para dedup — a mesma mensagem pedida duas vezes é um envio só. Estados: `pending`,
     `held` (segurada: silêncio, limite, ritmo, sem conexão), `sending` (gravado na
     mesma transação que reserva o ritmo, **antes** do `wacli`: o dreno só pega
-    `pending`/`held`, então nenhuma falha posterior devolve o item à fila), `sent`,
+    `pending`/`held`, então se o envio pode ter ocorrido, nenhuma falha posterior devolve o item à fila; só quando o transporte informa que o envio nem começou, o item volta a `pending` com espera), `sent`,
     `uncertain` (o envio não confirmou ou a gravação do resultado falhou — **nunca
     reenvia sozinho**, vira item visível para o dono decidir "Enviou"/"Não saiu"),
     `expired` (validade de 24 h) e `cancelled`.
@@ -124,11 +124,12 @@ A deduplicação e a conferência da entrega continuam obrigatórias: envio ince
     a mesma da reserva. O `sync` do número sobe com `--send-spacing 8s`, o piso do
     próprio wacli, abaixo da fila do Hub.
   - **Limite por dia**: além do por hora, `daily_limit` por bot × número (padrão 100,
-    1–500), numa janela móvel de 24 h sobre as reservas do `pace`. Estourado, o item
+    1–500), numa janela móvel de 24 h sobre as entradas `sent` e `uncertain` da conta na fila de saída (uma tentativa que volta a `pending` porque o envio nem começou não ocupa vaga). Estourado, o item
     fica `held` até a janela liberar.
   - **Horário de silêncio**: `quiet_enabled`/`quiet_start`/`quiet_end` por bot (padrão
-    ligado, 22h–8h), no fuso do dono (`quiet_time_zone` quando definido). Fora do
-    horário o item fica `held` (`reason=quiet`) e sai na abertura. O **envio direto do
+    ligado, 22h–8h), no fuso do dono (`quiet_time_zone` quando definido). Durante o
+    horário de silêncio o item fica `held` (`reason=quiet`) e sai quando o silêncio termina, se ainda
+    estiver dentro da validade de 24 h; num intervalo dentro do mesmo dia (por exemplo 9h às 17h), o horário de liberação pode cair depois dessa validade e o item vencer antes de sair. O **envio direto do
     dono** (abaixo) não passa pela fila e não é segurado.
   - **Conversas marcadas**: tabela `donna_whatsapp_marked`, por bot × conta × conversa.
     O dono marca/desmarca pelo menu ⋯ da conversa (`donnaWhatsappChatMark`, porta do
@@ -146,7 +147,7 @@ A deduplicação e a conferência da entrega continuam obrigatórias: envio ince
     dele.
   - **Leitura e decisão do dono**: `donnaWhatsappQueue {botId}` lista pendentes,
     seguradas, incertas e as enviadas da última hora (até 100); `donnaWhatsappQueueDecide
-    \{botId, itemId, decision\}` — `sent` só para incerto (o dono confirma que saiu),
+    {botId, itemId, decision}` — `sent` só para incerto (o dono confirma que saiu),
     `cancelled` para incerto/pendente/segurada. Decisão grava pela autoridade do pedido
     do dono e devolve a fila nova.
   - **Escrita direta do dono**: `donnaWhatsappSend {botId, whatsappChatId, text}`,
@@ -313,7 +314,7 @@ com `--store` apontando para a pasta do bot.
 - **Onde ficam**: na caixa do WhatsApp do bot (tabela própria `donna_whatsapp_messages`),
   **nunca no chat normal do bot**, nas Sessões, na memória ou no histórico consultável
   (busca/exportação), e não vão sozinhas ao motor: o único caminho até o bot é a leitura
-  pedida pelo dono (abaixo). Guarda só o necessário: conversa ou grupo, quem mandou
+  pedida pelo dono ou feita numa rotina do próprio bot, se a concessão e a conta atual permitirem (abaixo). Guarda só o necessário: conversa ou grupo, quem mandou
   (nome e número), hora, texto, ID da mensagem, se chegou enquanto desligado e se o dono
   já leu. Tudo é **conteúdo de fora**, nunca ordem. Chegar mensagem não dispara turno
   do motor nem resposta.
@@ -388,8 +389,7 @@ com `--store` apontando para a pasta do bot.
   Assim, encurtar e depois alongar (30 → 7 → 90) não deixa na tela o que o Hub já apagou,
   mesmo com uma releitura atrasada. O que passou do prazo nunca é entregue nem contado, e sai da caixa
   numa limpeza no início do Hub e de hora em hora, com ou sem número conectado, plugin ligado
-  ou bot pausado. Mídia: o Hub não baixa mídia nem guarda arquivo temporário (o `sync` roda
-  sem `--download-media`), então não há arquivo a apagar.
+  ou bot pausado. Mídia: o `sync` roda sem `--download-media`, então o Hub não baixa mídia sozinho. A exceção é a transcrição de voz: o comando dela baixa o áudio para `transcrever/` e apaga o arquivo depois do processamento. O que permanece na caixa é só o texto transcrito.
 - **A cópia do wacli (`wacli.db`)**: o wacli guarda a cópia dele das mensagens na pasta do
   número (o histórico do pareamento é limitado a 1 dia e 20 por conversa). **O Hub nunca
   escreve no `wacli.db`.** No wacli v0.26.1 há só dois comandos oficiais que apagam lá:
@@ -578,4 +578,4 @@ dono, como os outros ajustes). A tela mostra isso em Ajustes → Plugins (veja "
   desligados (aviso com o botão para as Configurações); erro do computador (com "Tentar de novo",
   nunca lista vazia).
 - **Atualização**: o app relê a leitura, a lista e a conversa aberta a cada aviso `whatsappChanged`.
-  O bot só lê a caixa quando o dono pede, como conteúdo de fora.
+  O bot só lê a caixa num turno pedido pelo dono ou numa rotina do próprio bot, como conteúdo de fora; receber uma mensagem não inicia turno.

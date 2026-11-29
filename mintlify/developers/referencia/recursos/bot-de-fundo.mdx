@@ -109,7 +109,7 @@ só rodam no Claude ou no login do Codex deste computador em macOS e Linux, pela
 [cópia selada](/usuarios/recursos/contas-e-custos/contas-de-motor#login-do-codex-deste-computador-em-abas-novas-e-no-fundo)
 (`background_selection::resolve` recusa outra conta Codex e chave de API).
 “Automático” é o modelo vazio (receita do catálogo do Hub). A frase de resumo usa valores
-do código (uma rodada por bot por dia, bot parado há 30 min — `memory_auto/sleep.rs`) e
+do código (uma rodada por bot por dia, bot parado há 30 min — `memory_auto/sleep.rs`; essa é a cadência do sono de checagem, enquanto a extração também roda depois de cada turno elegível do dono que termina com sucesso, como em [contexto e memória](/developers/referencia/recursos/context-and-memory)) e
 o rodapé diz “Vale a partir da próxima rodada. Nada muda nas conversas.” Só o Space ativo
 aparece. Funções por Space seguem aguardando `spaceBackgroundContract` do Hub.
 
