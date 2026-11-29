@@ -219,6 +219,8 @@ test('fonte: Sistema por padrão, Sistema volta à pilha dos tokens; etiquetas g
   assert.equal(f.vars.get('--font-sans'), "'DM Sans', var(--font-system)")
   f.a.appearancePrefs.font.set('plex')
   assert.equal(f.vars.get('--font-sans'), "'IBM Plex Sans', var(--font-system)")
+  f.a.appearancePrefs.font.set('sistema')
+  assert.equal(f.vars.has('--font-sans'), false)
   assert.equal(f.vars.get('--tag-l1-bg'), 'var(--tag-grafite-bg)')
   assert.equal(f.vars.get('--tag-l0-ink'), 'var(--tag-grafite-ink)')
   f.a.appearancePrefs.sidebarTagColors.set({ l1: 'azul', l2: 'roxo', l3: 'ambar' })
@@ -229,8 +231,8 @@ test('fonte: Sistema por padrão, Sistema volta à pilha dos tokens; etiquetas g
   assert.equal(saved.a.appearancePrefs.font.get(), 'sistema')
 })
 
-test('D530: toques ligados sem gravação inicial; valores inválidos não desligam por acidente', () => {
-  for (const raw of [undefined, '"false"', 'null', '0', '{}', 'quebrado']) {
+test('Toques Mexerica saiu: a preferência gravada é ignorada e a janela não ganha marca nem hover próprio', () => {
+  for (const raw of [undefined, 'true', 'false']) {
     const f = fixture(raw === undefined ? {} : { appearanceMexericaTouches: raw })
     assert.equal('mexericaTouches' in f.a.appearancePrefs, false)
     assert.equal(f.dataset.toquesMexerica, undefined)

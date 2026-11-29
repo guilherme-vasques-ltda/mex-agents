@@ -93,12 +93,12 @@
   --avatar-coral: #fb7185;
   --avatar-vermelho: #f2414f;
   --avatar-vinho: #9f1239;
-  --shadow-s: none;
+  --shadow-s: 0 0 0 0 transparent;
   --shadow-m: 0 4px 32px rgba(0, 0, 0, 0.12);
   --shadow-l: 0 8px 40px rgba(0, 0, 0, 0.25);
   --shadow-xl: 0 12px 60px rgba(0, 0, 0, 0.3);
   --shadow-glass: 0 0 0 1px rgba(23, 22, 26, 0.06);
-  --shadow-chip: none;
+  --shadow-chip: 0 0 0 0 transparent;
   --focus-ring: 0 0 0 2px #fbfaf7, 0 0 0 4px #461dfb;
   --ink-rgb: 23, 22, 26;
 }
