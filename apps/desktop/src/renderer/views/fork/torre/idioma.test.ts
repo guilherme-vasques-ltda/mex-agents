@@ -1,4 +1,4 @@
-// DON-917 (fatia 9d, D70): hora e contagens do Mission Board no idioma, sem trocar a ordem da frase em árabe.
+// DON-917 (fatia 9d, D70): hora e contagens do Central do Berga no idioma, sem trocar a ordem da frase em árabe.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { traduzirPlural } from '../../../lib/fork-i18n/index.ts'
@@ -26,7 +26,7 @@ test('fila vazia diz "nenhuma" (D507) nos seis idiomas e o rótulo da faixa segu
   assert.equal(traduzirPlural('ar-AE', 'torre.permissoes', 2), 'إذنان ينتظرانك')
 })
 
-// Decisão do dono (opção A): o nome "Mission Board" é igual nos seis idiomas, numa chave própria (`torre.nome`), e o
+// Decisão do dono (opção A): o nome "Central do Berga" é igual nos seis idiomas, numa chave própria (`torre.nome`), e o
 // texto em volta é traduzido; na frase o nome vai isolado (FSI…PDI). O RailButton usa este rótulo em title e aria-label.
 test('tooltip da faixa: o nome fica igual, o texto em volta segue o idioma, com e sem pendências, nos seis idiomas', async () => {
   const { readFileSync } = await import('node:fs')
@@ -37,9 +37,9 @@ test('tooltip da faixa: o nome fica igual, o texto em volta segue o idioma, com 
     'zh-CN': /，3 个等待你处理$/, 'ar-AE': /، \u2068?3\u2069? في انتظارك$/,
   }
   for (const idioma of ['pt-BR', 'en', 'es', 'fr', 'zh-CN', 'ar-AE'] as const) {
-    for (const n of [null, 0]) assert.equal(railLabel(n, idioma), 'Mission Board', `${idioma} sem pendência`)
+    for (const n of [null, 0]) assert.equal(railLabel(n, idioma), 'Central do Berga', `${idioma} sem pendência`)
     const com = railLabel(3, idioma)
-    assert.ok(com.includes(`${FSI}Mission Board${PDI}`) && com.indexOf('Mission Board') <= 2, `${idioma}: nome isolado no começo`)
+    assert.ok(com.includes(`${FSI}Central do Berga${PDI}`) && com.indexOf('Central do Berga') <= 2, `${idioma}: nome isolado no começo`)
     assert.match(com, esperado[idioma]!, idioma)
   }
   // O botão usa o mesmo rótulo, no idioma da tela, no title e no aria-label.

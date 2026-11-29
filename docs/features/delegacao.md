@@ -72,7 +72,7 @@ contrato curto, proposto pelo próprio bot. O dono não aprova nem escreve nada.
   `<`, `>`), de modo que um valor não imita outro campo, e o aviso fixo: orienta, não libera
   permissão nem muda o teto; não altere os critérios para passar.
 - **O que o dono vê:** no cartão do pedido (a conversa entre os dois bots), sob o pedido,
-  "Com contrato", que abre os campos. Recibo do turno e Mission Board não mudam.
+  "Com contrato", que abre os campos. Recibo do turno e Central do Berga não mudam.
 - Módulo: `host/src/fork/delegacao/contrato.rs`; app: `apps/desktop/src/renderer/views/fork/contrato/`.
   Campo novo no espelho: `MIRROR_SCHEMA` 22.
 - Chaves de texto: `contrato.titulo`, `contrato.resultado`, `contrato.aceite`, `contrato.escopo`,

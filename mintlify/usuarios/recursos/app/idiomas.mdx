@@ -121,8 +121,8 @@ em português, e isso também é avisado; o Berga segue o idioma do app, como ab
   (primeiro nome e cartão de prontidão) entra depois e o indicador muda junto.
 - O aviso de migração sai quando o app inteiro estiver traduzido. O aviso dos bots fica enquanto eles
   responderem em português.
-- **Mission Board, Bot de fundo e Onde roda:** nos seis idiomas, o Mission Board inteiro (cartões,
-  seções, detalhe, responder pelo Board, pedidos entre bots e "O que aconteceu"), Ajustes → Bot de fundo (funções,
+- **Central do Berga, Bot de fundo e Onde roda:** nos seis idiomas, a Central do Berga inteira (cartões,
+  seções, detalhe, responder pela Central, pedidos entre bots e "O que aconteceu"), Ajustes → Bot de fundo (funções,
   espaços e histórico) e Ajustes → Onde roda (cadastro do servidor, chaves públicas, guia e verificação). Os rótulos de
   `shared/fork-torre*` viraram dado (código, número, dia relativo) e a tela traduz ao desenhar; o rótulo fixo que o Hub
   manda para "Abrir conversa do bot" é ignorado e vem do catálogo. Erros e avisos do Board, do Bot de fundo e dos
@@ -247,7 +247,7 @@ A chave pertence ao módulo de **prefixo mais longo** do registro (`src/renderer
 | `conta.` | `conta.ts` | perfil, saída e registro do aparelho da conta; frases por aparelho em `….mac`/`….pc` |
 | `contas.` | `contas.ts` | Configurações → Contas de IA (lista, detalhe, nova conta, conectar, terminal de setup, chave de API), motores do Hub, erros por código (`contas.erro.*`) e motivos de falha (`contas.falha.*`) |
 | `nuvem.` | `nuvem.ts` | Ajustes → Computadores → Pela nuvem (estados, vínculo, código, primeiro vínculo, avisos `nuvem.aviso.*`) |
-| `torre.` | `torre.ts` | Mission Board (estados, seções, detalhe, respostas `torre.resp.*`, pedidos entre bots `torre.pedidos.*`, resumo do dia `torre.oqa.*`, erros `torre.erro.*`) |
+| `torre.` | `torre.ts` | Central do Berga (estados, seções, detalhe, respostas `torre.resp.*`, pedidos entre bots `torre.pedidos.*`, resumo do dia `torre.oqa.*`, erros `torre.erro.*`) |
 | `fundo.` | `fundo.ts` | Ajustes → Bot de fundo (funções `fundo.funcao.*`, motivos `fundo.motivo.*`, espaços, histórico, avisos e erros por código) |
 | `lugares.` | `lugares.ts` | Ajustes → Onde roda (cadastro, chaves públicas, guia, verificação `lugares.ver.*`, erros `lugares.erro.*`) |
 | `instalacaoRemota.` | `instalacaoRemota.ts` | estados, motivos de incompatibilidade, bloqueios, eventos e mensagens da instalação remota do Host (só chaves; a tela fica à parte) |

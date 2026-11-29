@@ -8,7 +8,7 @@ export const textos: Traducao<typeof fonte> = {
   'projetos.entradaAria': "打开 {space} 的任务",
   'projetos.regiao': "{space} 的任务",
   'projetos.titulo': "任务",
-  'projetos.voltar': "返回 Mission Board",
+  'projetos.voltar': "返回 Central do Berga",
   'projetos.voltarLista': "返回任务",
   'projetos.chipSpace': "Space",
   'projetos.atualizado': "更新于 {hora}",

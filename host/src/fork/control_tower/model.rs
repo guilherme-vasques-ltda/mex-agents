@@ -26,6 +26,8 @@ pub(crate) struct TowerSnapshot {
     /// MEX-1391 (o).2: um cartão por troca de conta do fallback, últimos 7 dias.
     pub account_switches: Observation<crate::fork::fallback_contas::torre::Trocas>,
     pub attention: Observation<super::attention::AttentionQueue>,
+    /// Central do Berga: tarefas, histórico e sessões abertas deste Space.
+    pub central: Observation<super::central::Central>,
 }
 
 #[derive(Serialize)]
