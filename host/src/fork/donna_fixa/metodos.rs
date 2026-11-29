@@ -216,6 +216,8 @@ pub(crate) const METODOS: &[(&str, Classe)] = &[
     ("marketFerramentaDesligar", Dono),
     ("marketPropostaAprovar", Dono),
     ("marketPropostaRecusar", Dono),
+    ("marketPropostaEntrar", Dono),
+    ("marketPropostaConfirmarLogin", Dono),
     ("marketFerramentaLigar", Dono),
     ("marketFerramentas", Leitura),
     ("marketContas", Leitura),

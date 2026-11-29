@@ -1073,6 +1073,9 @@ async fn revogacao_antes_da_gravacao_em_todo_metodo_do_dono() {
         ("marketFerramentaDesligar", json!({"botId":"donna","conta":"$conector","ferramenta":"x"}), true),
         ("marketPropostaAprovar", json!({"bots":["donna"],"tipo":"linear.oficial_oauth"}), true),
         ("marketPropostaRecusar", json!({}), true),
+        // Cartão ainda pendente: recusa antes de gravar. A revogação com candidata está em `propostas_catalogo::tests`.
+        ("marketPropostaEntrar", json!({"tentativa":"tentativa-fixture-0001"}), false),
+        ("marketPropostaConfirmarLogin", json!({"geracao":"g","confirmar":true}), false),
         ("importConnectors", json!({"config":"{\"mcpServers\":{\"Importado\":{\"command\":\"imp-mcp\"}}}"}), true),
         ("credentialSaveLogin", json!({"site":"exemplo.com","username":"novo","password":"segredo"}), true),
         ("credentialLabelLogin", json!({"id":"$login","label":"Rótulo"}), true),
