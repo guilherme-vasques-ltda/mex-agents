@@ -431,6 +431,7 @@ impl Actor {
             r.session = None;
             r.lane = Some(lane.clone());
             r.message = if from_user { entry_ids.last().cloned() } else { None };
+            r.starting = if from_user { entry_ids.to_vec() } else { Vec::new() };
         })?;
         let fresh_dispatch = self.dispatch.is_none();
         if let Err(error) = self.reserve_dispatch() {

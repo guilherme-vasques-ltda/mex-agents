@@ -1,6 +1,7 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
 import { focoBerga } from '../fork/atalho-berga/foco'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { comEnvioEmCurso } from '../fork/conversa/fila'
 import { isGroup, isWorkingIn, type Bot, type Entry } from '@shared/models'
 import { isOpenDesktop } from '@shared/fork-capacidades'
 import { BotAvatar, GroupAvatar } from '../../components/Avatar'
@@ -483,7 +484,8 @@ const Transcript = memo(function Transcript({ botId, sessionId, sessions, openTr
   // "Compactando…": a marca no fluxo no lugar do "trabalhando" genérico; concluída e erro calmo (só do pedido manual) aparecem no mesmo lugar, enquanto a tela está aberta.
   const compactacao = useCompactacao(bot, botId, sessionId)
   // Rebuilt only when this chat changes: the store replaces a chat's list on every change.
-  const chatEntries = store.allEntries(botId)
+  const allEntries = store.allEntries(botId)
+  const chatEntries = useMemo(() => comEnvioEmCurso(allEntries, bot), [allEntries, bot])
   // MX-4 (C10): sessão, fila, itens, passos e recibos vêm do cache por lista (chatView) — a remontagem da
   // troca de conversa não refaz o pipeline. DON-907: as que esperam na fila ficam na bandeja, fora da conversa.
   const hasOlderHistory = store.canLoadOlder(botId)

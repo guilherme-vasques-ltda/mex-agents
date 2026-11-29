@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Entry } from '@shared/models'
-import { atalhoDaFila, destinoDoArraste, falhaDaFila, filaDaConversa, mover, naFila, SHIFT_ENTER_MANDA_PRIMEIRA } from './fila.ts'
+import { atalhoDaFila, comEnvioEmCurso, destinoDoArraste, falhaDaFila, filaDaConversa, mover, naFila, SHIFT_ENTER_MANDA_PRIMEIRA } from './fila.ts'
 
 const user = (id: string, seq: number, data: Entry['data'], sessionId?: string): Entry =>
   ({ id, seq, botId: 'donna', rev: seq, kind: 'user', turn: 1, createdAt: 0, updatedAt: 0, data, ...(sessionId ? { sessionId } : {}) })
@@ -20,6 +20,23 @@ test('a bandeja mostra só as da fila desta conversa, na ordem guardada pelo Hub
   assert.deepEqual(filaDaConversa(entries, 'donna', null).map((e) => e.id), ['b', 'a', 'c'])
   assert.deepEqual(filaDaConversa(entries, 'donna', 's2').map((e) => e.id), ['extra'])
   assert.equal(naFila(entries[1]!), false, 'a mandada volta para a conversa')
+})
+
+test('o turno que está começando tira a mensagem da bandeja e ela aparece na conversa como enviando', () => {
+  const entries = [
+    user('tirada', 1, { text: 'oi', status: 'queued' }),
+    user('atras', 2, { text: 'depois', status: 'queued' }),
+  ]
+  assert.deepEqual(filaDaConversa(entries, 'donna', null).map((e) => e.id), ['tirada', 'atras'], 'sem turno começando, as duas esperam')
+  const vistas = comEnvioEmCurso(entries, { startingEntries: ['tirada'] })
+  assert.deepEqual(filaDaConversa(vistas, 'donna', null).map((e) => e.id), ['atras'], 'só a que espera outro turno fica na bandeja')
+  assert.equal(vistas[0]!.data.status, 'sending')
+  assert.equal(naFila(vistas[0]!), false, 'a tirada volta para a conversa')
+  assert.equal(entries[0]!.data.status, 'queued', 'a entrada guardada não muda')
+  assert.equal(comEnvioEmCurso(entries, { startingEntries: [] }), entries, 'sem nenhuma, a mesma lista')
+  assert.equal(comEnvioEmCurso(entries, null), entries)
+  const aceita = [user('tirada', 1, { text: 'oi', status: 'sent' })]
+  assert.equal(comEnvioEmCurso(aceita, { startingEntries: ['tirada'] }), aceita, 'aceita pelo motor, segue como está')
 })
 
 const tecla = (key: string, shiftKey = false) => ({ key, shiftKey, altKey: false, metaKey: false, ctrlKey: false, isComposing: false })
