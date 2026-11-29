@@ -651,6 +651,17 @@ impl Hub {
         authority: Option<&crate::fork::engine_setup::access::Authority>,
         owner: Option<&crate::fork::autoridade::Autoridade>,
     ) -> Result<Value> {
+        self.update_bot_desde(patch, authority, owner, None)
+    }
+
+    /// `lido`: perfil em que o chamador montou o `patch`; conta que saiu do bot depois dessa leitura não volta.
+    pub(crate) fn update_bot_desde(
+        &self,
+        patch: &Value,
+        authority: Option<&crate::fork::engine_setup::access::Authority>,
+        owner: Option<&crate::fork::autoridade::Autoridade>,
+        lido: Option<&BotConfig>,
+    ) -> Result<Value> {
         if let Some(authority) = authority {
             authority.require_current(self)?;
         }
@@ -724,6 +735,7 @@ impl Hub {
             crate::agent::workspace::prepare(&mut cfg)?;
         }
         crate::agent::own_memory::settle(&mut cfg, &row.config, patch);
+        let lidos: Vec<&BotConfig> = std::iter::once(&row.config).chain(lido).collect();
         {
             // Mesmo commit de autoridade de memória, team contextual e resposta ACP.
             let _boundary = self.store.memory_boundary.locked();
@@ -741,13 +753,18 @@ impl Hub {
                                 .config
                                 .browser_preference;
                         }
+                        crate::market::contas::manter_retiradas(db, &lidos, &mut cfg)?;
                         crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))
                     })?
                 }
-                (None, Some(authority)) => authority.save_bot(self, &cfg)?,
-                (None, None) => {
-                    crate::fork::donna_fixa::pedido::gravar(&self.store, |db| crate::store::bots::save_bot(db, &cfg))?
-                }
+                (None, Some(authority)) => authority.with_db(self, |db| {
+                    crate::market::contas::manter_retiradas(db, &lidos, &mut cfg)?;
+                    crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))
+                })?,
+                (None, None) => crate::fork::donna_fixa::pedido::gravar(&self.store, |db| {
+                    crate::market::contas::manter_retiradas(db, &lidos, &mut cfg)?;
+                    crate::store::bots::save_bot(db, &cfg)
+                })?,
             };
             self.store.guard_cleanup()?;
         }

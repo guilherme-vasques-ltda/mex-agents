@@ -449,6 +449,15 @@ pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mu
     Ok(())
 }
 
+/// Na transação da gravação do bot: conta que saiu dele depois que `lidos` foram lidos (reconexão, desligar) não volta
+/// por uma gravação montada antes; só entra a conta que a própria gravação liga. Padrão de conta fora da lista some.
+pub(crate) fn manter_retiradas(db: &rusqlite::Connection, lidos: &[&BotConfig], cfg: &mut BotConfig) -> Result<()> {
+    let atual = Store::bot_on(db, &cfg.id)?.filter(|b| !b.deleted).ok_or_else(|| anyhow!("unknown bot"))?.config;
+    cfg.connectors.retain(|id| atual.connectors.contains(id) || !lidos.iter().any(|l| l.connectors.contains(id)));
+    cfg.conta_padrao.retain(|_, conta| cfg.connectors.contains(conta));
+    Ok(())
+}
+
 /// Visão `{conta, ligada, padraoDoServico}` que o app lê, mais o "perguntar qual conta" por serviço.
 pub(crate) fn vinculos(store: &Store, bot: &str) -> Result<Value> {
     let cfg = store.bot(bot)?.filter(|b| !b.deleted).ok_or_else(|| anyhow!("unknown bot"))?.config;

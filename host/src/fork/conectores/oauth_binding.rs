@@ -1137,6 +1137,43 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn gravacao_atrasada_do_bot_nao_devolve_conta_tirada_pela_reconexao() {
+        for com_lista in [false, true] {
+            let hub = hub();
+            let conta = |id: &str| -> Connector {
+                serde_json::from_value(serde_json::json!({"id":id,"name":id,"url":"https://fixture.invalid","oauth":{"accessToken":"conta-a"}})).unwrap()
+            };
+            market::save_connectors(&hub.store, &[conta("notes"), conta("outra")]).unwrap();
+            let cfg = serde_json::from_value(serde_json::json!({"id":"selected","name":"selected","backend":"fixture","command":"true","cwd":std::env::temp_dir(),"connectors":["notes","outra"],"contaPadrao":{"notes":"notes"}})).unwrap();
+            hub.store.save_bot(&cfg).unwrap();
+            let lido = hub.store.bot("selected").unwrap().unwrap().config;
+            let h = hub.clone();
+            *hub.store.before_owner_write.locked() = Some(Box::new(move || {
+                let mut db = h.store.db.locked();
+                let tx = db.transaction().unwrap();
+                assert_eq!(soltar_dos_bots(&tx, "notes").unwrap(), vec!["selected".to_owned()]);
+                tx.commit().unwrap();
+            }));
+            let patch = if com_lista {
+                serde_json::json!({"id":"selected","name":"renomeado","connectors":lido.connectors,"contaPadrao":lido.conta_padrao})
+            } else {
+                serde_json::json!({"id":"selected","name":"renomeado"})
+            };
+            let gravado =
+                hub.update_bot_desde(&patch, None, Some(&crate::fork::autoridade::Autoridade::local()), Some(&lido));
+            assert!(
+                gravado.is_ok() || gravado.unwrap_err().to_string() == "unknown bot",
+                "só o aviso ao bot parado falha"
+            );
+            assert!(hub.store.before_owner_write.locked().is_none(), "a reconexão rodou entre a leitura e a gravação");
+            let bot = hub.store.bot("selected").unwrap().unwrap().config;
+            assert_eq!(bot.name, "renomeado");
+            assert_eq!(bot.connectors, vec!["outra".to_owned()]);
+            assert_eq!(bot.conta_padrao.get("notes"), None);
+        }
+    }
+
+    #[test]
     fn start_malformed_plaintext_and_bad_cipher_preserve_slot_without_exposing_raw() {
         let hub = hub();
         let wrong_aad = market::vault::seal(&hub.store, "different-slot", "[]").unwrap();
