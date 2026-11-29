@@ -477,31 +477,31 @@ impl Actor {
     /// Stops the running turn only (queued ones stay).
     pub(super) async fn cancel_turn(&mut self) {
         self.hub.pontes.revogar_bot(&self.cfg.id);
-        self.cancel_turn_kept_bridges().await;
+        let _ = self.cancel_turn_kept_bridges().await;
     }
 
     /// Sessões PR5: para o turno ou a espera em andamento sem revogar pontes de outros slots; quem chama já revogou
     /// as do slot da própria sessão.
-    pub(super) async fn cancel_turn_kept_bridges(&mut self) {
+    pub(super) async fn cancel_turn_kept_bridges(&mut self) -> Result<()> {
         let pending = match self.cancel_pending_admission() {
             Ok(pending) => pending,
             Err(error) => {
                 tracing::error!(%error, "não foi possível salvar a parada anterior ao despacho");
-                return;
+                anyhow::bail!("stop_not_persisted");
             }
         };
         if pending {
             self.stop_requested = true;
             self.finish_turn(&Ok(json!({"stopReason":"cancelled"})));
-            return;
+            return Ok(());
         }
         if self.waiting_for_reset() {
             self.stop_requested = true;
             self.finish_turn(&Ok(json!({"stopReason": "cancelled"})));
-            return;
+            return Ok(());
         }
         if self.turn.is_none() {
-            return;
+            return Ok(());
         }
         self.stop_requested = true;
         if self.profile_skills.is_some()
@@ -537,6 +537,7 @@ impl Actor {
                 });
             }
         }
+        Ok(())
     }
 
     /// Reinicia o processo, preservando os IDs principal e de rotinas para session/load.

@@ -173,3 +173,48 @@ fn seletor_de_outro_bot_ou_aba_inexistente_e_recusado() {
         assert!(erro.to_string().contains("invalid_reply_selector"), "{lane:?}: {erro}");
     }
 }
+
+#[test]
+fn seletor_de_tipo_errado_ou_aba_sem_conversa_e_recusado() {
+    for pedido in [json!({"chatId": 5}), json!({"sessionId": "s"}), json!({"chatId": "b", "sessionId": 7})] {
+        let erro = super::seletor(&pedido).unwrap_err();
+        assert!(erro.to_string().contains("invalid_reply_selector"), "{pedido}: {erro}");
+    }
+    assert_eq!(super::seletor(&json!({})).unwrap(), None, "sem conversa é a parada antiga do bot");
+    assert_eq!(
+        super::seletor(&json!({"chatId": "b", "sessionId": "b"})).unwrap(),
+        Some(aba("b", Some("b"))),
+        "a aba pedida chega inteira à conferência, que a recusa; nunca vira a principal"
+    );
+}
+
+#[test]
+fn fora_deste_computador_o_turno_de_uma_aba_nao_aparece() {
+    let mut estado = json!({"bot": {
+        "status": "working", "activity": "lendo", "activityCode": "x", "startedAt": 10, "resumeAt": 20,
+        "workingChat": "b", "workingSession": "s1", "startingEntries": ["e1"], "pendingQuestions": [],
+    }});
+    super::projetar(&mut estado, false);
+    assert_eq!(
+        estado["bot"],
+        json!({
+            "status": "idle", "activity": "", "activityCode": null, "startedAt": null, "resumeAt": null,
+            "workingChat": null, "workingSession": null, "startingEntries": [], "pendingQuestions": [],
+        })
+    );
+    let mut principal = json!({"status": "working", "startedAt": 10, "workingChat": "b", "workingSession": null});
+    super::projetar(&mut principal, false);
+    assert_eq!(principal["status"], "working", "o turno da principal continua visível");
+    assert_eq!(principal["startedAt"], 10);
+}
+
+#[test]
+fn evento_igual_depois_da_audiencia_nao_sai_de_novo() {
+    let mut vistos = std::collections::HashMap::new();
+    let evento =
+        |rev: i64, status: &str| json!({"type": "bot", "rev": rev, "bot": {"id": "b", "rev": rev, "status": status}});
+    assert!(!super::repetido(&mut vistos, &evento(1, "idle")));
+    assert!(super::repetido(&mut vistos, &evento(2, "idle")), "só a revisão mudou: a aba privada não vaza pelo evento");
+    assert!(!super::repetido(&mut vistos, &evento(3, "working")));
+    assert!(!super::repetido(&mut vistos, &json!({"type": "entry", "rev": 4})));
+}

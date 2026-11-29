@@ -152,25 +152,31 @@ pub(crate) fn recover(store: &crate::store::Store) -> anyhow::Result<()> {
 }
 
 /// Tira da fila só as mensagens desta conversa e aba; as das outras seguem na ordem.
-pub(crate) fn cancel_pending_lane(bot: &str, lane: &Lane) {
+pub(crate) fn cancel_pending_lane(bot: &str, lane: &Lane) -> anyhow::Result<()> {
     let _running = RUNNING.locked();
     let dropped: VecDeque<Queued> = {
         let mut pending = PENDING.locked();
-        let Some(queue) = pending.as_mut().and_then(|pending| pending.get_mut(bot)) else { return };
+        let Some(queue) = pending.as_mut().and_then(|pending| pending.get_mut(bot)) else { return Ok(()) };
         let (dropped, kept) = std::mem::take(queue).into_iter().partition(|queued| &queued.lane == lane);
         *queue = kept;
         dropped
     };
-    for queued in dropped {
-        mark_unsent(&queued.hub, &queued.entry.0, "open_chat_cancelled", "");
-    }
+    cancelar(dropped)
 }
 
 /// `stop` interrompe a resposta e também as mensagens que esperavam depois dela.
-pub(crate) fn cancel_pending(bot: &str) {
+pub(crate) fn cancel_pending(bot: &str) -> anyhow::Result<()> {
     let _running = RUNNING.locked();
     let dropped = PENDING.locked().as_mut().and_then(|pending| pending.remove(bot)).unwrap_or_default();
+    cancelar(dropped)
+}
+
+/// A parada só se confirma com o cancelamento de cada mensagem gravado.
+fn cancelar(dropped: VecDeque<Queued>) -> anyhow::Result<()> {
+    let mut gravou = true;
     for queued in dropped {
-        mark_unsent(&queued.hub, &queued.entry.0, "open_chat_cancelled", "");
+        gravou &= mark_unsent(&queued.hub, &queued.entry.0, "open_chat_cancelled", "");
     }
+    anyhow::ensure!(gravou, "stop_not_persisted");
+    Ok(())
 }

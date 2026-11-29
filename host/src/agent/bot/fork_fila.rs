@@ -421,7 +421,10 @@ impl Actor {
             self.notice(if compacting { COMPACTACAO_ENCERRADA } else { INTERROMPIDA }, NoticeStyle::Info);
         }
         let slot = slot_of(&self.cfg.id, &target);
-        self.stop_lane(&target, slot.as_deref()).await
+        self.stop_lane(&target, slot.as_deref()).await.unwrap_or_else(|error| {
+            tracing::error!(%error, "a interrupção do Mandar agora não foi gravada");
+            true
+        })
     }
 
     /// O lote do "Mandar agora" leva só a mensagem escolhida; o resto da fila continua esperando. Só a marca do

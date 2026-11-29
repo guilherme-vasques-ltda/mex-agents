@@ -292,20 +292,22 @@ pub(super) fn ticket_cancel(ticket: &Ticket) -> watch::Receiver<bool> {
     ticket.cancel.clone()
 }
 
-pub(crate) fn stop(bot: &str) {
-    crate::fork::open_chat_fila::cancel_pending(bot);
+pub(crate) fn stop(bot: &str) -> Result<()> {
+    let gravou = crate::fork::open_chat_fila::cancel_pending(bot);
     cancel_turn(bot);
+    gravou
 }
 
 /// Para só a resposta desta conversa e aba: as mensagens dela saem da fila e o turno em curso só é interrompido se for
 /// dela; as outras conversas do mesmo bot seguem.
-pub(crate) fn stop_lane(bot: &str, lane: &Lane) {
-    crate::fork::open_chat_fila::cancel_pending_lane(bot, lane);
+pub(crate) fn stop_lane(bot: &str, lane: &Lane) -> Result<()> {
+    let gravou = crate::fork::open_chat_fila::cancel_pending_lane(bot, lane);
     if let Some(r) =
         RUNNING.locked().as_ref().and_then(|running| running.get(bot)).filter(|r| r.lane.as_ref() == Some(lane))
     {
         let _ = r.cancel.send(true);
     }
+    gravou
 }
 
 /// Interrompe só o turno em curso: as mensagens que esperam na fila seguem quando ele terminar.
@@ -432,15 +434,16 @@ fn browser_allowed(store: &crate::store::Store, lane: &Lane, cfg: &BotConfig) ->
 /// Marca a mensagem que o Codex nunca aceitou: a entrada não pode ficar `queued` nem `sending`, senão ela sai da
 /// conversa e só o aviso de falha aparece. Depois do aceite a entrada já está
 /// `sent` e segue assim, mesmo que o turno aceite falhe depois.
-pub(crate) fn mark_unsent(hub: &Hub, entry_id: &str, code: &str, account: &str) {
-    if let Some(entry) = hub.store.entry(entry_id)
-        && matches!(entry.data["status"].as_str(), Some("queued" | "sending"))
-    {
-        let mut data = entry.data;
-        data["status"] = if code == "open_chat_cancelled" { json!("cancelled") } else { json!("failed") };
-        data["reason"] = json!({"code": code, "accountId": account});
-        hub.set_entry(entry_id, &data);
+/// Falso só quando a entrada ainda esperava e a gravação falhou.
+pub(crate) fn mark_unsent(hub: &Hub, entry_id: &str, code: &str, account: &str) -> bool {
+    let Some(entry) = hub.store.entry(entry_id) else { return true };
+    if !matches!(entry.data["status"].as_str(), Some("queued" | "sending")) {
+        return true;
     }
+    let mut data = entry.data;
+    data["status"] = if code == "open_chat_cancelled" { json!("cancelled") } else { json!("failed") };
+    data["reason"] = json!({"code": code, "accountId": account});
+    hub.set_entry(entry_id, &data).is_some()
 }
 
 /// Roda o turno em segundo plano; a resposta chega como entradas normais da conversa.

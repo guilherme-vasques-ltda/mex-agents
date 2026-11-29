@@ -38,7 +38,7 @@ impl Actor {
             |q| !matches!(q, Queued::User { entry_id, .. } | Queued::RestoreUser { entry_id, .. } if ids.contains(entry_id)),
         );
         let slot = slot_of(&self.cfg.id, lane);
-        let stopped = self.stop_lane(lane, slot.as_deref()).await;
+        let stopped = self.stop_lane(lane, slot.as_deref()).await?;
         anyhow::ensure!(falhas.is_empty(), "stop_not_persisted");
         Ok(json!({"stopRequested": stopped, "entryIds": ids}))
     }

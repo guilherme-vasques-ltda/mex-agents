@@ -570,9 +570,7 @@ pub(super) async fn call(
         }
         "stop" => {
             let bot = str_arg(&b, "botId")?;
-            if let Some(chat) = b["chatId"].as_str() {
-                let session = b["sessionId"].as_str().filter(|s| *s != chat).map(str::to_owned);
-                let lane = Lane { chat: chat.to_owned(), session };
+            if let Some(lane) = crate::fork::gaveta::seletor(&b)? {
                 crate::fork::gaveta::parar(
                     hub,
                     caller,
@@ -585,11 +583,12 @@ pub(super) async fn call(
             }
             match hub.store.bot(bot)? {
                 Some(row) if crate::environment::Environment::is_open() && row.config.is_group() => {
+                    let sala = Lane::main(bot);
                     for member in &row.config.members {
-                        crate::fork::open_chat::stop(member);
+                        crate::fork::open_chat::stop_lane(member, &sala)?;
                     }
                 }
-                _ if crate::environment::Environment::is_open() => crate::fork::open_chat::stop(bot),
+                _ if crate::environment::Environment::is_open() => crate::fork::open_chat::stop(bot)?,
                 Some(row) if row.config.is_group() => {
                     // Gravada antes da confirmação: a mensagem parada nunca é retomada no boot.
                     crate::fork::grupo_entrega::stop(hub, bot)?;

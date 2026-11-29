@@ -120,3 +120,18 @@ async fn fechar_a_aba_tira_o_desfecho_dela_da_gaveta() {
     assert_eq!(gaveta.as_array().unwrap().len(), 1, "{gaveta}");
     assert_eq!(gaveta[0]["session"], Value::Null);
 }
+
+#[tokio::test]
+async fn arquivar_a_aba_parada_tira_o_desfecho_dela_da_gaveta() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let antigo = crate::store::now_ms() - 4 * 24 * 60 * 60 * 1000;
+    let sql = "UPDATE donna_bot_sessions SET created_at=?2,last_used_at=?2 WHERE id=?1";
+    hub.store.db.locked().execute(sql, rusqlite::params![a, antigo]).unwrap();
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    registrar(&hub, "b", &aba(&a), Desfecho::Done);
+    actor.session_idle_close(&a);
+    assert_eq!(sessions::get(&hub.store.db.locked(), &a).unwrap().unwrap().state.as_str(), "closed");
+    let gaveta = hub.bot_json(&hub.store.bot("b").unwrap().unwrap())["recentReplies"].clone();
+    assert_eq!(gaveta, json!([]), "a aba arquivada sozinha não deixa desfecho para trás");
+}

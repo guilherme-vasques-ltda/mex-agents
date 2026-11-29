@@ -132,7 +132,7 @@ fn stop_cancela_as_mensagens_que_esperavam_a_resposta() {
     let _reserva = reservar(&hub, bot);
     let (a, cfg) = mensagem(&hub, bot, 1);
     submit(&hub, &cfg, Lane::main(bot), 1, (a.clone(), None), "m1".into());
-    cancel_pending(bot);
+    cancel_pending(bot).unwrap();
     assert_eq!(status(&hub, &a), "cancelled");
     RUNNING.locked().as_mut().unwrap().remove(bot);
 }
@@ -151,13 +151,47 @@ fn parar_uma_aba_nao_para_as_outras_conversas_do_bot() {
         e.id
     };
     let (a, b) = (na("a", 1), na("b", 2));
-    stop_lane(bot, &aba("b"));
+    stop_lane(bot, &aba("b")).unwrap();
     assert_eq!(status(&hub, &b), "cancelled", "a mensagem da aba parada sai da fila");
     assert_eq!(status(&hub, &a), "queued", "a da outra aba segue esperando");
     assert!(!*cancelado.borrow(), "a resposta em curso é de outra aba e continua");
-    stop_lane(bot, &aba("a"));
+    stop_lane(bot, &aba("a")).unwrap();
     assert!(*cancelado.borrow(), "parar a aba da resposta em curso interrompe só ela");
     assert_eq!(status(&hub, &a), "cancelled");
+    RUNNING.locked().as_mut().unwrap().remove(bot);
+    PENDING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn parada_sem_gravar_o_cancelamento_nao_se_confirma() {
+    let bot = "bot-fila-falha";
+    let hub = hub_de_teste(bot);
+    let _reserva = reservar(&hub, bot);
+    let aba = Lane { chat: bot.into(), session: Some("a".into()) };
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let e = hub.add_entry(&aba, EntryKind::User, 1, &json!({"text": "x", "status": "queued"})).unwrap();
+    submit(&hub, &cfg, aba.clone(), 1, (e.id.clone(), None), "x".into());
+    assert_eq!(PENDING.locked().as_ref().unwrap()[bot].len(), 1);
+    let trava = "CREATE TRIGGER sem_gravar BEFORE UPDATE ON entries BEGIN SELECT RAISE(ABORT, 'falha'); END";
+    hub.store.db.locked().execute(trava, []).unwrap();
+    let erro = stop_lane(bot, &aba).unwrap_err();
+    assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
+    RUNNING.locked().as_mut().unwrap().remove(bot);
+    PENDING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn parar_o_grupo_nao_para_a_conversa_direta_do_membro() {
+    let bot = "bot-fila-membro";
+    let hub = hub_de_teste(bot);
+    let (_reserva, cancelado) = reservar(&hub, bot);
+    let sala = Lane::main("grupo-do-membro");
+    RUNNING.locked().as_mut().unwrap().get_mut(bot).unwrap().lane = Some(Lane::main(bot));
+    let (direta, cfg) = mensagem(&hub, bot, 1);
+    submit(&hub, &cfg, Lane::main(bot), 1, (direta.clone(), None), "m1".into());
+    stop_lane(bot, &sala).unwrap();
+    assert_eq!(status(&hub, &direta), "queued", "a conversa direta do membro segue");
+    assert!(!*cancelado.borrow(), "a resposta em curso na conversa direta continua");
     RUNNING.locked().as_mut().unwrap().remove(bot);
     PENDING.locked().as_mut().unwrap().remove(bot);
 }

@@ -7,7 +7,8 @@ use crate::hub::Hub;
 use crate::store::Lane;
 use anyhow::{Result, anyhow, ensure};
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Value, json};
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -72,18 +73,46 @@ pub(crate) fn projetar(v: &mut Value, abas: bool) {
                 }
                 respostas.truncate(GUARDADAS);
             }
-            if !abas && let Some(sessao) = o.get_mut("workingSession") {
-                let de_aba = !sessao.is_null();
-                *sessao = Value::Null;
-                if de_aba && let Some(chat) = o.get_mut("workingChat") {
-                    *chat = Value::Null;
+            if !abas && o.get("workingSession").is_some_and(|s| !s.is_null()) {
+                let perguntas = o.get("pendingQuestions").and_then(Value::as_array).is_some_and(|q| !q.is_empty());
+                o.insert("status".into(), json!(if perguntas { "needsInput" } else { "idle" }));
+                o.insert("activity".into(), json!(""));
+                for campo in ["activityCode", "startedAt", "resumeAt", "workingChat", "workingSession"] {
+                    o.insert(campo.into(), Value::Null);
                 }
+                o.insert("startingEntries".into(), json!([]));
             }
             o.values_mut().for_each(|v| projetar(v, abas));
         }
         Value::Array(a) => a.iter_mut().for_each(|v| projetar(v, abas)),
         _ => {}
     }
+}
+
+/// Sem abas, um estado de bot igual ao último que saiu (tirada a revisão) só contaria que uma aba extra mudou.
+pub(crate) fn repetido(vistos: &mut HashMap<String, Value>, event: &Value) -> bool {
+    let Some(id) = event["bot"]["id"].as_str().filter(|_| event["type"] == "bot") else { return false };
+    let mut bot = event["bot"].clone();
+    if let Some(o) = bot.as_object_mut() {
+        o.remove("rev");
+    }
+    vistos.insert(id.to_owned(), bot.clone()).is_some_and(|antes| antes == bot)
+}
+
+/// A conversa e a aba pedidas no `stop`; sem `chatId` é a parada antiga do bot inteiro. Tipo errado, ou aba sem
+/// conversa, é recusado em vez de virar uma parada mais ampla.
+pub(crate) fn seletor(pedido: &Value) -> Result<Option<Lane>> {
+    let texto = |v: &Value| match v {
+        Value::Null => Ok(None),
+        Value::String(s) => Ok(Some(s.clone())),
+        _ => Err(anyhow!("invalid_reply_selector")),
+    };
+    let (chat, session) = (texto(&pedido["chatId"])?, texto(&pedido["sessionId"])?);
+    let Some(chat) = chat else {
+        ensure!(session.is_none(), "invalid_reply_selector");
+        return Ok(None);
+    };
+    Ok(Some(Lane { chat, session }))
 }
 
 /// O alvo do x precisa ser uma conversa aberta deste bot e, numa aba extra, uma aba aberta da conversa principal dele.
@@ -111,15 +140,14 @@ pub(crate) async fn parar(hub: &Arc<Hub>, caller: &Caller, space: &str, bot: &st
             return crate::fork::grupo_entrega::stop(hub, bot);
         }
         for membro in &row.config.members {
-            crate::fork::open_chat::stop_lane(membro, lane);
+            crate::fork::open_chat::stop_lane(membro, lane)?;
         }
         return Ok(());
     }
     ensure!(lane.session.is_none() || abas_visiveis(caller), "session_local_only");
     conferir(hub, space, bot, lane)?;
     if Environment::is_open() {
-        crate::fork::open_chat::stop_lane(bot, lane);
-        return Ok(());
+        return crate::fork::open_chat::stop_lane(bot, lane);
     }
     let (reply, result) = tokio::sync::oneshot::channel();
     hub.send_cmd(bot, crate::agent::bot::Cmd::StopReply { space: space.to_owned(), lane: lane.clone(), reply })?;
