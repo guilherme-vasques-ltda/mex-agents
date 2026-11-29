@@ -147,8 +147,19 @@ fn real_dir(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_ok_and(|meta| meta.is_dir())
 }
 
+/// A raiz e cada pasta acima dela são pastas de verdade, sem link: a varredura nunca apaga em outra árvore.
+#[cfg(unix)]
+fn trusted_root(root: &Path) -> bool {
+    crate::fork::private_fs::Directory::open(root, false).is_ok()
+}
+
+#[cfg(not(unix))]
+fn trusted_root(root: &Path) -> bool {
+    real_dir(root)
+}
+
 fn sweep_in(root: &Path, registry: &Registry) {
-    if !real_dir(root) {
+    if !trusted_root(root) {
         return;
     }
     let Ok(entries) = std::fs::read_dir(root) else { return };
@@ -373,6 +384,19 @@ mod tests {
         commit(&cadastro(&[conta("ac_viva", "connected", &raiz)]), "ac_viva", &staged, &auth).unwrap();
         assert_eq!(std::fs::read(&auth).unwrap(), b"copia");
         std::fs::remove_dir_all(raiz).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn varredura_nao_entra_em_outra_arvore_por_link_numa_pasta_acima_da_raiz() {
+        let base = std::env::temp_dir().join(format!("copia-selada-acima-{}", uuid::Uuid::new_v4()));
+        private_dir(&base.join("alvo").join("sealed").join("ac_de_outra_arvore")).unwrap();
+        std::os::unix::fs::symlink(base.join("alvo"), base.join("link")).unwrap();
+
+        sweep_in(&base.join("link").join("sealed"), &cadastro(&[]));
+
+        assert!(base.join("alvo").join("sealed").join("ac_de_outra_arvore").exists(), "nada do alvo do link é apagado");
+        std::fs::remove_dir_all(base).unwrap();
     }
 
     #[cfg(unix)]

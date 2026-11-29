@@ -106,12 +106,16 @@ Não aceitam `human`, titular, origem, consentimento ou evidências do modelo:
 - `checkFunctionModel {functionId}`: só resolve; devolve seleção conferida ou
   indisponibilidade tipada. Não lança processo, não usa rede e não testa chamada.
 
-Para Memória e Títulos, `consumer` é `background_worker` e `execution` é
-`partial`. Uma seleção elegível é conferida novamente no início do trabalho.
-Assinatura Codex retorna `codex_subscription_unavailable`, salvo o login do Codex
+Em `functionModels`, `consumer` é `background_worker` para Memória e Títulos, e
+`execution` é `partial` na raiz da resposta. Quando `checkFunctionModel` responde
+`available` para essas funções, `resolved.execution` é `verified_before_each_job`:
+a seleção é conferida de novo no início de cada tarefa.
+Assinatura Codex retorna `codex_subscription_unavailable` com `message` simples, salvo o login do Codex
 deste computador em macOS e Linux, que responde `available` com `billing`
-`subscription` (ver [login do Codex deste computador](/usuarios/recursos/contas-e-custos/contas-de-motor#login-do-codex-deste-computador-em-abas-novas-e-no-fundo)); chave API retorna
-`api_coming_soon`, ambos com `message` simples; Memória com conta desconectada ou sem modelo também traz `message` (ver acima). `backgroundHistory {}` é local,
+`subscription` (ver [login do Codex deste computador](/usuarios/recursos/contas-e-custos/contas-de-motor#login-do-codex-deste-computador-em-abas-novas-e-no-fundo)).
+Chave de API da Anthropic na escolha personalizada (`mode:"custom"`) responde `available` com `billing`
+`paid_api`; no automático, ou com chave de API de outro motor, a resposta é `unavailable` com `reason`
+`api_not_enabled`. Memória com conta desconectada ou sem modelo também traz `message` (ver acima). `backgroundHistory {}` é local,
 limitado e mostra resultados, falhas, modelos e uso informados, sem conversas.
 Não existe `testFunctionModel`. Mutações incrementam a revisão
 com CAS em transação SQLite e emitem `functionModelsChanged {revision}` depois
