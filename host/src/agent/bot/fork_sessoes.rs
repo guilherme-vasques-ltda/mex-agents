@@ -48,18 +48,18 @@ impl Actor {
 
     /// Para o turno ou a espera de `lane`, se forem dela, sem tocar pontes de outros slots. Devolve se havia algo.
     /// Uma conclusão durável (`Completing`) não é parada: ela só publica o que já foi produzido, sem prompt novo.
-    pub(super) async fn stop_lane(&mut self, lane: &Lane, slot: Option<&str>) -> bool {
+    pub(super) async fn stop_lane(&mut self, lane: &Lane, slot: Option<&str>) -> Result<bool> {
         let running = self.running_in(lane);
         let waiting = self.waiting_lane().as_ref() == Some(lane) && !self.waiting_completing();
         if running || waiting {
             self.hub.pontes.revogar_slot(&self.cfg.id, slot);
         }
         if running || (waiting && self.waiting_for_reset()) {
-            self.cancel_turn_kept_bridges().await;
+            self.cancel_turn_kept_bridges().await?;
         } else if waiting {
-            self.clear_waiting();
+            anyhow::ensure!(self.clear_waiting(), "stop_not_persisted");
         }
-        running || waiting
+        Ok(running || waiting)
     }
 
     /// `sessionClose`: fecha na Tx da guarda com a autoridade ORIGINAL (nunca recapturada; revogada → nada muda) e só
@@ -101,7 +101,10 @@ impl Actor {
             self.session_card = None;
         }
         let running = self.running_in(&lane);
-        let stopped = self.stop_lane(&lane, Some(&slot)).await;
+        let stopped = self.stop_lane(&lane, Some(&slot)).await.unwrap_or_else(|error| {
+            tracing::error!(%error, "a parada da aba fechada não foi gravada");
+            true
+        });
         // A ACP ociosa fecha quando o motor anuncia; o slot é esquecido sempre (os vínculos já caíram na Tx).
         if !running
             && let Some(sid) = self.session_for(Some(&slot))
@@ -110,6 +113,8 @@ impl Actor {
             self.close_session(&sid).await;
         }
         self.set_session(Some(&slot), None);
+        crate::fork::gaveta::esquecer(&self.hub, &self.cfg.id, &lane);
+        self.hub.publish_bot(&self.cfg.id);
         stopped
     }
 
@@ -138,6 +143,8 @@ impl Actor {
         if closed {
             // Sem turno, espera ou fila desta sessão: só o slot ACP ocioso fica para trás.
             self.set_session(Some(&format!("{EXTRA_SLOT}{id}")), None);
+            crate::fork::gaveta::esquecer(&self.hub, &self.cfg.id, &lane);
+            self.hub.publish_bot(&self.cfg.id);
         }
     }
 
@@ -289,7 +296,7 @@ impl Actor {
         let ceiling =
             self.drop_ceiling_holds(&super::fork_teto::CeilingDrop::PrimaryRestart { main: &main, entries: &ids });
         self.hub.team.cancel_from_session(&self.cfg.id, &main);
-        let stopped = self.stop_lane(&main, None).await;
+        let stopped = self.stop_lane(&main, None).await?;
         self.set_session(None, None);
         if self.handoff_chat.as_ref() == Some(&main) {
             self.handoff = None;

@@ -525,6 +525,7 @@ fn an_account_in_use_by_an_open_reply_refuses_changes_until_it_ends() {
             cancel,
             done: done_rx,
             nonce: uuid::Uuid::new_v4(),
+            lane: None,
         },
     );
     let busy = with_idle_account("fence-account", || Ok(()));
@@ -1763,6 +1764,7 @@ async fn o_encerramento_do_hub_espera_a_reserva_viva_em_vez_de_retornar_antes() 
             cancel,
             done: done_rx,
             nonce: uuid::Uuid::new_v4(),
+            lane: None,
         },
     );
     // A reserva fictícia só cai depois de ~300 ms; o encerramento precisa esperar ela cair.

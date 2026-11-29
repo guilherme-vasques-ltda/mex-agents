@@ -103,7 +103,9 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 78: a lista de skills (`skills`) traz `internas`, as que vêm com o app, só leitura.
 // Schema 86: o app esvazia a conversa ao receber `chatCleared` (/clear da Open).
 // Schema 87: a entrada da conversa pode trazer `catalogProposal`, o cartão de proposta do catálogo.
-export const MIRROR_SCHEMA = 87
+// Schema 88: o cartão de proposta traz `login` (`estado` e a geração opaca do login à espera da confirmação do dono).
+// Schema 89: o bot traz o desfecho das últimas respostas (`recentReplies`) e a aba da resposta em curso.
+export const MIRROR_SCHEMA = 89
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`

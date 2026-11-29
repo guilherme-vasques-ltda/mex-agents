@@ -130,6 +130,7 @@ export class Plugins extends Observable {
 
   /** Waits while the user signs in in the computer's browser (the host catches the return). */
   async waitForSignIn(id: string, cliente?: () => Promise<HostClient>, login?: Login): Promise<boolean> {
+    const anterior = this.installedConnectors.find((c) => c.id === id)?.login?.geracao
     for (let i = 0; i < 150; i++) {
       await sleep(2000)
       if (login && !this.emAndamento.vale(login)) return false
@@ -139,7 +140,7 @@ export class Plugins extends Observable {
       if (cliente) await cliente()
       if (login && !this.emAndamento.vale(login)) return false
       const c = this.installedConnectors.find((c) => c.id === id)
-      if (c && !needsSignIn(c)) return true
+      if (c && (!needsSignIn(c) || (c.login?.estado === 'confirmar' && c.login.geracao !== anterior))) return true
     }
     return false
   }

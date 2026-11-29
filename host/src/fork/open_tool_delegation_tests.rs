@@ -193,7 +193,7 @@ async fn authorizes_exact_live_local_request_and_allocates_siblings_atomically()
             .unwrap(),
         4
     );
-    open_chat::stop(&f.source.lane.chat);
+    open_chat::stop(&f.source.lane.chat).unwrap();
     assert!(admit(&b, false).is_err());
     retornos::recuperar(&f.source.hub.store).unwrap();
     assert_eq!(request_state(&f, &ar.run_id), ("interrupted".into(), Some("restart_before_start".into())));
@@ -502,8 +502,8 @@ async fn returns_only_committed_reply_and_discards_late_output_after_stop_or_tim
         };
         assert!(matches!(dispatch.write(&mut || Poll::Ready(Ok(()))), Poll::Ready(Ok(()))));
         match case {
-            "source-stop" => open_chat::stop(&f.source.lane.chat),
-            "target-stop" => open_chat::stop(&f.target),
+            "source-stop" => open_chat::stop(&f.source.lane.chat).unwrap(),
+            "target-stop" => open_chat::stop(&f.target).unwrap(),
             "timeout" => dispatch.deadline = Instant::now(),
             _ => {}
         }
