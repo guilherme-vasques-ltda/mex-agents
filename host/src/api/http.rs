@@ -213,7 +213,21 @@ async fn command(
         serde_json::from_slice(&body)
             .map_err(|e| ApiError(StatusCode::BAD_REQUEST, format!("invalid JSON: {e}"), None))?
     };
-    let dispatched = dispatch(&hub, &caller, &method, body);
+    let sessao = if !headers.contains_key("authorization")
+        && crate::fork::mail_manager::gmail::METHODS.contains(&method.as_str())
+    {
+        Some(hub.web_local().and_then(|web| web.autenticar_stream(&headers, peer)).ok_or_else(unauthorized)?)
+    } else {
+        None
+    };
+    let dispatched = async {
+        match sessao {
+            Some(guard) => {
+                crate::fork::mail_manager::gmail::na_sessao(guard, dispatch(&hub, &caller, &method, body)).await
+            }
+            None => dispatch(&hub, &caller, &method, body).await,
+        }
+    };
     #[cfg(unix)]
     let dispatched = if peer == crate::open_hub::SOCKET_PEER
         && matches!(caller, Caller::Local)

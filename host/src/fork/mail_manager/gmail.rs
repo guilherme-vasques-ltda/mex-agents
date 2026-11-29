@@ -15,6 +15,7 @@ use crate::{
     fork::{
         conectores::{mcp_version, oauth_refresh, oauth_runtime::RuntimeIntent},
         spaces::PERSONAL,
+        web_local::SessaoStreamGuard,
     },
     guard_hub::mcp::http::{Mediation, PolicyDenied, Session, Target},
     hub::Hub,
@@ -26,6 +27,47 @@ use reqwest::{Url, header::HeaderMap};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;
+
+tokio::task_local! {
+    /// Sessão Web que pediu a leitura; só o roteador HTTP a define.
+    static SESSAO: Arc<SessaoStreamGuard>;
+}
+
+/// Roda a leitura presa à sessão Web que a pediu: a sessão é reconferida antes de cada envio ao
+/// provedor e de novo antes da entrega, então logout ou expiração no meio da leitura não entregam nada.
+pub(crate) async fn na_sessao(guard: SessaoStreamGuard, leitura: impl Future<Output = Result<Value>>) -> Result<Value> {
+    let guard = Arc::new(guard);
+    let out = SESSAO.scope(Arc::clone(&guard), leitura).await?;
+    ensure!(guard.esta_ativa(), Forbidden);
+    Ok(out)
+}
+
+/// O que autorizou a leitura no início: as concessões exatas e a sessão Web, quando houver. Toda
+/// conferência posterior exige essas mesmas, não apenas alguma válida agora.
+struct Autoridade {
+    grants: Vec<String>,
+    permissions: &'static [Permission],
+    sessao: Option<Arc<SessaoStreamGuard>>,
+}
+
+impl Autoridade {
+    fn conferir(
+        &self,
+        db: &rusqlite::Connection,
+        link: &Link,
+        who: &Participant,
+    ) -> std::result::Result<(), ReadError> {
+        if self.sessao.as_ref().is_some_and(|s| !s.esta_ativa()) {
+            return Err(ReadError::AccessDenied);
+        }
+        store::require_grants(db, &link.mailbox, who, self.permissions, &self.grants)
+            .map_err(|_| ReadError::AccessDenied)?;
+        if !link::current(db, link).map_err(storage)? {
+            return Err(ReadError::ReconnectRequired);
+        }
+        Ok(())
+    }
+}
 
 pub(crate) const METHODS: &[&str] = &[
     "donnaMailManagerAccounts",
@@ -282,17 +324,21 @@ fn prepare(
     hub: &Hub,
     mailbox: &str,
     who: &Participant,
-    permissions: &[Permission],
-) -> std::result::Result<(Link, Connector), ReadError> {
-    let link = {
+    permissions: &'static [Permission],
+) -> std::result::Result<(Link, Connector, Autoridade), ReadError> {
+    let sessao = SESSAO.try_with(Arc::clone).ok();
+    if sessao.as_ref().is_some_and(|s| !s.esta_ativa()) {
+        return Err(ReadError::AccessDenied);
+    }
+    let (link, grants) = {
         let db = hub.store.db.locked();
-        store::require(&db, mailbox, who, permissions).map_err(|_| ReadError::AccessDenied)?;
-        link::of_mailbox(&db, mailbox).map_err(storage)?.ok_or(ReadError::NotConnected)?
+        let grants = store::active_grants(&db, mailbox, who, permissions).map_err(|_| ReadError::AccessDenied)?;
+        (link::of_mailbox(&db, mailbox).map_err(storage)?.ok_or(ReadError::NotConnected)?, grants)
     };
     let accounts = market::connectors(&hub.store).map_err(|_| ReadError::Unavailable)?;
     let saved = accounts.into_iter().find(|c| c.id == link.connector).ok_or(ReadError::ReconnectRequired)?;
     conferir_conta(&saved, Some(&link))?;
-    Ok((link, saved))
+    Ok((link, saved, Autoridade { grants, permissions, sessao }))
 }
 
 /// Termo de busca saneado: uma linha, sem controle nem bidi, até 200 caracteres.
@@ -306,7 +352,7 @@ fn query(raw: Option<&str>) -> std::result::Result<String, ReadError> {
 
 async fn threads(hub: &Arc<Hub>, who: &Participant, req: ThreadsRequest) -> std::result::Result<Value, ReadError> {
     let query = query(req.query.as_deref())?;
-    let (link, saved) = prepare(hub, &req.mailbox_id, who, &[Permission::View])?;
+    let (link, saved, autoridade) = prepare(hub, &req.mailbox_id, who, &[Permission::View])?;
     let page_token = match req.cursor.as_deref() {
         None => None,
         Some(handle) => Some(
@@ -321,10 +367,9 @@ async fn threads(hub: &Arc<Hub>, who: &Participant, req: ThreadsRequest) -> std:
         arguments["pageToken"] = json!(token);
     }
     let result =
-        Box::pin(run(hub, &link, saved, who, &[Permission::View], "search_threads", arguments, endpoint_override()))
-            .await?;
+        Box::pin(run(hub, &link, saved, who, &autoridade, "search_threads", arguments, endpoint_override())).await?;
     let db = hub.store.db.locked();
-    store::require(&db, &link.mailbox, who, &[Permission::View]).map_err(|_| ReadError::AccessDenied)?;
+    autoridade.conferir(&db, &link, who)?;
     let mut items = Vec::new();
     for thread in result["threads"].as_array().into_iter().flatten().take(PAGE_SIZE) {
         let id = thread["id"].as_str().filter(|id| !id.is_empty()).ok_or(ReadError::Unavailable)?;
@@ -352,19 +397,17 @@ async fn threads(hub: &Arc<Hub>, who: &Participant, req: ThreadsRequest) -> std:
 }
 
 async fn thread(hub: &Arc<Hub>, who: &Participant, req: ThreadRequest) -> std::result::Result<Value, ReadError> {
-    let (link, saved) = prepare(hub, &req.mailbox_id, who, &[Permission::View])?;
+    let (link, saved, autoridade) = prepare(hub, &req.mailbox_id, who, &[Permission::View])?;
     let id = link::resolve_thread(&hub.store.db.locked(), &link.generation, &req.thread)
         .map_err(storage)?
         .ok_or(ReadError::InvalidRequest)?;
     let arguments = json!({"threadId":id,"messageFormat":"PLAIN_TEXT"});
     let result =
-        Box::pin(run(hub, &link, saved, who, &[Permission::View], "get_thread", arguments, endpoint_override()))
-            .await?;
+        Box::pin(run(hub, &link, saved, who, &autoridade, "get_thread", arguments, endpoint_override())).await?;
     if result["id"].as_str() != Some(id.as_str()) {
         return Err(ReadError::Unavailable);
     }
-    store::require(&hub.store.db.locked(), &link.mailbox, who, &[Permission::View])
-        .map_err(|_| ReadError::AccessDenied)?;
+    autoridade.conferir(&hub.store.db.locked(), &link, who)?;
     let all = result["messages"].as_array().map(Vec::as_slice).unwrap_or_default();
     let subject = all.iter().find_map(|m| m["subject"].as_str().filter(|s| !s.trim().is_empty()));
     let messages: Vec<Value> = all
@@ -513,7 +556,7 @@ async fn run(
     link: &Link,
     saved: Connector,
     who: &Participant,
-    permissions: &'static [Permission],
+    autoridade: &Autoridade,
     tool: &'static str,
     arguments: Value,
     test_endpoint: Option<Url>,
@@ -527,9 +570,9 @@ async fn run(
         intent,
         saved,
         endpoint,
-        mailbox: link.mailbox.clone(),
+        link: link.clone(),
         who: who.clone(),
-        permissions,
+        autoridade,
         call: call.clone(),
         listed: false,
         target: None,
@@ -579,9 +622,9 @@ struct MailMediation<'a> {
     intent: RuntimeIntent,
     saved: Connector,
     endpoint: &'static str,
-    mailbox: String,
+    link: Link,
     who: Participant,
-    permissions: &'static [Permission],
+    autoridade: &'a Autoridade,
     /// Única chamada de ferramenta que esta sessão pode enviar.
     call: Value,
     /// O pin do tools/list já passou.
@@ -599,7 +642,7 @@ impl MailMediation<'_> {
         }
         let db = self.hub.store.db.locked();
         self.intent.validate_db(&db)?;
-        store::require(&db, &self.mailbox, &self.who, self.permissions).map_err(|_| PolicyDenied)?;
+        self.autoridade.conferir(&db, &self.link, &self.who).map_err(|_| PolicyDenied)?;
         Ok(())
     }
 }

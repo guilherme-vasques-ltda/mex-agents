@@ -1,11 +1,11 @@
 #![allow(clippy::unwrap_used)]
 //! Leitura do Gmail contra um MCP falso: só as ferramentas de leitura chegam ao servidor, nada marca
 //! como lido, o token não sai e cada recusa tem o seu código.
-use super::{super::model::Participant, super::store, READONLY, call};
+use super::{super::model::Participant, super::store, READONLY, call, na_sessao};
 use crate::{
     LockExt,
     api::devices::Caller,
-    fork::{conectores::oauth_binding, spaces::PERSONAL},
+    fork::{conectores::oauth_binding, spaces::PERSONAL, web_local::WebState},
     hub::Hub,
     market::{self, Connector},
 };
@@ -53,7 +53,15 @@ fn search_schema() -> Value {
         "pageToken":{"type":"string"},"includeTrash":{"type":"boolean"},"view":{"type":"string"}}})
 }
 
+type Hook = Arc<dyn Fn() + Send + Sync>;
+
 async fn server(search: Value) -> Server {
+    server_com(search, None).await
+}
+
+/// `during_call` roda no servidor quando o `tools/call` chega: a troca acontece depois do envio e
+/// antes da entrega.
+async fn server_com(search: Value, during_call: Option<Hook>) -> Server {
     let calls = Arc::new(Mutex::new(Vec::new()));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = Url::parse(&format!("http://{}/mcp", listener.local_addr().unwrap())).unwrap();
@@ -64,6 +72,7 @@ async fn server(search: Value) -> Server {
             move |headers: HeaderMap, Json(frame): Json<Value>| {
                 let calls = calls.clone();
                 let search = search.clone();
+                let during_call = during_call.clone();
                 async move {
                     assert_eq!(headers["authorization"].to_str().unwrap(), format!("Bearer {ACCESS}"));
                     let result = match frame["method"].as_str().unwrap() {
@@ -75,6 +84,9 @@ async fn server(search: Value) -> Server {
                         "tools/list" => tools_list(&search),
                         "tools/call" => {
                             calls.lock().unwrap().push(frame["params"].clone());
+                            if let Some(hook) = &during_call {
+                                hook();
+                            }
                             match frame["params"]["name"].as_str().unwrap() {
                                 "search_threads" => json!({"structuredContent":{
                                     "threads":[{"id":THREAD,"messageCount":2,"messages":[
@@ -291,5 +303,75 @@ async fn desvincular_corta_a_leitura() {
     rpc(&hub, "donnaMailManagerUnlink", json!({"mailboxId":mailbox})).await.unwrap();
     let error = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap_err();
     assert_eq!(code(&error), "not_connected");
+    assert!(server.calls.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn revogar_e_conceder_ver_de_novo_no_meio_da_leitura_nao_entrega() {
+    let (hub, mailbox) = fixture();
+    grant_view(&hub, &mailbox);
+    let hook: Hook = {
+        let hub = hub.clone();
+        let mailbox = mailbox.clone();
+        let once = std::sync::Once::new();
+        Arc::new(move || {
+            once.call_once(|| {
+                let db = hub.store.db.locked();
+                store::set_grant(&db, &mailbox, &Participant::Owner, super::Permission::View, false).unwrap();
+                store::set_grant(&db, &mailbox, &Participant::Owner, super::Permission::View, true).unwrap();
+            });
+        })
+    };
+    let server = server_com(search_schema(), Some(hook)).await;
+    link(&hub, &mailbox).await.unwrap();
+    let error = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap_err();
+    assert_eq!(code(&error), "unavailable");
+    assert_eq!(server.calls.lock().unwrap().len(), 1, "a troca aconteceu com a leitura já enviada");
+    assert!(!error.contains(THREAD) && !error.contains(PAGE));
+    rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap();
+}
+
+#[tokio::test]
+async fn logout_no_meio_da_leitura_nao_entrega_e_corta_as_proximas() {
+    let web = Arc::new(WebState::new(std::path::PathBuf::from("/"), 0));
+    let headers = web.fixture_session_headers();
+    let peer: std::net::SocketAddr = "127.0.0.1:9".parse().unwrap();
+    let (hub, mailbox) = fixture();
+    grant_view(&hub, &mailbox);
+    let hook: Hook = {
+        let web = web.clone();
+        let headers = headers.clone();
+        Arc::new(move || web.remove_session(&headers))
+    };
+    let server = server_com(search_schema(), Some(hook)).await;
+    link(&hub, &mailbox).await.unwrap();
+    let guard = web.autenticar_stream(&headers, peer).unwrap();
+    let body = json!({"mailboxId":mailbox});
+    let error = na_sessao(guard, call(&hub, &Caller::Local, "donnaMailManagerThreads", body.clone()))
+        .await
+        .unwrap_err()
+        .to_string();
+    assert_eq!(code(&error), "unavailable");
+    assert_eq!(server.calls.lock().unwrap().len(), 1);
+    assert!(!error.contains(THREAD) && !error.contains(PAGE));
+    assert!(web.autenticar_stream(&headers, peer).is_none(), "a sessão saiu no logout");
+}
+
+#[tokio::test]
+async fn sessao_encerrada_antes_de_comecar_nao_chega_ao_servidor() {
+    let web = Arc::new(WebState::new(std::path::PathBuf::from("/"), 0));
+    let headers = web.fixture_session_headers();
+    let peer: std::net::SocketAddr = "127.0.0.1:9".parse().unwrap();
+    let server = server(search_schema()).await;
+    let (hub, mailbox) = fixture();
+    grant_view(&hub, &mailbox);
+    link(&hub, &mailbox).await.unwrap();
+    let guard = web.autenticar_stream(&headers, peer).unwrap();
+    web.remove_session(&headers);
+    let error = na_sessao(guard, call(&hub, &Caller::Local, "donnaMailManagerThreads", json!({"mailboxId":mailbox})))
+        .await
+        .unwrap_err()
+        .to_string();
+    assert_eq!(code(&error), "access_denied");
     assert!(server.calls.lock().unwrap().is_empty());
 }

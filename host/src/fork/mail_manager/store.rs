@@ -220,6 +220,56 @@ pub(super) fn require(c: &Connection, mailbox: &str, who: &Participant, permissi
     Ok(())
 }
 
+/// IDs das concessões ativas que autorizam o participante agora, uma por permissão.
+pub(super) fn active_grants(
+    c: &Connection,
+    mailbox: &str,
+    who: &Participant,
+    permissions: &[Permission],
+) -> Result<Vec<String>> {
+    require(c, mailbox, who, permissions)?;
+    permissions
+        .iter()
+        .map(|permission| {
+            c.query_row(
+                "SELECT id FROM mail_manager_grants WHERE mailbox_id=?1 AND participant_kind=?2
+                   AND participant_id=?3 AND permission=?4 AND state='active'",
+                params![mailbox, who.kind(), who.id(), permission.key()],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(db_error)?
+            .ok_or(MailError::Denied)
+        })
+        .collect()
+}
+
+/// As mesmas concessões capturadas no início continuam ativas: revogar e conceder de novo cria outra
+/// concessão, que não vale para uma operação já começada.
+pub(super) fn require_grants(
+    c: &Connection,
+    mailbox: &str,
+    who: &Participant,
+    permissions: &[Permission],
+    grants: &[String],
+) -> Result<()> {
+    require(c, mailbox, who, permissions)?;
+    for grant in grants {
+        let active: bool = c
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM mail_manager_grants WHERE id=?1 AND mailbox_id=?2
+                   AND participant_kind=?3 AND participant_id=?4 AND state='active')",
+                params![grant, mailbox, who.kind(), who.id()],
+                |r| r.get(0),
+            )
+            .map_err(db_error)?;
+        if !active {
+            return denied("concessão trocada durante a operação");
+        }
+    }
+    Ok(())
+}
+
 /// Negação com o motivo estático no log.
 pub(super) fn denied<T>(reason: &'static str) -> Result<T> {
     tracing::warn!(reason, "mail_manager: operação negada");
