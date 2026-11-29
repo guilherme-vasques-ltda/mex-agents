@@ -4,14 +4,18 @@ import { HStack, VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { Aviso, LogoServico } from './pecas'
+import type { SubstituicaoNuvem } from './fork-catalogo-nuvem.ts'
 import { useFluxoConexaoNuvem } from './fork-use-fluxo-conexao-nuvem'
 import type { AlvoNuvem, ConexaoNuvem } from './fork-conexao-nuvem.ts'
 
-export const ConexoesNuvem = createContext<((alvo: AlvoNuvem) => ConexaoNuvem | null) | null>(null)
+export const ConexoesNuvem = createContext<{
+  conexao: (alvo: AlvoNuvem) => ConexaoNuvem | null
+  substituicoes?: readonly SubstituicaoNuvem[]
+} | null>(null)
 
 export function useConexaoNuvem(alvo: AlvoNuvem | null) {
   const conexoes = useContext(ConexoesNuvem)
-  return alvo ? conexoes?.(alvo) ?? null : null
+  return alvo ? conexoes?.conexao(alvo) ?? null : null
 }
 
 export function CartaoConexaoNuvem({ conexao }: { conexao: ConexaoNuvem }) {

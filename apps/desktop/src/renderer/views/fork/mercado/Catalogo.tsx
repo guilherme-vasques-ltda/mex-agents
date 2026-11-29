@@ -1,13 +1,15 @@
 // Tela 01: o catálogo. Busca, categorias, a lista com selos discretos e o contador de contas,
 // e o bloco "Em breve" sem data. Só renderiza o que o Hub mandou; a escolha do que mostrar vem de regras.ts.
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { SearchField } from '../../../components/Controls'
 import { Icon } from '../../../components/Icon'
 import { VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { useT } from '../../../lib/fork-i18n/estado'
-import { categoriasDoCatalogo, contarPorCategoria, estadoDoServico, seloDoServico, visaoDoCatalogo } from './regras.ts'
+import { categoriasDoCatalogo, contarPorCategoria, estadoDoServico, filtrarServicos, seloDoServico, visaoDoCatalogo } from './regras.ts'
 import type { AppGoogle, Catalogo as CatalogoDoHub, Conta, Servico } from './tipos.ts'
+import { ConexoesNuvem } from './fork-ConexaoNuvem'
+import { separarAvancados } from './fork-catalogo-nuvem.ts'
 import { GrupoGoogle } from './GrupoGoogle'
 import { Aviso, LogoServico, PontoDeEstado } from './pecas'
 
@@ -28,10 +30,16 @@ export function Catalogo({ catalogo, contas, cofreTrancado, contasFalharam, appG
   const t = useT()
   const [busca, setBusca] = useState('')
   const [categoria, setCategoria] = useState<string | null>(null)
+  const nuvem = useContext(ConexoesNuvem)
+  const { lista, avancados } = useMemo(() => separarAvancados(catalogo.servicos, nuvem?.substituicoes ?? [], (id) => {
+    const conexao = nuvem?.conexao({ origem: 'catalogo', servico: id })
+    return !!conexao && conexao.estado.tipo !== 'indisponivel'
+  }), [catalogo, nuvem])
   const categorias = useMemo(() => categoriasDoCatalogo(catalogo.servicos, catalogo.categorias), [catalogo])
   const contagem = useMemo(() => contarPorCategoria(catalogo.servicos), [catalogo])
-  const visao = useMemo(() => visaoDoCatalogo(catalogo, busca, categoria), [catalogo, busca, categoria])
-  const vazio = visao.google.length === 0 && visao.lista.length === 0 && visao.emBreve.length === 0
+  const visao = useMemo(() => visaoDoCatalogo({ ...catalogo, servicos: lista }, busca, categoria), [catalogo, lista, busca, categoria])
+  const avancadosVisiveis = filtrarServicos(avancados, busca, categoria)
+  const vazio = visao.google.length === 0 && visao.lista.length === 0 && visao.emBreve.length === 0 && avancadosVisiveis.length === 0
 
   return (
     <div className="mercado">
@@ -78,6 +86,15 @@ export function Catalogo({ catalogo, contas, cofreTrancado, contasFalharam, appG
             </div>
           ))}
         </section>
+      ) : null}
+
+      {avancadosVisiveis.length > 0 ? (
+        <details className="mercado-secao">
+          <summary><Text size="headline" weight="semibold">{t('mercado.nuvem.avancado')}</Text></summary>
+          <div className="mercado-grade">
+            {avancadosVisiveis.map((s) => <CartaoDoServico key={s.id} servico={s} contas={contas} aoAbrir={aoAbrir} soLeitura={!aoAbrirGoogle} />)}
+          </div>
+        </details>
       ) : null}
 
       {vazio ? (
