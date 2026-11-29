@@ -25,8 +25,9 @@ static PUBLISH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 /// A varredura nunca roda entre a conferência do cadastro atual e a gravação da cópia: um logout no meio da sondagem
 /// ou impede a gravação ou apaga a cópia logo depois dela.
 static REMOVING: std::sync::Mutex<()> = std::sync::Mutex::new(());
-/// Folga antes do vencimento: um token que vence no meio da rodada conta como vencido.
-const MARGIN_SECS: i64 = 120;
+/// Folga antes do vencimento, que cobre o teto do job de fundo e a preparação: um token ou um login que vence no meio
+/// da rodada conta como vencido.
+const MARGIN_SECS: i64 = crate::fork::background_executor::TIMEOUT.as_secs() as i64 + 120;
 /// Idade a partir da qual uma pasta de prova ou de job é sobra de uma queda: a sondagem e o job de fundo terminam bem
 /// antes (o job tem teto de 180 s).
 pub(crate) const STALE: std::time::Duration = std::time::Duration::from_secs(600);
@@ -67,7 +68,7 @@ pub(crate) fn sealed_bytes(source: &[u8], now: i64) -> Result<zeroize::Zeroizing
             .as_str()
             .and_then(|last| chrono::DateTime::parse_from_rfc3339(last).ok())
             .ok_or_else(|| anyhow!(UNREADABLE))?;
-        ensure!(last.timestamp() > now - REFRESH_INTERVAL_SECS, EXPIRED);
+        ensure!(last.timestamp() > now - REFRESH_INTERVAL_SECS + MARGIN_SECS, EXPIRED);
     }
     let sealed = json!({
         "OPENAI_API_KEY": null,
@@ -219,10 +220,12 @@ async fn publish(root: &Path, store: &Store, registry: &Registry, account: &Acco
     let home = base.join(".codex");
     let auth = home.join("auth.json");
     private_dir(&home)?;
-    if crate::fork::private_fs::read(&auth).ok().flatten().is_some_and(|current| current == *bytes) {
+    {
         let _removing = removing();
-        ensure!(kept(&Registry::load(store)?, &account.id), UNPROVEN);
-        return Ok(Sealed { home, fingerprint, bytes });
+        if crate::fork::private_fs::read(&auth).ok().flatten().is_some_and(|current| current == *bytes) {
+            ensure!(kept(&Registry::load(store)?, &account.id), UNPROVEN);
+            return Ok(Sealed { home, fingerprint, bytes });
+        }
     }
     let trial = Trial(base.join(format!(".prova-{}", uuid::Uuid::new_v4())));
     private_dir(&trial.0)?;
@@ -309,10 +312,12 @@ mod tests {
 
     #[test]
     fn token_vencido_ou_ilegivel_recusa_com_aviso_de_renovar_no_chat_principal() {
+        assert!(MARGIN_SECS > crate::fork::background_executor::TIMEOUT.as_secs() as i64, "a folga cobre o job inteiro");
         for agora in [10_000, 10_000 - MARGIN_SECS] {
             let erro = sealed_bytes(&origem(10_000), agora).unwrap_err().to_string();
             assert_eq!(erro, EXPIRED);
         }
+        assert!(sealed_bytes(&origem(10_000), 10_000 - MARGIN_SECS - 1).is_ok());
         let sem_exp = json!({"tokens": {"id_token": "x", "access_token": "sem-jwt"}}).to_string();
         assert_eq!(sealed_bytes(sem_exp.as_bytes(), 0).unwrap_err().to_string(), EXPIRED);
     }
@@ -321,8 +326,10 @@ mod tests {
     fn login_sem_renovar_ha_mais_de_8_dias_recusa_com_aviso_de_renovar_no_chat_principal() {
         let renovado = chrono::DateTime::parse_from_rfc3339("2026-11-01T00:00:00Z").unwrap().timestamp();
         assert!(sealed_bytes(&origem(renovado + 30 * 86_400), renovado + 7 * 86_400).is_ok());
-        let erro = sealed_bytes(&origem(renovado + 30 * 86_400), renovado + 8 * 86_400).unwrap_err().to_string();
-        assert_eq!(erro, EXPIRED);
+        for agora in [renovado + 8 * 86_400, renovado + 8 * 86_400 - MARGIN_SECS] {
+            let erro = sealed_bytes(&origem(renovado + 30 * 86_400), agora).unwrap_err().to_string();
+            assert_eq!(erro, EXPIRED, "o limite de 8 dias não pode passar durante o job");
+        }
     }
 
     #[cfg(unix)]
@@ -337,6 +344,25 @@ mod tests {
         serde_json::from_value(json!({"salt":"sal-ficticio","accounts":contas})).unwrap()
     }
 
+    /// Raiz temporária já resolvida: no macOS o `TMPDIR` passa por `/var`, um link que `private_dir` recusa.
+    #[cfg(unix)]
+    fn temporaria(nome: &str) -> PathBuf {
+        std::env::temp_dir().canonicalize().unwrap().join(format!("{nome}-{}", uuid::Uuid::new_v4()))
+    }
+
+    #[cfg(unix)]
+    fn id_valido() -> String {
+        format!("ac_{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple())
+    }
+
+    #[cfg(unix)]
+    fn guardar(contas: &[Value]) -> Store {
+        let store = Store::open(Path::new(":memory:")).unwrap();
+        let cadastro = json!({"salt": uuid::Uuid::new_v4().to_string(), "accounts": contas});
+        store.kv_set(super::super::SLOT, &cadastro.to_string()).unwrap();
+        store
+    }
+
     #[cfg(unix)]
     fn envelhecer(path: &Path) {
         let antes = std::time::SystemTime::now() - STALE - std::time::Duration::from_secs(60);
@@ -346,7 +372,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn varredura_apaga_copia_de_conta_desconectada_ou_removida_e_sobras_de_queda() {
-        let raiz = std::env::temp_dir().join(format!("copia-selada-{}", uuid::Uuid::new_v4()));
+        let raiz = temporaria("copia-selada");
         for conta in ["viva", "desconectada", "removida"] {
             private_dir(&raiz.join(conta).join(".codex")).unwrap();
             write_private(&raiz.join(conta).join(".codex").join("auth.json"), b"copia").unwrap();
@@ -373,7 +399,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn copia_provada_so_e_gravada_se_a_conta_segue_conectada_no_cadastro_de_agora() {
-        let raiz = std::env::temp_dir().join(format!("copia-selada-gravar-{}", uuid::Uuid::new_v4()));
+        let raiz = temporaria("copia-selada-gravar");
         private_dir(&raiz).unwrap();
         let (staged, auth) = (raiz.join(".auth-nova"), raiz.join("auth.json"));
         write_private(&staged, b"copia").unwrap();
@@ -389,7 +415,7 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn varredura_e_recusa_nao_entram_em_outra_arvore_por_link_numa_pasta_acima_da_raiz() {
-        let base = std::env::temp_dir().join(format!("copia-selada-acima-{}", uuid::Uuid::new_v4()));
+        let base = temporaria("copia-selada-acima");
         private_dir(&base.join("alvo").join("sealed").join("ac_de_outra_arvore")).unwrap();
         std::os::unix::fs::symlink(base.join("alvo"), base.join("link")).unwrap();
 
@@ -406,8 +432,8 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn varredura_nao_segue_link_da_pasta_da_conta_nem_da_copia() {
-        let raiz = std::env::temp_dir().join(format!("copia-selada-links-{}", uuid::Uuid::new_v4()));
-        let fora = std::env::temp_dir().join(format!("copia-selada-fora-{}", uuid::Uuid::new_v4()));
+        let raiz = temporaria("copia-selada-links");
+        let fora = temporaria("copia-selada-fora");
         std::fs::create_dir_all(&fora).unwrap();
         for sobra in [".auth-velho", ".prova-velha"] {
             std::fs::write(fora.join(sobra), "de-fora").unwrap();
@@ -432,14 +458,16 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn recusa_apaga_a_copia_anterior_e_pasta_com_link_nao_recebe_a_copia() {
-        let fora = std::env::temp_dir().join(format!("copia-selada-origem-{}", uuid::Uuid::new_v4()));
+        let fora = temporaria("copia-selada-origem");
         std::fs::create_dir_all(fora.join("sem-login")).unwrap();
         let raiz = fora.join("seladas");
-        let saiu = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
+        let saiu = id_valido();
         private_dir(&raiz.join(&saiu).join(".codex")).unwrap();
         write_private(&raiz.join(&saiu).join(".codex").join("auth.json"), b"copia-antiga").unwrap();
-        let registry = cadastro(&[conta(&saiu, "connected", &fora.join("sem-login"))]);
-        let store = Store::open(Path::new(":memory:")).unwrap();
+        let conectada = conta(&saiu, "connected", &fora.join("sem-login"));
+        let store = guardar(std::slice::from_ref(&conectada));
+        let registry = cadastro(&[conectada]);
+        assert!(Registry::load(&store).is_ok_and(|atual| kept(&atual, &saiu)), "a varredura mantém a conta");
         let erro = seal_in(&raiz, &store, &registry, registry.account(&saiu).unwrap()).await.err().unwrap().to_string();
         assert_eq!(erro, UNREADABLE);
         assert!(!raiz.join(&saiu).exists(), "logout no chat principal apaga a cópia anterior");
@@ -451,11 +479,18 @@ mod tests {
         std::fs::write(fora.join("login").join("auth.json"), origem.to_string()).unwrap();
         let alvo = fora.join("alvo");
         std::fs::create_dir_all(&alvo).unwrap();
-        let ligada = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
+        let ligada = id_valido();
         private_dir(&raiz.join(&ligada)).unwrap();
         std::os::unix::fs::symlink(&alvo, raiz.join(&ligada).join(".codex")).unwrap();
-        let registry = cadastro(&[conta(&ligada, "connected", &fora.join("login"))]);
-        assert!(seal_in(&raiz, &store, &registry, registry.account(&ligada).unwrap()).await.is_err());
+        let conectada = conta(&ligada, "connected", &fora.join("login"));
+        let store = guardar(std::slice::from_ref(&conectada));
+        let registry = cadastro(&[conectada]);
+        let erro = seal_in(&raiz, &store, &registry, registry.account(&ligada).unwrap()).await.err().unwrap();
+        assert_eq!(
+            erro.downcast_ref::<std::io::Error>().and_then(std::io::Error::raw_os_error),
+            Some(libc::ELOOP),
+            "a recusa vem da abertura da pasta com link, antes da sondagem"
+        );
         assert_eq!(std::fs::read_dir(&alvo).unwrap().count(), 0, "a cópia nunca segue o link");
         assert!(!raiz.join(&ligada).exists());
         std::fs::remove_dir_all(fora).unwrap();
@@ -464,10 +499,9 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn varredura_da_selagem_usa_o_cadastro_de_agora_e_nao_apaga_a_copia_de_conta_que_acabou_de_conectar() {
-        let fora = std::env::temp_dir().join(format!("copia-selada-origem-{}", uuid::Uuid::new_v4()));
+        let fora = temporaria("copia-selada-origem");
         std::fs::create_dir_all(fora.join("sem-login")).unwrap();
-        let id = || format!("ac_{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple());
-        let (ligou, outra) = (id(), id());
+        let (ligou, outra) = (id_valido(), id_valido());
         let raiz = fora.join("seladas");
         private_dir(&raiz.join(&ligou).join(".codex")).unwrap();
         write_private(&raiz.join(&ligou).join(".codex").join("auth.json"), b"copia-nova").unwrap();
