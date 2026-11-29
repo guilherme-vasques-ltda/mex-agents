@@ -52,10 +52,14 @@ tira da fila de execução as mensagens dela e só então devolve `stop_not_pers
 Nenhum trabalho já autorizado daquela aba continua por causa de uma falha de gravação.
 
 As mensagens cuja parada não gravou ficam retidas em memória: seguem `queued` no banco,
-mas nenhuma releitura da fila as devolve ao motor. Uma nova chamada de `stop` para a
-mesma aba as encontra e tenta gravar de novo, e só confirma quando o cancelamento grava.
-A retenção não sobrevive a um reinício do Hub: depois dele, essas mensagens seguem
-`queued` e voltam à fila. Enquanto retidas, elas ainda contam no limite da fila.
+e as releituras da fila do ator e da fila da Open não as devolvem ao motor. Uma nova
+chamada de `stop` para a mesma aba as encontra e tenta gravar de novo, e só confirma
+quando o cancelamento grava. Enquanto retidas, elas ainda contam no limite da fila.
+
+Com `stop_not_persisted`, a parada não está garantida. A retenção fica em memória e não
+sobrevive a um reinício do Hub. Um comando original que chega atrasado e uma entrada cuja
+aba não pôde ser identificada também podem voltar à fila. Trate o erro como parada sem
+confirmação e repita `stop`.
 
 Recomeçar a conversa principal também para a resposta em curso nela. Se essa parada
 falhar, o Hub termina a limpeza da conversa e só depois devolve o erro da parada.

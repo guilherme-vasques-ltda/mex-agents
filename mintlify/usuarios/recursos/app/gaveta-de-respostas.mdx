@@ -26,8 +26,8 @@ segundos, o botão desarma.
 
 Parar também cancela as mensagens dessa aba que ainda esperavam na fila. Se o Hub
 não conseguir gravar o cancelamento, a resposta para do mesmo jeito, e essas
-mensagens ficam retidas, sem chegar ao bot. Se o Hub for reiniciado antes de o
-cancelamento gravar, elas voltam para a fila.
+mensagens saem da fila. O cancelamento não fica salvo, então algumas delas ainda
+podem voltar, por exemplo se o Hub for reiniciado.
 
 Numa resposta que já terminou, o **x** só tira o item da lista.
 
