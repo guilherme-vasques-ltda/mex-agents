@@ -1,7 +1,7 @@
 # Plano: guia por provedor e modelo («cookbook»)
 
-Situação: **plano, nada implementado**. As decisões de produto estão em
-[Perguntas em aberto](#perguntas-em-aberto), cada uma com a recomendação.
+Situação: **plano, nada implementado**. As decisões de produto foram fechadas em 29/11/2026 e estão em
+[Decisões](#decisões).
 
 A ideia: quando a pessoa escolhe um modelo para a conversa (por exemplo, Gemini 4 Neon), o Hub entrega ao bot um
 guia curto daquele modelo, com o que ele faz melhor e como usá-lo bem: prompting, ferramentas, contexto, cache,
@@ -166,7 +166,7 @@ pesquisa:
   uma seleção e devolve o texto e a ficha (id, versão, data, fontes).
 - **No app:** em Configurações do bot → Motor, um cartão só de leitura, «Guia do modelo», com o nome do guia, a data
   da conferência, as fontes com link e o texto entregue ao bot. O app só mostra o que o Hub manda e envia a intenção de
-  ligar ou desligar o guia (se a pergunta 2 for «sim»). Os rótulos novos entram no catálogo `fork-i18n` nos seis
+  ligar ou desligar o guia (decisão 2). Os rótulos novos entram no catálogo `fork-i18n` nos seis
   idiomas. A ficha vem por RPC, fora do espelho; se algum campo for para o espelho, sobe o `MIRROR_SCHEMA`.
 - **No recibo do turno:** uma linha «Guia: google/gemini-4 v1», ou «sem guia».
 
@@ -210,7 +210,7 @@ Garantias, no estilo das skills:
 
 | Fase | Entrega | Depende de |
 |---|---|---|
-| 0 | Respostas às perguntas em aberto | Dono do produto |
+| 0 | Decisões de produto (fechadas em 29/11/2026) | Feito |
 | 1 | Formato, três guias piloto (Claude: Opus 5.5 e Fable 5.2; OpenAI: GPT-6.x; Google: Gemini 4), módulo no Hub, entrega no perfil, linha no recibo e testes. Sem tela nova | Fase 0 |
 | 2 | Cartão «Guia do modelo» na tela do Motor, com os textos nos seis idiomas | Fase 1 |
 | 3 | xAI, a camada OpenRouter, Meta e o script com a rotina de manutenção | Fase 1 |
@@ -247,32 +247,23 @@ O plano do `/deep-research` fica como está. A ligação é uma dependência des
 - Tudo é orientação: o guia não libera ferramenta, gasto nem delegação. O [teto de gasto](../features/teto-de-gasto.md)
   e as aprovações continuam valendo.
 
-## Perguntas em aberto
+## Decisões
 
-Respondendo «sim», vale a recomendação.
+Fechadas em 29/11/2026, todas como recomendado.
 
-1. **O nome na tela é «Guia do modelo» (e não «Cookbook»)?**
-   Recomendação: sim. É mais claro em português; «cookbook» fica só como palavra de busca.
-2. **O guia vem ligado em todo bot, com a opção de desligar por bot?**
-   Recomendação: sim.
-3. **Entregar o trecho curto no perfil da conversa (custa cerca de 600 tokens por conversa, uma vez) em vez de um
-   arquivo que o bot só lê quando quiser?**
-   Recomendação: sim. O texto é pequeno, entra sempre e não quebra o cache.
-4. **O texto para o bot fica em inglês, como o resto do perfil, e a tela mostra esse mesmo texto com os rótulos
-   traduzidos?**
-   Recomendação: sim. Traduzir o guia para os seis idiomas multiplica a manutenção.
-5. **Todos os guias com texto próprio e lista de fontes, sem copiar trechos, mesmo das fontes MIT e Apache-2.0?**
-   Recomendação: sim. Uma regra só, e nenhuma entrada nova no `THIRD_PARTY.md`.
-6. **O xAI Cookbook (Beta Testing License) fica só como ideia?**
-   Recomendação: sim, porque a licença não está na lista que aceitamos.
-7. **Os três pilotos são Claude (Opus 5.5 e Fable 5.2), GPT-6.x e Gemini 4?**
-   Recomendação: sim. São os modelos mais usados hoje no app, e Gemini 4 é o exemplo do pedido.
-8. **O guia da Maritaca espera o provedor existir no Motor Mexerica?**
-   Recomendação: sim. Colocar o provedor no Motor é outro pedido.
-9. **A atualização é uma rotina mensal que abre PR para revisão humana?**
-   Recomendação: sim, sem mexer em `.github/workflows`.
-10. **Modelos usados pelo OpenRouter recebem o guia da família de origem mais a camada OpenRouter, só quando o id não
-    deixa dúvida?**
-    Recomendação: sim.
-11. **O guia fica de fora dos trabalhos do Bot de fundo e da edição pela pessoa nesta primeira versão?**
-    Recomendação: sim.
+1. **Nome na tela:** «Guia do modelo», e não «Cookbook». É mais claro em português; «cookbook» fica só como palavra
+   de busca.
+2. **Ligado por padrão:** o guia vem ligado em todo bot, com a opção de desligar por bot.
+3. **Entrega:** o trecho curto vai no perfil da conversa (cerca de 600 tokens por conversa, uma vez), e não num
+   arquivo que o bot lê quando quiser. O texto é pequeno, entra sempre e não quebra o cache.
+4. **Idioma:** o texto para o bot fica em inglês, como o resto do perfil; a tela mostra esse mesmo texto com os
+   rótulos traduzidos. Traduzir o guia para os seis idiomas multiplicaria a manutenção.
+5. **Texto próprio:** todos os guias são escritos com texto próprio e lista de fontes, sem copiar trechos, mesmo das
+   fontes MIT e Apache-2.0. Uma regra só, e nenhuma entrada nova no `THIRD_PARTY.md`.
+6. **xAI Cookbook:** fica só como ideia, porque a Beta Testing License não está na lista de licenças aceitas.
+7. **Pilotos:** Claude (Opus 5.5 e Fable 5.2), GPT-6.x e Gemini 4.
+8. **Maritaca:** o guia espera o provedor existir no Motor Mexerica, que é outro pedido.
+9. **Atualização:** rotina mensal que abre PR para revisão humana, sem mexer em `.github/workflows`.
+10. **OpenRouter:** modelos usados pelo OpenRouter recebem o guia da família de origem mais a camada OpenRouter, só
+    quando o id não deixa dúvida.
+11. **Fora da primeira versão:** os trabalhos do Bot de fundo e a edição do guia pela pessoa.
