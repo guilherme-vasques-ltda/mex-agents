@@ -1,0 +1,137 @@
+#![allow(clippy::unwrap_used)]
+use super::super::*;
+use crate::LockExt;
+use crate::fork::autoridade::Autoridade;
+use crate::fork::gaveta::{Desfecho, registrar};
+use crate::fork::sessoes::{origin::SessionOrigin, store as sessions};
+use crate::fork::spaces::PERSONAL;
+
+fn fixture() -> Arc<Hub> {
+    let dir = std::env::temp_dir().join(format!("gaveta-ator-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let store = crate::store::Store::open(std::path::Path::new(":memory:")).unwrap();
+    for id in ["b", "c"] {
+        let cfg: BotConfig =
+            serde_json::from_value(json!({"id": id, "name": id, "backend": "claude", "cwd": "/tmp"})).unwrap();
+        store.save_bot(&cfg).unwrap();
+    }
+    let identity = crate::remote::identity::Identity::load_or_create(&dir).unwrap();
+    Hub::new(store, "fixture".into(), identity, "fixture".into(), 0)
+}
+
+fn extra(hub: &Hub, chat: &str) -> String {
+    let new = sessions::NewSession {
+        chat: chat.into(),
+        origin: SessionOrigin::Owner,
+        source_session: None,
+        parent_session: None,
+        title: String::new(),
+        runs_on: None,
+    };
+    sessions::create(&hub.store.db.locked(), &new).unwrap().id
+}
+
+fn aba(session: &str) -> Lane {
+    Lane { chat: "b".into(), session: Some(session.into()) }
+}
+
+fn queued(actor: &mut Actor, lane: &Lane) -> String {
+    let entry =
+        actor.hub.store.insert_entry(lane, EntryKind::User, 1, &json!({"text": "x", "status": "queued"})).unwrap();
+    actor.queue.push_back(Queued::User { lane: lane.clone(), entry_id: entry.id.clone(), text: "x".into() });
+    entry.id
+}
+
+fn revisao(hub: &Hub, id: &str) -> i64 {
+    sessions::get(&hub.store.db.locked(), id).unwrap().unwrap().revision
+}
+
+fn status(hub: &Hub, id: &str) -> Value {
+    hub.store.entry(id).unwrap().data["status"].clone()
+}
+
+#[tokio::test]
+async fn o_x_no_ator_para_so_a_fila_e_o_turno_da_aba_escolhida() {
+    let hub = fixture();
+    let (a, b) = (extra(&hub, "b"), extra(&hub, "b"));
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let da_a = queued(&mut actor, &aba(&a));
+    let da_principal = queued(&mut actor, &Lane::main("b"));
+    actor.lane = aba(&a);
+    actor.turn = Some(1);
+    let outra = actor.stop_reply(PERSONAL, &aba(&b)).await.unwrap();
+    assert_eq!(outra["stopRequested"], false, "a resposta em curso é de outra aba da mesma conversa");
+    assert!(!actor.stop_requested);
+    assert_eq!(status(&hub, &da_a), "queued");
+    let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
+    assert_eq!(parada["stopRequested"], true);
+    assert!(actor.stop_requested);
+    assert_eq!(status(&hub, &da_a), "cancelled");
+    assert_eq!(status(&hub, &da_principal), "queued", "a principal da mesma conversa segue");
+    assert_eq!(actor.queue.len(), 1);
+}
+
+#[tokio::test]
+async fn o_x_cancela_a_mensagem_duravel_da_aba_que_ainda_nao_voltou_a_fila() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let queued = json!({"text": "x", "status": "queued"});
+    let da_a = hub.store.insert_entry(&aba(&a), EntryKind::User, 1, &queued).unwrap().id;
+    let da_principal = hub.store.insert_entry(&Lane::main("b"), EntryKind::User, 1, &queued).unwrap().id;
+    let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
+    assert_eq!(parada["entryIds"], json!([da_a]));
+    assert_eq!(status(&hub, &da_a), "cancelled", "não volta à fila depois da parada confirmada");
+    assert_eq!(status(&hub, &da_principal), "queued");
+}
+
+#[tokio::test]
+async fn o_ator_recusa_seletor_que_nao_e_dele() {
+    let hub = fixture();
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let da_principal = queued(&mut actor, &Lane::main("b"));
+    let do_outro = extra(&hub, "c");
+    let fechada = extra(&hub, "b");
+    actor.session_close(&fechada, revisao(&hub, &fechada), &Autoridade::local()).await.unwrap();
+    for lane in [
+        Lane::main("c"),
+        aba("inexistente"),
+        aba(&do_outro),
+        aba(&fechada),
+        Lane { chat: "c".into(), session: Some(do_outro.clone()) },
+    ] {
+        let erro = actor.stop_reply(PERSONAL, &lane).await.unwrap_err();
+        assert!(erro.to_string().contains("invalid_reply_selector"), "{lane:?}: {erro}");
+    }
+    assert!(actor.stop_reply("outro-espaco", &Lane::main("b")).await.is_err());
+    assert_eq!(status(&hub, &da_principal), "queued", "seletor recusado não para nada");
+}
+
+#[tokio::test]
+async fn fechar_a_aba_tira_o_desfecho_dela_da_gaveta() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    registrar(&hub, "b", &aba(&a), Desfecho::Done);
+    registrar(&hub, "b", &Lane::main("b"), Desfecho::Failed);
+    actor.session_close(&a, revisao(&hub, &a), &Autoridade::local()).await.unwrap();
+    let row = hub.store.bot("b").unwrap().unwrap();
+    let gaveta = hub.bot_json(&row)["recentReplies"].clone();
+    assert_eq!(gaveta.as_array().unwrap().len(), 1, "{gaveta}");
+    assert_eq!(gaveta[0]["session"], Value::Null);
+}
+
+#[tokio::test]
+async fn arquivar_a_aba_parada_tira_o_desfecho_dela_da_gaveta() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let antigo = crate::store::now_ms() - 4 * 24 * 60 * 60 * 1000;
+    let sql = "UPDATE donna_bot_sessions SET created_at=?2,last_used_at=?2 WHERE id=?1";
+    hub.store.db.locked().execute(sql, rusqlite::params![a, antigo]).unwrap();
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    registrar(&hub, "b", &aba(&a), Desfecho::Done);
+    actor.session_idle_close(&a);
+    assert_eq!(sessions::get(&hub.store.db.locked(), &a).unwrap().unwrap().state.as_str(), "closed");
+    let gaveta = hub.bot_json(&hub.store.bot("b").unwrap().unwrap())["recentReplies"].clone();
+    assert_eq!(gaveta, json!([]), "a aba arquivada sozinha não deixa desfecho para trás");
+}

@@ -80,6 +80,9 @@ fn start_or_queue(guard: &mut Option<HashMap<String, Running>>, queued: Queued) 
     mark_sending(&hub, &entry.0);
     match admit_locked(guard, &hub, &cfg) {
         Ok(ticket) => {
+            if let Some(running) = guard.as_mut().and_then(|running| running.get_mut(&cfg.id)) {
+                running.lane = Some(lane.clone());
+            }
             #[cfg(unix)]
             let ticket = ticket.with_browser(queued.browser);
             run(&hub, ticket, &cfg, lane, turn, entry, text);
@@ -148,11 +151,38 @@ pub(crate) fn recover(store: &crate::store::Store) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Tira da fila só as mensagens desta conversa e aba; as das outras seguem na ordem.
+pub(crate) fn cancel_pending_lane(bot: &str, lane: &Lane) -> anyhow::Result<()> {
+    let _running = RUNNING.locked();
+    let dropped: VecDeque<Queued> = {
+        let mut pending = PENDING.locked();
+        let Some(queue) = pending.as_mut().and_then(|pending| pending.get_mut(bot)) else { return Ok(()) };
+        let (dropped, kept) = std::mem::take(queue).into_iter().partition(|queued| &queued.lane == lane);
+        *queue = kept;
+        dropped
+    };
+    cancelar(bot, dropped)
+}
+
 /// `stop` interrompe a resposta e também as mensagens que esperavam depois dela.
-pub(crate) fn cancel_pending(bot: &str) {
+pub(crate) fn cancel_pending(bot: &str) -> anyhow::Result<()> {
     let _running = RUNNING.locked();
     let dropped = PENDING.locked().as_mut().and_then(|pending| pending.remove(bot)).unwrap_or_default();
-    for queued in dropped {
-        mark_unsent(&queued.hub, &queued.entry.0, "open_chat_cancelled", "");
+    cancelar(bot, dropped)
+}
+
+/// A parada só se confirma com o cancelamento de cada mensagem gravado. A que não gravou volta à frente da fila, na
+/// mesma ordem, para a próxima tentativa encontrá-la. Quem chama segura RUNNING.
+fn cancelar(bot: &str, dropped: VecDeque<Queued>) -> anyhow::Result<()> {
+    let falhas: Vec<Queued> =
+        dropped.into_iter().filter(|q| !mark_unsent(&q.hub, &q.entry.0, "open_chat_cancelled", "")).collect();
+    if falhas.is_empty() {
+        return Ok(());
     }
+    let mut pending = PENDING.locked();
+    let queue = pending.get_or_insert_with(HashMap::new).entry(bot.to_owned()).or_default();
+    for queued in falhas.into_iter().rev() {
+        queue.push_front(queued);
+    }
+    anyhow::bail!("stop_not_persisted")
 }

@@ -605,7 +605,7 @@ async fn mcp_open_denies_wrong_origin_space_grant_and_revoked_card() {
                     }
                     _ => {
                         answer(&hub, &card, "allow");
-                        open_chat::stop(&proof.lane().chat);
+                        open_chat::stop(&proof.lane().chat).unwrap();
                     }
                 }
             }
