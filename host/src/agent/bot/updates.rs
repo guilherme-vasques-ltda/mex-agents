@@ -75,6 +75,17 @@ impl PolicyRequest {
                 "A conta mudou de vínculo depois do cartão. O cartão expirou."
             );
         }
+        if let Some(vista) = &self.liberacao {
+            let atual = crate::fork::rules::gate::chamada_mcp(&self.params, self.recorded.as_ref(), self.adapter)
+                .and_then(|(conta, ferramenta, _)| {
+                    crate::market::ferramentas::revisao_liberacao(&store.db.locked(), bot, &conta, &ferramenta).ok()
+                })
+                .flatten();
+            anyhow::ensure!(
+                atual.as_ref() == Some(vista),
+                "A ferramenta foi desligada ou ligada de novo depois do cartão. O cartão expirou."
+            );
+        }
         Ok(())
     }
 }
@@ -731,11 +742,6 @@ impl Actor {
                 if !crate::market::ferramentas::ligada_pela_pessoa(c, &self.cfg.id, conta, ferramenta)? {
                     return Ok(());
                 }
-                anyhow::ensure!(
-                    crate::market::ferramentas::revisao_liberacao(c, &self.cfg.id, conta, ferramenta)?
-                        == pending.policy.liberacao,
-                    "A ferramenta foi desligada ou ligada de novo depois do cartão. O cartão expirou."
-                );
                 let pedido = crate::fork::aprovacao_escrita::Pedido {
                     bot: &self.cfg.id,
                     lane: &self.lane.chat,

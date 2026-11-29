@@ -127,8 +127,23 @@ pub(crate) fn digest(argumentos: &Value) -> String {
 /// Maior valor que o cartão mostra inteiro; acima dele a projeção fica incompleta e aprovar não é oferecido.
 pub(crate) const LIMITE_CAMPO: usize = 4000;
 
-const CHAVES_SENSIVEIS: &[&str] =
-    &["token", "secret", "segredo", "senha", "password", "passwd", "apikey", "authorization", "cookie", "credential"];
+const CHAVES_SENSIVEIS: &[&str] = &[
+    "token",
+    "secret",
+    "segredo",
+    "senha",
+    "password",
+    "passwd",
+    "apikey",
+    "accesskey",
+    "privatekey",
+    "chaveprivada",
+    "bearer",
+    "sessionid",
+    "authorization",
+    "cookie",
+    "credential",
+];
 
 fn sensivel(chave: &str) -> bool {
     let normal: String = chave.chars().filter(char::is_ascii_alphanumeric).collect::<String>().to_ascii_lowercase();

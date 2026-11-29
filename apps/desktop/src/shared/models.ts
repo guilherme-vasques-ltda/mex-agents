@@ -505,7 +505,7 @@ export interface EntryData {
   voiceApproval?: 'allow_once' | 'app_only'
   /** D511: metadados fixos do cartão gerados pelo Hub, sem motivo do bot. */
   /** Escrita numa conta do catálogo, projetada pelo Hub: tudo é mostrado inteiro antes de aprovar. */
-  escrita?: { conta: string; acao: string; campos: { rotulo: string; valor: string }[]; completo: boolean }
+  escrita?: { conta: string; acao: string; campos: { rotulo: string; valor: string | null }[]; completo: boolean }
   screenAccess?: { target: string; generation: number; execution: string; expiresAt: number; effect?: boolean }
   /** Cartão de `request_access`: o que o bot pede e se o acesso foi concedido ou desfeito pelo dono. */
   access?: { kind: 'computer' | 'browser' | 'folder'; path?: string | null; asUser: boolean; state: 'pending' | 'granted' | 'undone' }

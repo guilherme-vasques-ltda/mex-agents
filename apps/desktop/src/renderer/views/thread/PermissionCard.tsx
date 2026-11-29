@@ -159,7 +159,7 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
             <dt>{t('conversa.aprovacao.escrita.acao')}</dt><dd><bdi className="selectable">{d.escrita.acao}</bdi></dd>
             {d.escrita.campos.map((campo, i) => (
               <div key={i} className="approval-escrita-campo">
-                <dt><bdi>{campo.rotulo}</bdi></dt><dd><bdi className="selectable approval-escrita-valor">{campo.valor}</bdi></dd>
+                <dt><bdi>{campo.rotulo}</bdi></dt><dd>{campo.valor === null ? <em>{t('conversa.aprovacao.escrita.oculto')}</em> : <bdi className="selectable approval-escrita-valor">{campo.valor}</bdi>}</dd>
               </div>
             ))}
           </dl>
