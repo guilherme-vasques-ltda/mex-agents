@@ -35,6 +35,52 @@ Files travel in both directions: users attach inputs, and bots explicitly share 
   same `upload` chunks.
 - A files-only message previews in the roster as its file names.
 
+## Como o Hub prepara o anexo
+
+Quando o upload termina, o Hub prepara o anexo num processo isolado, com limite de tempo, memória e tamanho. O resultado fica em `.mexerica-prepared.json`, na pasta do upload. O bot recebe esse material preparado e não abre o original por fora do Hub.
+
+### Formato pelo conteúdo
+
+O leitor é escolhido pelos primeiros bytes do arquivo, não pela extensão. PDF, imagens (PNG, JPEG, GIF, WebP), vídeo (MP4 e MOV), Word (.docx), Excel (.xlsx e .xls) e CSV têm leitor próprio. Qualquer outro arquivo cujo conteúdo seja texto é lido como texto: `.json`, `.log`, `.py`, `.html` ou um arquivo sem extensão. Quando o leitor difere da extensão, o bot vê `lido_como`.
+
+### Cobertura exata
+
+A prévia tem até 24 KiB por anexo, e o bot sabe exatamente qual parte foi lida:
+
+- PDF: `páginas 1 a 7 de 30; fora da prévia: 8 a 30`.
+- Texto e CSV: `linhas 1 a 412 de 5000`.
+
+Uma página de PDF cujo texto não pode ser extraído fica marcada como não lida, e as outras páginas continuam sendo lidas.
+
+### Motivo da falha
+
+Quando o preparo não funciona, o bot recebe um destes motivos e o explica para você:
+
+| Motivo | O que significa |
+|---|---|
+| `protegido_por_senha` | O PDF pede senha para abrir. |
+| `corrompido` | O arquivo está danificado ou não é o que diz ser. |
+| `grande_demais` | O arquivo passa do limite de tamanho do preparo. |
+| `tempo_esgotado` | A leitura demorou mais que o limite de tempo. |
+| `memoria` | A leitura precisaria de mais memória que o limite. |
+| `fila_cheia` | Muitos anexos estavam sendo preparados ao mesmo tempo; envie de novo depois. |
+| `formato_nao_suportado` | O Hub ainda não sabe ler esse tipo de arquivo. |
+| `texto_ilegivel` | O conteúdo não pôde ser lido como texto. |
+| `previa_nao_confirmada` | O Hub não conseguiu confirmar a prévia gravada e não a usou. |
+
+Quando a leitura dá certo, os códigos são `lido` (tudo lido), `parcial` (só uma parte coube na prévia), `paginas_nao_lidas` (algumas páginas do PDF ficaram de fora) ou `sem_texto` (o arquivo não tem texto, como um PDF só de imagens).
+
+### Recibo
+
+A cada envio ao motor, o Hub registra em `.mexerica-recibo.json`, na pasta do upload:
+
+- o formato, só de uma lista fixa de extensões (as outras aparecem como `outro`);
+- como o arquivo foi lido e o motivo;
+- a cobertura;
+- quantos bytes da prévia foram incluídos no prompt do motor.
+
+Ficam os 20 envios mais recentes. O recibo só tem metadados: não guarda o conteúdo nem o nome do arquivo. O log do Hub registra o mesmo resumo. O recibo e a prévia somem junto com a pasta do anexo.
+
 ## Files from a bot
 
 In its own chat, a bot calls the built-in chat MCP tool
