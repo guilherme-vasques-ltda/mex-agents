@@ -70,6 +70,7 @@ pub(super) struct LocalTurn {
     space: String,
     reference: String,
     background: bool,
+    line: Option<String>,
 }
 
 type Reservations = Option<HashMap<String, Running>>;
@@ -113,6 +114,7 @@ impl LocalTurn {
             proof: Some(proof),
             parent: None,
             background: false,
+            line: None,
         };
         this.session_on(&hub.store.db.locked())?;
         Ok(this)
@@ -428,6 +430,7 @@ impl Dispatch<'_> {
             space: self.source.space.clone(),
             reference: format!("hub-open:delegated:{}", self.producer(fence).reference_key()?),
             background: false,
+            line: self.usage.get().cloned(),
         })
     }
 
@@ -496,6 +499,15 @@ impl Dispatch<'_> {
         match open {
             Ok(()) => effect(),
             Err(error) => Poll::Ready(Err(error)),
+        }
+    }
+
+    #[cfg(unix)]
+    pub(super) fn record_partial(&self, model: Option<&str>, tokens: &crate::fork::custo::UsoFundo) {
+        if let Some(id) = self.usage.get()
+            && crate::fork::custo::parcial_background(&self.source.hub.store, id, model, tokens).is_err()
+        {
+            tracing::warn!("não foi possível gravar o uso parcial do turno delegado");
         }
     }
 
@@ -603,7 +615,14 @@ async fn work(
     };
     hub.set_runtime(&cfg.id, |r| r.status = BotStatus::Working);
     hub.emit_bot(&cfg.id);
-    let outcome = match crate::fork::teto::open_gate(hub, "ask") {
+    let origem = match &source.line {
+        Some(line) => Some(line.clone()),
+        None if source.parent.is_none() => {
+            crate::fork::custo::linha_aberta(&hub.store, &source.lane, source.turn).ok().flatten()
+        }
+        None => None,
+    };
+    let outcome = match crate::fork::teto::open_gate_exceto(hub, "ask", origem.as_deref()) {
         Ok(()) => open_chat::delegated_turn(&ticket, &cfg.description, &prompt, &dispatch, stopped).await,
         Err(error) => {
             drop(stopped);

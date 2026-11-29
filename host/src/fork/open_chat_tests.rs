@@ -1826,7 +1826,7 @@ fn o_teto_so_vale_para_a_conversa_com_aplicar_as_conversas_ligado() {
 }
 
 #[tokio::test]
-async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
+async fn o_uso_de_um_turno_interrompido_fica_como_piso_e_barra_o_proximo_ate_haver_total() {
     use crate::store::Lane;
     use serde_json::json;
     let bot = "open-fixture-parcial";
@@ -1837,7 +1837,7 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
     hub.store
         .kv_set(
             "donna.spend-ceiling.v1",
-            &json!({"enabled": true, "tokens": 100, "applyToConversations": true}).to_string(),
+            &json!({"enabled": true, "tokens": 100_000, "applyToConversations": true}).to_string(),
         )
         .unwrap();
     hub.store
@@ -1902,16 +1902,16 @@ async fn o_uso_de_um_turno_interrompido_entra_no_teto_do_proximo() {
     .await;
     assert!(result.unwrap_err().to_string().starts_with("open_chat_tool_refused"));
     super::gravar_parcial(&hub, bot, cursor.unwrap(), &parcial);
-    let (entrada, saida): (Option<i64>, Option<i64>) = hub
+    let (entrada, saida, origem): (Option<i64>, Option<i64>, String) = hub
         .store
         .db
         .locked()
-        .query_row("SELECT input_tokens,output_tokens FROM donna_ceiling_detached_usage", [], |r| {
-            Ok((r.get(0)?, r.get(1)?))
+        .query_row("SELECT input_tokens,output_tokens,source FROM donna_turn_usage WHERE id!='u1'", [], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
         })
         .unwrap();
-    assert_eq!((entrada, saida), (Some(95), Some(10)));
-    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    assert_eq!((entrada, saida, origem.as_str()), (Some(95), Some(10), "parcial"));
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err(), "o total do turno interrompido segue não conferido");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -1979,6 +1979,38 @@ fn linha_do_turno(hub: &crate::hub::Hub, bot: &str, enviar: bool) -> std::sync::
 #[cfg(unix)]
 fn linhas_de_uso(hub: &crate::hub::Hub) -> i64 {
     hub.store.db.locked().query_row("SELECT COUNT(*) FROM donna_turn_usage", [], |r| r.get(0)).unwrap()
+}
+
+#[test]
+fn a_delegacao_ignora_so_a_linha_aberta_do_turno_pai() {
+    let bot = "open-fixture-delegacao-pai";
+    let (hub, root) = hub_de_teste(bot);
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &serde_json::json!({"enabled": true, "tokens": 100_000, "applyToConversations": false}).to_string(),
+        )
+        .unwrap();
+    let abrir = |id: &str| {
+        hub.store
+            .db
+            .locked()
+            .execute(
+                "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,at,source,turn)
+                 VALUES(?1,?2,?2,'s',?3,'sem preço',1)",
+                rusqlite::params![id, bot, crate::fork::custo::month(None).unwrap().1 + 1],
+            )
+            .unwrap();
+    };
+    abrir("pai");
+    assert_eq!(crate::fork::teto::open_gate(&hub, "ask").unwrap_err().to_string(), "open_chat_ceiling");
+    assert!(crate::fork::teto::open_gate_exceto(&hub, "ask", Some("pai")).is_ok());
+    abrir("outra");
+    assert_eq!(
+        crate::fork::teto::open_gate_exceto(&hub, "ask", Some("pai")).unwrap_err().to_string(),
+        "open_chat_ceiling"
+    );
+    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[test]

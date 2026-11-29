@@ -560,7 +560,13 @@ fn invalidate_state(c: &Connection, settings: &Settings) -> Result<()> {
 /// Avalia configuração + ledger do mês civil UTC e COMPROMETE a geração do
 /// estado observado. Falha de leitura invalida a decisão: quem chama usa
 /// [`evaluate_on`], que dá identidade liberável a esse estado (`failure_gate`).
+#[cfg(test)]
 pub(crate) fn gate_on(c: &Connection, settings: &Settings) -> Result<Gate> {
+    gate_exceto(c, settings, None)
+}
+
+/// `gate_on` sem contar a linha `exceto`: a delegação não é barrada pela linha aberta do turno que a originou.
+pub(crate) fn gate_exceto(c: &Connection, settings: &Settings, exceto: Option<&str>) -> Result<Gate> {
     let window = window_on(c, settings, crate::store::now_ms())?;
     let month = window.label;
     let (start, end) = (window.start, window.end);
@@ -585,26 +591,28 @@ pub(crate) fn gate_on(c: &Connection, settings: &Settings) -> Result<Gate> {
     let releases = releases_on(c, &month)?;
     let (unpriced, tokens_null, tokens_used): (i64, i64, i64) = c.query_row(
         "SELECT COALESCE(SUM(CASE WHEN amount IS NULL OR currency IS NULL THEN 1 ELSE 0 END),0),
-                COALESCE(SUM(CASE WHEN input_tokens IS NULL OR output_tokens IS NULL THEN 1 ELSE 0 END),0),
+                COALESCE(SUM(CASE WHEN input_tokens IS NULL OR output_tokens IS NULL OR source='parcial' THEN 1 ELSE 0 END),0),
                 COALESCE(SUM(COALESCE(input_tokens,0)+COALESCE(output_tokens,0)),0)
          FROM (
-           SELECT input_tokens,output_tokens,amount,currency FROM donna_turn_usage WHERE at>=?1 AND at<?2
+           SELECT input_tokens,output_tokens,amount,currency,source FROM donna_turn_usage
+             WHERE at>=?1 AND at<?2 AND id IS NOT ?3
            UNION ALL
-           SELECT input_tokens,output_tokens,amount,currency FROM donna_ceiling_detached_usage WHERE at>=?1 AND at<?2
+           SELECT input_tokens,output_tokens,amount,currency,NULL FROM donna_ceiling_detached_usage
+             WHERE at>=?1 AND at<?2
          )",
-        params![start, end],
+        params![start, end, exceto],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
     let mut money_used = std::collections::HashMap::<String, f64>::new();
     let mut stmt = c.prepare(
         "SELECT currency, SUM(amount) FROM (
-          SELECT currency,amount FROM donna_turn_usage WHERE at>=?1 AND at<?2 AND amount IS NOT NULL
+          SELECT currency,amount FROM donna_turn_usage WHERE at>=?1 AND at<?2 AND amount IS NOT NULL AND id IS NOT ?3
           UNION ALL
           SELECT currency,amount FROM donna_ceiling_detached_usage WHERE at>=?1 AND at<?2 AND amount IS NOT NULL
         ) GROUP BY currency",
     )?;
     let sums = stmt
-        .query_map(params![start, end], |r| Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?)))?
+        .query_map(params![start, end, exceto], |r| Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for (currency, used) in sums {
         money_used.insert(currency, used);
@@ -738,7 +746,11 @@ pub(crate) struct Eval {
 /// esperas de fundo quando o teto não trava mais (elas são só evidência: o job de
 /// fundo tenta de novo no próprio ciclo).
 pub(crate) fn evaluate_on(c: &Connection, settings: Settings) -> Result<Eval> {
-    let gate = match gate_on(c, &settings) {
+    evaluate_exceto(c, settings, None)
+}
+
+pub(crate) fn evaluate_exceto(c: &Connection, settings: Settings, exceto: Option<&str>) -> Result<Eval> {
+    let gate = match gate_exceto(c, &settings, exceto) {
         Ok(gate) => gate,
         Err(error) => failure_gate(c, &settings, &error)?,
     };
@@ -1088,6 +1100,11 @@ pub(crate) fn conversation_gate(hub: &Hub) -> Result<()> {
 /// autônomo sempre é conferido. Como no despacho comum, a decisão compara o gasto já registrado com o limite no
 /// momento da admissão; não há reserva de saldo para turnos concorrentes.
 pub(crate) fn open_gate(hub: &Hub, origin: &str) -> Result<()> {
+    open_gate_exceto(hub, origin, None)
+}
+
+/// `open_gate` para a delegação: ignora só a linha `exceto`, a do turno que a originou.
+pub(crate) fn open_gate_exceto(hub: &Hub, origin: &str, exceto: Option<&str>) -> Result<()> {
     let (changed, blocked) = {
         let db = hub.store.db.locked();
         let tx = db.unchecked_transaction()?;
@@ -1095,7 +1112,7 @@ pub(crate) fn open_gate(hub: &Hub, origin: &str) -> Result<()> {
         if !covers(origin, &settings) {
             return Ok(());
         }
-        let eval = evaluate_on(&tx, settings)?;
+        let eval = evaluate_exceto(&tx, settings, exceto)?;
         tx.commit()?;
         (eval.changed, eval.gate.blocked.is_some())
     };

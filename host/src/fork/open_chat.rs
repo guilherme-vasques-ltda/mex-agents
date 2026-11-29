@@ -864,7 +864,7 @@ pub(super) async fn delegated_turn(
         result = drive_delegated(&mut rpc, ticket, description, text, dispatch, &parcial) => result,
     };
     if outcome.is_err() {
-        registrar_uso_parcial(dispatch, &ticket.account, &parcial);
+        registrar_uso_parcial(dispatch, &parcial);
     }
     if outcome.is_ok() {
         let _ = tokio::select! {
@@ -894,16 +894,13 @@ fn uso_fundo(uso: Option<uso::Contagem>) -> Option<crate::fork::custo::UsoFundo>
     })
 }
 
-/// Grava na linha da delegação a última amostra medida de um turno que não concluiu (erro ou `stop`).
+/// Grava na linha da delegação a última amostra medida de um turno que não concluiu (erro ou `stop`), como piso: a
+/// linha segue `parcial`, não conferida.
 #[cfg(unix)]
-pub(super) fn registrar_uso_parcial(
-    dispatch: &super::open_tool_delegation::Dispatch<'_>,
-    account: &str,
-    parcial: &Mutex<Parcial>,
-) {
+pub(super) fn registrar_uso_parcial(dispatch: &super::open_tool_delegation::Dispatch<'_>, parcial: &Mutex<Parcial>) {
     let parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if let Some(tokens) = uso_fundo(parcial.uso) {
-        dispatch.record_usage(account, &[], parcial.model.as_deref(), Some(tokens));
+        dispatch.record_partial(parcial.model.as_deref(), &tokens);
     }
 }
 
@@ -1097,7 +1094,8 @@ pub(super) struct Parcial {
 }
 
 /// Fecha o que um turno que terminou em erro ou cancelamento deixou: sem envio comprovado a linha some e a amostra
-/// anterior volta; depois do envio a linha segue indeterminada e só é reconciliada quando o uso medido existe.
+/// anterior volta; depois do envio a linha guarda o piso medido, mas segue não conferida: só um turno concluído com o
+/// total do Codex fecha a linha.
 fn gravar_parcial(hub: &Hub, bot: &str, cursor: uso::Cursor<'_>, parcial: &Mutex<Parcial>) {
     let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let Some(pendente) = parcial.linha.take() else {
@@ -1109,11 +1107,11 @@ fn gravar_parcial(hub: &Hub, bot: &str, cursor: uso::Cursor<'_>, parcial: &Mutex
         }
         return;
     }
-    let (Some(total), Some(thread)) = (parcial.uso, parcial.thread.clone()) else {
+    let (Some(total), Some(_)) = (parcial.uso, parcial.thread.as_ref()) else {
         return;
     };
     let pendente = pendente.with_model(parcial.model.clone());
-    if let Err(error) = cursor.gravar(&hub.store, bot, pendente, thread, Some(total)) {
+    if let Err(error) = cursor.gravar_piso(&hub.store, bot, pendente, Some(total)) {
         tracing::error!(%error, "não foi possível gravar o uso do turno interrompido");
     }
 }

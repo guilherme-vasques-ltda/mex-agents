@@ -54,20 +54,7 @@ impl<'a> Cursor<'a> {
         Ok(Self { chave, anterior, salvo })
     }
 
-    /// O turno comprovadamente não chegou ao Codex: a amostra anterior volta, para o próximo turno medir contra ela.
-    pub(super) fn restaurar(self, store: &Store, bot: &str) -> Result<()> {
-        store.kv_set_if_bot(bot, self.chave, self.salvo.as_deref().unwrap_or("null"))?;
-        Ok(())
-    }
-
-    pub(super) fn gravar(
-        self,
-        store: &Store,
-        bot: &str,
-        pendente: crate::fork::custo::Pending,
-        thread: String,
-        total: Option<Contagem>,
-    ) -> Result<()> {
+    fn medir(&self, total: Option<Contagem>) -> (Option<Contagem>, Option<Value>) {
         let atual = total.filter(|total| {
             total.depois_de(Contagem::default()).is_some_and(|uso| {
                 [total.entrada, total.saida].into_iter().all(|n| i64::try_from(n).is_ok()) && uso != Uso::default()
@@ -86,6 +73,38 @@ impl<'a> Cursor<'a> {
             "outputTokens": uso.saida,
         } })
         });
+        (atual, recibo)
+    }
+
+    /// Turno interrompido depois de uma amostra: grava o piso medido na linha, que segue não conferida, e devolve a
+    /// amostra anterior, para o próximo turno da thread medir contra ela e contar o gasto que ficou sem registro.
+    pub(super) fn gravar_piso(
+        self,
+        store: &Store,
+        bot: &str,
+        pendente: crate::fork::custo::Pending,
+        total: Option<Contagem>,
+    ) -> Result<()> {
+        let (_, recibo) = self.medir(total);
+        pendente.finish_parcial(store, recibo.as_ref())?;
+        self.restaurar(store, bot)
+    }
+
+    /// O turno comprovadamente não chegou ao Codex: a amostra anterior volta, para o próximo turno medir contra ela.
+    pub(super) fn restaurar(self, store: &Store, bot: &str) -> Result<()> {
+        store.kv_set_if_bot(bot, self.chave, self.salvo.as_deref().unwrap_or("null"))?;
+        Ok(())
+    }
+
+    pub(super) fn gravar(
+        self,
+        store: &Store,
+        bot: &str,
+        pendente: crate::fork::custo::Pending,
+        thread: String,
+        total: Option<Contagem>,
+    ) -> Result<()> {
+        let (atual, recibo) = self.medir(total);
         pendente.finish(store, recibo.as_ref())?;
         if let Some(total) = atual.filter(|_| self.anterior.is_none() || recibo.is_some()) {
             store.kv_set_if_bot(bot, self.chave, &serde_json::to_string(&Amostra { thread, total })?)?;

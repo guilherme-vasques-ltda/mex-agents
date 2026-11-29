@@ -570,7 +570,7 @@ async fn turno_delegado_interrompido_grava_a_ultima_amostra_na_linha_aberta() {
     };
     assert_eq!(linha(), (None, None));
     let parcial = open_chat::parcial_para_teste(95, 10);
-    open_chat::registrar_uso_parcial(&dispatch, ACCOUNT, &parcial);
+    open_chat::registrar_uso_parcial(&dispatch, &parcial);
     assert_eq!(linha(), (Some(95), Some(10)));
     ticket.release(&f.source.hub);
     f.source_ticket.release(&f.source.hub);
