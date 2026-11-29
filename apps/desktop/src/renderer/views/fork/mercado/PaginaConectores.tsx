@@ -9,7 +9,6 @@ import { useStore } from '../../../store/context'
 import { Catalogo } from './Catalogo'
 import { Conectar } from './Conectar'
 import { Ficha } from './Ficha'
-import { CartaoConexaoNuvem, useConexaoNuvem } from './fork-ConexaoNuvem'
 import { Google } from './Google'
 import { Personalizado } from './Personalizado'
 import { MinhasContas } from './MinhasContas'
@@ -46,8 +45,6 @@ export function PaginaConectores({ ativa = true, pedidoAdicionar = 0 }: { ativa?
   const contas = mercado.contas
   const servicoAberto = useMemo(() => (vista.tipo === 'ficha' ? mercado.servico(vista.id) : null), [vista, mercado, catalogo])
 
-  const conexaoNuvem = useConexaoNuvem(servicoAberto?.fonte === 'composio' ? { origem: 'catalogo', servico: servicoAberto.id } : null)
-
   const mudarAba = (a: 'catalogo' | 'contas') => { mercado.abrirAba(a); setVista({ tipo: 'lista' }) }
   const abrirFicha = (s: Servico) => setVista({ tipo: 'ficha', id: s.id })
   // Serviço do Google conecta pelo fluxo próprio (o app da pessoa, a escolha dos serviços e o login em fila).
@@ -79,9 +76,7 @@ export function PaginaConectores({ ativa = true, pedidoAdicionar = 0 }: { ativa?
   if (vista.tipo === 'ficha' && servicoAberto && catalogo) {
     return (
       <Ficha servico={servicoAberto} prazoDias={catalogo.prazoConferenciaDias} aoVoltar={() => setVista({ tipo: 'lista' })}
-        aoGerenciar={() => mudarAba('contas')}
-        conexaoNuvem={conexaoNuvem ? <CartaoConexaoNuvem key={conexaoNuvem.id} conexao={conexaoNuvem} /> : null}
-        aoConectar={!conexaoNuvem ? (tipo) => conectar(servicoAberto, tipo) : undefined} />
+        aoGerenciar={() => mudarAba('contas')} aoConectar={(tipo) => conectar(servicoAberto, tipo)} />
     )
   }
 

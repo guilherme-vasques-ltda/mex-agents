@@ -1,6 +1,6 @@
 // Tela 02: a ficha do serviço. Pedidos de exemplo, os jeitos oficiais de conectar, o que dá para liberar, as contas
 // deste Space, os links do fornecedor e "Conferida em". Em breve, a ficha só explica.
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Button } from '../../../components/Controls'
 import { Icon } from '../../../components/Icon'
 import { HStack, VStack } from '../../../components/Stack'
@@ -10,6 +10,7 @@ import { useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { jeitoEscolhido, jeitoRecomendado, motivosDoEmBreve, perigosasDoTipo } from './regras.ts'
 import type { Servico, TipoConexao } from './tipos.ts'
 import { Aviso, LogoServico, PontoDeEstado, Titulo } from './pecas'
+import { CartaoConexaoNuvem, useConexaoNuvem } from './fork-ConexaoNuvem'
 import { SkillsSugeridas } from './SkillsSugeridas'
 
 const abrirFora = (url: string) => { if (URL.canParse(url)) window.codync.app.openExternal(url) }
@@ -22,14 +23,13 @@ const nomeDaSkill = (url: string) => {
   return ultimo ? `${hostname.replace(/^www\./, '')} · ${ultimo}` : hostname.replace(/^www\./, '')
 }
 
-export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar, conexaoNuvem }: {
+export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar }: {
   servico: Servico
   /** Os dias que o Hub dá a uma conferência (90). */
   prazoDias: number
   aoVoltar: () => void
   aoConectar?: (tipo: TipoConexao) => void
   aoGerenciar: () => void
-  conexaoNuvem?: ReactNode
 }) {
   const t = useT()
   const idioma = useIdioma()
@@ -41,6 +41,8 @@ export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar, c
   const perigosas = perigosasDoTipo(tipo)
   const data = Number.isNaN(Date.parse(`${servico.conferidaEm}T12:00:00`)) ? servico.conferidaEm : formatarData(idioma, new Date(`${servico.conferidaEm}T12:00:00`), { dateStyle: 'short' })
   const liberaveis = tipo?.grupos ?? []
+  const conexaoNuvem = useConexaoNuvem(servico.fonte === 'composio' && servico.emBreve === null && servico.conectavel && servico.conferenciaVigente
+    ? { origem: 'catalogo', servico: servico.id } : null)
   const pode = servico.emBreve === null && servico.conectavel && tipo !== null
 
   return (
@@ -83,8 +85,8 @@ export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar, c
                 </section>
               ) : null}
 
-              {conexaoNuvem}
-              {aoConectar ? <section className="mercado-secao">
+              {conexaoNuvem ? <CartaoConexaoNuvem key={conexaoNuvem.id} conexao={conexaoNuvem} /> : null}
+              {aoConectar && servico.fonte !== 'composio' ? <section className="mercado-secao">
                 <Titulo titulo={t('mercado.ficha.como.titulo')} sub={t('mercado.ficha.como.sub')} />
                 {servico.tipos.length === 0 ? <Text size="callout" tone="secondary">{t('mercado.ficha.semJeito')}</Text> : (
                   <div className="mercado-jeitos" role="radiogroup" aria-label={t('mercado.ficha.como.titulo')}>

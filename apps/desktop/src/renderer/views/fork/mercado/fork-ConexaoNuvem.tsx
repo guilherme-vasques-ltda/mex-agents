@@ -1,10 +1,11 @@
-import { createContext, useContext, useRef, useState } from 'react'
+import { createContext, useContext } from 'react'
 import { Button, Spinner } from '../../../components/Controls'
 import { HStack, VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { Aviso, LogoServico } from './pecas'
-import type { AlvoNuvem, ConexaoNuvem, EstadoConexaoNuvem } from './fork-conexao-nuvem.ts'
+import { useFluxoConexaoNuvem } from './fork-use-fluxo-conexao-nuvem'
+import type { AlvoNuvem, ConexaoNuvem } from './fork-conexao-nuvem.ts'
 
 export const ConexoesNuvem = createContext<((alvo: AlvoNuvem) => ConexaoNuvem | null) | null>(null)
 
@@ -16,29 +17,7 @@ export function useConexaoNuvem(alvo: AlvoNuvem | null) {
 export function CartaoConexaoNuvem({ conexao }: { conexao: ConexaoNuvem }) {
   const t = useT()
   const idioma = useIdioma()
-  const [resposta, setResposta] = useState<{ base: EstadoConexaoNuvem; estado: EstadoConexaoNuvem }>()
-  const estado = resposta?.base === conexao.estado ? resposta.estado : conexao.estado
-  const [ocupado, setOcupado] = useState(false)
-  const ocupadoAgora = useRef(false)
-  const [erroConsulta, setErroConsulta] = useState(false)
-
-  const enviar = async () => {
-    if (ocupadoAgora.current || estado.tipo === 'indisponivel' || estado.tipo === 'ativo') return
-    const pendente = estado.tipo === 'pendente'
-    ocupadoAgora.current = true
-    setOcupado(true)
-    setErroConsulta(false)
-    try {
-      const atualizado = pendente ? await conexao.consultar(estado.tentativa) : await conexao.iniciar()
-      setResposta({ base: conexao.estado, estado: atualizado })
-    } catch {
-      if (pendente) setErroConsulta(true)
-      else setResposta({ base: conexao.estado, estado: { tipo: 'falhou' } })
-    } finally {
-      ocupadoAgora.current = false
-      setOcupado(false)
-    }
-  }
+  const { estado, ocupado, erroConsulta, enviar } = useFluxoConexaoNuvem(conexao)
 
   return (
     <VStack gap={12} className="request-card idioma-superficie" {...superficieIdioma(idioma)}>

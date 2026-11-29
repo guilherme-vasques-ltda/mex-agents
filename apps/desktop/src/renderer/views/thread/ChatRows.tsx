@@ -75,7 +75,8 @@ export const ChatRow = memo(function ChatRow({ entry, groupStart, chat, openTrac
   onReply?: (e: Entry) => void
 }) {
   const reply = onReply && isReplyable(entry) ? () => onReply(entry) : undefined
-  const conexaoNuvem = useConexaoNuvem(entry.data.catalogProposal && chat ? { origem: 'conversa', card: entry.id, conversa: chat.id } : null)
+  const conversa = entry.conversationId ?? chat?.id
+  const conexaoNuvem = useConexaoNuvem(entry.data.catalogProposal && conversa ? { origem: 'conversa', card: entry.id, conversa } : null)
   switch (entry.kind) {
     case 'user':
       return (
