@@ -8,7 +8,15 @@ import { Observable } from '../../../lib/observable.ts'
 // link, geração): resposta de outra origem é descartada antes de pintar. Sem link, a última fotografia fica só em
 // memória, marcada como antiga. Outro Hub no mesmo computador apaga tudo. Nada é gravado em disco ou no mirror.
 
-export interface TowerEvent { type: string; spaceId?: string; hubId?: string }
+export interface TowerEvent { type: string; spaceId?: string; hubId?: string; snapshot?: unknown }
+
+/** O aviso `spaces` traz a lista autoritativa da coleção; só uma lista válida sem este Space confirma a exclusão. */
+export function spaceRemoved(snapshot: unknown, spaceId: string): boolean {
+  if (!snapshot || typeof snapshot !== 'object') return false
+  const spaces = (snapshot as { spaces?: unknown }).spaces
+  if (!Array.isArray(spaces) || !spaces.every((s) => s && typeof s === 'object' && typeof (s as { id?: unknown }).id === 'string')) return false
+  return !spaces.some((s) => (s as { id: string }).id === spaceId)
+}
 
 export interface TowerLink {
   call(method: string, body?: unknown, timeoutMs?: number): Promise<unknown>
@@ -158,6 +166,17 @@ export class TowerSession extends Observable {
         // deste. A leitura em curso pode ser de antes da exclusão, então é descartada e o Hub decide de novo.
         if (e.hubId !== undefined && e.hubId !== origin.hostId) return
         this.reads++
+        if (spaceRemoved(e.snapshot, spaceId)) {
+          if (this.rereadTimer) clearTimeout(this.rereadTimer)
+          this.rereadTimer = null
+          this.dirty = false
+          this.snapshot = null
+          this.attention = null
+          this.notice = null
+          this.phase = { kind: 'error', codigo: LOST_ACCESS }
+          this.changed()
+          return
+        }
         this.dirty = this.reading === origin
         this.scheduleRead(origin)
         return
