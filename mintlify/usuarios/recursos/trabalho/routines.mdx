@@ -52,10 +52,10 @@ Toda criação MCP, inclusive a pedido do dono e pelo Berga, conta no padrão de
 **10 criações por bot em 24 horas móveis**. Criação direta do dono no app não conta.
 Cancelar ou apagar não devolve crédito. Tentativas repetidas pelo transporte não
 duplicam tarefa, débito nem aviso. A cota persiste ao reiniciar; uma recusa não
-cria tarefa e aparece no Mission Board com motivo e orientação.
+cria tarefa e aparece na Central do Berga com motivo e orientação.
 
 Toda criação pelo bot avisa o dono na conversa principal e cria um cartão
-**Manter / Cancelar** no Mission Board, com bot, rotina e programação. Silêncio
+**Manter / Cancelar** na Central do Berga, com bot, rotina e programação. Silêncio
 mantém a rotina ativa. Manter encerra a revisão sem executar ou reativar; Cancelar
 retira a rotina e suas pendências canceláveis, preservando trabalho já admitido.
 A pausa global e os demais controles de execução continuam valendo.
@@ -66,8 +66,8 @@ persistente da sessão visível e a da ACP exata — entrada colada, anexo, resp
 resultado de conector ou de ferramenta não verificada, skill ou histórico externo —
 e nunca texto do modelo. O MCP `routines` do próprio Hub tem identidade verificada
 na definição exata; apenas `save_routine` de criação não marca a sessão. Leituras e
-operações que podem devolver texto armazenado marcam exposição. A rotina é gravada pausada, o aviso aponta o Mission Board e **Rotinas**, e o
-cartão pendente do Mission Board mostra a rotina pausada. Nada executa antes de o
+operações que podem devolver texto armazenado marcam exposição. A rotina é gravada pausada, o aviso aponta a Central do Berga e **Rotinas**, e o
+cartão pendente da Central do Berga mostra a rotina pausada. Nada executa antes de o
 dono liberar: agenda, webhook e eventos respeitam `Paused`; caminhos do modelo
 recusam com `routine_external_release`. Ligar no cartão ou no app (`setRoutineEnabled` ou o formulário,
 origem humana) libera e reagenda. Depois disso o bot segue podendo pausar e editar,

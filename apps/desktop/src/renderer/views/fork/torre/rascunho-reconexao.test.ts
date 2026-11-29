@@ -115,13 +115,13 @@ test('Board sem bots parados: fora da lista e dos números; vazio calmo', () => 
     const html = render(comErro, stale)
     assert.match(html, /Planejador/)
     assert.doesNotMatch(html, /Stopped|Muted|Free|No information/)
-    assert.match(html, /torre-counts/)
     assert.doesNotMatch(html, /<b>0<\/b>/)
   }
-  assert.match(render(comErro, false), /didn’t report the state of 1 bot/)
+  assert.doesNotMatch(render(comErro, false), /didn’t report the state/)
   for (const stale of [false, true]) {
     const html = render(snap(parados), stale)
-    assert.match(html, stale ? /Its state is unconfirmed\./ : /Nothing is waiting for you right now\./)
+    if (!stale) assert.match(html, /Nothing is waiting for you right now\./)
+    assert.doesNotMatch(html, /Its state is unconfirmed\./)
     assert.doesNotMatch(html, /torre-counts|torre-detail|Stopped|Muted|Free/)
   }
 })

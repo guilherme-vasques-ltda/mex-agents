@@ -13,6 +13,8 @@ class TorreScreen extends Observable {
   seq = 0
   /** D541: a seção dentro do Mission Board (Projetos do Space aberto); toda abertura começa no Board. */
   section: 'board' | 'projects' = 'board'
+  /** A tarefa aberta da Central ao entrar em Projetos; Voltar devolve à Central. */
+  task: { projectId: string; taskId: string } | null = null
   /**
    * A navegação da janela (ChatWindow → use-space-view e seleção do Pessoal). Abrir só navega: não cria conversa,
    * não envia, não aprova, não retoma nem para nada.
@@ -24,13 +26,15 @@ class TorreScreen extends Observable {
     this.spaceId = spaceId
     this.computerId = computerId
     this.section = 'board'
+    this.task = null
     this.seq++
     this.changed()
   }
 
-  showSection(section: 'board' | 'projects') {
-    if (this.section === section) return
+  showSection(section: 'board' | 'projects', task: { projectId: string; taskId: string } | null = null) {
+    if (this.section === section && this.task === task) return
     this.section = section
+    this.task = task
     this.changed()
   }
 

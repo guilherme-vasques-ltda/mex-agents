@@ -8,7 +8,15 @@ import { Observable } from '../../../lib/observable.ts'
 // link, geração): resposta de outra origem é descartada antes de pintar. Sem link, a última fotografia fica só em
 // memória, marcada como antiga. Outro Hub no mesmo computador apaga tudo. Nada é gravado em disco ou no mirror.
 
-export interface TowerEvent { type: string; spaceId?: string; hubId?: string }
+export interface TowerEvent { type: string; spaceId?: string; hubId?: string; snapshot?: unknown }
+
+/** O aviso `spaces` traz a lista autoritativa da coleção; só uma lista válida sem este Space confirma a exclusão. */
+export function spaceRemoved(snapshot: unknown, spaceId: string): boolean {
+  if (!snapshot || typeof snapshot !== 'object') return false
+  const spaces = (snapshot as { spaces?: unknown }).spaces
+  if (!Array.isArray(spaces) || !spaces.every((s) => s && typeof s === 'object' && typeof (s as { id?: unknown }).id === 'string')) return false
+  return !spaces.some((s) => (s as { id: string }).id === spaceId)
+}
 
 export interface TowerLink {
   call(method: string, body?: unknown, timeoutMs?: number): Promise<unknown>
@@ -43,12 +51,15 @@ const LOST_ACCESS: TowerError = 'semAcesso'
 
 interface Origin { source: TowerSource; hostId: string; client: TowerLink; epoch: number; gen: number }
 
-/** O código da falha, pelo status do Hub (`api::error_status`): 404 método ausente, 403 sem acesso. */
+/**
+ * O código da falha, pelo status do Hub (`api::error_status`): 404 método ausente, 401/403 sem acesso. Space excluído
+ * chega como 400 `space_not_found`: é recusa definitiva, não falha passageira, e também apaga a fotografia.
+ */
 export function towerErrorText(e: unknown): TowerError {
   const status = typeof e === 'object' && e && 'status' in e ? Number((e as { status: unknown }).status) : null
   const message = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e)
   if (status === 404 || /unknown method/i.test(message)) return 'semMetodo'
-  if (status === 403 || status === 401) return LOST_ACCESS
+  if (status === 403 || status === 401 || /\bspace_not_found\b/.test(message)) return LOST_ACCESS
   if (/torre_invalid_answer/.test(message)) return 'invalido'
   return 'leitura'
 }
@@ -69,7 +80,7 @@ export class TowerSession extends Observable {
   private spaceId: string | null = null
   private gen = 0
   private reads = 0
-  private reading = false
+  private reading: Origin | null = null
   private dirty = false
   private unwatch: (() => void) | null = null
   private stopEvents: (() => void) | null = null
@@ -150,6 +161,26 @@ export class TowerSession extends Observable {
       if (!this.current(origin)) return
       this.relistenDelay = RELISTEN_MIN
       if (!REREAD_EVENTS.has(e.type)) return
+      if (e.type === 'spaces') {
+        // A lista de Spaces mudou (inclusive exclusão de outro cliente): o aviso traz o id de quem mudou, não o
+        // deste. A leitura em curso pode ser de antes da exclusão, então é descartada e o Hub decide de novo.
+        if (e.hubId !== undefined && e.hubId !== origin.hostId) return
+        this.reads++
+        if (spaceRemoved(e.snapshot, spaceId)) {
+          if (this.rereadTimer) clearTimeout(this.rereadTimer)
+          this.rereadTimer = null
+          this.dirty = false
+          this.snapshot = null
+          this.attention = null
+          this.notice = null
+          this.phase = { kind: 'error', codigo: LOST_ACCESS }
+          this.changed()
+          return
+        }
+        this.dirty = this.reading === origin
+        this.scheduleRead(origin)
+        return
+      }
       const scoped = e.type === 'donnaAttentionChanged'
       if (scoped && (e.spaceId !== spaceId || e.hubId !== origin.hostId)) return
       if (!scoped && e.spaceId !== undefined && e.spaceId !== spaceId) return
@@ -230,12 +261,13 @@ export class TowerSession extends Observable {
   }
 
   private async read(origin: Origin) {
-    // Uma invalidação durante a leitura pede outra leitura depois desta.
-    if (this.reading) {
+    // Uma invalidação durante a leitura pede outra leitura depois desta. Origem nova não espera a antiga: a resposta
+    // antiga é descartada pelo contador e não pode segurar uma recusa nem repintar depois dela.
+    if (this.reading === origin) {
       this.dirty = true
       return
     }
-    this.reading = true
+    this.reading = origin
     this.dirty = false
     const read = ++this.reads
     const spaceId = this.spaceId!
@@ -263,7 +295,7 @@ export class TowerSession extends Observable {
         this.notice = 'reread'
       }
     } finally {
-      this.reading = false
+      if (this.reading === origin) this.reading = null
       if (this.current(origin)) this.changed()
       // A leitura pedida durante esta (mesmo de um link novo) acontece agora, na origem atual.
       const latest = this.origin

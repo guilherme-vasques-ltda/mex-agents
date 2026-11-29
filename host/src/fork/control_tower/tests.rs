@@ -651,3 +651,75 @@ async fn caller_original_nao_revive_na_espera_ou_no_stream_apos_reconcessao() {
     let (_, current) = crate::fork::autoridade::autenticar(&f.hub, &device.key).unwrap();
     assert!(f.read(&current, PERSONAL).await.is_ok(), "nova autenticação continua permitida");
 }
+
+#[tokio::test]
+async fn central_so_do_space_autorizado_sem_arquivados_nem_bot_de_fora() {
+    let f = Fixture::new();
+    let work = f.space().await;
+    f.bot("bot", PERSONAL, "agent");
+    f.bot("privado", &work, "agent");
+    let at = now_ms();
+    let project = |id: &str, name: &str, state: &str| json!({"id":id,"name":name,"objective":"","coordinatorBotId":null,"state":state,"revision":1,"createdAt":at,"updatedAt":at});
+    let task = |id: &str, bot: &str, state: &str| json!({"id":id,"parentTaskId":null,"assigneeBotId":bot,"title":id,"description":"","acceptance":"","evidence":"","state":state});
+    {
+        let db = f.hub.store.db.locked();
+        for (space, id, name, state, tasks) in [
+            (
+                PERSONAL,
+                "p1",
+                "Lançamento",
+                "active",
+                json!([task("t1", "bot", "in_progress"), task("t2", "privado", "review")]),
+            ),
+            (PERSONAL, "p2", "Antigo", "archived", json!([task("arquivada", "bot", "backlog")])),
+            (work.as_str(), "p3", "Outro", "active", json!([task("de-outro-space", "privado", "backlog")])),
+        ] {
+            db.execute(
+                "INSERT INTO donna_projects(hub_id,space_id,id,project,tasks) VALUES(?1,?2,?3,?4,?5)",
+                rusqlite::params![f.hub.host_id, space, id, project(id, name, state).to_string(), tasks.to_string()],
+            )
+            .unwrap();
+        }
+        let history = |space: &str, project: &str, author: &str, task: &str, at: i64| {
+            crate::fork::projetos::store::history_as(
+                &db,
+                (&f.hub.host_id, space, project),
+                at,
+                author,
+                "task_updated",
+                Some(task),
+                task,
+            )
+            .unwrap();
+        };
+        history(PERSONAL, "p1", "bot:bot", "t1", at - 10);
+        history(PERSONAL, "p1", "bot:privado", "t2", at - 5);
+        history(PERSONAL, "p1", "owner", "t1", at);
+        history(PERSONAL, "p2", "bot:bot", "arquivada", at);
+        history(&work, "p3", "bot:privado", "de-outro-space", at);
+    }
+    let snapshot = f.read(&Caller::Local, PERSONAL).await.unwrap();
+    let central = &snapshot["central"];
+    assert_eq!(central["availability"], "available");
+    let central = &central["value"];
+    let tasks = central["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), 2);
+    assert_eq!(tasks[0]["taskId"], "t1");
+    assert_eq!(tasks[0]["assigneeBotId"], "bot");
+    assert_eq!(tasks[0]["touchedAt"], at);
+    assert_eq!(tasks[0]["projectName"], "Lançamento");
+    assert_eq!(tasks[1]["assigneeBotId"], Value::Null);
+    let activity = central["activity"].as_array().unwrap();
+    assert_eq!(activity.len(), 3);
+    assert_eq!(activity[0]["author"], json!({"kind":"owner"}));
+    assert_eq!(activity[1]["author"], json!({"kind":"bot","botId":null}));
+    assert_eq!(activity[2]["author"], json!({"kind":"bot","botId":"bot"}));
+    let sessions = central["sessions"].as_array().unwrap();
+    assert_eq!(sessions.len(), 1);
+    assert_eq!(sessions[0]["botId"], "bot");
+    assert_eq!(sessions[0]["place"], "computer");
+    let wire = central.to_string();
+    for hidden in ["privado", "arquivada", "de-outro-space", "alma-reservada", "/pasta-reservada", "papel-reservado"] {
+        assert!(!wire.contains(hidden), "não serializar {hidden}");
+    }
+}
