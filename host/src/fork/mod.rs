@@ -67,6 +67,7 @@ pub(crate) mod claude_ponte;
 pub(crate) mod claude_tools;
 pub(crate) mod codex_usage;
 pub(crate) mod compaction_prompt;
+pub(crate) mod composio_nuvem;
 pub(crate) mod composio_retirada;
 pub(crate) mod conectores;
 pub(crate) mod conexao_motores;

@@ -24,13 +24,13 @@ const microsoft = composioSimulado(q.has('desligado') ? 'desligada' : 'ativa', '
 const gmail = servico('gmail', 'Gmail', { fonte: 'mexerica', tipos: [tipo([], {
   tipo: 'oficial_app', auth: { modo: 'app_proprio', provedor: 'google', emissor: 'https://google.example.invalid', guia: [] },
 })] })
-const dados = catalogo([
+const dados = { ...catalogo([
   ficha,
   servico('microsoft-gerenciado', 'Microsoft', { fonte: 'composio', tipos: [] }),
   gmail,
   servico('outlook', 'Outlook', { fonte: 'mexerica' }),
   servico('canva', 'Canva', { fonte: 'mexerica' }),
-])
+]), nuvem: { disponivel: !q.has('desligado'), substituicoes: substituicoesComposioSimulado } }
 const entry: Entry = {
   id: 'proposta-google', conversationId: 'conversa-exemplo', botId: 'bot-exemplo', kind: 'notice',
   seq: 1, rev: 0, turn: 1, createdAt: 0, updatedAt: 0, data: { catalogProposal: { kind: 'connection', status: 'pending' } },
@@ -47,7 +47,6 @@ function DemoComposio() {
         if (alvo.origem === 'conversa') return alvo.card === entry.id && alvo.conversa === entry.conversationId ? simulado : null
         return alvo.servico === ficha.id ? simulado : alvo.servico === 'microsoft-gerenciado' ? microsoft : null
       },
-      substituicoes: substituicoesComposioSimulado,
     }}>
       {q.has('conversa') ? <ChatRow chat={null} entry={entry} groupStart openTrace={() => {}} />
         : aberta ? <Ficha servico={aberta} prazoDias={90} aoVoltar={() => abrir(null)} aoGerenciar={() => {}} />
