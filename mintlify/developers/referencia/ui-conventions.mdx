@@ -67,7 +67,7 @@ The desktop app (`apps/desktop/src/renderer/`) has its own `BotStore`, chat item
 
 - Com várias folhas ou diálogos abertos, a camada desenhada no topo recebe cliques e foco (z-index; ordem DOM no empate). Tab/Shift+Tab circulam nela e nos menus abertos sobre ela; cada Escape fecha somente a camada ativa. Ao fechar, a próxima folha retoma a interação. O foco volta ao acionador ainda válido ou ao modal restante; camadas em saída não recebem interação. O gerenciador conserva o inert preexistente de outros recursos.
 - The Android app (maintained separately) ports the iPhone screens one to one in Compose. Where iOS uses system UI (the tab bar, menus, sheets, Liquid Glass), Android draws the same look with its `design` module: glass from Kyant's backdrop library (blur, lens refraction and highlight on RenderEffect/RuntimeShader), the iOS sheet with its grabber and drag-to-close, glass menus and context menus, Inter for SF Pro and Material Symbols for SF Symbols (`Symbol("sf.name")`), and the soft scroll edge under its bars (`ScrollEdge`: the content behind the header, composer and tab bar blurs and washes out). Android has no Liquid Glass of its own; Material widgets aren't used.
-- A change to one lands in the other and the TUI in the same change; see [native client parity](#native-client-parity).
+- Historically a change landed in the mobile clients in the same change. Today this repository changes only the desktop and the TUI together; mobile is coordinated separately (see [native client parity](#native-client-parity)).
 
 ## Shared application controls
 

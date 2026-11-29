@@ -198,8 +198,8 @@ conflite com Pessoal é recusado. Seleção de contexto não é credencial nem g
 A adaptação interna `PersonalSkillRequest` conserva o contexto original para revalidação
 e retira somente o `spaceId` já comprovado como Pessoal do payload entregue aos parsers
 estritos existentes. Não retira seletores de bot/conversa nem campos desconhecidos;
-esses campos continuam recusados. Listas aceitam só payload vazio, e detalhes exatamente
-`id` ou `source`. Os tipos de intenção mantêm `deny_unknown_fields`. O `hubId`, quando
+esses campos continuam recusados. No contrato legado, as listas aceitam só payload vazio e os detalhes exatamente
+`id` ou `source`; no V2, exigem `skillProtocol: 2`, a consulta de `skills` pode levar `botId` (por exemplo `{"skillProtocol":2,"botId":"id-do-bot"}`) e `skillDetails` leva a versão além de `id` ou `source`. Os demais RPCs não aceitam o seletor de bot. Os tipos de intenção mantêm `deny_unknown_fields`. O `hubId`, quando
 presente, segue a validação e adaptação comum do dispatch. A adaptação de contexto não altera o DTO de domínio; a evolução de identidade acima é dedicada ao catálogo.
 
 O limite único de marketplace encaminha os métodos ao módulo do catálogo. Nas leituras,
@@ -304,7 +304,7 @@ nome de exibição nunca autorizam sobrescrever ou renomear uma pasta existente.
 de uma instalação antiga usam seus metadados capturados, arquivo existente e recibo exato;
 a ausência futura de um catálogo não apaga a proveniência do recibo. Um recibo divergente
 de qualquer envelope conhecido continua visível, sem atribuir metadados de outra versão.
-A remoção continua por ID instalado e digest do recibo, incluindo versões antigas.
+A remoção continua por ID instalado e recibo exato, incluindo versões antigas. O cliente deve capturar juntos, na mesma leitura, `expectedInstallationId` e o `expectedReceipt` completo (também para um recibo de envelope antigo): só o ID e o digest são recusados, e uma reinstalação tem outro `installationId`.
 
 Um recibo prévio de find-skills impede nova tentativa automática de seed mesmo que o
 identificador novo seja diferente. Browse/details/seed não regravam pacote, recibo, nome,
@@ -407,8 +407,8 @@ manual com prova de revisão. Não salva revisão, publica arquivo, aprova ou
 emite recibo. A leitura normal anterior permanece compatível. A UI prepara um
 rascunho e exibe documentos integrais e bots afetados; não há aplicar/aprovar.
 
-Pedido: `\{id, review:\{protocol:1, expectedInstallationId,
-proposal?:\{expectedBodyDigest, markdown\}\}\}`, com os mesmos seletores Pessoal/Hub
+Pedido: `{id, review:{protocol:1, expectedInstallationId,
+proposal?:{expectedBodyDigest, markdown}}}`, com os mesmos seletores Pessoal/Hub
 e protocolo 2. Sem `proposal`, retorna base integral conferida para iniciar o
 rascunho. Com proposta, exige o digest dessa base e valida SKILL.md integral
 pelo parser atual (até 32 KiB, `name` igual ao ID). Não gera outro ID por título.
@@ -417,9 +417,9 @@ ler catálogo ou arquivos. Curadas não são editáveis; manual v2 sem revisão
 continua legível normalmente, mas o exame informa base desconhecida, sem migrar
 ou legitimar bytes, nem sugerir remoção automática.
 
-Resposta: `\{skillProtocol:2,review:\{reviewProtocol:1,effect:"none",id,
-installationId,base:\{revision,bodyDigest,markdown\},proposal:\{revision,bodyDigest,
-markdown\}|null,affectedBots:[\{id,name,selectionVersion\}],comparisonDigest\}\}`.
+Resposta: `{skillProtocol:2,review:{reviewProtocol:1,effect:"none",id,
+installationId,base:{revision,bodyDigest,markdown},proposal:{revision,bodyDigest,
+markdown}|null,affectedBots:[{id,name,selectionVersion}],comparisonDigest}}`.
 `markdown` inclui frontmatter e corpo sem truncamento. A revisão da proposta é
 apenas a próxima candidata; nada é persistido. O digest usa SHA-256 do JSON
 UTF-8 compacto com chaves ordenadas recursivamente de `review`, excluindo

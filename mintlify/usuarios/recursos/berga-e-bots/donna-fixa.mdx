@@ -7,8 +7,9 @@ title: "Berga fixo"
 ## Quem é o Berga
 
 O Berga é o bot principal configurado no Hub (`primaryBotId`). Num Hub novo ele é criado pelo
-próprio Hub. Num Hub preservado, é a principal que o dono já tinha escolhido. Enquanto
-não existe principal vivo, o dono ainda pode escolher um; a partir daí ele fica fixo.
+próprio Hub. Num Hub preservado, é a principal que o dono já tinha escolhido. Se um Hub antigo
+não tem principal vivo, o app não oferece escolha: o seletor saiu e o Hub recusa pela API
+qualquer principal que não seja o Berga que ele mesmo criou. A escolha manual só existia em versões anteriores, na migração.
 
 ## O que muda, quem muda
 
