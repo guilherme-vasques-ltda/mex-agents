@@ -544,4 +544,62 @@ mod tests {
             assert!(!b.public().to_string().contains(valor));
         }
     }
+
+    #[test]
+    fn microsoft_reconexao_exige_nova_liberacao_do_bot() {
+        use crate::{LockExt, api::devices::Caller, market};
+        let hub = oauth_binding::tests::hub();
+        let outlook = serde_json::from_value(json!({
+            "id":"outlook-fixture","name":"Outlook fixture","servico":"outlook","tipo":"outlook.local",
+            "liberacoes":["email"],"oauth":{"accessToken":"fixture-before"}
+        }))
+        .unwrap();
+        let outra = serde_json::from_value(json!({"id":"outra","name":"Outra fixture"})).unwrap();
+        market::save_connectors(&hub.store, &[outlook, outra]).unwrap();
+        let bot = serde_json::from_value(json!({
+            "id":"bot-fixture","name":"Bot fixture","connectors":["outlook-fixture","outra"],
+            "contaPadrao":{"outlook":"outlook-fixture"}
+        }))
+        .unwrap();
+        hub.store.save_bot(&bot).unwrap();
+        hub.store
+            .db
+            .locked()
+            .execute_batch(
+                "INSERT INTO mexerica_ferramenta_liberacoes(bot,conta,nome,digest,em)
+                     VALUES('bot-fixture','outlook-fixture','list-mail-messages','fixture',0);
+                 INSERT INTO mexerica_conta_inventario(conta,completo) VALUES('outlook-fixture',1);",
+            )
+            .unwrap();
+
+        let (origem, conta) = StartIntent::capture(&hub, &Caller::Local, "outlook-fixture")
+            .unwrap()
+            .begin_checked(&hub, |c| {
+                ensure!(matches!(Conta::de(c), Some(Conta::Pessoal)), "Fixture Microsoft inválida");
+                Ok(())
+            })
+            .unwrap();
+        assert!(!conta.oauth.as_ref().unwrap().signed_in());
+        let login = Login::novo(OAuth::default(), &["Mail.Read".into()], desafio()).unwrap();
+        let resposta = json!({"token_type":"Bearer","access_token":"fixture-after","refresh_token":"fixture-renew",
+            "scope":"Mail.Read","expires_in":3600});
+        assert_eq!(login.resultado(StatusCode::OK, &resposta).unwrap(), Poll::Pronto);
+        let autorizada = login.autorizar(resposta).unwrap().guardar(&hub, &origem, &conta).unwrap();
+        assert!(autorizada.oauth.as_ref().unwrap().signed_in());
+
+        let bot = hub.store.bot("bot-fixture").unwrap().unwrap().config;
+        assert_eq!(bot.connectors, ["outra"]);
+        assert!(!bot.conta_padrao.contains_key("outlook"));
+        let db = hub.store.db.locked();
+        let liberacoes: i64 = db
+            .query_row("SELECT count(*) FROM mexerica_ferramenta_liberacoes WHERE conta='outlook-fixture'", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(liberacoes, 0);
+        let completo: i64 = db
+            .query_row("SELECT completo FROM mexerica_conta_inventario WHERE conta='outlook-fixture'", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(completo, 0);
+    }
 }
