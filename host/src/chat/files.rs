@@ -63,7 +63,7 @@ pub fn name(value: &str) -> Result<String> {
 }
 
 #[cfg(unix)]
-fn open_regular(path: &Path) -> Result<File> {
+pub(super) fn open_regular(path: &Path) -> Result<File> {
     ensure!(std::fs::symlink_metadata(path)?.file_type().is_file(), "only regular files can be shared");
     crate::fork::motor_exec::fd::Directory::open(path.parent().context("file has no parent")?)?.file(
         path.file_name().context("file has no name")?,

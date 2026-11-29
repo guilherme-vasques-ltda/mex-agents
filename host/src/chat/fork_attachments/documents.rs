@@ -219,6 +219,9 @@ fn docx(data: &[u8]) -> Result<String> {
             Event::Text(e) if in_text && paragraph.len() < super::MAX_TEXT => {
                 paragraph.push_str(prefix(&e, super::MAX_TEXT - paragraph.len()));
             }
+            Event::CData(e) if in_text && paragraph.len() < super::MAX_TEXT => {
+                paragraph.push_str(prefix(&e, super::MAX_TEXT - paragraph.len()));
+            }
             Event::GeneralRef(e) if in_text && paragraph.len() < super::MAX_TEXT => {
                 if let Some(character) = e.resolve_char_ref()? {
                     paragraph.push(character);

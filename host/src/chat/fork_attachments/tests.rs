@@ -74,7 +74,7 @@ fn word_com_titulo_e_tabela() {
         <w:tbl><w:tr><w:tc><w:p><w:r><w:t>Descrição</w:t></w:r></w:p></w:tc>
         <w:tc><w:p><w:r><w:t>Total</w:t></w:r></w:p></w:tc></w:tr>
         <w:tr><w:tc><w:p><w:r><w:t>Fictício</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>24</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>"#,
+        <w:tc><w:p><w:r><w:t><![CDATA[24]]></w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>"#,
     )]);
     let (_, _, preview) = upload("relatorio.docx", &data);
     let text = preview["text"].as_str().unwrap();
@@ -152,6 +152,25 @@ fn tamanho_corrompido_e_formato_desconhecido_falham_sem_perder_o_original() {
     let (_, _, preview) = upload("anexo.bin", b"\0");
     assert_eq!(preview["format"], "bin");
     assert!(preview["status"].as_str().unwrap().contains("Formato ainda não preparado"));
+}
+
+#[test]
+fn preserva_texto_anterior_e_caminho_nativo_de_imagem_em_raiz_externa() {
+    let (home, legacy, _) = upload("legado.txt", b"Texto anterior");
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &legacy).unwrap();
+    std::fs::remove_file(path.with_file_name(SIDECAR)).unwrap();
+    let prompt = append_prompt(&root, "Leia", &[legacy]);
+    let record: Value = serde_json::from_str(prompt.lines().nth(3).unwrap()).unwrap();
+    assert_eq!(record["conteúdo"], "Texto anterior");
+    assert_eq!(record["preparado"], Value::Null);
+
+    let (home, image, _) = upload("imagem.png", b"fixture de caminho");
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &image).unwrap();
+    let prompt = append_prompt(&root, "Leia", &[image]);
+    let record: Value = serde_json::from_str(prompt.lines().nth(3).unwrap()).unwrap();
+    assert_eq!(record["caminho_local_de_imagem"].as_str(), path.to_str());
 }
 
 #[cfg(unix)]
