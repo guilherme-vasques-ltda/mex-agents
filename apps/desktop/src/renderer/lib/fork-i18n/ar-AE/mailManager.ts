@@ -59,4 +59,13 @@ export const textos: Traducao<typeof fonte> = {
   "mailManager.desligar.texto": "تُلغى كل أذونات الوصول الممنوحة.",
   "mailManager.religar.titulo": "عند إعادة التشغيل:",
   "mailManager.religar.texto": "لا تعود الأذونات الممنوحة؛ أنت تحددها من جديد، صندوقًا بعد صندوق.",
+  "mailManager.conta.titulo": "حساب Gmail",
+  "mailManager.conta.escolher": "اختر الحساب",
+  "mailManager.conta.nenhuma": "لا يوجد حساب Gmail جاهز. اربط Gmail في الموصلات للقراءة فقط ودون ربطه بأي بوت.",
+  "mailManager.conta.vincular": "ربط",
+  "mailManager.conta.desvincular": "إلغاء الربط",
+  "mailManager.conta.vinculada": "مرتبط",
+  "mailManager.conta.reconectar": "سجّل الدخول إلى الحساب مرة أخرى واربطه من جديد",
+  "mailManager.conta.dono": "أقرأ هذا الصندوق في التطبيق",
+  "mailManager.conta.erro": "تعذّر تغيير حساب هذا الصندوق.",
 }

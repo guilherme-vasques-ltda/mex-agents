@@ -25,4 +25,5 @@ export const textos: Traducao<typeof fonte> = {
   "mailInbox.fixtureSubject": "示例请求",
   "mailInbox.fixtureSender": "示例联系人",
   "mailInbox.fixtureBody": "虚构邮件。https://example.invalid/link 必须保持为不可交互文本。",
+  "mailInbox.liveNotice": "通过 Hub 读取已关联的账号。打开邮件不会将其标记为已读。",
 }

@@ -55,4 +55,13 @@ export const textos: Traducao<typeof fonte> = {
   "mailManager.desligar.texto": "all access grants are revoked.",
   "mailManager.religar.titulo": "When you turn it back on:",
   "mailManager.religar.texto": "the grants don’t come back; you set them again, mailbox by mailbox.",
+  "mailManager.conta.titulo": "Gmail account",
+  "mailManager.conta.escolher": "Choose the account",
+  "mailManager.conta.nenhuma": "No Gmail account is ready. Connect Gmail in Connectors with read only access and without linking it to any bot.",
+  "mailManager.conta.vincular": "Link",
+  "mailManager.conta.desvincular": "Unlink",
+  "mailManager.conta.vinculada": "Linked",
+  "mailManager.conta.reconectar": "Sign in to the account again and link it again",
+  "mailManager.conta.dono": "I read this mailbox in the app",
+  "mailManager.conta.erro": "Could not change the account for this mailbox.",
 }

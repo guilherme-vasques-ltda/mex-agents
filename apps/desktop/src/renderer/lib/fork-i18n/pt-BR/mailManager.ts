@@ -53,4 +53,13 @@ export const textos = {
   "mailManager.desligar.texto": "todas as concessões de acesso são revogadas.",
   "mailManager.religar.titulo": "Ao religar:",
   "mailManager.religar.texto": "as concessões não voltam; você define de novo, caixa por caixa.",
+  "mailManager.conta.titulo": "Conta Gmail",
+  "mailManager.conta.escolher": "Escolha a conta",
+  "mailManager.conta.nenhuma": "Nenhuma conta Gmail pronta. Conecte o Gmail em Conectores só com leitura e sem ligar a nenhum bot.",
+  "mailManager.conta.vincular": "Vincular",
+  "mailManager.conta.desvincular": "Desvincular",
+  "mailManager.conta.vinculada": "Vinculada",
+  "mailManager.conta.reconectar": "Entre de novo na conta e vincule outra vez",
+  "mailManager.conta.dono": "Eu leio esta caixa no app",
+  "mailManager.conta.erro": "Não foi possível mudar a conta desta caixa.",
 } as const

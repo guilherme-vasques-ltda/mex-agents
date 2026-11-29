@@ -13,7 +13,9 @@ import { Superficie } from '../../settings/rotulo'
 import { textoDaMensagem, type Mensagem } from '../bot-settings/mensagem'
 import { estadoMailDe, type EstadoMailManager } from './estado'
 import { SparkCliRow } from './fork-spark-cli'
-import { caixasPreviaFaltantes, contagemAutorizados, parseAddressesInput, permissoesDoBot, type BotMail, type CaixaMail, type LeituraMailManager, type PermissaoMail } from './regras'
+import { caixasPreviaFaltantes, contagemAutorizados, donoPodeVer, parseAddressesInput, permissoesDoBot, type BotMail, type CaixaMail, type LeituraMailManager, type PermissaoMail } from './regras'
+import { MailInboxReadPage } from './MailInboxReadPage'
+import { HubMailInboxGateway } from './mail-inbox-hub'
 import './mail-manager.css'
 
 export function MailManagerPage({ store }: { store: BotStore | null }) {
@@ -46,6 +48,9 @@ function PluginMailManager({ store }: { store: BotStore }) {
   const t = useT()
   const idioma = useIdioma()
   const { leitura } = estado
+  const ligado = !!leitura?.plugin.enabled
+  useEffect(() => { void estado.lerContas() }, [estado, ligado, store.connectedClient])
+  const gateway = useMemo(() => new HubMailInboxGateway(() => spaceAllows(store.spaceId, 'connectors') ? store.connectedClient : null), [store])
   if (!leitura) {
     return estado.erroLeitura
       ? <ErroMail mensagem={estado.erroLeitura} tentar={() => void estado.ler()} />
@@ -73,6 +78,7 @@ function PluginMailManager({ store }: { store: BotStore }) {
           <p className="mm-nota">{t('mailManager.permissao.nota')}</p>
           {!leitura.personGrantsSupported ? <p className="mm-nota">{t('mailManager.caixas.pessoas')}</p> : null}
         </CardSection>
+        {enabled ? <MailInboxReadPage key={estado.contas?.links.map((l) => `${l.mailboxId}:${l.connectorId}:${l.ok}`).join() ?? ''} spaceId={store.spaceId ?? null} gateway={gateway} /> : null}
         <div className="mm-desligar">
           <p><b>{t('mailManager.desligar.titulo')}</b> {t('mailManager.desligar.texto')}</p>
           <p><b>{t('mailManager.religar.titulo')}</b> {t('mailManager.religar.texto')}</p>
@@ -169,11 +175,47 @@ function Caixa({ caixa, leitura, estado, store }: { caixa: CaixaMail; leitura: L
           {caixa.addresses.map((a) => <li key={a}><bdi dir="ltr">{a}</bdi></li>)}
         </ul>
       ) : null}
+      {leitura.plugin.enabled ? <ContaDaCaixa caixa={caixa} estado={estado} /> : null}
       <div className="mm-acessos">
         <span className="mm-acessos-titulo">{t('mailManager.caixas.acessos')}</span>
         {leitura.bots.length === 0 ? <p className="mm-nota">{t('mailManager.caixas.semBots')}</p> : null}
         {leitura.bots.map((bot) => <LinhaBot key={bot.botId} caixa={caixa} caixaNomeId={caixaNomeId} bot={bot} estado={estado} enabled={leitura.plugin.enabled} store={store} />)}
       </div>
+    </div>
+  )
+}
+
+/** A conta Gmail da caixa: escolher e vincular, desvincular, e se o dono lê a caixa aqui no app. */
+function ContaDaCaixa({ caixa, estado }: { caixa: CaixaMail; estado: EstadoMailManager }) {
+  const t = useT()
+  const [escolhida, setEscolhida] = useState('')
+  const vinculo = estado.contas?.links.find((l) => l.mailboxId === caixa.id)
+  const contas = estado.contas?.accounts ?? []
+  const ver = donoPodeVer(caixa)
+  return (
+    <div className="mm-acessos">
+      <span className="mm-acessos-titulo">{t('mailManager.conta.titulo')}</span>
+      {vinculo ? (
+        <div className="mm-form-botoes">
+          <Pill className={vinculo.ok ? 'mm-selo on' : 'mm-selo'}>{t(vinculo.ok ? 'mailManager.conta.vinculada' : 'mailManager.conta.reconectar')}</Pill>
+          <Button kind="secondary" disabled={estado.salvando} onClick={() => void estado.desvincular(caixa.id)}>{t('mailManager.conta.desvincular')}</Button>
+        </div>
+      ) : contas.length === 0 ? <p className="mm-nota">{t('mailManager.conta.nenhuma')}</p> : (
+        <div className="mm-form-botoes">
+          <label className="mm-campo">
+            <span>{t('mailManager.conta.escolher')}</span>
+            <select value={escolhida} onChange={(e) => setEscolhida(e.target.value)} disabled={estado.salvando}>
+              <option value="">—</option>
+              {contas.map((c) => <option key={c.connectorId} value={c.connectorId}>{c.name}</option>)}
+            </select>
+          </label>
+          <Button disabled={estado.salvando || !escolhida} onClick={() => void estado.vincular(caixa.id, escolhida)}>{t('mailManager.conta.vincular')}</Button>
+        </div>
+      )}
+      <button type="button" className="mm-toggle" aria-pressed={ver} disabled={estado.salvando}
+        onClick={() => void estado.alterarLeituraDono(caixa.id, !ver)}>
+        <span>{t('mailManager.conta.dono')}</span>
+      </button>
     </div>
   )
 }

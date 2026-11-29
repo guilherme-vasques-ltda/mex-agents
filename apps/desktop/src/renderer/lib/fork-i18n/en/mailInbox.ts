@@ -25,4 +25,5 @@ export const textos: Traducao<typeof fonte> = {
   "mailInbox.fixtureSubject": "Example request",
   "mailInbox.fixtureSender": "Example Person",
   "mailInbox.fixtureBody": "Fictional message. https://example.invalid/link must remain inert text.",
+  "mailInbox.liveNotice": "Reading from the linked account, always through the Hub. Opening an email does not mark it as read.",
 }

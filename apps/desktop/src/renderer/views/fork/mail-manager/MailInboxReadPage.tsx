@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react'
 import { Button, CardSection } from '../../../components/Controls'
 import { useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { useModel } from '../../../lib/observable'
-import { FixtureMailInboxGateway, MailInboxReadState } from './mail-inbox-fixtures'
+import { FixtureMailInboxGateway, MailInboxReadState, type MailInboxGateway } from './mail-inbox-fixtures'
 import './mail-inbox-read.css'
 
-export function MailInboxReadPage({ spaceId }: { spaceId: string | null }) {
+/** Sem `gateway`, a demonstração com mensagens fictícias; com ele, a leitura real pelo Hub. */
+export function MailInboxReadPage({ spaceId, gateway }: { spaceId: string | null; gateway?: MailInboxGateway }) {
   const idioma = useIdioma()
   const t = useT()
-  return <MailInboxReadContent key={idioma} spaceId={spaceId} translate={t} />
+  return <MailInboxReadContent key={idioma} spaceId={spaceId} translate={t} gateway={gateway} />
 }
 
-function MailInboxReadContent({ spaceId, translate }: { spaceId: string | null; translate: ReturnType<typeof useT> }) {
+function MailInboxReadContent({ spaceId, translate, gateway }: { spaceId: string | null; translate: ReturnType<typeof useT>; gateway?: MailInboxGateway }) {
   const t = translate
-  const [state] = useState(() => new MailInboxReadState(new FixtureMailInboxGateway(translate), spaceId ?? ''))
+  const [state] = useState(() => new MailInboxReadState(gateway ?? new FixtureMailInboxGateway(translate), spaceId ?? ''))
   useModel(state)
   useEffect(() => {
     void state.setContext(spaceId)
@@ -23,7 +24,7 @@ function MailInboxReadContent({ spaceId, translate }: { spaceId: string | null; 
   return (
     <section className="mm-inbox" aria-label={t('mailInbox.title')}>
       <header className="mm-inbox-header">
-        <div><h2>{t('mailInbox.title')}</h2><p>{t('mailInbox.fixtureNotice')}</p></div>
+        <div><h2>{t('mailInbox.title')}</h2><p>{t(gateway ? 'mailInbox.liveNotice' : 'mailInbox.fixtureNotice')}</p></div>
         <Button kind="secondary" disabled={state.status === 'loading'} onClick={() => void state.refresh()}>{t('mailInbox.refresh')}</Button>
       </header>
       {state.status === 'loading' ? <p role="status">{t('mailInbox.loading')}</p> : null}
@@ -40,7 +41,7 @@ function MailInboxReadContent({ spaceId, translate }: { spaceId: string | null; 
             <ul className="mm-inbox-threads">
               {state.threads.map((thread) => (
                 <li key={thread.threadId}><button onClick={() => void state.openThread(thread.threadId)} aria-current={state.thread?.threadId === thread.threadId ? 'true' : undefined}>
-                  <span>{thread.subject ?? t('mailInbox.noSubject')}</span><time dateTime={thread.lastMessageAt}>{new Date(thread.lastMessageAt).toLocaleString()}</time>
+                  <span>{thread.subject ?? t('mailInbox.noSubject')}</span>{thread.lastMessageAt ? <time dateTime={thread.lastMessageAt}>{new Date(thread.lastMessageAt).toLocaleString()}</time> : null}
                 </button></li>
               ))}
             </ul>
@@ -52,7 +53,7 @@ function MailInboxReadContent({ spaceId, translate }: { spaceId: string | null; 
             {state.thread ? <article className="mm-inbox-thread">
               <h3 dir="auto">{state.thread.subject ?? t('mailInbox.noSubject')}</h3>
               {state.thread.messages.map((message) => <section className="mm-inbox-message" key={message.messageId}>
-                <header><bdi dir="auto">{message.fromDisplay ?? t('mailInbox.unknownSender')}</bdi>{message.fromDomain ? <span>{t('mailInbox.declaredDomain')}: <bdi dir="ltr">{message.fromDomain}</bdi></span> : null}<time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleString()}</time></header>
+                <header><bdi dir="auto">{message.fromDisplay ?? t('mailInbox.unknownSender')}</bdi>{message.fromDomain ? <span>{t('mailInbox.declaredDomain')}: <bdi dir="ltr">{message.fromDomain}</bdi></span> : null}{message.sentAt ? <time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleString()}</time> : null}</header>
                 <pre dir="auto">{message.bodyText}</pre>
               </section>)}
               {state.thread.truncated ? <p>{t('mailInbox.truncated')}</p> : null}

@@ -3,7 +3,7 @@
 
 import { Observable } from '../../../lib/observable.ts'
 import type { Mensagem } from '../bot-settings/mensagem.ts'
-import { caixasPreviaFaltantes, conferirLeitura, erroDoHub, SEM_CONEXAO_MSG, type LeituraMailManager, type PermissaoMail } from './regras.ts'
+import { caixasPreviaFaltantes, conferirContas, conferirLeitura, erroDoHub, SEM_CONEXAO_MSG, type ContasMail, type LeituraMailManager, type PermissaoMail } from './regras.ts'
 
 export interface Chamador { call<T>(method: string, body?: unknown, timeoutMs?: number): Promise<T> }
 
@@ -15,6 +15,7 @@ export class EstadoMailManager extends Observable {
   /** Falha do último pedido; a leitura anterior continua na tela. */
   erroPedido: Mensagem | null = null
   salvando = false
+  contas: ContasMail | null = null
   #geracao = 0
   readonly #cliente: () => Chamador | null
 
@@ -48,6 +49,46 @@ export class EstadoMailManager extends Observable {
 
   alterarPermissao(mailboxId: string, botId: string, permission: PermissaoMail, allowed: boolean) {
     return this.#pedir('donnaMailManagerGrant', { mailboxId, participantKind: 'bot', participantId: botId, permission, allowed })
+  }
+
+  /** Só Ver: o Hub recusa Enviar e Excluir para o dono. */
+  alterarLeituraDono(mailboxId: string, allowed: boolean) {
+    return this.#pedir('donnaMailManagerGrant', { mailboxId, participantKind: 'owner', participantId: 'owner', permission: 'view', allowed })
+  }
+
+  /** Contas Gmail prontas para vincular e o vínculo de cada caixa; falha deixa `contas` vazio, nunca inventa. */
+  async lerContas() {
+    const c = this.#cliente()
+    if (!c || !this.leitura?.plugin.enabled) { this.contas = null; this.changed(); return }
+    try {
+      this.contas = conferirContas(await c.call('donnaMailManagerAccounts', {}))
+    } catch {
+      this.contas = null
+    }
+    this.changed()
+  }
+
+  vincular(mailboxId: string, connectorId: string) { return this.#pedirConta('donnaMailManagerLink', { mailboxId, connectorId }) }
+
+  desvincular(mailboxId: string) { return this.#pedirConta('donnaMailManagerUnlink', { mailboxId }) }
+
+  async #pedirConta(method: string, body: unknown): Promise<boolean> {
+    const c = this.#cliente()
+    if (this.salvando) return false
+    if (!c) { this.erroPedido = SEM_CONEXAO_MSG; this.changed(); return false }
+    this.salvando = true
+    this.erroPedido = null
+    this.changed()
+    try {
+      await c.call(method, body)
+      return true
+    } catch {
+      this.erroPedido = { chave: 'mailManager.conta.erro' }
+      return false
+    } finally {
+      this.salvando = false
+      await this.lerContas()
+    }
   }
 
   /**

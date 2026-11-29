@@ -119,3 +119,24 @@ export function contagemAutorizados(caixa: CaixaMail): number {
   for (const g of caixa.grants) if (g.participantKind === 'bot' && (g.view || g.send || g.delete)) comAcesso.add(g.participantId)
   return comAcesso.size
 }
+
+/** O dono lê esta caixa no app? A concessão dele vem como pessoa `owner`, só com Ver. */
+export function donoPodeVer(caixa: CaixaMail): boolean {
+  return caixa.grants.some((g) => g.participantKind === 'person' && g.participantId === 'owner' && g.view)
+}
+
+// MARK: conta vinculada
+
+export interface ContaMail { connectorId: string; name: string }
+export interface VinculoMail { mailboxId: string; connectorId: string; ok: boolean }
+export interface ContasMail { accounts: ContaMail[]; links: VinculoMail[] }
+
+/** Contas prontas e vínculos, como o Hub mandou; outro formato é erro. */
+export function conferirContas(raw: unknown): ContasMail {
+  const v = raw as ContasMail | null
+  const ok = !!v && Array.isArray(v.accounts) && Array.isArray(v.links)
+    && v.accounts.every((a) => a && typeof a.connectorId === 'string' && typeof a.name === 'string')
+    && v.links.every((l) => l && typeof l.mailboxId === 'string' && typeof l.connectorId === 'string' && typeof l.ok === 'boolean')
+  if (!ok) throw new Error('resposta_invalida')
+  return v
+}

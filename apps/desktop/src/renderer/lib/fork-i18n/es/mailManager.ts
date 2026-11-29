@@ -56,4 +56,13 @@ export const textos: Traducao<typeof fonte> = {
   "mailManager.desligar.texto": "todas las concesiones de acceso se revocan.",
   "mailManager.religar.titulo": "Al volver a encender:",
   "mailManager.religar.texto": "las concesiones no vuelven; tú las defines de nuevo, buzón por buzón.",
+  "mailManager.conta.titulo": "Cuenta de Gmail",
+  "mailManager.conta.escolher": "Elige la cuenta",
+  "mailManager.conta.nenhuma": "No hay ninguna cuenta de Gmail lista. Conecta Gmail en Conectores solo con lectura y sin vincularla a ningún bot.",
+  "mailManager.conta.vincular": "Vincular",
+  "mailManager.conta.desvincular": "Desvincular",
+  "mailManager.conta.vinculada": "Vinculada",
+  "mailManager.conta.reconectar": "Vuelve a iniciar sesión en la cuenta y vincúlala otra vez",
+  "mailManager.conta.dono": "Leo este buzón en la app",
+  "mailManager.conta.erro": "No se pudo cambiar la cuenta de este buzón.",
 }

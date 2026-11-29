@@ -56,4 +56,13 @@ export const textos: Traducao<typeof fonte> = {
   "mailManager.desligar.texto": "tous les accès accordés sont révoqués.",
   "mailManager.religar.titulo": "En réactivant :",
   "mailManager.religar.texto": "les accès accordés ne reviennent pas ; vous les redéfinissez, boîte par boîte.",
+  "mailManager.conta.titulo": "Compte Gmail",
+  "mailManager.conta.escolher": "Choisissez le compte",
+  "mailManager.conta.nenhuma": "Aucun compte Gmail n’est prêt. Connectez Gmail dans Connecteurs en lecture seule et sans le lier à un bot.",
+  "mailManager.conta.vincular": "Associer",
+  "mailManager.conta.desvincular": "Dissocier",
+  "mailManager.conta.vinculada": "Associé",
+  "mailManager.conta.reconectar": "Reconnectez-vous au compte et associez-le à nouveau",
+  "mailManager.conta.dono": "Je lis cette boîte dans l’app",
+  "mailManager.conta.erro": "Impossible de changer le compte de cette boîte.",
 }

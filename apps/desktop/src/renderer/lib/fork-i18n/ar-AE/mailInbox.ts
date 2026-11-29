@@ -25,4 +25,5 @@ export const textos: Traducao<typeof fonte> = {
   "mailInbox.fixtureSubject": "طلب تجريبي",
   "mailInbox.fixtureSender": "شخص تجريبي",
   "mailInbox.fixtureBody": "رسالة خيالية. يجب أن يبقى https://example.invalid/link نصًا غير تفاعلي.",
+  "mailInbox.liveNotice": "القراءة من الحساب المرتبط، دائمًا عبر Hub. فتح رسالة لا يضع عليها علامة مقروءة.",
 }

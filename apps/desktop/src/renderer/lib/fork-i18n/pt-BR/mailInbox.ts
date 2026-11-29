@@ -22,4 +22,5 @@ export const textos = {
   "mailInbox.fixtureSubject": "Pedido de exemplo",
   "mailInbox.fixtureSender": "Pessoa Exemplo",
   "mailInbox.fixtureBody": "Mensagem fictícia. https://example.invalid/link deve permanecer texto inerte.",
+  "mailInbox.liveNotice": "Leitura pela conta vinculada, sempre pelo Hub. Abrir um e-mail não marca como lido.",
 } as const

@@ -54,4 +54,13 @@ export const textos: Traducao<typeof fonte> = {
   "mailManager.desligar.texto": "所有已授予的访问权限都会被撤销。",
   "mailManager.religar.titulo": "重新开启时：",
   "mailManager.religar.texto": "已授予的权限不会恢复；需要逐个邮箱重新设置。",
+  "mailManager.conta.titulo": "Gmail 账号",
+  "mailManager.conta.escolher": "选择账号",
+  "mailManager.conta.nenhuma": "没有可用的 Gmail 账号。请在“连接器”中以只读方式连接 Gmail，且不要关联任何机器人。",
+  "mailManager.conta.vincular": "关联",
+  "mailManager.conta.desvincular": "取消关联",
+  "mailManager.conta.vinculada": "已关联",
+  "mailManager.conta.reconectar": "请重新登录该账号并再次关联",
+  "mailManager.conta.dono": "我在应用中阅读此邮箱",
+  "mailManager.conta.erro": "无法更改此邮箱的账号。",
 }
