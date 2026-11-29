@@ -321,7 +321,8 @@ async fn threads(hub: &Arc<Hub>, who: &Participant, req: ThreadsRequest) -> std:
         arguments["pageToken"] = json!(token);
     }
     let result =
-        run(hub, &link, saved, who, &[Permission::View], "search_threads", arguments, endpoint_override()).await?;
+        Box::pin(run(hub, &link, saved, who, &[Permission::View], "search_threads", arguments, endpoint_override()))
+            .await?;
     let db = hub.store.db.locked();
     store::require(&db, &link.mailbox, who, &[Permission::View]).map_err(|_| ReadError::AccessDenied)?;
     let mut items = Vec::new();
@@ -356,7 +357,9 @@ async fn thread(hub: &Arc<Hub>, who: &Participant, req: ThreadRequest) -> std::r
         .map_err(storage)?
         .ok_or(ReadError::InvalidRequest)?;
     let arguments = json!({"threadId":id,"messageFormat":"PLAIN_TEXT"});
-    let result = run(hub, &link, saved, who, &[Permission::View], "get_thread", arguments, endpoint_override()).await?;
+    let result =
+        Box::pin(run(hub, &link, saved, who, &[Permission::View], "get_thread", arguments, endpoint_override()))
+            .await?;
     if result["id"].as_str() != Some(id.as_str()) {
         return Err(ReadError::Unavailable);
     }
@@ -569,7 +572,7 @@ async fn run(
         .ok_or(ReadError::Unavailable)
 }
 
-const SESSION_METHODS: &[&str] = &["initialize", "notifications/initialized", "tools/list", "tools/call"];
+const SESSION_STEPS: &[&str] = &["initialize", "notifications/initialized", "tools/list", "tools/call"];
 
 struct MailMediation<'a> {
     hub: &'a Hub,
@@ -589,9 +592,9 @@ struct MailMediation<'a> {
 
 impl MailMediation<'_> {
     /// Vínculo, conta e permissão continuam valendo agora.
-    fn check(&self, frame: Option<&Value>, method: &str) -> Result<()> {
-        ensure!(SESSION_METHODS.contains(&method), PolicyDenied);
-        if method == "tools/call" {
+    fn check(&self, frame: Option<&Value>, step: &str) -> Result<()> {
+        ensure!(SESSION_STEPS.contains(&step), PolicyDenied);
+        if step == "tools/call" {
             ensure!(self.listed && frame.is_none_or(|f| f["params"] == self.call), PolicyDenied);
         }
         let db = self.hub.store.db.locked();
@@ -633,11 +636,11 @@ impl Mediation for MailMediation<'_> {
     }
 
     #[allow(clippy::unused_async_trait_impl)]
-    async fn observe(&mut self, frame: Value, method: &str) -> Result<Option<Value>> {
-        if !SESSION_METHODS.contains(&method) {
+    async fn observe(&mut self, frame: Value, step: &str) -> Result<Option<Value>> {
+        if !SESSION_STEPS.contains(&step) {
             return Ok(None);
         }
-        self.check(None, method)?;
+        self.check(None, step)?;
         Ok(Some(frame))
     }
 }
