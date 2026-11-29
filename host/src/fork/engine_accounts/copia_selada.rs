@@ -23,6 +23,9 @@ const REFRESH_INTERVAL_SECS: i64 = 8 * 24 * 60 * 60;
 static PUBLISH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 /// Folga antes do vencimento: um token que vence no meio da rodada conta como vencido.
 const MARGIN_SECS: i64 = 120;
+/// Idade a partir da qual uma pasta de prova ou de job é sobra de uma queda: a sondagem e o job de fundo terminam bem
+/// antes (o job tem teto de 180 s).
+pub(crate) const STALE: std::time::Duration = std::time::Duration::from_secs(600);
 
 pub(crate) struct Sealed {
     /// A pasta `CODEX_HOME` da cópia, com só o `auth.json` selado.
@@ -84,23 +87,81 @@ fn root() -> PathBuf {
 }
 
 /// Sela o login da conta `account` para um lançamento. A cópia só chega à pasta do executor depois de a sondagem
-/// feita nela mesma comprovar o ID da conta; a mesma cópia, já provada, é reaproveitada sem sondar de novo.
+/// feita nela mesma comprovar o ID da conta; a mesma cópia, já provada, é reaproveitada sem sondar de novo. Qualquer
+/// recusa (logout, troca, token vencido) apaga a cópia anterior da conta.
 pub(crate) async fn seal(registry: &Registry, account: &Account) -> Result<Sealed> {
+    let _publishing = PUBLISH.lock().await;
+    sweep_in(&root(), registry);
+    let sealed = publish(registry, account).await;
+    if sealed.is_err() {
+        remove(&root().join(&account.id));
+    }
+    sealed
+}
+
+/// Apaga a cópia das contas que deixaram de ser login conectado deste computador (logout, troca ou remoção) e as sobras
+/// de prova e de publicação que uma queda deixou.
+pub(crate) fn sweep(registry: &Registry) {
+    sweep_in(&root(), registry);
+}
+
+fn sweep_in(root: &Path, registry: &Registry) {
+    let Ok(entries) = std::fs::read_dir(root) else { return };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let kept = registry
+            .accounts
+            .iter()
+            .any(|a| a.state == State::Connected && applies(a) && name.to_str() == Some(a.id.as_str()));
+        if !kept {
+            remove(&entry.path());
+            continue;
+        }
+        let base = entry.path();
+        for (dir, prefix) in [(base.clone(), ".prova-"), (base.join(".codex"), ".auth-")] {
+            for leftover in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                let stale = leftover.file_name().to_str().is_some_and(|n| n.starts_with(prefix))
+                    && leftover
+                        .metadata()
+                        .ok()
+                        .and_then(|m| m.modified().ok())
+                        .and_then(|t| t.elapsed().ok())
+                        .is_some_and(|age| age > STALE);
+                if stale {
+                    remove(&leftover.path());
+                }
+            }
+        }
+    }
+}
+
+fn remove(path: &Path) {
+    let result = match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => std::fs::remove_dir_all(path),
+        Ok(_) => std::fs::remove_file(path),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error),
+    };
+    if let Err(error) = result {
+        tracing::warn!(%error, "não foi possível apagar a cópia selada do login");
+    }
+}
+
+async fn publish(registry: &Registry, account: &Account) -> Result<Sealed> {
     let LaunchReference::CliProfile { executable, directory } = &account.launch else {
         return Err(anyhow!(UNREADABLE));
     };
     ensure!(!crate::fork::motor_exec::configured(), SEPARATE);
-    let _publishing = PUBLISH.lock().await;
     let source = zeroize::Zeroizing::new(std::fs::read(directory.join("auth.json")).map_err(|_| anyhow!(UNREADABLE))?);
     let bytes = sealed_bytes(&source, chrono::Utc::now().timestamp())?;
     let fingerprint = registry.fingerprint(Backend::Codex, "sealed", &String::from_utf8_lossy(&bytes));
     let base = root().join(&account.id);
     let home = base.join(".codex");
     let auth = home.join("auth.json");
-    if std::fs::read(&auth).is_ok_and(|current| current == *bytes) {
+    private_dir(&home)?;
+    if crate::fork::private_fs::read(&auth).ok().flatten().is_some_and(|current| current == *bytes) {
         return Ok(Sealed { home, fingerprint, bytes });
     }
-    private_dir(&base)?;
     let trial = Trial(base.join(format!(".prova-{}", uuid::Uuid::new_v4())));
     private_dir(&trial.0)?;
     let trial_home = trial.0.join(".codex");
@@ -114,7 +175,6 @@ pub(crate) async fn seal(registry: &Registry, account: &Account) -> Result<Seale
         UNPROVEN
     );
     drop(trial);
-    private_dir(&home)?;
     let staged = home.join(format!(".auth-{}", uuid::Uuid::new_v4()));
     write_private(&staged, &bytes)?;
     std::fs::rename(&staged, &auth).inspect_err(|_| {
@@ -134,28 +194,18 @@ impl Drop for Trial {
     }
 }
 
+/// Cria ou confere a pasta: cada ancestral sem link e sem escrita de terceiros, a pasta do usuário do Hub em 0700.
 fn private_dir(path: &Path) -> Result<()> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
-        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(path)?;
-        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700))?;
-    }
-    #[cfg(not(unix))]
-    std::fs::create_dir_all(path)?;
-    Ok(())
+    crate::fork::private_fs::Directory::open(path, true).map(drop)
 }
 
+/// Grava um arquivo novo 0600 numa pasta conferida como `private_dir`, sem seguir link nem sobrescrever.
 pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut file = options.open(path)?;
+    let parent = path.parent().ok_or_else(|| anyhow!("pasta ausente"))?;
+    let name = path.file_name().ok_or_else(|| anyhow!("nome ausente"))?;
+    let directory = crate::fork::private_fs::Directory::open(parent, true)?;
+    let mut file = directory.file(name, libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL)?;
     file.write_all(bytes)?;
     file.sync_all()?;
     Ok(())
@@ -203,6 +253,76 @@ mod tests {
         assert!(sealed_bytes(&origem(renovado + 30 * 86_400), renovado + 7 * 86_400).is_ok());
         let erro = sealed_bytes(&origem(renovado + 30 * 86_400), renovado + 8 * 86_400).unwrap_err().to_string();
         assert_eq!(erro, EXPIRED);
+    }
+
+    fn conta(id: &str, state: &str, directory: &Path) -> Value {
+        json!({"id":id,"backend":"codex","billing":"subscription","state":state,
+            "launch":{"kind":"cli_profile","executable":"/bin/false","directory":directory},
+            "scope":"owner","quotaIdentity":null,"verifiedAt":1,"subscriptionProof":null,"models":[]})
+    }
+
+    fn cadastro(contas: &[Value]) -> Registry {
+        serde_json::from_value(json!({"salt":"sal-ficticio","accounts":contas})).unwrap()
+    }
+
+    fn envelhecer(path: &Path) {
+        let antes = std::time::SystemTime::now() - STALE - std::time::Duration::from_secs(60);
+        std::fs::File::open(path).unwrap().set_modified(antes).unwrap();
+    }
+
+    #[test]
+    fn varredura_apaga_copia_de_conta_desconectada_ou_removida_e_sobras_de_queda() {
+        let raiz = std::env::temp_dir().join(format!("copia-selada-{}", uuid::Uuid::new_v4()));
+        for conta in ["viva", "desconectada", "removida"] {
+            private_dir(&raiz.join(conta).join(".codex")).unwrap();
+            write_private(&raiz.join(conta).join(".codex").join("auth.json"), b"copia").unwrap();
+        }
+        let viva = raiz.join("viva");
+        for sobra in [viva.join(".prova-velha"), viva.join(".prova-nova")] {
+            private_dir(&sobra).unwrap();
+        }
+        write_private(&viva.join(".codex").join(".auth-velho"), b"copia").unwrap();
+        envelhecer(&viva.join(".prova-velha"));
+        envelhecer(&viva.join(".codex").join(".auth-velho"));
+
+        sweep_in(&raiz, &cadastro(&[conta("viva", "connected", &raiz), conta("desconectada", "disconnected", &raiz)]));
+
+        assert!(viva.join(".codex").join("auth.json").exists());
+        assert!(viva.join(".prova-nova").exists(), "prova em andamento fica");
+        assert!(!viva.join(".prova-velha").exists());
+        assert!(!viva.join(".codex").join(".auth-velho").exists());
+        assert!(!raiz.join("desconectada").exists(), "logout apaga a cópia");
+        assert!(!raiz.join("removida").exists(), "conta removida do cadastro apaga a cópia");
+        std::fs::remove_dir_all(raiz).unwrap();
+    }
+
+    #[tokio::test]
+    async fn recusa_apaga_a_copia_anterior_e_pasta_com_link_nao_recebe_a_copia() {
+        let fora = std::env::temp_dir().join(format!("copia-selada-origem-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(fora.join("sem-login")).unwrap();
+        let saiu = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
+        private_dir(&root().join(&saiu).join(".codex")).unwrap();
+        write_private(&root().join(&saiu).join(".codex").join("auth.json"), b"copia-antiga").unwrap();
+        let registry = cadastro(&[conta(&saiu, "connected", &fora.join("sem-login"))]);
+        let erro = seal(&registry, registry.account(&saiu).unwrap()).await.err().unwrap().to_string();
+        assert_eq!(erro, UNREADABLE);
+        assert!(!root().join(&saiu).exists(), "logout no chat principal apaga a cópia anterior");
+
+        let agora = chrono::Utc::now();
+        let mut origem: Value = serde_json::from_slice(&origem(agora.timestamp() + 3_600)).unwrap();
+        origem["last_refresh"] = json!(agora.to_rfc3339());
+        std::fs::create_dir_all(fora.join("login")).unwrap();
+        std::fs::write(fora.join("login").join("auth.json"), origem.to_string()).unwrap();
+        let alvo = fora.join("alvo");
+        std::fs::create_dir_all(&alvo).unwrap();
+        let ligada = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
+        private_dir(&root().join(&ligada)).unwrap();
+        std::os::unix::fs::symlink(&alvo, root().join(&ligada).join(".codex")).unwrap();
+        let registry = cadastro(&[conta(&ligada, "connected", &fora.join("login"))]);
+        assert!(seal(&registry, registry.account(&ligada).unwrap()).await.is_err());
+        assert_eq!(std::fs::read_dir(&alvo).unwrap().count(), 0, "a cópia nunca segue o link");
+        assert!(!root().join(&ligada).exists());
+        std::fs::remove_dir_all(fora).unwrap();
     }
 
     #[test]

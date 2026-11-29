@@ -47,6 +47,29 @@ impl PreparedJob {
     }
 }
 
+/// Apaga as pastas de job do usuário do Hub que uma queda deixou em `temp_dir`, com a cópia selada dentro; a pasta
+/// de um job vivo é mais nova que `copia_selada::STALE`.
+pub(crate) fn sweep_stale() {
+    use std::os::unix::fs::MetadataExt;
+    let Ok(base) = std::fs::canonicalize(std::env::temp_dir()) else { return };
+    let Ok(entries) = std::fs::read_dir(&base) else { return };
+    for entry in entries.flatten() {
+        let stale = entry.file_name().to_str().is_some_and(|name| name.starts_with("donnabot-background-"))
+            && entry.metadata().is_ok_and(|meta| {
+                meta.is_dir()
+                    && meta.uid() == crate::fork::private_fs::uid()
+                    && meta
+                        .modified()
+                        .ok()
+                        .and_then(|time| time.elapsed().ok())
+                        .is_some_and(|age| age > crate::fork::engine_accounts::copia_selada::STALE)
+            });
+        if stale && let Err(error) = std::fs::remove_dir_all(entry.path()) {
+            tracing::warn!(%error, "não foi possível apagar a pasta de um job interrompido");
+        }
+    }
+}
+
 pub(crate) async fn prepare_job(
     hub: &std::sync::Arc<crate::hub::Hub>,
     cfg: &crate::store::BotConfig,
@@ -60,6 +83,7 @@ pub(crate) async fn prepare_job(
     crate::fork::background_policy::enforce(cfg.backend == "codex")
         .await
         .map_err(|_| crate::fork::background_notice::Problem::Policy)?;
+    sweep_stale();
     let cwd = crate::service::data_dir().join("background");
     tokio::fs::create_dir_all(&cwd).await?;
     let cwd = cwd.to_string_lossy().into_owned();

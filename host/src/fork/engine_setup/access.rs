@@ -111,6 +111,7 @@ impl Authority {
         if let Some(account) = unused {
             crate::fork::uso_historico::invalidar_conta(&hub.store, account);
         }
+        crate::fork::engine_accounts::copia_selada::sweep(registry);
         // MEX-1355: mudança no cadastro tira a função de fundo da parada.
         crate::fork::background_selection::backoff::changed(&hub.store);
         Ok(())
