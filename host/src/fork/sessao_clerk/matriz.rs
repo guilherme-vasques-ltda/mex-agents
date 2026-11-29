@@ -183,6 +183,7 @@ pub(crate) const MATRIZ: &[(&str, Minimo)] = &[
     ("marketAppProprioRemover", Admin),
     ("marketAppProprioSalvar", Admin),
     ("marketConectar", Admin),
+    ("marketMicrosoftLogin", Nenhum),
     ("marketContaDesconectar", Admin),
     ("marketContaRenomear", Admin),
     ("marketFerramentaDesligar", Admin),

@@ -26,6 +26,9 @@ async fn verify_timeout(
     if !c.configured() {
         bail!("mcp_manual_required: configuração MCP incompleta; informe o alvo manualmente, sem MCP Registry.");
     }
+    if super::microsoft_device::Conta::de(&c).is_some() {
+        bail!("Confirme o login Microsoft no app. A primeira lista de ferramentas é autorizada no chat.");
+    }
     if c.command.is_some() && c.servico.is_some() {
         bail!("Conta do catálogo não roda como comando local");
     }

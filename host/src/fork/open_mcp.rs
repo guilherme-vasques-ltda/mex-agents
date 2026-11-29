@@ -167,6 +167,11 @@ async fn run_live(
             let mut mediation = mediation;
             mediation.account_secrets(&mediation.saved.clone());
             let approval = mediation.approve_local_start(hub, params.as_ref()).await?;
+            if let Some(tipo) = market::microsoft_device::Conta::de(&mediation.saved) {
+                mediation.saved =
+                    market::microsoft_device::credencial(hub, &mediation.saved, &mediation.intent, tipo).await?;
+                mediation.account_secrets(&mediation.saved.clone());
+            }
             OpenSession::Stdio(stdio::Session::new(hub, mediation, approval).await?)
         }
         "http" => OpenSession::Http(Session::new(mediation)?),
@@ -323,6 +328,14 @@ struct OpenMediation<'a> {
 }
 
 impl OpenMediation<'_> {
+    fn check_local_credential(&self, current: &Connector) -> Result<()> {
+        if market::microsoft_device::Conta::de(current).is_some() {
+            ensure!(current.oauth == self.saved.oauth, "Credencial Microsoft mudou durante a sessão");
+            market::microsoft_device::conferir_prazo(current)?;
+        }
+        Ok(())
+    }
+
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     async fn approve_local_start(&self, hub: &Arc<Hub>, params: Option<&Value>) -> Result<LocalStart> {
         let detail = if let Some(params) = params {
@@ -421,6 +434,7 @@ impl OpenMediation<'_> {
             |db, current| {
                 if let Some(start) = &self.local_start {
                     start.check(db, current)?;
+                    self.check_local_credential(current)?;
                 }
                 if method == "tools/call" {
                     let invocation = self.invocation.as_ref().context("Autorização MCP ausente")?;
@@ -526,7 +540,13 @@ impl Mediation for OpenMediation<'_> {
         let mut observed = mcp::observe_checked(
             Observation::Open {
                 turn: self.turn,
-                catalog_local: super::conectores::catalogo_local::da_conta(&self.saved).is_some(),
+                transport: if market::microsoft_device::Conta::de(&self.saved).is_some() {
+                    mcp::OpenTransport::Microsoft
+                } else if super::conectores::catalogo_local::da_conta(&self.saved).is_some() {
+                    mcp::OpenTransport::CatalogLocal
+                } else {
+                    mcp::OpenTransport::Http
+                },
             },
             &body,
             Some(&self.secrets),

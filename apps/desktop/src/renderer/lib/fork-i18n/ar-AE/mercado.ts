@@ -3,6 +3,11 @@ import type { textos as fonte } from '../pt-BR/mercado.ts'
 
 // Marketplace de conectores (fatia 1b): Extensões → Conectores e Contas no bot. Chaves completas; docs/guides/idiomas.md.
 export const textos: Traducao<typeof fonte> = {
+  "mercado.microsoft.cadastro": "في Microsoft Entra، فعّل تدفقات العميل العام وانسخ معرّف التطبيق (العميل). لا تنشئ سرًا للعميل.",
+  "mercado.microsoft.avisoLocal": "يعمل الموصل على الكمبيوتر الذي يستضيف Hub، بصلاحيات الوصول نفسها لحساب المستخدم الذي يشغّل Hub. أفهم ذلك وأريد المتابعة.",
+  "mercado.microsoft.codigo": "افتح موقع Microsoft وأدخل هذا الرمز لتسجيل الدخول.",
+  "mercado.microsoft.abrirLogin": "فتح تسجيل الدخول إلى Microsoft",
+  "mercado.microsoft.autorizada": "تم تفويض تسجيل الدخول. تُفحص الأدوات عند أول استخدام معتمد في الدردشة.",
   "mercado.appProprio.titulo": "تطبيق OAuth الخاص بك",
   "mercado.appProprio.salvar": "حفظ التطبيق في الخزنة",
   "mercado.appProprio.editar": "إعداد التطبيق",

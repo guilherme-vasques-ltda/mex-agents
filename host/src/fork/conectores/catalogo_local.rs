@@ -9,15 +9,20 @@ pub(crate) use processo::Processo;
 #[path = "catalogo_local_mac.rs"]
 pub(crate) mod mac;
 
-pub(crate) struct Artefato {
+pub(crate) enum Artefato {
+    Binario(&'static Binario),
+    Softeria(&'static str),
+}
+
+pub(crate) struct Binario {
     id: &'static str,
     arquivo: &'static str,
     sha256: [u8; 32],
 }
 
-const ARTEFATOS: &[Artefato] = &[
+const BINARIOS: &[Binario] = &[
     #[cfg(test)]
-    Artefato {
+    Binario {
         id: "fixture-local.local",
         arquivo: "fixture-local",
         sha256: [
@@ -26,7 +31,7 @@ const ARTEFATOS: &[Artefato] = &[
         ],
     },
     #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
-    Artefato {
+    Binario {
         id: "fixture-stdio.local",
         arquivo: "fixture-stdio",
         sha256: [
@@ -36,11 +41,18 @@ const ARTEFATOS: &[Artefato] = &[
     },
 ];
 
-pub(crate) fn da_ficha(servico: &str, tipo: &str) -> Option<&'static Artefato> {
-    ARTEFATOS.iter().find(|artefato| artefato.id == tipo && tipo.split_once('.').map(|p| p.0) == Some(servico))
+pub(crate) fn da_ficha(servico: &str, tipo: &str) -> Option<Artefato> {
+    if tipo.split_once('.').map(|p| p.0) != Some(servico) {
+        return None;
+    }
+    match tipo {
+        "outlook.local" => Some(Artefato::Softeria("outlook.local")),
+        "microsoft-365.local" => Some(Artefato::Softeria("microsoft-365.local")),
+        _ => BINARIOS.iter().find(|artefato| artefato.id == tipo).map(Artefato::Binario),
+    }
 }
 
-pub(crate) fn da_conta(conta: &Connector) -> Option<&'static Artefato> {
+pub(crate) fn da_conta(conta: &Connector) -> Option<Artefato> {
     if conta.command.is_some()
         || conta.url.is_some()
         || !conta.args.is_empty()
@@ -103,18 +115,44 @@ pub(crate) fn reservado(conta: &Connector) -> bool {
 }
 
 impl Artefato {
+    pub(crate) fn legado(&self) -> bool {
+        matches!(self, Self::Binario(_))
+    }
+
     pub(crate) fn id(&self) -> &'static str {
-        self.id
+        match self {
+            Self::Binario(b) => b.id,
+            Self::Softeria(id) => id,
+        }
     }
 
     pub(crate) async fn preparar(id: &str) -> anyhow::Result<(tempfile::TempDir, tokio::process::Command)> {
         let artefato =
-            ARTEFATOS.iter().find(|a| a.id == id).ok_or_else(|| anyhow::anyhow!("Artefato MCP não fixado"))?;
-        let exe = std::env::current_exe()?;
-        let raiz = exe.parent().ok_or_else(|| anyhow::anyhow!("Instalação MCP indisponível"))?;
-        artefato.preparar_em(raiz).await
+            BINARIOS.iter().find(|a| a.id == id).ok_or_else(|| anyhow::anyhow!("Artefato MCP não fixado"))?;
+        Self::Binario(artefato).preparar_chat().await
     }
 
+    pub(super) async fn preparar_chat(&self) -> anyhow::Result<(tempfile::TempDir, tokio::process::Command)> {
+        let exe = std::env::current_exe()?;
+        let raiz = exe.parent().ok_or_else(|| anyhow::anyhow!("Instalação MCP indisponível"))?;
+        self.preparar_em(raiz).await
+    }
+
+    async fn preparar_em(
+        &self,
+        raiz: &std::path::Path,
+    ) -> anyhow::Result<(tempfile::TempDir, tokio::process::Command)> {
+        match self {
+            Self::Binario(binario) => binario.preparar_em(raiz).await,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            Self::Softeria(_) => super::microsoft_artifact::preparar(raiz.join("mcp-artifacts")).await,
+            #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+            Self::Softeria(_) => anyhow::bail!("Artefato MCP local indisponível nesta plataforma"),
+        }
+    }
+}
+
+impl Binario {
     async fn preparar_em(
         &self,
         raiz: &std::path::Path,
