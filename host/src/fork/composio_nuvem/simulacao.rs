@@ -277,6 +277,9 @@ fn escrita_usa_portao_real_e_nao_reenvia_resultado_incerto() {
     assert_eq!(Execucao { contas: &[reconectada], ..chamada }.executar(&db, &worker), Err(Falha::Negada));
     assert_eq!(worker.envios.get(), 0);
     assert_eq!(chamada.executar(&db, &worker), Err(Falha::Incerta));
+    let incertas = portao::varrer(&db, crate::store::now_ms(), false).unwrap();
+    assert_eq!(incertas.len(), 1);
+    assert_eq!(incertas[0].ferramenta, Acao::CriarEvento.regra().0);
     assert_eq!(chamada.executar(&db, &worker), Err(Falha::Negada));
     assert_eq!(Execucao { requisicao: Uuid::new_v4(), ..chamada }.executar(&db, &worker), Err(Falha::Negada));
     assert_eq!(worker.envios.get(), 1);

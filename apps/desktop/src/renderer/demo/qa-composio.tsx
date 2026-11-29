@@ -30,7 +30,7 @@ const dados = { ...catalogo([
   gmail,
   servico('outlook', 'Outlook', { fonte: 'mexerica' }),
   servico('canva', 'Canva', { fonte: 'mexerica' }),
-]), nuvem: { disponivel: !q.has('desligado'), substituicoes: substituicoesComposioSimulado } }
+]), nuvem: { disponivel: !q.has('desligado') && !q.has('nuvem-indisponivel'), substituicoes: substituicoesComposioSimulado } }
 const entry: Entry = {
   id: 'proposta-google', conversationId: 'conversa-exemplo', botId: 'bot-exemplo', kind: 'notice',
   seq: 1, rev: 0, turn: 1, createdAt: 0, updatedAt: 0, data: { catalogProposal: { kind: 'connection', status: 'pending' } },
