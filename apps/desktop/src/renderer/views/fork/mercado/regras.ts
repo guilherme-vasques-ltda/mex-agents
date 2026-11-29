@@ -246,6 +246,11 @@ export const cofreTrancado = (catalogo: Pick<Catalogo, 'servicos'> | null): bool
 /** A conta expirou: entrou por login e o Hub perdeu a concessão (`signedOut`). */
 export const contaExpirada = (c: Pick<Conta, 'auth'>) => c.auth === 'signedOut'
 
+/** O login pelo navegador de uma conta de cartão que ainda espera o dono confirmar; `null` sem login pendente. */
+export function loginAConfirmar(c: Pick<Conta, 'cartao' | 'login'>): { cartao: string; geracao: string } | null {
+  return c.cartao && c.login?.estado === 'confirmar' && c.login.geracao ? { cartao: c.cartao, geracao: c.login.geracao } : null
+}
+
 export type EstadoDoServico = { tipo: 'semConta' } | { tipo: 'contas'; n: number } | { tipo: 'reconectar'; n: number }
 
 /** O que o cartão do serviço mostra à direita: Conectar, "N contas" ou Reconectar. */

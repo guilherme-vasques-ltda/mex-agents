@@ -109,8 +109,15 @@ export interface PropostaDoCatalogo {
   requisitos?: string[] | null
   revisao?: string | null
   arquivos?: { path: string; bytes: number }[] | null
-  result?: { proximoPasso?: 'chave' | 'entrar' } | null
+  result?: { proximoPasso?: 'chave' | 'entrar' | 'pronto'; contaId?: string; bots?: string[] } | null
+  /** O login da conta do cartão: `entrando` (tentativa reservada), `confirmar` (à espera do dono) ou `conectado`. */
+  login?: LoginDoCartao | null
 }
+
+/** O login de uma conta de cartão que o dono ainda precisa confirmar; a `geracao` é opaca e só volta ao Hub. */
+export interface LoginDoCartao { estado: 'entrar' | 'entrando' | 'confirmar' | 'conectado'; geracao?: string; expira?: number }
+
+export interface PedidoConfirmarLogin { entryId: string; revisao?: number; geracao: string; confirmar: boolean }
 
 export interface PedidoAprovarProposta {
   entryId: string
@@ -137,6 +144,10 @@ export interface Conta {
   origem: 'catalogo' | 'usuario' | string
   naoVerificado: boolean
   bots: BotDaConta[]
+  /** O cartão de proposta que criou a conta (ausente nas contas criadas à mão). */
+  cartao?: string | null
+  /** O login pelo navegador que espera a confirmação do dono; sem ele, a conta não tem login pendente. */
+  login?: LoginDoCartao | null
 }
 
 export interface VinculoConta { conta: string; nome: string; servico: string; ligada: boolean; padraoDoServico: boolean }

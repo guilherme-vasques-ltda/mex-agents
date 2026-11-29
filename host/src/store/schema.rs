@@ -254,6 +254,7 @@ impl Store {
         crate::fork::atividades::revisao::estado::migrate(&c)?;
         crate::fork::sessoes::migrate(&c)?;
         super::conectores::migrate(&c)?;
+        crate::fork::propostas_catalogo::login::migrate(&c)?;
         crate::market::migrate_recibos(&c)?;
         crate::market::ferramentas::migrate(&c)?;
         crate::fork::background_space_selection::migrate(&c)?;

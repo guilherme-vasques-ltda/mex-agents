@@ -69,6 +69,23 @@ pub(crate) fn project_in_space(hub: &Hub, cfg: &BotConfig, space: &str, rt: Opti
         return;
     }
     bot["pendingQuestions"] = json!(questions);
+    let guardadas = crate::fork::gaveta::GUARDADAS;
+    let mut principais = 0;
+    bot["recentReplies"] = json!(
+        rt.respostas
+            .iter()
+            .filter(|r| audience_in_space(hub, cfg, space, Some(&r.chat), false).unwrap_or(false))
+            .enumerate()
+            .filter(|(n, r)| {
+                let principal = r.session.is_none() && {
+                    principais += 1;
+                    principais <= guardadas
+                };
+                *n < guardadas || principal
+            })
+            .map(|(_, r)| r)
+            .collect::<Vec<_>>()
+    );
     bot["status"] = json!(Status::from(rt.shown_status(!questions.is_empty())));
     bot["activity"] = rt.activity.clone().into();
     // MX-147: código opcional e estável; vai junto do texto e sai junto na redação.
@@ -77,6 +94,7 @@ pub(crate) fn project_in_space(hub: &Hub, cfg: &BotConfig, space: &str, rt: Opti
     bot["startedAt"] = rt.started_at.into();
     bot["resumeAt"] = rt.resume_at.into();
     bot["workingChat"] = rt.lane.as_ref().map(|l| l.chat.clone()).into();
+    bot["workingSession"] = rt.lane.as_ref().and_then(|l| l.session.clone()).into();
     bot["startingEntries"] = if rt.message.is_some() { json!(rt.starting) } else { json!([]) };
 }
 
@@ -110,19 +128,37 @@ pub(crate) fn revalidate_event(hub: &Hub, space: &str, bot: &mut Value) {
     );
     let row = live.filter(|row| row.config.space_id == space);
     let known = matches!(bot["status"].as_str(), Some("idle" | "working" | "needsInput" | "waiting" | "error"));
-    if !known
-        || !row.as_ref().is_some_and(|row| {
-            // Vale para individuais e grupos: vínculo antigo aberto não prova estado atual.
-            let current = hub.bot_json(row);
-            ["status", "activity", "activityCode", "startedAt", "resumeAt", "workingChat", "startingEntries"]
-                .iter()
-                .all(|key| bot[*key] == current[*key])
-        })
-    {
-        redact(bot);
+    let campos = |v: &Value| {
+        json!(RUNTIME.iter().map(|key| ((*key).to_owned(), v[*key].clone())).collect::<serde_json::Map<_, _>>())
+    };
+    // Vale para individuais e grupos: vínculo antigo aberto não prova estado atual.
+    let diferenca = row.as_ref().filter(|_| known).and_then(|row| {
+        let (antes, agora) = (campos(bot), campos(&hub.bot_json(row)));
+        if antes == agora { Some(false) } else { crate::fork::gaveta::so_abas(&antes, &agora).then_some(true) }
+    });
+    bot["pendingQuestions"] = questions.clone();
+    match diferenca {
+        Some(false) => {}
+        // Diferença só em aba extra: tira as abas em vez de apagar a conversa principal, que continua atual.
+        Some(true) => crate::fork::gaveta::projetar(bot, false),
+        None => {
+            redact(bot);
+            bot["pendingQuestions"] = questions;
+        }
     }
-    bot["pendingQuestions"] = questions;
 }
+
+const RUNTIME: [&str; 9] = [
+    "status",
+    "activity",
+    "activityCode",
+    "startedAt",
+    "resumeAt",
+    "workingChat",
+    "workingSession",
+    "startingEntries",
+    "recentReplies",
+];
 
 /// O hello e os bots preparados no catch-up também precisam de comprovação no consumo.
 pub(crate) fn revalidate_snapshot(hub: &Hub, space: &str, mut event: Value) -> Option<Value> {
@@ -141,7 +177,9 @@ fn redact(bot: &mut Value) {
     bot["startedAt"] = Value::Null;
     bot["resumeAt"] = Value::Null;
     bot["workingChat"] = Value::Null;
+    bot["workingSession"] = Value::Null;
     bot["startingEntries"] = json!([]);
+    bot["recentReplies"] = json!([]);
 }
 
 fn config(c: &Connection, id: &str) -> Result<Option<BotConfig>> {

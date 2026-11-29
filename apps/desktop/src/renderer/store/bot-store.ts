@@ -300,6 +300,11 @@ export class BotStore extends BotSync {
     return this.perform((c) => c.call('stop', { botId }), true)
   }
 
+  /** Para só a resposta desta conversa e aba; as outras do mesmo bot seguem. */
+  stopReply(botId: string, sessionId: string | null) {
+    return this.perform((c) => c.call('stop', { botId, chatId: botId, sessionId, ...(this.spaceId ? { spaceId: this.spaceId } : {}) }), true)
+  }
+
   newSession(botId: string) {
     return this.perform((c) => c.call('newSession', { botId }))
   }

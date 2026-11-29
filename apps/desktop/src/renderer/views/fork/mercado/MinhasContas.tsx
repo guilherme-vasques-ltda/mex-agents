@@ -9,8 +9,9 @@ import { HStack, VStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import type { Mercado } from './estado'
+import { ConfirmarLogin } from './ConfirmarLogin'
 import { EscolherBots, useEscolhasDeBots } from './EscolherBots'
-import { agruparContas, botsQueUsam, contaExpirada, jeitoDaConta, jeitoRecomendado, mudancasDeQuemUsa, podeConectar, type GrupoDeContas } from './regras.ts'
+import { agruparContas, botsQueUsam, contaExpirada, loginAConfirmar, jeitoDaConta, jeitoRecomendado, mudancasDeQuemUsa, podeConectar, type GrupoDeContas } from './regras.ts'
 import type { Conta, Servico, TipoId } from './tipos.ts'
 import { Aviso, Carregando, Erro, frasesDaRecusa, LogoServico, PontoDeEstado } from './pecas'
 
@@ -104,12 +105,21 @@ export function MinhasContas({ mercado, aoVerCatalogo, aoAdicionar, aoReconectar
             })()}
           </div>
           <div>
-            {g.contas.map((c) => (
-              <LinhaDaConta key={c.id} jeito={jeitoDaConta(c, catalogo)} conta={c} editando={renomeando === c.id} reconectando={reconectando === c.id}
-                aoRenomear={() => { setRenomeando(c.id); setAvisos(null) }} aoFecharEdicao={() => setRenomeando(null)}
-                salvarNome={(nome) => mercado.renomear(c.id, nome)} aoReconectar={() => void reconectar(c)} aoDesconectar={() => { setAvisos(null); setDesconectando(c) }}
-                gravandoQuemUsa={gravandoQuemUsa === c.id} aoQuemUsa={() => { setAvisos(null); setQuemUsa(c) }} />
-            ))}
+            {g.contas.map((c) => {
+              const pendente = loginAConfirmar(c)
+              return (
+                <div key={c.id}>
+                  <LinhaDaConta jeito={jeitoDaConta(c, catalogo)} conta={c} editando={renomeando === c.id} reconectando={reconectando === c.id}
+                    aoRenomear={() => { setRenomeando(c.id); setAvisos(null) }} aoFecharEdicao={() => setRenomeando(null)}
+                    salvarNome={(nome) => mercado.renomear(c.id, nome)} aoReconectar={() => void reconectar(c)} aoDesconectar={() => { setAvisos(null); setDesconectando(c) }}
+                    gravandoQuemUsa={gravandoQuemUsa === c.id} aoQuemUsa={() => { setAvisos(null); setQuemUsa(c) }} />
+                  {pendente ? (
+                    <ConfirmarLogin entryId={pendente.cartao} geracao={pendente.geracao} servico={nomeDoServico(c) ?? c.name}
+                      bots={botsQueUsam(c).map((b) => b.name)} aoDecidir={() => void mercado.ler()} />
+                  ) : null}
+                </div>
+              )
+            })}
           </div>
         </section>
       ))}
@@ -130,7 +140,8 @@ function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFech
   const t = useT()
   const idioma = useIdioma()
   const bots = botsQueUsam(conta)
-  const expirada = contaExpirada(conta)
+  const aConfirmar = loginAConfirmar(conta) !== null
+  const expirada = !aConfirmar && contaExpirada(conta)
   const tipo = conta.servico === null ? t('mercado.minhas.mcp') : jeito === 'oficial_chave' ? t('mercado.minhas.chave') : t('mercado.minhas.entrou')
   return (
     <div className="mercado-conta">
@@ -152,8 +163,8 @@ function LinhaDaConta({ jeito, conta, editando, reconectando, aoRenomear, aoFech
         <Text size="callout" tone={bots.length ? 'text' : 'secondary'} truncate>{bots.length ? bots.map((b) => b.name).join(', ') : t('mercado.minhas.semBot')}</Text>
       </button>
       <HStack gap={6}>
-        <PontoDeEstado alerta={expirada} />
-        <Text size="callout" tone={expirada ? 'attention' : 'text'}>{expirada ? t('mercado.minhas.expirou') : t('mercado.minhas.ok')}</Text>
+        <PontoDeEstado alerta={expirada || aConfirmar} />
+        <Text size="callout" tone={expirada || aConfirmar ? 'attention' : 'text'}>{aConfirmar ? t('mercado.minhas.aConfirmar') : expirada ? t('mercado.minhas.expirou') : t('mercado.minhas.ok')}</Text>
       </HStack>
       <div className="mercado-conta-fim">
         {expirada ? <Button onClick={aoReconectar} disabled={reconectando}><Icon name="arrow.clockwise" size={12} />{reconectando ? t('mercado.minhas.reconectando') : t('mercado.minhas.reconectar')}</Button> : null}
