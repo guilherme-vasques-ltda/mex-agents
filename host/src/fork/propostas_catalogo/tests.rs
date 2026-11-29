@@ -832,9 +832,9 @@ async fn login_pendente_nao_e_apagado_por_outro_inicio_e_cancelar_depois_do_reto
     assert!(erro(reservar_login(&hub, &entry, "tentativa-fixture-0002")).starts_with("login_pendente"));
     assert_eq!(conta_do(&hub, &entry).candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao.clone()));
 
-    super::login::cancelar(&hub, "tentativa-fixture-0009").unwrap();
+    super::login::cancelar(&hub, &Caller::Local, "tentativa-fixture-0009").unwrap();
     assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar", "outra tentativa não muda nada");
-    super::login::cancelar(&hub, "tentativa-fixture-0001").unwrap();
+    super::login::cancelar(&hub, &Caller::Local, "tentativa-fixture-0001").unwrap();
     assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "entrar");
     let confirmar = confirmacao(&hub, &entry, &geracao, true);
     assert!(
@@ -844,9 +844,28 @@ async fn login_pendente_nao_e_apagado_por_outro_inicio_e_cancelar_depois_do_reto
     assert!(!conta_do(&hub, &entry).oauth.as_ref().unwrap().signed_in());
 
     reservar_login(&hub, &entry, "tentativa-fixture-0003").unwrap();
-    super::login::cancelar(&hub, "tentativa-fixture-0003").unwrap();
+    super::login::cancelar(&hub, &Caller::Local, "tentativa-fixture-0003").unwrap();
     assert!(candidatar_login(&hub, &entry, "tentativa-fixture-0003", "fixture-y", now_ms()).is_err());
     assert!(conta_do(&hub, &entry).candidata.is_none(), "o retorno depois do cancelamento não vira candidata");
+}
+
+#[tokio::test]
+async fn cancelar_pede_o_dono_com_autoridade_valida() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let (mac, key) = aparelho(&hub);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).unwrap();
+    let ponte = Caller::Ponte {
+        bot: "ajudante".into(),
+        sessao: "binding".into(),
+        origem: crate::fork::ponte_credencial::Origem::ficticia(),
+    };
+    assert!(super::login::cancelar(&hub, &ponte, "tentativa-fixture-0001").is_err());
+    hub.revoke_device(&key).unwrap();
+    assert!(super::login::cancelar(&hub, &mac, "tentativa-fixture-0001").is_err());
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar");
 }
 
 #[tokio::test]

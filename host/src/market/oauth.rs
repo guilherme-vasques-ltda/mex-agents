@@ -725,7 +725,7 @@ pub(crate) async fn finish(
     }
     let trava = oauth_tentativa::Trava::default();
     let (saved, ()) = match &p.cartao {
-        None => binding::change(
+        None => binding::change_com(
             store,
             &p.snapshot,
             Some((hub, &p.origin)),
@@ -735,6 +735,7 @@ pub(crate) async fn finish(
                 store_tokens(c, &v);
                 Ok(())
             },
+            |db, salva| crate::fork::propostas_catalogo::login::recusar_sem_marca(db, &salva.id),
         )?,
         // Conta de cartão: o login vira só a candidata, gravada junto com o passo do cartão que reservou a tentativa.
         Some(reserva) => {

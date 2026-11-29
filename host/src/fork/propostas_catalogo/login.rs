@@ -161,12 +161,11 @@ pub(crate) fn publicar(hub: &Hub, entry: &Entry) {
 }
 
 /// O cancelamento de uma tentativa fica no cartão: o passo de entrar ou a confirmação dela volta a `entrar`, e por isso o
-/// retorno que chega depois não vira candidata e a candidata que já chegou não é mais confirmada.
-pub(crate) fn cancelar(hub: &Hub, tentativa: &str) -> Result<()> {
+/// retorno que chega depois não vira candidata e a candidata que já chegou não é mais confirmada. A autoridade do dono é
+/// reconferida na transação da baixa.
+pub(crate) fn cancelar(hub: &Hub, caller: &Caller, tentativa: &str) -> Result<()> {
     let resumo = resumo(tentativa);
-    let baixados = {
-        let mut db = hub.store.db.locked();
-        let tx = db.transaction()?;
+    let baixados = Autoridade::capturar(hub, caller)?.with_db(hub, None, |tx| {
         let ids = tx
             .prepare(
                 "SELECT id FROM entries WHERE instr(data, ?1) > 0 \
@@ -176,17 +175,16 @@ pub(crate) fn cancelar(hub: &Hub, tentativa: &str) -> Result<()> {
             .collect::<rusqlite::Result<Vec<_>>>()?;
         let mut baixados = Vec::new();
         for id in ids {
-            let Some(entry) = Store::entry_on(&tx, &id)? else { continue };
+            let Some(entry) = Store::entry_on(tx, &id)? else { continue };
             let login = &entry.data["catalogProposal"]["login"];
             if matches!(login["estado"].as_str(), Some("entrando" | "confirmar"))
                 && login["tentativa"] == resumo.as_str()
             {
-                baixados.push(gravar_login(&tx, &entry, json!({"estado": "entrar"}), false)?);
+                baixados.push(gravar_login(tx, &entry, json!({"estado": "entrar"}), false)?);
             }
         }
-        tx.commit()?;
-        baixados
-    };
+        Ok(baixados)
+    })?;
     for entry in &baixados {
         emitir(hub, entry);
     }
@@ -248,8 +246,8 @@ pub(crate) async fn confirmar(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Res
     let id = conta_id(&entry)?.to_owned();
     let login = &entry.data["catalogProposal"]["login"];
     ensure!(login["estado"] == "confirmar" && login["geracao"] == geracao.as_str(), GERACAO);
-    let agora = now_ms();
     let mudar = |all: &mut Vec<Connector>| -> Result<(Desfecho, Connector)> {
+        let agora = now_ms();
         let c = all.iter_mut().find(|c| c.id == id).ok_or_else(|| anyhow!(GERACAO))?;
         let vencida =
             c.candidata.as_ref().filter(|cand| cand.geracao == geracao).ok_or_else(|| anyhow!(GERACAO))?.vencida(agora);
@@ -271,6 +269,13 @@ pub(crate) async fn confirmar(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Res
         ensure!(login["estado"] == "confirmar" && login["geracao"] == geracao.as_str(), GERACAO);
         let novo = match desfecho {
             Desfecho::Conectado(origem) => {
+                let agora = now_ms();
+                let segundos = u64::try_from(agora / 1000).unwrap_or_default();
+                ensure!(
+                    login["expira"].as_i64().is_some_and(|fim| fim > agora)
+                        && conta.oauth.as_ref().and_then(|o| o.expires_at).is_none_or(|fim| fim > segundos),
+                    GERACAO
+                );
                 origem.validate(hub, db)?;
                 conferir_login(db, &atual, conta)?;
                 gravar_login(db, &atual, json!({"estado": "conectado"}), true)?
