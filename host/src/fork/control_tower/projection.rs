@@ -85,6 +85,13 @@ pub(super) fn snapshot(hub: &Hub, space: &str) -> Result<TowerSnapshot> {
             Observation::Unavailable
         });
     let inter_bot_requests = crate::fork::retornos::pendentes::torre_na(&tx, space, &roster_ids)?;
+    let central = super::central::project(&tx, &hub.host_id, space, &roster_ids, &conversations).map_or_else(
+        |error| {
+            tracing::warn!(error = format!("{error:#}"), "Central do Berga indisponível");
+            Observation::Unavailable
+        },
+        |value| Observation::Available { source: "donnaProjects+donnaBotSessions", coverage: "authorizedSpace", value },
+    );
     let roster: Vec<String> = roster_ids.iter().map(|id| (*id).to_owned()).collect();
     let routine_creations = crate::fork::routine_creation::projection(&tx, space, now_ms()).unwrap_or_else(|error| {
         tracing::warn!(error = format!("{error:#}"), "revisões de rotinas indisponíveis no Mission Board");
@@ -138,6 +145,7 @@ pub(super) fn snapshot(hub: &Hub, space: &str) -> Result<TowerSnapshot> {
         what_happened,
         routine_creations,
         account_switches,
+        central,
         attention: super::attention::project(hub, space, true).map_or(Observation::Unavailable, |value| {
             Observation::Available { source: "donnaAttention", coverage: "authorizedSpace", value }
         }),

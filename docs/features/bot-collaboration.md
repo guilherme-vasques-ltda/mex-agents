@@ -285,7 +285,7 @@ podem reescrevê-lo. Configuração e detalhes operacionais estão no
 - `host/src/tui/app/exchange.rs`, `manage/bot_chat.rs`, `view/bot_chat.rs`: the terminal client's row logic, keys and conversation sheet.
 - `host/src/chat/team/requests.rs`: admission, wait graph, capacity, chain hop limit and the turn's chain receipt.
 - `host/src/fork/cadeias/equipe.rs` (called from `host/src/store/team_admission.rs`): chain root per execution and handoff admission in the notices transaction.
-- `host/src/fork/retornos/`: durable request and completion records (metadata only), written by the admission, the recipient actor and the startup reconciliation; `consulta.rs` is the read-only `bot_request_status` for the requester's own conversation; `pendentes.rs` is the canonical read-only listing of durable requests, used by the owner's Mission Board section “Pedidos entre bots”.
+- `host/src/fork/retornos/`: durable request and completion records (metadata only), written by the admission, the recipient actor and the startup reconciliation; `consulta.rs` is the read-only `bot_request_status` for the requester's own conversation; `pendentes.rs` is the canonical read-only listing of durable requests, used by the owner's Central do Berga section “Pedidos entre bots”.
 - `host/src/agent/bot/` (`queue.rs`, `turn.rs`): queue boundaries, recipient execution, completion and targeted cancellation.
 - `host/src/mcp.rs`: the authenticated local MCP → HTTP bridge.
 - `host/tests/team_e2e.rs`: a real host and MCP subprocess, with scripted ACP agents, covering discovery → delegation → recipient approval → reply → client sync. No paid provider calls.

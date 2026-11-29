@@ -39,6 +39,7 @@ import { ProjetosLive } from '../projetos/TarefasView'
 import { keepDraftsFor, QuestionDrafts, questionDrafts, submitDraft } from './rascunhos-pergunta'
 import { activityText } from '../../../lib/fork-atividade'
 import { EsperandoVoceList, type AttentionQueueItem } from './EsperandoVoceList'
+import { CentralBlocks, CentralNav, centralCounts, type CentralView } from './CentralView'
 import './torre.css'
 
 export { SaudeHubCard, torreScreen }
@@ -75,7 +76,7 @@ export function TorreScreenView() {
   // D541/D543: Projetos manuais do Space deste Board (qualquer Space conhecido do Hub); Voltar devolve ao Board.
   const projectsHere = knownSpace(store, spaceId)
   if (torreScreen.section === 'projects' && projectsHere) {
-    return <StoreContext.Provider value={store}><ProjetosLive store={store} spaceId={spaceId} spaceName={spaceLabel(store, spaceId, t)} onBack={() => torreScreen.showSection('board')} /></StoreContext.Provider>
+    return <StoreContext.Provider value={store}><ProjetosLive store={store} spaceId={spaceId} spaceName={spaceLabel(store, spaceId, t)} initial={torreScreen.task} onBack={() => torreScreen.showSection('board')} /></StoreContext.Provider>
   }
   const navigate = (target: OpenTarget) => {
     torreScreen.close(false)
@@ -92,12 +93,13 @@ export function TorreScreenView() {
       onNavigate={navigate}
       onRetry={() => store.restartStream()}
       onProjects={projectsHere ? () => torreScreen.showSection('projects') : null}
+      onOpenTask={projectsHere ? (projectId, taskId) => torreScreen.showSection('projects', { projectId, taskId }) : null}
     />
     </StoreContext.Provider>
   )
 }
 
-function TorreLive(props: { store: BotStore; source: TowerSource; spaceId: string; spaceName: string; personalSpaceId: string | null; onNavigate: (t: OpenTarget) => void; onRetry: () => void; onProjects: (() => void) | null }) {
+function TorreLive(props: { store: BotStore; source: TowerSource; spaceId: string; spaceName: string; personalSpaceId: string | null; onNavigate: (t: OpenTarget) => void; onRetry: () => void; onProjects: (() => void) | null; onOpenTask: ((projectId: string, taskId: string) => void) | null }) {
   const session = useMemo(() => sessionFor(props.store.computer.id, props.spaceId), [props.store, props.spaceId])
   const doctor = useMemo(() => new DoctorSession(), [props.store, props.spaceId])
   useModel(session)
@@ -141,6 +143,7 @@ function TorreLive(props: { store: BotStore; source: TowerSource; spaceId: strin
       onNavigate={props.onNavigate}
       onRetry={props.onRetry}
       onProjects={props.onProjects}
+      onOpenTask={props.onOpenTask}
       onTimes={() => timesScreen.show(props.spaceId === props.personalSpaceId ? null : props.spaceId, props.store.computer.id)}
       onUsage={() => settingsScreen.show('usage')}
       responder={responderOf(props.store)}
@@ -190,6 +193,10 @@ export interface TorrePageProps {
   onSaveSummary?: ((body: SummarySave) => Promise<unknown>) | null
   /** D541/D543: abre os Projetos deste Space; ausente (Space desconhecido), sem botão. */
   onProjects?: (() => void) | null
+  /** Central do Berga: abre a tarefa na página dela (Projetos do Space); ausente, a linha não abre. */
+  onOpenTask?: ((projectId: string, taskId: string) => void) | null
+  /** A seção inicial da Central (as prévias e testes escolhem; o app começa em Tudo). */
+  initialView?: CentralView
   /** D544: decisão posterior à criação; ausente, somente leitura. */
   onReviewRoutine?: ReviewRoutine | null
   /** Diagnóstico somente leitura do Hub (`donnaHubDoctor`); ausente em prévias sintéticas sem sessão. */
@@ -209,6 +216,7 @@ export function TorrePage(p: TorrePageProps) {
   const canonicalIds = new Set(queue?.items.flatMap(({ target }) => target.entryId ? [target.entryId] : []))
   const routinesLive = !stale && session.link === 'live' && session.events === 'live' && session.phase.kind === 'ready' && !session.notice
   const [selected, setSelected] = useState<string | null>(null)
+  const [view, setView] = useState<CentralView>(p.initialView ?? 'all')
   const bots = snapshot?.bots ?? []
   // MB-1: o que foi respondido daqui continua à vista (só nesta tela, em memória) depois que o Hub o tira da lista.
   const [answeredHere, setAnsweredHere] = useState<{ entryId: string; conversationId: string; botId: string; name: string }[]>([])
@@ -258,8 +266,16 @@ export function TorrePage(p: TorrePageProps) {
   )
   else if (!snapshot) body = <p className="torre-state" role="status">{t('torre.abrindo', { nome: isolado(t('torre.nome')) })}</p>
   else {
+    const central = snapshot.central
+    const needCount = queue ? queue.items.length : bots.reduce((n, b) => n + (stale ? 0 : (pendingOf(b)?.length ?? 0) + (questionsOf(b)?.length ?? 0)), 0)
+    const face = (bot: TowerBot, size: number) => <Face bot={bot} size={size} />
+    const withNeed = view === 'all' || view === 'need'
     body = (
-      <>
+      <div className="central">
+        <CentralNav view={view} onView={setView} counts={centralCounts(central.availability === 'available' ? central.value : null, needCount || null)}
+          place={t('torre.central.local', { space, computador: isolado(p.computerName) })} />
+        <div className="central-main">
+        <h2 className="central-view-title">{t(`torre.central.vista.${view}`)}</h2>
         {stale ? (
           <div className="torre-banner is-offline" role="status">
             <Icon name="shield" size={15} />
@@ -277,8 +293,9 @@ export function TorrePage(p: TorrePageProps) {
         {session.notice ? <p className="torre-notice" role="status">{t('torre.aviso.reler')}</p> : null}
         {uninformed ? <p className="torre-notice" role="status">{t.plural('torre.semEstado', uninformed)}</p> : null}
         {p.doctor ? <SaudeHubCard state={p.doctor} onRetry={p.onRetry} onReread={p.onReread} /> : null}
+        {withNeed ? <>
         <Counts bots={listed} at={stale ? at : null} />
-        <div className="torre-main">
+        <div className={`torre-main${view === 'need' ? '' : ' is-single'}`}>
           <div className="torre-list">
             <EsperandoVoceList queue={queue}
               items={queue?.items.map((attention): AttentionQueueItem => {
@@ -341,16 +358,22 @@ export function TorrePage(p: TorrePageProps) {
             <PedidosEntreBots snapshot={snapshot} personal={snapshot.spaceId === p.personalSpaceId} goTo={goTo} />
             <p className="torre-foot"><Icon name="info.circle" size={13} /> {t('torre.rodape')}</p>
           </div>
-          <div className="oqa-side">
+          {view === 'need' ? <div className="oqa-side">
             <OQueAconteceu snapshot={snapshot} personal={snapshot.spaceId === p.personalSpaceId} onSave={stale ? null : p.onSaveSummary} />
             {current ? (
               <Detail bot={current} stale={stale} at={at!}
                 onOpen={current.open ? goTo(current.open.conversation.conversationId, current.botId) : null}
                 onUsage={p.onUsage} />
             ) : null}
-          </div>
+          </div> : null}
         </div>
-      </>
+        </> : null}
+        {view !== 'need' ? (
+          <CentralBlocks view={view} central={central} bots={bots} now={snapshot.collectedAt} face={face}
+            onOpenTask={p.onOpenTask ? (task) => p.onOpenTask!(task.projectId, task.taskId) : null} goTo={goTo} />
+        ) : null}
+        </div>
+      </div>
     )
   }
   return <TorreFrame spaceName={p.spaceName} computerName={p.computerName} end={end}>{body}</TorreFrame>

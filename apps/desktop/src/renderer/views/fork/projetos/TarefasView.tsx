@@ -30,7 +30,7 @@ import './tarefas.css'
 export type FaceOf = (botId: string, size: number) => ReactNode | null
 
 /** A tela ao vivo: as Tarefas do Space aberto no Mission Board deste computador. */
-export function ProjetosLive({ store, spaceId, spaceName, onBack }: { store: BotStore; spaceId: string; spaceName: string; onBack: () => void }) {
+export function ProjetosLive({ store, spaceId, spaceName, onBack, initial = null }: { store: BotStore; spaceId: string; spaceName: string; onBack: () => void; initial?: Opened | null }) {
   const session = useMemo(() => sessionFor(store), [store])
   useEffect(() => {
     session.open(store as unknown as TowerSource, spaceId)
@@ -40,7 +40,7 @@ export function ProjetosLive({ store, spaceId, spaceName, onBack }: { store: Bot
     const bot = store.bots.get(botId)
     return bot ? <DonnabotAvatar config={normalizarAvatarDoBot(avatarDoBot(bot), bot.name)} size={size} animated={false} label={bot.name} /> : null
   }, [store])
-  return <TarefasPage session={session} spaceId={spaceId} spaceName={spaceName} computerName={store.computer.name} onBack={onBack} onRetry={() => store.restartStream()} face={face} />
+  return <TarefasPage session={session} spaceId={spaceId} spaceName={spaceName} computerName={store.computer.name} onBack={onBack} onRetry={() => store.restartStream()} face={face} initial={initial} />
 }
 
 export interface TarefasPageProps {
@@ -52,6 +52,8 @@ export interface TarefasPageProps {
   onBack: () => void
   onRetry: () => void
   face?: FaceOf
+  /** A tarefa que abre assim que a lista do Space chega (vinda da Central). */
+  initial?: Opened | null
 }
 
 /** Hub + Space + fonte remontam a página: nenhum filtro, folha ou rascunho passa de um Space para outro. */
@@ -72,7 +74,7 @@ type Opened = { projectId: string; taskId: string }
 const openKey = (o: Opened) => `${o.projectId}:${o.taskId}`
 type ProjectSheet = { mode: 'create' } | { mode: 'edit'; projectId: string }
 
-function TarefasPageIn({ session, spaceId, spaceName, computerName, onBack, onRetry, face }: TarefasPageProps) {
+function TarefasPageIn({ session, spaceId, spaceName, computerName, onBack, onRetry, face, initial = null }: TarefasPageProps) {
   useModel(session)
   const t = useT()
   const idioma = useIdioma()
@@ -133,6 +135,13 @@ function TarefasPageIn({ session, spaceId, spaceName, computerName, onBack, onRe
     // A folha de Projeto abriu o Projeto só para editar; sem tarefa aberta, volta à lista.
     if (!opened) session.openProject(null)
   }
+  const pendingInitial = useRef(initial)
+  useEffect(() => {
+    if (!list || !pendingInitial.current) return
+    const o = pendingInitial.current
+    pendingInitial.current = null
+    open(o)
+  })
   const changeMode = (m: TaskViewMode) => {
     setMode(m)
     rememberViewMode(spaceId, m)

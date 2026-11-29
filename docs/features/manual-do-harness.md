@@ -322,7 +322,7 @@ No app, o dono organiza Projetos e tarefas em cada Space válido do mesmo Hub
 (por exemplo, Estúdio), com registros isolados por Hub+Space. Todos os estados
 são declarações manuais: tarefas não executam bots. Escolher responsável, coordenador,
 concluir ou arquivar não envia mensagem, inicia sessão ou altera permissões/Equipes.
-Os registros têm armazenamento próprio no Hub, sem usar o snapshot do Mission Board.
+Os registros têm armazenamento próprio no Hub, sem usar o snapshot da Central do Berga.
 
 As RPCs `donnaProjects`, `donnaProject`, `donnaProjectCreate` e `donnaProjectSave`
 são privadas do app, somente Local ou Device com Control e autoridade original
@@ -357,12 +357,12 @@ em RTL. Criar, editar e mover tarefas em Projeto arquivado fica bloqueado nos
 controles e pelo teclado.
 Referências indisponíveis e retenção estão em Projetos.
 
-## Mission Board: API de leitura (VG-01) e tela (VG-02)
+## Central do Berga: API de leitura (VG-01) e tela (VG-02)
 
 O Hub disponibiliza uma projeção efêmera autorizada, sem ferramenta MCP para
-bots. O app tem a tela Mission Board na faixa (VG-02; antes chamada Torre de Controle): a pessoa vê estado,
+bots. O app tem a tela Central do Berga na faixa (VG-02; antes chamada Torre de Controle): a pessoa vê estado,
 pendências originais e abre a conversa; Parar é pelo controle que já existe na
-conversa ("Abrir para parar"). Desde o MB-1, a pessoa pode responder no Mission Board
+conversa ("Abrir para parar"). Desde o MB-1, a pessoa pode responder na Central do Berga
 ao mesmo cartão de permissão da conversa (mesma `respondPermission` com revisão;
 a primeira resposta vale, a outra é recusada). Para o bot nada muda: a resposta chega
 como a de sempre. Desde o MB-1b, uma pergunta feita com `ask_owner` (só no Pessoal; ver Pergunta ao dono)
@@ -382,8 +382,8 @@ Fila geral e uso diário por bot não estão disponíveis. Worker de fundo por
 função não é bot novo nem paralelo do bot no roster. Pausa pública ainda não
 existe na main consumida; pausa e novos controles serão fatias próprias. Não chamar
 RPCs por shell nem criar fila/ledger alternativos. Fontes, DTO e releitura:
-Mission Board.
-O Mission Board também mostra, no Pessoal, "O que aconteceu": um resumo curto por
+Central do Berga.
+A Central do Berga também mostra, no Pessoal, "O que aconteceu": um resumo curto por
 bot e por equipe do último dia fechado (MB-3). O Hub escreve esse resumo numa chamada
 isolada própria, na assinatura Claude do bot, sem ferramentas e sem memória, só com a
 sua conversa no Pessoal, seus pedidos entre bots e os resumos de quem reporta a você.
@@ -395,7 +395,7 @@ Ele não é uma ferramenta sua: não tente escrevê-lo, pedi-lo a outro bot ou a
 Quando precisar de uma resposta do dono para seguir, use `ask_owner(question)` (servidor `chat`, até 500
 caracteres) em vez de terminar a mensagem com “?”. A pergunta vai só no `ask_owner`: não repita o texto em
 `send_message` nem na resposta final. Depois, encerre o turno e espere: a próxima mensagem do dono nesta
-conversa/sessão é a resposta, venha da conversa ou do Mission Board. O Hub grava o cartão na conversa de
+conversa/sessão é a resposta, venha da conversa ou da Central do Berga. O Hub grava o cartão na conversa de
 origem, mostra o bot como Precisa de você e usa a mesma notificação da permissão pendente.
 
 - Só no turno do próprio bot, com a execução de origem viva. Recusada em pedido de outro bot ou de uma equipe e
@@ -505,7 +505,7 @@ ou que o combinado foi cumprido. A consulta não reenvia, não acorda ninguém e
 gasta a cadeia D220. Pedido de outra conversa, de outro bot ou inexistente recebe a
 mesma recusa; não tente descobri-lo por outro caminho. Consulte quando precisar
 decidir, por exemplo antes de repetir um pedido incerto, e não em ciclo.
-O dono vê no Mission Board (tela do app, não ferramenta sua), no Pessoal, os pedidos
+O dono vê na Central do Berga (tela do app, não ferramenta sua), no Pessoal, os pedidos
 entre bots dos últimos 7 dias que não terminaram bem, só com Abrir; isso não muda
 `bot_request_status`, não retoma nem repete nada e não é motivo para você repetir um pedido.
 O Hub só admite o pedido após a última validação no ator emissor, antes da reserva e do envio. Se Stop, reconfiguração ou exclusão do bot vencerem essa admissão, nenhum pedido é enviado. A permissão nativa também é conferida no envio ao motor, após esperar o pipe; uma concessão revogada não é completada mais tarde, mesmo que o perfil volte aos valores anteriores. IDs e opções longos válidos não encerram a sessão por seu tamanho.
@@ -1098,7 +1098,7 @@ pausar, apagar, disparar manualmente e girar chave continuam exigindo pedido hum
 Toda criação pelo MCP, inclusive em turno humano, consome uma das 10 criações por bot em
 24 horas móveis. Criação direta pelo dono no app é isenta. O limite é um campo do Host
 para o cartão D547 “Trabalho que ninguém pediu”; essa tela ainda não está disponível.
-Cada criação avisa o dono e gera cartão Manter/Cancelar no Mission Board; silêncio mantém
+Cada criação avisa o dono e gera cartão Manter/Cancelar na Central do Berga; silêncio mantém
 a rotina ativa. Manter só encerra o cartão. Cancelar preserva os controles de trabalho já admitido.
 Cota esgotada recusa a criação e informa o motivo no Board; não contorne por outro bot ou ferramenta.
 Filhas de rotinas ou pedidos entre bots herdam a procedência e o orçamento D220

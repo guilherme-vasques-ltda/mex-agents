@@ -8,7 +8,7 @@ export const textos: Traducao<typeof fonte> = {
   'projetos.entradaAria': "Ouvrir les Tâches de {space}",
   'projetos.regiao': "Tâches de {space}",
   'projetos.titulo': "Tâches",
-  'projetos.voltar': "Retour au Mission Board",
+  'projetos.voltar': "Retour à la Central do Berga",
   'projetos.voltarLista': "Retour aux tâches",
   'projetos.chipSpace': "Space",
   'projetos.atualizado': "Mis à jour à {hora}",
