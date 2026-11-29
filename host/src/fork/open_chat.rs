@@ -500,6 +500,7 @@ pub(crate) fn run(
             let (code, text) = notice("open_chat_ceiling");
             hub.add_entry(&lane, EntryKind::Notice, turn, &json!({"text": text, "code": code, "author": bot}));
             mark_unsent(&hub, &entry_id, code, &account);
+            crate::fork::retornos::entrega::seal(&hub, &lane, turn);
             crate::fork::open_chat_fila::finish(&hub, &bot);
             return;
         }
@@ -1214,6 +1215,9 @@ pub(super) struct Parcial {
 fn gravar_parcial(hub: &Hub, bot: &str, cursor: uso::Cursor<'_>, parcial: &Mutex<Parcial>) {
     let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let Some(pendente) = parcial.linha.take() else {
+        if let Err(error) = cursor.restaurar(&hub.store, bot) {
+            tracing::error!(%error, "não foi possível devolver a amostra anterior do turno que não saiu");
+        }
         return;
     };
     if !pendente.sent() {

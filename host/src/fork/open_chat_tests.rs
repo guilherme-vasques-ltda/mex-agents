@@ -2094,6 +2094,19 @@ fn falha_antes_do_envio_nao_deixa_linha_e_nao_barra() {
 }
 
 #[test]
+fn sem_linha_de_custo_a_amostra_anterior_volta_ao_cursor() {
+    let bot = "open-fixture-sem-linha";
+    let (hub, root) = hub_de_teste(bot);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    hub.store.kv_set(&key, "anterior").unwrap();
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", true).unwrap();
+    assert_eq!(hub.store.kv_read(&key).unwrap().as_deref(), Some("null"));
+    super::gravar_parcial(&hub, bot, cursor, &std::sync::Mutex::new(super::Parcial::default()));
+    assert_eq!(hub.store.kv_read(&key).unwrap().as_deref(), Some("anterior"));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn a_linha_indeterminada_continua_barrando_depois_de_reiniciar_o_hub() {
     let bot = "open-fixture-reinicio";
     let (hub, root) = hub_de_teste(bot);
