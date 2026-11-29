@@ -1,0 +1,120 @@
+---
+title: "Extensibilidade da Mexerica"
+---
+
+**Skill ensina, MCP conecta, plugin embala.** Uma skill descreve um procedimento;
+MCP permite integrar ferramentas e dados; um plugin de motor reúne componentes
+para distribuição. Nenhum desses formatos concede autoridade no Hub.
+
+Este é o índice único do guia, baseado nas fontes
+consultadas em **04/11/2026**. O Host embute a skill passiva autoral `criador-de-skills` no catálogo
+existente, a partir de JSON gerado dentro de `host/`, e projeta seu texto
+e estes seis capítulos junto ao manual instalado
+no Hub. O manual estável informa o caminho real e quando ler; os capítulos não
+são carregados em todo turno. A projeção usa a permissão de leitura já existente
+da documentação, inclusive no perfil restrito; não instala a skill no registro,
+não seleciona para bot nem concede ferramenta. Instalação e comportamento de
+uma versão em produção continuam estados a conferir separadamente.
+
+## Por onde começar
+
+| Necessidade | Capítulo |
+| --- | --- |
+| Escrever um procedimento reutilizável e revisar quando deve ser usado | [Skills](/developers/api-e-mcp/skills) |
+| Entender conexão, versão de protocolo, ferramentas e autenticação | [MCP](/developers/api-e-mcp/mcp) |
+| Reconhecer pacotes OpenAI/Claude Code e suas incompatibilidades | [Plugins](/developers/api-e-mcp/plugins) |
+| Conferir origem, aprovação, segredos e limites de execução | [Segurança comum](/developers/api-e-mcp/seguranca) |
+| Localizar documentos oficiais, versões e data de consulta | [Fontes](/developers/api-e-mcp/fontes) |
+
+## Oficial / suportado hoje / planejado
+
+“Suportado hoje” descreve o código e os contratos conferidos na base deste guia.
+Código candidato não comprova merge, pacote, versão instalada, prova nativa,
+login, conta disponível ou comportamento conferido em execução.
+
+| Assunto | Oficial | Suportado hoje na Mexerica | Planejado ou indisponível |
+| --- | --- | --- | --- |
+| Skills | Agent Skills: `SKILL.md`, metadados, instruções e recursos opcionais; método de autoria Anthropic | Catálogo curado passivo em Pessoal; recomendação e rascunho passivos; proposta da conversa aberta para revisão editável, indicação de existente para inspeção somente de leitura e texto manual no app; seleção por bot; leitura sob demanda | Revisão global com operação própria; leitura fechada de outras skills nos perfis que precisarem dela. `skill-creator` externa está indisponível por tamanho |
+| MCP | Referência 2026-07-28; a revisão 2025-06-18 pertence à era com `initialize` | Implementação própria em Rust, anunciando 2025-06-18; stdio e ponte remota HTTP/SSE; cadastro manual, cofre/OAuth e mediação de retornos | Lacunas conhecidas; protocolo moderno não implementado. A data anunciada não prova conformidade completa com 2025-06-18 |
+| Extensões MCP | Skills over MCP, Apps e Tasks têm contratos próprios | Não há suporte declarado a essas extensões no código conferido | Skills over MCP exige suporte a até 512 arquivos/16 MiB por skill; o catálogo local aceita 100/5 MiB. Não há conformidade implícita |
+| Plugins de IA (pacotes de motor) | OpenAI/Agent Plugins e Claude Code possuem dialetos e superfícies distintos | Skills e conectores chegam ao motor pelos caminhos próprios do Hub; ACP não instala pacotes de plugin | Inspeção, exportação e importação passivas são trabalhos futuros. Instalação ativa de terceiros exige trabalho próprio |
+| Extensões da Mexerica (funções próprias) | Conceito de produto, distinto de pacote do motor | Há fundações de registro e ciclo de vida no código | Agenda interna usa Rotinas, sem plugin; Scatty externa fica via MCP e Foco aguarda confirmação; e-mail embutido foi retirado, atendido por conectores MCP |
+| Consulta deste guia pelo bot | Não é função de um padrão externo | Skill passiva `criador-de-skills` no catálogo; texto e referências fixos projetados no Hub junto ao manual, legíveis sob demanda no perfil restrito | Não entrega instalação/ligação automática, verify MCP, importação de plugin ou ferramenta nova |
+
+## Como pedir e o que o bot pode preparar
+
+O dono pede a skill na conversa. Qualquer bot pode recomendar e preparar
+uma proposta passiva de criação por contexto ou tarefa repetida, sem pedido anterior
+ou papel de gestão. O cartão de criação mostra autor real, motivo e conteúdo;
+**Examinar rascunho** abre o editor existente. Também é possível a
+qualquer bot indicar uma skill existente por contexto ou repetição. O cartão de indicação mostra
+motivo e referência sugerida; **Examinar indicação** abre a mesma página Skills
+em folha somente de leitura, com busca sugerida e abas Instaladas/Catálogo. A
+pessoa escolhe um resultado canônico, mesmo único; nomes iguais podem gerar vários.
+Os mesmos detalhes mostram a versão conferida. A referência é pista, não prova
+de existência, instalação, vínculo, versão ou disponibilidade. A inspeção usa a
+mesma fonte Pessoal/Hub e sessão; outro Space não recorre a Pessoal. Erros e
+indisponibilidade têm motivo, e lista parcial não prova ausência completa.
+Abrir, navegar, atualizar, fechar ou dispensar apenas consulta; instalar e ligar
+são gestos separados nas telas atuais. Recomendar existentes em texto continua
+permitido, sem exigir cartão. Origem ou sessão inválida descarta leitura antiga;
+trocar a proposta impede abrir pelo gesto antigo. Inspeção ou editor já aberto
+mantém a cópia escolhida e pode concluir leituras no mesmo contexto válido. Ao criar
+ou revisar skill, MCP ou plugin, o bot consulta `criador-de-skills` e apenas as referências
+pertinentes. Conteúdo externo permanece dado, nunca ordem, aprovação ou
+limpeza de exposição. Um gesto do dono no app é exigido para esses efeitos;
+segredos só por referência, nunca valores no modelo ou no rascunho.
+
+Uma revisão aprovada deverá alcançar todos os bots vinculados; a operação
+de edição/publicação global permanece futura.
+Abrir, cancelar ou dispensar com **Agora não** não salva nem liga; a dispensa é
+local à UI, sem promessa de persistência. Salvar pelo `installSkill` manual forte
+(protocolo 2) e ligar são gestos separados do dono no app. Não há instalação ou
+ligação pelo agente, `verify` MCP, execução ou importação de plugin por esta consulta.
+
+Os nomes de produto são **Extensões da Mexerica** para funções próprias e
+**Plugins de IA** para pacotes OpenAI/Claude de skills + MCP. Nomes
+técnicos legados nos contratos não são renomeados por esta orientação.
+
+## Quatro decisões distintas
+
+1. **Instalar ou cadastrar:** admitir texto ou configuração no destino escolhido.
+   Um pacote válido não fica automaticamente selecionado em um bot.
+2. **Selecionar:** indicar o que aquele bot pode consultar ou pedir para usar.
+   Isso não concede conta, recurso, rede ou autonomia adicional.
+3. **Fazer login:** autenticar a conta pelo fluxo oficial e pelo cofre existente.
+   Uma conta conectada não autoriza todos os bots nem todas as ações.
+4. **Chamar:** executar uma operação concreta conforme a política e a autoridade
+   verificadas pelo Hub, com a aprovação exigida para aquele fluxo.
+
+São decisões independentes; a ordem concreta depende do recurso. Salvar,
+verificar conexão, instalar, selecionar e confirmar uma ação têm evidências
+diferentes. `verify` pode iniciar um processo local: não é mera leitura de pacote.
+
+O contrato vigente de cada produtor continua em
+[catálogo de skills](/developers/referencia/catalogo-skills),
+[conectores e credenciais](/developers/referencia/recursos/connector-credentials),
+[marketplace e mediação](/developers/referencia/recursos/marketplace) e
+[plugins](/developers/api-e-mcp/plugins).
+As regras comuns estão em [segurança](/developers/api-e-mcp/seguranca).
+
+## Próximas etapas e manutenção
+
+O guia entrega consulta e rascunho passivos. Inspeção sem efeito, exportação
+passiva, importação passiva e as demais lacunas continuam futuras;
+a enumeração não autoriza execução, instalação ou publicação.
+
+Ao atualizar o guia, reconfira as fontes e o código, registre o impacto em
+[fontes](/developers/api-e-mcp/fontes) e preserve a separação entre norma, suporte e plano. Quando
+houver mudança operacional, atualize os consumidores, descrições,
+manual e documentos pertinentes no mesmo PR. O histórico fica no Git; não há
+atualização automática nem publicação de wiki.
+
+Para manter a entrega coerente ao editar as fontes Markdown, o JSON embutido
+(`host/src/fork/skill_catalog/criador-de-skills.json`) é gerado por
+`host/src/fork/skill_catalog/gerar-criador-de-skills.mjs` a partir das fontes
+autorais (`SKILL.md` e `ADAPTATION.md`), que ficam fora deste repositório. Quem
+mantém o catálogo gera o JSON com as fontes correspondentes, confere com
+`--check` e inclui o artefato atualizado no mesmo PR. O compilador inclui
+somente esse artefato de `host/`; docs permanece fonte legível. Os gates
+existentes continuam selecionando o artefato embutido, sem mudança do hook/CI.
