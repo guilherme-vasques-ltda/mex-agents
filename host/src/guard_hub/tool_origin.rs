@@ -257,7 +257,11 @@ pub(crate) fn record(
             && !matches!(data["toolKind"].as_str(), Some("fetch" | "search"))
     });
     data["hubToolOrigin"] = match proven {
-        Some(s) if crate::agent::engine_permissions::HUB_DELIVERED_SERVERS.contains(&s.as_str()) => "hubDelivered",
+        // O Codex pode preferir um servidor do próprio config.toml com o mesmo nome ao enviado pelo Hub, e o
+        // evento só traz o nome: sem prova da definição efetiva, team e tasks ficam sem origem nele.
+        Some(s) if crate::agent::engine_permissions::HUB_DELIVERED_SERVERS.contains(&s.as_str()) => {
+            if matches!(adapter, crate::agent::bot::Adapter::Codex) { "unknown" } else { "hubDelivered" }
+        }
         Some(_) => "internal",
         None => "unknown",
     }
@@ -914,6 +918,12 @@ mod tests {
         assert_eq!(data["hubToolOrigin"], "hubDelivered", "update sem alegação não desfaz a prova");
         revise(&mut data, &codex("external"), Some(&proven), crate::agent::bot::Adapter::Codex, Some("2.6.0"));
         assert_eq!(data["hubToolOrigin"], "unknown", "troca de servidor derruba a prova");
+
+        for version in ["2.2.2", "2.6.0"] {
+            let mut data = json!({"toolKind":"other"});
+            record(&mut data, &codex("team"), Some(&proven), crate::agent::bot::Adapter::Codex, Some(version));
+            assert_eq!(data["hubToolOrigin"], "unknown", "no Codex o nome não prova a definição efetiva");
+        }
     }
 }
 
