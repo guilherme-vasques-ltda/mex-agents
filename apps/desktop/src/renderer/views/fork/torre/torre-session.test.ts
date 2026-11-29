@@ -204,25 +204,28 @@ test('aviso spaces de outro Space relê e descarta a leitura em curso; Space exc
 test('aviso spaces com a lista sem este Space apaga na hora, mesmo se a releitura nunca responder', async () => {
   const src = new Source()
   let calls = 0
+  let release: ((v: unknown) => void) | null = null
   let emit: ((e: TowerEvent) => void) | null = null
   src.connectedClient = {
-    call: async () => (++calls === 1 ? snap('h1', 1) : new Promise(() => {})),
+    call: async () => (++calls === 1 ? snap('h1', 1) : new Promise((r) => { release = r })),
     inSpace: () => ({ events: (_s, _c, onEvent) => { emit = onEvent; return () => {} } }),
   }
   const s = new TowerSession(() => 42)
   s.open(src, 'p')
   await tick()
   assert.equal(s.snapshot?.snapshotId, 's1')
-  emit!({ type: 'spaces', spaceId: 'pessoal', snapshot: { version: 1, spaces: [{ id: 'p' }, { id: 'q' }] } })
-  await tick()
-  assert.equal(s.snapshot?.snapshotId, 's1', 'lista com este Space: só relê')
   emit!({ type: 'spaces', spaceId: 'pessoal', snapshot: { version: 1, spaces: 'quebrado' } })
-  await tick()
+  await tick(300)
+  assert.equal(calls, 2, 'lista inválida só relê, e a releitura fica pendente')
   assert.equal(s.snapshot?.snapshotId, 's1', 'lista inválida não confirma nada')
+  emit!({ type: 'spaces', spaceId: 'pessoal', snapshot: { version: 1, spaces: [{ id: 'p' }, { id: 'q' }] } })
+  assert.equal(s.snapshot?.snapshotId, 's1', 'lista com este Space não apaga')
   emit!({ type: 'spaces', spaceId: 'pessoal', snapshot: { version: 1, spaces: [{ id: 'q' }] } })
   assert.equal(s.snapshot, null)
   assert.deepEqual(s.phase, { kind: 'error', codigo: 'semAcesso' })
+  release!(snap('h1', 9))
   await tick(300)
-  assert.equal(s.snapshot, null)
+  assert.equal(s.snapshot, null, 'a leitura pendente que chega depois é descartada')
+  assert.equal(s.phase.kind, 'error')
   s.close()
 })

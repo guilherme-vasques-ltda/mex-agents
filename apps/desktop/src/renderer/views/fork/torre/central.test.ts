@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { build } from 'esbuild'
 import { feedOf, groupTasks, parseCentral, tasksOfThread } from '../../../../shared/fork-torre-central.ts'
@@ -11,9 +12,9 @@ const bundle = await build({
     export { parseTowerSnapshot } from '../shared/fork-torre';
     export { idiomaPref } from './lib/fork-i18n/estado';
     export { createElement } from 'react'; export { renderToStaticMarkup } from 'react-dom/server';`,
-    resolveDir: new URL('../../../', import.meta.url).pathname, loader: 'ts' },
+    resolveDir: fileURLToPath(new URL('../../../', import.meta.url)), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic',
-  alias: { '@shared': new URL('../../../../shared', import.meta.url).pathname },
+  alias: { '@shared': fileURLToPath(new URL('../../../../shared', import.meta.url)) },
   plugins: [{ name: 'marcadores', setup(b) {
     b.onResolve({ filter: /\/components\/Icon$/ }, () => ({ path: 'icon', namespace: 'marker' }))
     b.onResolve({ filter: /\/fork\/avatars\/Avatar$/ }, () => ({ path: 'avatar', namespace: 'marker' }))
