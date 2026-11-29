@@ -28,6 +28,10 @@ mod tests;
 /// Sempre tomada com `RUNNING` já segura: a decisão "tem resposta em curso?" e a entrada na fila são um passo só.
 static PENDING: Mutex<Option<HashMap<String, VecDeque<Queued>>>> = Mutex::new(None);
 
+/// Mensagens cuja parada não gravou o cancelamento: nunca mais são entregues, mas a próxima parada as encontra e tenta
+/// gravar de novo. Tomada com `RUNNING` já segura, como `PENDING`.
+static RETIDAS: Mutex<Option<HashMap<String, VecDeque<Queued>>>> = Mutex::new(None);
+
 /// Serializa "gravar a mensagem + entregá-la à fila": duas mensagens enviadas ao mesmo tempo entram na fila na mesma
 /// ordem em que foram gravadas. Quem segura não pode esperar nada além do banco e da própria `submit`.
 pub(crate) fn ordem() -> std::sync::MutexGuard<'static, ()> {
@@ -154,35 +158,37 @@ pub(crate) fn recover(store: &crate::store::Store) -> anyhow::Result<()> {
 /// Tira da fila só as mensagens desta conversa e aba; as das outras seguem na ordem.
 pub(crate) fn cancel_pending_lane(bot: &str, lane: &Lane) -> anyhow::Result<()> {
     let _running = RUNNING.locked();
-    let dropped: VecDeque<Queued> = {
-        let mut pending = PENDING.locked();
-        let Some(queue) = pending.as_mut().and_then(|pending| pending.get_mut(bot)) else { return Ok(()) };
-        let (dropped, kept) = std::mem::take(queue).into_iter().partition(|queued| &queued.lane == lane);
-        *queue = kept;
-        dropped
-    };
+    let mut dropped = tirar(&RETIDAS, bot, |queued| &queued.lane == lane);
+    dropped.extend(tirar(&PENDING, bot, |queued| &queued.lane == lane));
     cancelar(bot, dropped)
 }
 
 /// `stop` interrompe a resposta e também as mensagens que esperavam depois dela.
 pub(crate) fn cancel_pending(bot: &str) -> anyhow::Result<()> {
     let _running = RUNNING.locked();
-    let dropped = PENDING.locked().as_mut().and_then(|pending| pending.remove(bot)).unwrap_or_default();
+    let mut dropped = tirar(&RETIDAS, bot, |_| true);
+    dropped.extend(tirar(&PENDING, bot, |_| true));
     cancelar(bot, dropped)
 }
 
-/// A parada só se confirma com o cancelamento de cada mensagem gravado. A que não gravou volta à frente da fila, na
-/// mesma ordem, para a próxima tentativa encontrá-la. Quem chama segura RUNNING.
+type Filas = Mutex<Option<HashMap<String, VecDeque<Queued>>>>;
+
+fn tirar(filas: &Filas, bot: &str, da_parada: impl Fn(&Queued) -> bool) -> VecDeque<Queued> {
+    let mut filas = filas.locked();
+    let Some(queue) = filas.as_mut().and_then(|filas| filas.get_mut(bot)) else { return VecDeque::new() };
+    let (dropped, kept) = std::mem::take(queue).into_iter().partition(|queued| da_parada(queued));
+    *queue = kept;
+    dropped
+}
+
+/// A parada só se confirma com o cancelamento de cada mensagem gravado. Fail-closed: a que não gravou não volta à fila
+/// de entrega; fica retida, na mesma ordem, para a próxima tentativa encontrá-la. Quem chama segura RUNNING.
 fn cancelar(bot: &str, dropped: VecDeque<Queued>) -> anyhow::Result<()> {
-    let falhas: Vec<Queued> =
+    let falhas: VecDeque<Queued> =
         dropped.into_iter().filter(|q| !mark_unsent(&q.hub, &q.entry.0, "open_chat_cancelled", "")).collect();
     if falhas.is_empty() {
         return Ok(());
     }
-    let mut pending = PENDING.locked();
-    let queue = pending.get_or_insert_with(HashMap::new).entry(bot.to_owned()).or_default();
-    for queued in falhas.into_iter().rev() {
-        queue.push_front(queued);
-    }
+    RETIDAS.locked().get_or_insert_with(HashMap::new).entry(bot.to_owned()).or_default().extend(falhas);
     anyhow::bail!("stop_not_persisted")
 }
