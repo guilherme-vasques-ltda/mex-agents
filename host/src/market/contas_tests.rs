@@ -762,6 +762,7 @@ async fn open_so_conecta_para_o_dono_local_e_sem_acao_que_altera_dados() {
     contas::conectar(&hub.store, &pedido(PERSONAL, None, Some("Conta do dono"))).unwrap();
     let cat = crate::api::dispatch(&hub, &Caller::Local, "marketCatalogo", json!({})).await.unwrap();
     assert_eq!(cat["spaceId"], PERSONAL);
+    assert_eq!(cat["nuvem"], json!({"disponivel": false, "substituicoes": []}));
     let servicos = cat["servicos"].as_array().unwrap();
     assert!(servicos.iter().any(|s| s["id"] == "linear"));
     assert!(servicos.iter().any(|s| s["contas"].as_array().is_some_and(|c| !c.is_empty())));

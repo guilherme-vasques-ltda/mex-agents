@@ -31,10 +31,13 @@ export function Catalogo({ catalogo, contas, cofreTrancado, contasFalharam, appG
   const [busca, setBusca] = useState('')
   const [categoria, setCategoria] = useState<string | null>(null)
   const nuvem = useContext(ConexoesNuvem)
-  const { lista, avancados } = useMemo(() => separarAvancados(catalogo.servicos, nuvem?.substituicoes ?? [], (id) => {
-    const conexao = nuvem?.conexao({ origem: 'catalogo', servico: id })
-    return !!conexao && conexao.estado.tipo !== 'indisponivel'
-  }), [catalogo, nuvem])
+  const { lista, avancados } = useMemo(() => {
+    const substituicoes = catalogo.nuvem?.disponivel === true ? catalogo.nuvem.substituicoes : []
+    return separarAvancados(catalogo.servicos, substituicoes, (id) => {
+      const conexao = nuvem?.conexao({ origem: 'catalogo', servico: id })
+      return !!conexao && conexao.estado.tipo !== 'indisponivel'
+    })
+  }, [catalogo, nuvem])
   const categorias = useMemo(() => categoriasDoCatalogo(catalogo.servicos, catalogo.categorias), [catalogo])
   const contagem = useMemo(() => contarPorCategoria(catalogo.servicos), [catalogo])
   const visao = useMemo(() => visaoDoCatalogo({ ...catalogo, servicos: lista }, busca, categoria), [catalogo, lista, busca, categoria])
