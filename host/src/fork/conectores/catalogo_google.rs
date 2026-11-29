@@ -1,4 +1,4 @@
-use super::catalogo_servicos::{Auth, Grupo, Imposicao, Links, PassoDoGuia, Servico, Tipo, TipoConexao};
+use super::catalogo_servicos::{Auth, Fonte, Grupo, Imposicao, Links, PassoDoGuia, Servico, Tipo, TipoConexao};
 
 pub(super) const CONFERIDA: &str = "2026-11-27";
 const SETUP: &str = "https://developers.google.com/workspace/guides/configure-mcp-servers";
@@ -59,6 +59,7 @@ macro_rules! tipos {
 pub(super) static FICHAS: &[Servico] = &[
     Servico {
         id: "gmail",
+        fonte: Fonte::Mexerica,
         marca: "gmail",
         nome: "Gmail",
         categoria: "Comunicação",
@@ -109,6 +110,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-agenda",
+        fonte: Fonte::Mexerica,
         marca: "google-agenda",
         nome: "Google Agenda",
         categoria: "Produtividade",
@@ -163,6 +165,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-drive",
+        fonte: Fonte::Mexerica,
         marca: "google-drive",
         nome: "Google Drive",
         categoria: "Produtividade",
@@ -215,6 +218,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-docs",
+        fonte: Fonte::Mexerica,
         marca: "google-docs",
         nome: "Google Docs",
         categoria: "Produtividade",
@@ -265,6 +269,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-planilhas",
+        fonte: Fonte::Mexerica,
         marca: "google-planilhas",
         nome: "Google Planilhas",
         categoria: "Produtividade",
@@ -315,6 +320,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-contatos",
+        fonte: Fonte::Mexerica,
         marca: "google-contatos",
         nome: "Google Contatos",
         categoria: "Produtividade",
@@ -358,6 +364,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-slides",
+        fonte: Fonte::Mexerica,
         marca: "google-slides",
         nome: "Google Slides",
         categoria: "Produtividade",
@@ -401,6 +408,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-analytics",
+        fonte: Fonte::Mexerica,
         marca: "google-analytics",
         nome: "Google Analytics",
         categoria: "Dados",
@@ -444,6 +452,7 @@ pub(super) static FICHAS: &[Servico] = &[
     },
     Servico {
         id: "google-tarefas",
+        fonte: Fonte::Mexerica,
         marca: "google-tarefas",
         nome: "Google Tarefas",
         categoria: "Produtividade",

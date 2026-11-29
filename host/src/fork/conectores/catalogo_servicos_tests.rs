@@ -2,8 +2,8 @@
 use super::catalogo_fichas::servicos;
 use super::catalogo_json::{FICHA_DONO_A, FICHAS, ler};
 use super::catalogo_servicos::{
-    Auth, Curada, Grupo, Imposicao, PRAZO_CONFERENCIA_DIAS, RegistroOauth, Tipo, TipoConexao, dias_desde_conferencia,
-    filtrar_ferramentas, hoje, servico,
+    Auth, Curada, Fonte, Grupo, Imposicao, PRAZO_CONFERENCIA_DIAS, RegistroOauth, Tipo, TipoConexao,
+    dias_desde_conferencia, filtrar_ferramentas, hoje, servico,
 };
 use chrono::NaiveDate;
 use serde_json::json;
@@ -193,17 +193,24 @@ fn so_conectam_as_fichas_listadas() {
         let ficha = servico(id).unwrap();
         assert!(ficha.tipos.is_empty() && ficha.em_breve.is_some(), "{id} deve ser só \"em breve\"");
     }
-    // Composio: ficha comum, mas sem modo só leitura no fornecedor, então indisponível.
-    let composio = servico("composio").unwrap();
-    assert_eq!(composio.categoria, "Agregadores");
-    assert!(!composio.conectavel());
-    assert_eq!(composio.tipos[0].url, "https://connect.composio.dev/mcp");
-    assert!(composio.exigir_conectavel("composio.oficial_oauth", dia(composio.conferida_em)).is_err());
-    assert!(composio.aviso.is_some_and(|a| a.contains("passam pelo Composio")));
     let linear = servico("linear").unwrap().tipo("linear.oficial_oauth").unwrap();
     assert_eq!(linear.tipo, Tipo::OficialOauth);
     assert_eq!(linear.url, "https://mcp.linear.app/mcp/readonly");
     assert!(!linear.grupos.iter().find(|g| g.id == "criar_editar").unwrap().disponivel);
+}
+
+#[test]
+fn composio_e_fonte_de_nuvem_sem_caminho_de_conexao() {
+    let composio = servico("composio").unwrap();
+    assert_eq!(composio.categoria, "Agregadores");
+    assert_eq!(composio.fonte, Fonte::Composio);
+    assert_eq!(servico("canva").unwrap().fonte, Fonte::Mexerica);
+    let ficha = serde_json::to_value(composio).unwrap();
+    assert_eq!(ficha["fonte"], "composio");
+    assert_eq!(ficha["tipos"], json!([]));
+    assert!(!composio.conectavel());
+    assert!(composio.exigir_conectavel("composio.oficial_oauth", dia(composio.conferida_em)).is_err());
+    assert!(composio.aviso.is_some_and(|a| a.contains("passam pelo Composio")));
 }
 
 #[test]

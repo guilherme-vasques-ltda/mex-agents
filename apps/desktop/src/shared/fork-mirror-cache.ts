@@ -105,8 +105,8 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 87: a entrada da conversa pode trazer `catalogProposal`, o cartão de proposta do catálogo.
 // Schema 88: o cartão de proposta traz `login` (`estado` e a geração opaca do login à espera da confirmação do dono).
 // Schema 89: o bot traz o desfecho das últimas respostas (`recentReplies`) e a aba da resposta em curso.
-// Schema 90: o cartão de permissão traz `escrita` (conta, ação e campos da escrita de uso único).
-export const MIRROR_SCHEMA = 90
+// Schema 91: o cartão de permissão traz `escrita` (conta, ação e campos da escrita de uso único).
+export const MIRROR_SCHEMA = 91
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`
