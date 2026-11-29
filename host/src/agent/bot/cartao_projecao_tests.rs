@@ -26,7 +26,7 @@ fn ator(f: &Fixture) -> Actor {
         acp,
         rx,
         skill_reads: tokio::task::JoinSet::new(),
-        sessions: SessionCaps { load: true, close: false, system_prompt: false },
+        sessions: SessionCaps { image: false, load: true, close: false, system_prompt: false },
         adapter: Adapter::Other,
         adapter_version: None,
         codex_config: false,

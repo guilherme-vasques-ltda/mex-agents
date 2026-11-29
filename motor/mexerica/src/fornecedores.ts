@@ -165,6 +165,11 @@ export function modeloValido(fornecedor: FornecedorId, id: string): boolean {
 export function modeloDoFornecedor(fornecedor: FornecedorId, id: string, listado?: ModeloListado): Model<Api> | undefined {
 	if (!modeloValido(fornecedor, id)) return undefined;
 	const f = FORNECEDORES[fornecedor];
+	const aceitaImagem =
+		(fornecedor === "anthropic" && /^claude-(?:3(?:-|\.)|(?:haiku|sonnet|opus)-[45](?:-|$))/.test(id)) ||
+		(fornecedor === "openai" && /^(?:gpt-(?:4o|4\.1|5(?:\.\d+)?)(?:-|$)|o[13](?:-pro|-[0-9]{4}-|$)|o4-mini(?:-|$))/.test(id)) ||
+		(fornecedor === "google" && /^gemini-(?:2\.0-flash|2\.5-(?:flash|pro)|3(?:\.\d+)?-(?:flash|pro))(?:-|$)/.test(id)) ||
+		(fornecedor === "xai" && /^(?:grok-2-vision|grok-4(?:-fast|\.1-fast))(?:-|$)/.test(id));
 	return {
 		id,
 		name: listado?.name ?? id,
@@ -172,7 +177,7 @@ export function modeloDoFornecedor(fornecedor: FornecedorId, id: string, listado
 		provider: fornecedor,
 		baseUrl: f.baseUrl,
 		compat: SEM_THREADS,
-		input: ["text"],
+		input: aceitaImagem && !NAO_CONVERSA.test(id) ? ["text", "image"] : ["text"],
 		reasoning: false,
 		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 		contextWindow: listado?.contextWindow ?? f.contextWindow,

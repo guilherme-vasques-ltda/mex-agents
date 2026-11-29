@@ -156,9 +156,12 @@ pub(crate) async fn fresh(hub: &Hub, c: &Connector, o: &OAuth, intent: &RuntimeI
                 })?;
                 return Err(anyhow!(super::oauth_token_scopes::ERRO));
             }
-            let (saved, ()) = binding::change_runtime(hub, c, intent, |c| {
-                oauth::store_tokens(c, &answer);
-                Ok(())
+            let renovar = super::conta_do_cartao::Licenca::Renovar(c.id.clone());
+            let (saved, ()) = super::conta_do_cartao::com_licenca(renovar, || {
+                binding::change_runtime(hub, c, intent, |c| {
+                    oauth::store_tokens(c, &answer);
+                    Ok(())
+                })
             })?;
             // expires_in=0 persiste o par JUNTO para não perder refresh rotativo;
             // o acesso vencido não sai. Um OLD nunca vence o CAS de um par NEW.

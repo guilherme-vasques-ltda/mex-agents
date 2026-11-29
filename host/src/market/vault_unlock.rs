@@ -30,6 +30,9 @@ pub(super) async fn unlock(hub: Arc<crate::hub::Hub>) -> Result<()> {
         if let Err(error) = crate::market::contas_migracao::run(&hub) {
             tracing::error!(%error, "migração do Space das contas não concluída");
         }
+        if let Err(error) = crate::fork::conectores::conta_do_cartao::limpar_vencidas(&hub.store) {
+            tracing::error!(%error, "candidatas vencidas de login não apagadas");
+        }
         Ok(())
     });
     tokio::time::timeout(wait, read).await.map_err(|_| unavailable())??

@@ -284,7 +284,7 @@ pub(crate) async fn start_mexerica(
             acp,
             rx,
             skill_reads: tokio::task::JoinSet::new(),
-            sessions: SessionCaps { load: true, close: true, system_prompt: true },
+            sessions: SessionCaps { image: true, load: true, close: true, system_prompt: true },
             adapter: Adapter::Mexerica,
             adapter_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
             codex_config: false,
@@ -426,6 +426,7 @@ async fn finish_launch(
         tracing::warn!("{}", warning.message());
     }
     let sessions = SessionCaps {
+        image: init["agentCapabilities"]["promptCapabilities"]["image"] == true,
         load: init["agentCapabilities"]["loadSession"].as_bool().unwrap_or(false),
         close: init["agentCapabilities"]["sessionCapabilities"]["close"].is_object(),
         system_prompt: init["agentCapabilities"]["sessionCapabilities"]["systemPrompt"].is_object(),
