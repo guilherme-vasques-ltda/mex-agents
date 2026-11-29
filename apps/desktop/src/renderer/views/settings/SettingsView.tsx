@@ -345,7 +345,7 @@ function UpdateSettings() {
           ...(updates.downloadPercent !== null
             ? [
                 <div key="progress" className="settings-row settings-appear">
-                  <ProgressBar taskProgress value={updates.downloadPercent / 100} label={t('marca.atualizar.baixando', { versao: ltr(updates.availableVersion ?? '') })} />
+                  <ProgressBar value={updates.downloadPercent / 100} label={t('marca.atualizar.baixando', { versao: ltr(updates.availableVersion ?? '') })} />
                 </div>,
               ]
             : []),
