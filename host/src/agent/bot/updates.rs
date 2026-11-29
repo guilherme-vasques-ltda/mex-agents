@@ -739,7 +739,10 @@ impl Actor {
         let committed =
             crate::fork::permission_card::commit_checked(&self.hub, entry_id, &entry.data, execution, origem, |c| {
                 let Some((conta, ferramenta, argumentos)) = &concessao else { return Ok(()) };
-                if !crate::market::ferramentas::ligada_pela_pessoa(c, &self.cfg.id, conta, ferramenta)? {
+                if !crate::market::ferramentas::ligada_pela_pessoa(c, &self.cfg.id, conta, ferramenta)?
+                    || crate::market::ferramentas::revisao_liberacao(c, &self.cfg.id, conta, ferramenta)?
+                        != pending.policy.liberacao
+                {
                     return Ok(());
                 }
                 let pedido = crate::fork::aprovacao_escrita::Pedido {
