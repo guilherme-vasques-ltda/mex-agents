@@ -1,7 +1,5 @@
 // DON-903: aparencia (registro.ts). Chaves completas; docs/guides/idiomas.md.
 export const textos = {
-  'aparencia.toques.titulo': 'Toques Mexerica',
-  'aparencia.toques.descricao': 'Sombras suaves e pequenos detalhes de mexerica nas listas vazias, no carregamento, no progresso e no logo.',
   'aparencia.toques.carregando': 'Carregando',
   'aparencia.fundo.aurora': 'Aurora',
   'aparencia.fundo.carbono': 'Carbono',

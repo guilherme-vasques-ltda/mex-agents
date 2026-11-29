@@ -16,6 +16,7 @@ export const textos: Traducao<typeof fonte> = {
   "bots.ajustes.conectoresVazio": "Ningún conector. Añádelos en Aplicaciones.",
   "bots.ajustes.loginsVazio": "Ningún inicio de sesión guardado. Añádelos en Aplicaciones → Credenciales.",
   "bots.ajustes.loginsRodape": "El bot solo recibe los inicios de sesión activados aquí. Si hay más de uno para el mismo sitio, usa el que indique la tarea o pregunta.",
+  "bots.ajustes.contasMudaram": "Las cuentas de este bot cambiaron, por ejemplo al reconectar una cuenta. Revisa la lista y actívala de nuevo.",
   "bots.ajustes.skillsVazio": "Ninguna skill. Añádelas en Skills.",
   "bots.ajustes.erro.conectores": "No se pudieron cargar los conectores: {erro}",
   "bots.ajustes.erro.logins": "No se pudieron cargar los inicios de sesión: {erro}",

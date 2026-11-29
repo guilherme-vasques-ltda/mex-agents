@@ -239,6 +239,8 @@ export const textos: Traducao<typeof fonte> = {
   "mercado.bot.salvou.erro": "Could not save the change. Nothing was changed.",
   "mercado.lista.total.one": "{n} service",
   "mercado.lista.total.other": "{n} services",
+  "mercado.lista.emBreve.one": "· {n} coming soon",
+  "mercado.lista.emBreve.other": "· {n} coming soon",
   "mercado.selo.jeitos.one": "{n} way to connect",
   "mercado.selo.jeitos.other": "{n} ways to connect",
   "mercado.contas.n.one": "{n} account",

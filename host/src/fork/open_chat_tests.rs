@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
 use super::{
-    CLOSING, MAX_REPLY, RUNNING, Running, Stream, admit_for_test, catalogo::Catalog, drive, drive_input, notice,
+    CLOSING, Input, MAX_REPLY, RUNNING, Running, Stream, admit_for_test, catalogo::Catalog, drive, drive_usage, notice,
     routine_thread_key, shutdown, thread_key, ticket_cancel, with_idle_account,
 };
 use crate::LockExt;
@@ -1072,17 +1072,18 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
             .spawn()
             .unwrap();
         let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
-        drive_input(
+        drive_usage(
             &mut rpc,
             catalog.resume(),
             ("Fixture", None),
             &BTreeMap::new(),
-            vec![json!({"type":"text","text":"Pergunta atual","text_elements":[]})],
+            (Input::Text("Pergunta atual"), &[]),
             Duration::from_secs(15),
             &mut ticket_cancel(&ticket),
             |_| Ok(()),
             |thread| catalog.save(bot, thread),
             |_| true,
+            |_, _| {},
             None,
             Some(&tools),
             Some(&catalog),

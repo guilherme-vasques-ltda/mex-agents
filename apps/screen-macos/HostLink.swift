@@ -178,9 +178,9 @@ final class ForkLocalScreenXPC {
         }
         let id = ObjectIdentifier(peer)
         peers[id] = peer
-        xpc_connection_set_event_handler(peer) { [weak self, weak peer] message in
+        xpc_connection_set_event_handler(peer) { [weak self] message in
             MainActor.assumeIsolated {
-                guard let self, let peer else { return }
+                guard let self, let peer = self.peers[id] else { return }
                 if xpc_get_type(message) == XPC_TYPE_ERROR {
                     xpc_connection_cancel(peer)
                     self.peers.removeValue(forKey: id)

@@ -20,12 +20,10 @@ export function GrupoGoogle({ servicos, app, contas, cofreTrancado, aoAbrir }: {
   const conectadas = contas.filter((c) => c.servico !== null && ids.has(c.servico))
   const expirada = conectadas.some((c) => c.auth === 'signedOut')
   return (
-    <section className="mercado-destaque mercado-google" aria-label={t('google.grupo.titulo')}>
-      <div className="mercado-google-logos" aria-hidden>
-        {servicos.map((s) => <LogoServico key={s.id} nome={s.nome} marca={s.marca} size={34} />)}
-      </div>
-      <VStack gap={4} grow shrink>
-        <HStack gap={8}>
+    <section className="mercado-card mercado-google" aria-label={t('google.grupo.titulo')}>
+      <LogoServico nome={t('google.grupo.titulo')} marca="google" size={44} />
+      <VStack gap={4} className="mercado-card-texto">
+        <HStack gap={8} wrap>
           <Text as="h3" size="title3" weight="semibold" tone="text">{t('google.grupo.titulo')}</Text>
           <Text size="caption" weight="semibold" className="mercado-etiqueta neutra">{servicos.map((s) => s.nome.replace(/^Google /, '')).join(' · ')}</Text>
         </HStack>

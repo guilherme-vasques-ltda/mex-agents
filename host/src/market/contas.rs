@@ -291,13 +291,8 @@ pub(crate) fn desktop_catalog(c: &Connector) -> bool {
     c.command.is_none() && tipo_da_conta(c).is_ok_and(|tipo| tipo.is_some())
 }
 
-/// O servidor de login que a ficha fixa, quando a conta entra com o app OAuth da própria pessoa. `None`: o caminho
-/// comum (descoberta + cadastro automático) ou conta sem ficha.
-pub(crate) fn auth_proprio(c: &Connector) -> Result<Option<&'static Auth>> {
-    Ok(tipo_da_conta(c)?.and_then(|tipo| match &tipo.auth {
-        auth @ Auth::AppProprio { .. } => Some(auth),
-        _ => None,
-    }))
+pub(crate) fn auth_da_conta(c: &Connector) -> Result<Option<&'static Auth>> {
+    Ok(tipo_da_conta(c)?.map(|tipo| &tipo.auth))
 }
 
 /// Escopos OAuth a pedir no login: só os dos grupos ligados. `None` = conta sem ficha (caminho antigo).
@@ -451,6 +446,32 @@ pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mu
             "conta_padrao_invalida: a conta não é desse serviço."
         );
     }
+    Ok(())
+}
+
+/// Na transação da gravação do bot: conta que saiu dele depois que `lidos` foram lidos (reconexão, desligar) não volta
+/// por uma gravação montada antes; só entra a conta que a própria gravação liga. Padrão de conta fora da lista some.
+/// `base_do_app`: lista de contas em que o app montou o pedido (`expectedConnectors`). Com ela exigida, conta nova só
+/// entra se essa lista ainda é a do bot; um cache de antes da reconexão é recusado em vez de religar a conta.
+pub(crate) fn manter_retiradas(
+    db: &rusqlite::Connection,
+    lidos: &[&BotConfig],
+    base_do_app: Option<&Value>,
+    cfg: &mut BotConfig,
+) -> Result<()> {
+    let atual = Store::bot_on(db, &cfg.id)?.filter(|b| !b.deleted).ok_or_else(|| anyhow!("unknown bot"))?.config;
+    cfg.connectors.retain(|id| atual.connectors.contains(id) || !lidos.iter().any(|l| l.connectors.contains(id)));
+    cfg.conta_padrao.retain(|_, conta| cfg.connectors.contains(conta));
+    let Some(base) = base_do_app else { return Ok(()) };
+    if cfg.connectors.iter().all(|id| atual.connectors.contains(id)) {
+        return Ok(());
+    }
+    ensure!(!base.is_null(), "Atualize o app para ligar uma conta neste bot.");
+    let base: Option<BTreeSet<String>> = serde_json::from_value(base.clone()).ok();
+    ensure!(
+        base.is_some_and(|b| b == atual.connectors.into_iter().collect()),
+        "connectors_stale: as contas do bot mudaram; releia antes de ligar outra."
+    );
     Ok(())
 }
 

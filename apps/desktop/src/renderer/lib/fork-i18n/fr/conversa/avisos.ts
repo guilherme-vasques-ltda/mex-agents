@@ -92,4 +92,7 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.motorMudo.minutos.other": "{n} minutes",
   "conversa.avisos.motorMudo.texto": "Le bot n’a donné aucun signe depuis {tempo}. S’il semble bloqué, utilisez Arrêter ; sinon, il suffit d’attendre.",
   "conversa.avisos.motorMudo.voltou": "Le bot a repris ou le tour est terminé ; cet avis n’est plus valable.",
+  "conversa.avisos.perguntaPendente.titulo": "{bot} attend votre réponse",
+  "conversa.avisos.perguntaPendente.mais": "et {n} de plus",
+  "conversa.avisos.perguntaPendente.responder": "Répondre",
 }

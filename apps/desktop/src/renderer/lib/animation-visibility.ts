@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react'
 
-/** Um serviço por documento, criado pelo primeiro spinner com Toques ligados ou pela pausa ambiente do app. */
+/** Um serviço por documento, criado pela pausa ambiente do app. */
 const registries = new WeakMap<Document, ReturnType<typeof createRegistry>>()
 
 /** Janela "ativa" = documento visível e com foco. Sem `hasFocus` (ambiente simples), só a visibilidade conta. */

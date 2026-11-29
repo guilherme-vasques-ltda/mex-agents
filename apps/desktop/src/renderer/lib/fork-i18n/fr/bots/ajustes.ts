@@ -16,6 +16,7 @@ export const textos: Traducao<typeof fonte> = {
   "bots.ajustes.conectoresVazio": "Aucun connecteur. Ajoutez-en dans Applications.",
   "bots.ajustes.loginsVazio": "Aucun identifiant enregistré. Ajoutez-en dans Applications → Identifiants.",
   "bots.ajustes.loginsRodape": "Le bot ne reçoit que les identifiants activés ici. S'il y en a plusieurs pour le même site, il utilise celui que la tâche indique ou demande.",
+  "bots.ajustes.contasMudaram": "Les comptes de ce bot ont changé, par exemple après la reconnexion d'un compte. Vérifiez la liste et réactivez-le.",
   "bots.ajustes.skillsVazio": "Aucune skill. Ajoutez-en dans Skills.",
   "bots.ajustes.erro.conectores": "Impossible de charger les connecteurs : {erro}",
   "bots.ajustes.erro.logins": "Impossible de charger les identifiants : {erro}",

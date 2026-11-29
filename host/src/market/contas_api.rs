@@ -360,7 +360,7 @@ async fn definir_vinculo(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<V
     }
     let patch =
         json!({"id": bot, "connectors": conectores, "contaPadrao": conta_padrao, "perguntarConta": perguntar_conta});
-    hub.update_bot_by_user_authorized(&patch, None, Some(&owner))?;
+    hub.update_bot_desde(&patch, None, Some(&owner), crate::hub::BaseDasContas::Lida(&row.config))?;
     if let Err(error) = hub.send_cmd(bot, Cmd::RefreshTools) {
         tracing::warn!(%error, bot, "vínculo salvo; atualização das ferramentas do bot pendente");
     }

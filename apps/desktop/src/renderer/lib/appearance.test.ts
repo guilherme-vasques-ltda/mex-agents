@@ -11,7 +11,6 @@ import * as transparencyAreas from './transparency-areas.ts'
 import { ptBR } from './fork-i18n/pt-BR.ts'
 import { CATALOGOS, traduzir } from './fork-i18n/index.ts'
 import * as appearanceChoices from './appearance-choices.ts'
-import * as toquesHover from './toques-hover.ts'
 
 const designTokensFile = readFileSync(new URL('../../../../../apps/desktop/design/tokens.json', import.meta.url))
 const designTokens = JSON.parse(designTokensFile.toString()).color.tokens as { name: string; value: Record<string, string> }[]
@@ -132,9 +131,8 @@ function fixture(initial: Record<string, string> = {}, opts: { realTokens?: bool
     return exports
   }
   const prefs = load('./prefs.ts', { react, './sidebar-layout': sidebarLayout })
-  const touches = load('./toques-mexerica.ts', { react, './prefs': prefs })
   const codeWallpapers = load('./fork-wallpapers-code.ts', { './fork-i18n/pt-BR.ts': { ptBR } })
-  const a = load('./appearance.ts', { react, './toques-mexerica': touches, './toques-hover': toquesHover, './fork-wallpapers-code': codeWallpapers, './prefs': prefs, './legibility': legibility, './intents': { Intents }, './transparency-areas': transparencyAreas, './appearance-choices': appearanceChoices, './fork-i18n/pt-BR.ts': { ptBR } }) as typeof import('./appearance')
+  const a = load('./appearance.ts', { react, './fork-wallpapers-code': codeWallpapers, './prefs': prefs, './legibility': legibility, './intents': { Intents }, './transparency-areas': transparencyAreas, './appearance-choices': appearanceChoices, './fork-i18n/pt-BR.ts': { ptBR } }) as typeof import('./appearance')
   a.startAppearance()
   const image = (name = 'valid.png') => new File([name], name, { type: 'image/png' })
   const settle = async () => { for (let i = 0; i < 12; i++) await new Promise<void>((r) => setImmediate(r)) }
@@ -795,80 +793,13 @@ test('R1 #524: marcas da barrinha sobre o véu, na pior cor da foto, ficam a 3:1
 })
 
 
-test('D530: toques ligados sem gravação inicial; valores inválidos não desligam por acidente', () => {
-  for (const raw of [undefined, '"false"', 'null', '0', '{}', 'quebrado']) {
+test('Toques Mexerica saiu: a preferência gravada é ignorada e a janela não ganha marca nem hover próprio', () => {
+  for (const raw of [undefined, 'true', 'false']) {
     const f = fixture(raw === undefined ? {} : { appearanceMexericaTouches: raw })
-    assert.equal(f.a.appearancePrefs.mexericaTouches.get(), true)
-    assert.equal(f.dataset.toquesMexerica, 'on')
+    assert.equal('mexericaTouches' in f.a.appearancePrefs, false)
+    assert.equal(f.dataset.toquesMexerica, undefined)
+    assert.equal(f.vars.has('--mx-hover-fill'), false)
+    assert.equal(f.vars.has('--mx-hover-ink'), false)
     assert.equal(f.storage.get('appearanceMexericaTouches'), raw)
-  }
-})
-
-test('D530: interruptor persiste e atualiza a janela sem alterar accent, vidro ou pisos', () => {
-  const f = fixture({ appearanceMexericaTouches: 'false', appearanceAccent: '"azul"' })
-  assert.equal(f.dataset.toquesMexerica, 'off')
-  const visual = new Map(f.vars)
-  f.a.appearancePrefs.mexericaTouches.set(true)
-  assert.equal(f.dataset.toquesMexerica, 'on')
-  assert.equal(f.storage.get('appearanceMexericaTouches'), 'true')
-  f.a.appearancePrefs.mexericaTouches.set(false)
-  assert.equal(f.dataset.toquesMexerica, 'off')
-  assert.equal(f.storage.get('appearanceMexericaTouches'), 'false')
-  assert.equal(f.dataset.accent, 'azul')
-  assert.deepEqual(f.vars, visual)
-})
-
-test('D530: alteração em outra janela e remoção da preferência são refletidas', () => {
-  const f = fixture()
-  f.storageEvent({ key: 'appearanceMexericaTouches', newValue: 'false' })
-  assert.equal(f.dataset.toquesMexerica, 'off')
-  f.storageEvent({ key: 'appearanceMexericaTouches', newValue: null })
-  assert.equal(f.dataset.toquesMexerica, 'on')
-})
-
-
-test('D530 R1: calor preserva foco canônico, hover tem escopo e progresso exige opt-in', () => {
-  const css = readFileSync(new URL('../views/fork/toques-mexerica/toques.css', import.meta.url), 'utf8')
-  assert.doesNotMatch(css, /transition:\s*inset-inline-start/, 'gomo não anima propriedade de layout')
-  assert.doesNotMatch(css, /--hover\s*:/, 'não muda o papel global usado pelo restante do app')
-  assert.doesNotMatch(css, /(?<!not\()(?<!focus-within):focus-visible\s*\{[^}]*box-shadow/, 'não substitui anel de foco por halo')
-  for (const rule of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
-    const [_, selector, body] = rule
-    if (/background: var\(--mx-hover-fill\)/.test(body!)) {
-      assert.match(selector!, /:root\[data-toques-mexerica="on"\]/)
-      for (const scope of ['.space-rail-button', '.sidebar', '.icon-button', '.menu-row']) assert.ok(selector!.includes(scope))
-      assert.doesNotMatch(selector!, /\.styled-button|\.choice-picker|\.switch|\.slider/)
-    }
-    if (/\.progress-fill:dir\(rtl\)/.test(selector!)) {
-      assert.match(selector!, /:root\[data-toques-mexerica="on"\].*\.mx-task-progress/)
-    }
-    if (/box-shadow/.test(body!) && /\.styled-button\.primary|\.outlined-card|\.roster-row\.selected/.test(selector!)) {
-      assert.match(selector!, /:not\(:focus-visible\)/)
-    }
-  }
-})
-
-test('D530 R1: texto e ícone do hover mantêm 4,5:1 nas cores e temas reais, sem alterar o accent', () => {
-  assert.ok(toquesHover.TOQUES_HOVER_ALPHA >= .15 && toquesHover.TOQUES_HOVER_ALPHA <= .2)
-  const accents = designTokens.filter(t => t.name.startsWith('accent-') && t.name !== 'accent-soft')
-  for (const dark of [false, true]) for (const { name } of accents) {
-    const id = name.slice('accent-'.length)
-    const f = fixture({ appearanceTheme: JSON.stringify(dark ? 'dark' : 'light'), appearanceAccent: JSON.stringify(id), appearanceWallpaper: '"none"' }, { realTokens: true })
-    const foreground = f.vars.get('--mx-hover-ink')!.match(/[\d.]+/g)!.map(Number) as unknown as legibility.RGB
-    const ground = legibility.over(tokenRGB(name, dark), toquesHover.TOQUES_HOVER_ALPHA, tokenRGB('surface', dark))
-    assert.ok(legibility.contrast(foreground, ground) >= 4.5, `${id}, ${dark ? 'escuro' : 'claro'}`)
-    assert.equal(f.vars.get('--mx-hover-fill'), toquesHover.TOQUES_HOVER_FILL)
-    assert.equal(f.dataset.accent, id)
-  }
-})
-
-test('D530 R1: hover continua legível nos extremos RGB, inclusive sobre foto e vidro', () => {
-  const corners = [0, 255].flatMap(r => [0, 255].flatMap(g => [0, 255].map(b => [r, g, b] as legibility.RGB)))
-  for (const dark of [false, true]) for (const accent of corners) {
-    const surface = tokenRGB('surface', dark)
-    const ink = toquesHover.toquesHoverInk(accent, surface, dark)
-    // O hover tem base opaca só no alvo. Foto/alfa anteriores não participam de seu fundo.
-    const ground = legibility.over(accent, toquesHover.TOQUES_HOVER_ALPHA, surface)
-    assert.ok(legibility.contrast(ink, ground) >= 4.5)
   }
 })

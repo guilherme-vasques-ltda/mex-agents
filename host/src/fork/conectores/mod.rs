@@ -19,6 +19,7 @@ pub(crate) mod microsoft_artifact;
 pub(crate) mod whatsapp_human;
 pub(crate) use lifecycle::{Definitions, Pool};
 pub(crate) mod oauth_binding;
+pub(crate) mod oauth_cimd;
 pub(crate) mod oauth_desktop;
 pub(crate) mod oauth_iss;
 pub(crate) mod oauth_refresh;
