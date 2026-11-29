@@ -59,6 +59,16 @@ export function questionDrafts(computerId: string, spaceId: string): QuestionDra
   return drafts
 }
 
+const talkByPlace = new Map<string, QuestionDrafts>()
+
+/** O que se escreve ao bot pela Central, por Hub e space; fica fora da limpeza das perguntas (não é resposta a uma). */
+export function talkDrafts(computerId: string, spaceId: string): QuestionDrafts {
+  const key = `${computerId}\u0000${spaceId}`
+  let drafts = talkByPlace.get(key)
+  if (!drafts) talkByPlace.set(key, (drafts = new QuestionDrafts()))
+  return drafts
+}
+
 /** Enviar (ou Tentar de novo): o rascunho guardado, o mesmo nonce se o envio anterior falhou. */
 export function submitDraft(responder: Responder, drafts: QuestionDrafts, entryId: string, chatId: string): void {
   const draft = drafts.get(entryId)

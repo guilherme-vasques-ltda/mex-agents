@@ -36,10 +36,10 @@ import { torreScreen } from './navigation'
 import { answerView, pendingView, questionView, responderOf, type PendingView, type QuestionView, type Responder } from './responder'
 import { TowerSession, type TowerError, type TowerSource } from './torre-session'
 import { ProjetosLive } from '../projetos/TarefasView'
-import { keepDraftsFor, QuestionDrafts, questionDrafts, submitDraft } from './rascunhos-pergunta'
+import { keepDraftsFor, QuestionDrafts, questionDrafts, submitDraft, talkDrafts } from './rascunhos-pergunta'
 import { activityText } from '../../../lib/fork-atividade'
 import { EsperandoVoceList, type AttentionQueueItem } from './EsperandoVoceList'
-import { CentralBlocks, CentralNav, centralCounts, type CentralView } from './CentralView'
+import { CentralBlocks, CentralNav, CentralPage, centralCounts, type CentralOpen, type CentralView } from './CentralView'
 import './torre.css'
 
 export { SaudeHubCard, torreScreen }
@@ -148,6 +148,10 @@ function TorreLive(props: { store: BotStore; source: TowerSource; spaceId: strin
       onUsage={() => settingsScreen.show('usage')}
       responder={responderOf(props.store)}
       drafts={questionDrafts(props.store.computer.id, props.spaceId)}
+      talkDrafts={talkDrafts(props.store.computer.id, props.spaceId)}
+      initialView={torreScreen.central.view}
+      initialOpen={torreScreen.central.open}
+      onPlace={(view, open) => torreScreen.rememberCentral(view, open)}
       onReviewRoutine={current() ? onReviewRoutine : null}
       onSaveSummary={(body) => props.source.connectedClient?.call('donnaResumoDiarioSave', body) ?? Promise.reject(new Error('offline'))}
     />
@@ -197,6 +201,12 @@ export interface TorrePageProps {
   onOpenTask?: ((projectId: string, taskId: string) => void) | null
   /** A seção inicial da Central (as prévias e testes escolhem; o app começa em Tudo). */
   initialView?: CentralView
+  /** A página aberta dentro da Central ao montar (Voltar de Projetos devolve a ela). */
+  initialOpen?: CentralOpen | null
+  /** Avisa onde a Central está, para voltar ao mesmo lugar. */
+  onPlace?: (view: CentralView, open: CentralOpen | null) => void
+  /** O que se escreve ao bot pela Central; separado dos rascunhos de resposta. */
+  talkDrafts?: QuestionDrafts
   /** D544: decisão posterior à criação; ausente, somente leitura. */
   onReviewRoutine?: ReviewRoutine | null
   /** Diagnóstico somente leitura do Hub (`donnaHubDoctor`); ausente em prévias sintéticas sem sessão. */
@@ -216,7 +226,11 @@ export function TorrePage(p: TorrePageProps) {
   const canonicalIds = new Set(queue?.items.flatMap(({ target }) => target.entryId ? [target.entryId] : []))
   const routinesLive = !stale && session.link === 'live' && session.events === 'live' && session.phase.kind === 'ready' && !session.notice
   const [selected, setSelected] = useState<string | null>(null)
-  const [view, setView] = useState<CentralView>(p.initialView ?? 'all')
+  const [view, setViewState] = useState<CentralView>(p.initialView ?? 'all')
+  const [opened, setOpened] = useState<CentralOpen | null>(p.initialOpen ?? null)
+  const setView = (v: CentralView) => { setViewState(v); setOpened(null); p.onPlace?.(v, null) }
+  const openPage = (o: CentralOpen | null) => { setOpened(o); p.onPlace?.(view, o) }
+  const talkDrafts = useMemo(() => p.talkDrafts ?? new QuestionDrafts(), [p.talkDrafts])
   const bots = snapshot?.bots ?? []
   // MB-1: o que foi respondido daqui continua à vista (só nesta tela, em memória) depois que o Hub o tira da lista.
   const [answeredHere, setAnsweredHere] = useState<{ entryId: string; conversationId: string; botId: string; name: string }[]>([])
@@ -268,13 +282,13 @@ export function TorrePage(p: TorrePageProps) {
     const central = snapshot.central
     const needCount = queue ? queue.items.length : bots.reduce((n, b) => n + (stale ? 0 : (pendingOf(b)?.length ?? 0) + (questionsOf(b)?.length ?? 0)), 0)
     const face = (bot: TowerBot, size: number) => <Face bot={bot} size={size} />
-    const withNeed = view === 'all' || view === 'need'
+    const withNeed = !opened && (view === 'all' || view === 'need')
     body = (
       <div className="central">
         <CentralNav view={view} onView={setView} counts={centralCounts(central.availability === 'available' ? central.value : null, needCount || null)}
           place={t('torre.central.local', { space, computador: isolado(p.computerName) })} />
         <div className="central-main">
-        <h2 className="central-view-title">{t(`torre.central.vista.${view}`)}</h2>
+        {opened ? null : <h2 className="central-view-title">{t(`torre.central.vista.${view}`)}</h2>}
         {stale ? (
           <div className="torre-banner is-offline" role="status">
             <Icon name="shield" size={15} />
@@ -289,7 +303,7 @@ export function TorrePage(p: TorrePageProps) {
         {withNeed ? <>
         <div className={`torre-main${view === 'need' ? '' : ' is-single'}`}>
           <div className="torre-list">
-            {queue && (queue.items.length || !groups.length) ? <EsperandoVoceList queue={queue}
+            {queue && (queue.items.length || queue.coverageGaps.length || queue.resolvedToday.length || !groups.length) ? <EsperandoVoceList queue={queue}
               items={queue?.items.map((attention): AttentionQueueItem => {
                 const bot = bots.find((candidate) => candidate.botId === attention.target.botId)
                 const pending = bot && pendingOf(bot)?.find((candidate) => candidate.entryId === attention.target.entryId)
@@ -359,9 +373,12 @@ export function TorrePage(p: TorrePageProps) {
           </div> : null}
         </div>
         </> : null}
-        {view !== 'need' ? (
-          <CentralBlocks view={view} central={central} bots={bots} now={snapshot.collectedAt} face={face}
-            onOpenTask={p.onOpenTask ? (task) => p.onOpenTask!(task.projectId, task.taskId) : null} goTo={goTo} />
+        {opened ? (
+          <CentralPage open={opened} central={central} bots={bots} now={snapshot.collectedAt} face={face} onOpen={openPage} onBack={() => openPage(null)}
+            onOpenFull={p.onOpenTask ? (task) => p.onOpenTask!(task.projectId, task.taskId) : null} goTo={goTo}
+            talk={{ view: questionView({ live: !stale, personal: snapshot.spaceId === p.personalSpaceId && !!responder }), responder, drafts: talkDrafts }} />
+        ) : view !== 'need' ? (
+          <CentralBlocks view={view} central={central} bots={bots} now={snapshot.collectedAt} face={face} onOpen={openPage} />
         ) : null}
         </div>
       </div>

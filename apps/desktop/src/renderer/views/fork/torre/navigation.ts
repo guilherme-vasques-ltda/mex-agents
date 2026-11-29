@@ -1,5 +1,6 @@
 // VG-02 (98A): abre e fecha o Mission Board, um lugar próprio da faixa como Rotinas e Times.
 import type { OpenTarget } from '@shared/fork-torre'
+import type { CentralOpen, CentralView } from './CentralView'
 import { Observable } from '../../../lib/observable'
 import type { BotStore } from '../../../store/bot-store'
 
@@ -20,6 +21,8 @@ class TorreScreen extends Observable {
    * não envia, não aprova, não retoma nem para nada.
    */
   navigate: ((store: BotStore, target: OpenTarget) => void) | null = null
+  /** Onde a Central estava (seção e página aberta), para Voltar de Projetos devolver ao mesmo lugar. */
+  central: { view: CentralView; open: CentralOpen | null } = { view: 'all', open: null }
 
   show(spaceId: string | null, computerId: string | null) {
     this.open = true
@@ -27,6 +30,7 @@ class TorreScreen extends Observable {
     this.computerId = computerId
     this.section = 'board'
     this.task = null
+    this.central = { view: 'all', open: null }
     this.seq++
     this.changed()
   }
@@ -36,6 +40,11 @@ class TorreScreen extends Observable {
     this.section = section
     this.task = task
     this.changed()
+  }
+
+  /** Só guarda; não redesenha nada. */
+  rememberCentral(view: CentralView, open: CentralOpen | null) {
+    this.central = { view, open }
   }
 
   close(restoreFocus = true) {
