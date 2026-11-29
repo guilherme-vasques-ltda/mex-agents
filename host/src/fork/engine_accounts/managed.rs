@@ -476,7 +476,7 @@ pub(crate) async fn prove_unmanaged(
         return Ok(None);
     }
     if super::copia_selada::applies(account) {
-        let sealed = super::copia_selada::seal(&registry, account).await?;
+        let sealed = super::copia_selada::seal(store, &registry, account).await?;
         let launch = launch.as_mut().ok_or_else(|| anyhow!("account_unavailable: reconecte a conta selecionada."))?;
         let variable = account.backend.profile_variable();
         launch.env.retain(|(key, _)| key != variable);

@@ -212,7 +212,7 @@ pub(crate) async fn verify_identity(store: &Store, resolved: &Resolved) -> Resul
         // A prova é a da cópia selada que o job vai usar; login vencido pula a rodada, sem outra conta.
         use crate::fork::engine_accounts::copia_selada;
         ensure!(copia_selada::applies(account), Problem::Codex);
-        copia_selada::seal(&registry, account).await.map_err(|error| -> anyhow::Error {
+        copia_selada::seal(store, &registry, account).await.map_err(|error| -> anyhow::Error {
             match error.to_string().as_str() {
                 copia_selada::EXPIRED => Problem::LoginExpired,
                 copia_selada::UNPROVEN => Problem::AccountChanged,
