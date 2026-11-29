@@ -174,7 +174,8 @@ pub(crate) fn begin_background_on(
 /// teto conta como não conferida.
 pub(crate) fn parcial_background(store: &Store, id: &str, model: Option<&str>, tokens: &UsoFundo) -> Result<()> {
     let contar = |n: u64| i64::try_from(n).ok();
-    store.db.locked().execute(
+    let db = store.db.locked();
+    let updated = db.execute(
         "UPDATE donna_turn_usage SET model=COALESCE(?2,model), input_tokens=?3, cached_read_tokens=?4,
          cached_write_tokens=?5, output_tokens=?6, amount=NULL, currency=NULL, source='parcial'
          WHERE id=?1 AND source='fundo'",
@@ -187,6 +188,12 @@ pub(crate) fn parcial_background(store: &Store, id: &str, model: Option<&str>, t
             contar(tokens.output)
         ],
     )?;
+    if updated == 0 {
+        db.execute(
+            "UPDATE donna_ceiling_detached_usage SET input_tokens=?2,output_tokens=?3 WHERE receipt=?1",
+            params![id, contar(tokens.input), contar(tokens.output)],
+        )?;
+    }
     Ok(())
 }
 
