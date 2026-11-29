@@ -62,6 +62,7 @@ export function Catalogo({ catalogo, contas, cofreTrancado, contasFalharam, appG
           <div className="mercado-secao-topo">
             <Text as="h3" size="headline" weight="semibold" tone="text">{categoria ?? t('mercado.lista.titulo')}</Text>
             <Text size="callout" tone="secondary" tabular>{t.plural('mercado.lista.total', visao.total)}</Text>
+            {visao.emBreve.length > 0 ? <Text size="callout" tone="tertiary" tabular>{t.plural('mercado.lista.emBreve', visao.emBreve.length)}</Text> : null}
           </div>
           {visao.porCategoria.map((grupo) => (
             <div key={grupo.categoria} className="mercado-categoria-bloco" role="group" aria-label={grupo.categoria}>

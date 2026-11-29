@@ -62,7 +62,7 @@ export function RoutineSheet({ target, setTarget, bots, saved, duplicated, avisa
                     <BotAvatar bot={b} size={32} animated={false} />
                     <span className="rc-bot-text">
                       <span className="rc-bot-name" dir="auto">{b.name}</span>
-                      <span className="rc-bot-role">{b.description || texts.bot}</span>
+                      <span className="rc-bot-role">{b.title?.trim() || texts.bot}</span>
                     </span>
                   </button>
                 </div>

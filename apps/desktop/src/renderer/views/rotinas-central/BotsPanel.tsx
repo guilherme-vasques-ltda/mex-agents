@@ -51,7 +51,7 @@ export function BotsPanel({ bots, selected, onSelect, onSchedule, scheduleWhen, 
             title={texts.dragBot(bot.name)}
           >
             <span className="rc-grip" aria-hidden />
-            <button className="rc-bot-main" aria-pressed={selected === bot.id} aria-label={texts.onlyBot(bot.name)} aria-description={bot.description || undefined} onClick={() => onSelect(bot.id)}>
+            <button className="rc-bot-main" aria-pressed={selected === bot.id} aria-label={texts.onlyBot(bot.name)} aria-description={bot.title?.trim() || undefined} onClick={() => onSelect(bot.id)}>
               <BotAvatar bot={bot} size={22} animated={false} />
               <span className="rc-bot-text">
                 <span className="rc-bot-name" dir="auto">{bot.name}</span>
