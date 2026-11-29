@@ -13,6 +13,7 @@ import browserUse from '../../assets/marcas/browser-use.svg'
 import calCom from '../../assets/marcas/cal-com.svg'
 import calendly from '../../assets/marcas/calendly.svg'
 import camtasia from '../../assets/marcas/camtasia.svg'
+import canva from '../../assets/marcas/canva.svg'
 import clerk from '../../assets/marcas/clerk.svg'
 import clickup from '../../assets/marcas/clickup.svg'
 import cloudflare from '../../assets/marcas/cloudflare.svg'
@@ -30,6 +31,7 @@ import github from '../../assets/marcas/github.png'
 import gmail from '../../assets/marcas/gmail.png'
 import googleAgenda from '../../assets/marcas/google-agenda.png'
 import googleDrive from '../../assets/marcas/google-drive.png'
+import google from '../../assets/google.svg'
 import granola from '../../assets/marcas/granola.svg'
 import heygen from '../../assets/marcas/heygen.png'
 import higgsfield from '../../assets/marcas/higgsfield.png'
@@ -83,6 +85,7 @@ export const MARCAS: Readonly<Record<string, string>> = {
   'cal-com': calCom,
   calendly,
   camtasia,
+  canva,
   clerk,
   clickup,
   cloudflare,
@@ -100,6 +103,13 @@ export const MARCAS: Readonly<Record<string, string>> = {
   gmail,
   'google-agenda': googleAgenda,
   'google-drive': googleDrive,
+  google,
+  'google-docs': google,
+  'google-planilhas': google,
+  'google-contatos': google,
+  'google-slides': google,
+  'google-analytics': google,
+  'google-tarefas': google,
   granola,
   heygen,
   higgsfield,

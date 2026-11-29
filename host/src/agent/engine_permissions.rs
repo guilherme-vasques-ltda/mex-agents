@@ -7,6 +7,11 @@ use serde_json::Value;
 /// chamada de rotina contaria como ferramenta externa (D125) e toda criação de rotina nasceria marcada.
 pub const HUB_SERVERS: &[&str] = &["chat", "memory", "manage", "computers", "routines"];
 
+/// Servidores que o Hub também entrega com definição exata, mas cujo resultado traz conteúdo de outro bot ou de
+/// tarefa: o cartão os mostra como do Hub (`hubDelivered`) e o conteúdo continua contando como de fora (D125).
+/// O Motor Mexerica segue abrindo-os pelo ajudante, como conector.
+pub const HUB_DELIVERED_SERVERS: &[&str] = &["team", "tasks"];
+
 /// Regras `allow` de ferramenta MCP que o Hub entrega ao Claude (`claude_meta`). Hoje NENHUMA: toda
 /// ferramenta MCP, interna ou de conector, pede cartão. É a fonte única da liberação sem cartão: o Motor
 /// Mexerica (`ToolClass::released`) lê a mesma lista, e `motor_mexerica::tests_paridade` falha se os dois

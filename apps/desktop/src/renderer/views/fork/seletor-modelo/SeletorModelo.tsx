@@ -103,7 +103,7 @@ function useMesmosProvedores(provedores: readonly Provedor[]): readonly Provedor
   return guardado.current // eslint-disable-line react-hooks/refs
 }
 
-export function SeletorModelo({ modo, provedores: provedoresDeFora, valor, carregar, onEscolher, acesso, onFechar, aviso, contas, tentarDeNovo, funcao }: {
+export function SeletorModelo({ modo, provedores: provedoresDeFora, valor, carregar, onEscolher, acesso, onFechar, aviso, contas, tentarDeNovo, funcao, conectar }: {
   modo: ModoSeletor
   provedores: readonly Provedor[]
   valor: Escolha
@@ -124,6 +124,8 @@ export function SeletorModelo({ modo, provedores: provedoresDeFora, valor, carre
   tentarDeNovo?: (backend: string) => void
   /** Só no modo `funcaoDeFundo`: o que a função exige (ver `ConfigFuncao`); `contas` são as que servem a ela. */
   funcao?: ConfigFuncao
+  /** no fim do trilho, "Conectar outro motor" abre a conexão sem sair da tela (quem chama mostra a sheet). */
+  conectar?: { rotulo: string; acao: () => void } | null
 }) {
   const t = useT()
   const idioma = useIdioma()
@@ -366,6 +368,12 @@ export function SeletorModelo({ modo, provedores: provedoresDeFora, valor, carre
           {trilho({ id: FAVORITOS, name: t('conversa.seletor.favoritos') })}
           <span className="seletor-traco" aria-hidden="true" />
           {provedores.map(trilho)}
+          {conectar ? (
+            <button className="seletor-trilho-item seletor-trilho-conectar" onClick={() => { onFechar?.(); conectar.acao() }}>
+              <span className="seletor-trilho-icone" aria-hidden="true"><Icon name="plus.circle" size={16} /></span>
+              <span className="seletor-trilho-nome">{conectar.rotulo}</span>
+            </button>
+          ) : null}
         </nav>
         <div className="seletor-meio">
           <input className="seletor-busca" type="search" placeholder={t('conversa.seletor.busca')} aria-label={t('conversa.seletor.busca')} aria-controls={`${id}-lista`} value={busca} onChange={(e) => setBusca(e.target.value)} autoFocus />

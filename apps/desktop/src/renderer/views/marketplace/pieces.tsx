@@ -8,7 +8,6 @@ import { Text } from '../../components/Text'
 import { ThinkingOrb } from '../../components/ThinkingOrb'
 import { useT } from '../../lib/fork-i18n/estado'
 import { arquivoDaMarca } from './marcas'
-import { CascaVazia } from '../../components/toques-mexerica/Toques'
 import './marketplace.css'
 
 // Building blocks the Marketplace's screens share (kit MarketplaceView.swift "Pieces").
@@ -166,10 +165,10 @@ export function MarketBadge({ label, icon, tone = 'secondary', title }: { label:
 }
 
 /** A quiet "nothing here" message (replaces `ContentUnavailableView`), with an optional action. */
-export function EmptyState({ icon, title, detail, action, toque = false }: { icon: string; title: string; detail: string; action?: ReactNode; toque?: boolean }) {
+export function EmptyState({ icon, title, detail, action }: { icon: string; title: string; detail: string; action?: ReactNode }) {
   return (
     <VStack align="center" gap={8} className="market-empty">
-      {toque ? <CascaVazia fallback={<Icon name={icon} size={28} color="var(--text-tertiary, var(--ink-3))" />} /> : <Icon name={icon} size={28} color="var(--text-tertiary, var(--ink-3))" />}
+      <Icon name={icon} size={28} color="var(--text-tertiary, var(--ink-3))" />
       <Text size="compactBody" weight="semibold" tone="text">{title}</Text>
       <Text size="compactSecondary" tone="secondary">{detail}</Text>
       {action}

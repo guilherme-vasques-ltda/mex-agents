@@ -103,6 +103,8 @@ export interface Bot {
   resumeAt?: number | null
   startedAt?: number | null
   workingChat?: string | null
+  /** Mensagens que o turno em preparo já tirou da fila; seguem `queued` no Hub até o motor aceitar o turno. */
+  startingEntries?: string[]
   /** MB-1b: perguntas `ask_owner` pendentes (até 5, mais novas primeiro); `[]` com Hub antigo. */
   pendingQuestions: PendingQuestion[]
   unread: number
@@ -164,6 +166,7 @@ export function normalizeBot(raw: Partial<Bot> & { id: string }): Bot {
     resumeAt: raw.resumeAt ?? null,
     startedAt: raw.startedAt ?? null,
     workingChat: raw.workingChat ?? null,
+    startingEntries: Array.isArray(raw.startingEntries) ? raw.startingEntries.filter((id): id is string => typeof id === 'string') : [],
     pendingQuestions: readPendingQuestions(raw.pendingQuestions),
     unread: raw.unread ?? 0,
     lastMessage: raw.lastMessage ?? null,
@@ -181,8 +184,8 @@ function withRuntime(bot: Omit<Bot, 'status'> & { status?: unknown }, status: un
 }
 
 /** Apaga o runtime de um bot e o marca como Estado indisponível; o resto (perfil, prévia, não lidas) fica. */
-export function unavailableRuntime<T extends object>(bot: T): T & Pick<Bot, 'status' | 'activity' | 'activityCode' | 'startedAt' | 'resumeAt' | 'workingChat' | 'pendingQuestions'> {
-  return { ...bot, status: 'unavailable', activity: '', activityCode: null, startedAt: null, resumeAt: null, workingChat: null, pendingQuestions: [] }
+export function unavailableRuntime<T extends object>(bot: T): T & Pick<Bot, 'status' | 'activity' | 'activityCode' | 'startedAt' | 'resumeAt' | 'workingChat' | 'startingEntries' | 'pendingQuestions'> {
+  return { ...bot, status: 'unavailable', activity: '', activityCode: null, startedAt: null, resumeAt: null, workingChat: null, startingEntries: [], pendingQuestions: [] }
 }
 
 export const isGroup = (b: Bot) => b.kind === 'group'

@@ -142,6 +142,7 @@ pub(crate) mod sandbox;
 pub(crate) mod secret_refs;
 pub(crate) mod sessao_clerk;
 pub(crate) mod sessoes;
+pub(crate) mod shell_do_mac;
 pub(crate) mod skill_catalog;
 pub(crate) mod skill_selection;
 pub(crate) mod skills_doutor;

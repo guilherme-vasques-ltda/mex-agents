@@ -7,7 +7,7 @@ import { Icon } from '../../../components/Icon'
 import { listEqual, useModel, useSelector } from '../../../lib/observable'
 import { chatEntriesOf, useStoreRef } from '../../../store/context'
 import { useIdioma, useT } from '../../../lib/fork-i18n/estado'
-import { atalhoDaFila, destinoDoArraste, falhaDaFila, mover, pedidoDaAcao, type MetodoFila, type TeclaFila } from './fila'
+import { atalhoDaFila, comEnvioEmCurso, destinoDoArraste, falhaDaFila, mover, pedidoDaAcao, type MetodoFila, type TeclaFila } from './fila'
 import { filaComPedidos, origemDoPedido, pedidoNaFila, posicaoEntreMensagens } from './pedidos'
 import './fila.css'
 import { activityText } from '../../../lib/fork-atividade'
@@ -29,7 +29,8 @@ export function useFila(botId: string, sessionId: string | null, bloqueada = fal
   useModel(store.sessions)
   const t = useT()
   const entries = store.allEntries(botId)
-  const itens = useMemo(() => filaComPedidos(entries, botId, sessionId), [entries, botId, sessionId])
+  const bot = store.bots.get(botId) ?? null
+  const itens = useMemo(() => filaComPedidos(comEnvioEmCurso(entries, bot), botId, sessionId), [entries, bot, botId, sessionId])
   const [edicao, setEdicao] = useState<Edicao | null>(edicaoInicial)
   const [recolhida, setRecolhida] = useState(false)
   // A mensagem em edição saiu da fila (foi mandada, removida em outro aparelho): a edição acaba aqui.

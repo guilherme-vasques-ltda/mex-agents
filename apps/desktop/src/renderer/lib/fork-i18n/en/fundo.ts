@@ -195,8 +195,6 @@ export const textos: Traducao<typeof fonte> = {
   "fundo.seletor.recomendado": "Recommended",
   "fundo.seletor.hojeHaiku": "today: Haiku",
   "fundo.seletor.nota": "Takes effect from the next round. Nothing changes in your conversations.",
-  "fundo.seletor.motorRecusadoCurto": "Only runs on Claude",
-  "fundo.seletor.motorRecusado": "{motor} does not work for this function. For safety, it only runs on Claude for now: that is where Mexerica can block the use of tools.",
   "fundo.seletor.semConta": "No {motor} account is ready for this function. Connect one in AI Accounts.",
   "fundo.seletor.trocarDica": "Choose a model to use the account {conta} for this function.",
   "fundo.seletor.salvaConta": "The saved account ({conta}) can't serve this function right now: {estado}. Choose another; nothing was switched for you.",

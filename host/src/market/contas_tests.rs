@@ -506,9 +506,14 @@ async fn berga_recebe_conta_pelo_dono_e_principal_de_space_continua_sem_conector
     assert_eq!(cfg.connectors, ["linear"]);
     assert_eq!(cfg.conta_padrao.get("linear").map(String::as_str), Some("linear"));
     crate::api::dispatch(&hub, &Caller::Local, "updateBot", json!({"id": "donna", "connectors": []})).await.unwrap();
-    crate::api::dispatch(&hub, &Caller::Local, "updateBot", json!({"id": "donna", "connectors": ["linear"]}))
-        .await
-        .unwrap();
+    crate::api::dispatch(
+        &hub,
+        &Caller::Local,
+        "updateBot",
+        json!({"id": "donna", "connectors": ["linear"], "expectedConnectors": []}),
+    )
+    .await
+    .unwrap();
     assert_eq!(hub.store.bot("donna").unwrap().unwrap().config.connectors, ["linear"]);
     let recusa = |r: anyhow::Result<Value>| {
         let e = format!("{:#}", r.unwrap_err());

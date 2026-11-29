@@ -236,6 +236,7 @@ export const textos: Traducao<typeof fonte> = {
   "mercado.bot.erro": "无法加载此机器人的账号。",
   "mercado.bot.salvou.erro": "无法保存更改。没有任何内容被修改。",
   "mercado.lista.total.other": "{n} 个服务",
+  "mercado.lista.emBreve.other": "· 另有 {n} 个即将推出",
   "mercado.selo.jeitos.other": "{n} 种连接方式",
   "mercado.contas.n.other": "{n} 个账号",
   "mercado.retorno.ok.titulo": "{servico} 已连接",

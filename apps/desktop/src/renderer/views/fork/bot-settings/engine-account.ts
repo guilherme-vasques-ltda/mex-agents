@@ -79,3 +79,20 @@ export function cobrancaDaConta(account: Pick<EngineAccount, 'billing' | 'state'
   if (account.billing === 'paid_api') return account.state === 'connected' ? 'paid_api' : 'porChave'
   return account.state === 'connected' ? account.billing : null
 }
+
+/** os motores que o seletor do bot pode oferecer são os instalados e com conta pronta (conectada) no Hub.
+ * O motor atual do bot nunca sai: sem conta pronta ele continua, marcado como sem conta, para a pessoa entender por
+ * que o bot não responde. Sem leitura de contas (`contas` nulo), só o atual fica. */
+export interface MotorBackend { id: string; name: string; available?: boolean; installed?: boolean; signedIn?: boolean }
+
+export function motoresProntos(backends: readonly MotorBackend[], contas: readonly { backend: string; state: string }[] | null, atual: string): MotorBackend[] {
+  return backends.filter((b) => {
+    if (b.id === atual) return true
+    if (b.available === false || b.installed === false) return false
+    if (!contas) return false
+    return contas.some((c) => c.backend === b.id && c.state === 'connected')
+  })
+}
+
+/** O marcador no fim da lista: abrir a conexão de contas sem sair da tela. */
+export const CONECTAR_MOTOR = '__conectar__'

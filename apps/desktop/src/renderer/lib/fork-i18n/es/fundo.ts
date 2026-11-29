@@ -195,8 +195,6 @@ export const textos: Traducao<typeof fonte> = {
   "fundo.seletor.recomendado": "Recomendado",
   "fundo.seletor.hojeHaiku": "hoy: Haiku",
   "fundo.seletor.nota": "Vale desde la próxima ronda. No cambia nada en tus conversaciones.",
-  "fundo.seletor.motorRecusadoCurto": "Solo funciona con Claude",
-  "fundo.seletor.motorRecusado": "{motor} no sirve para esta función. Por seguridad, por ahora solo funciona con Claude: ahí Mexerica puede bloquear el uso de herramientas.",
   "fundo.seletor.semConta": "Ninguna cuenta de {motor} está lista para esta función. Conecta una en Cuentas de IA.",
   "fundo.seletor.trocarDica": "Elige un modelo para usar la cuenta {conta} en esta función.",
   "fundo.seletor.salvaConta": "La cuenta guardada ({conta}) no sirve para esta función ahora: {estado}. Elige otra; no se cambió nada solo.",

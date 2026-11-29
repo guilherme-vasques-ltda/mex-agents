@@ -12,6 +12,7 @@ import type { BotStore } from '../../../store/bot-store'
 import { Superficie } from '../../settings/rotulo'
 import { textoDaMensagem, type Mensagem } from '../bot-settings/mensagem'
 import { estadoMailDe, type EstadoMailManager } from './estado'
+import { SparkCliRow } from './fork-spark-cli'
 import { caixasPreviaFaltantes, contagemAutorizados, parseAddressesInput, permissoesDoBot, type BotMail, type CaixaMail, type LeituraMailManager, type PermissaoMail } from './regras'
 import './mail-manager.css'
 
@@ -22,6 +23,7 @@ export function MailManagerPage({ store }: { store: BotStore | null }) {
       {store
         ? <PluginMailManager store={store} />
         : <ErroMail mensagem={{ chave: 'mailManager.erro.semComputador' }} />}
+        {window.codync.platform === 'darwin' ? <SparkCliRow /> : null}
       </Superficie>
     </CardForm>
   )

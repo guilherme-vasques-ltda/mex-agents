@@ -192,8 +192,6 @@ export const textos = {
   "fundo.seletor.recomendado": "Recomendado",
   "fundo.seletor.hojeHaiku": "hoje: Haiku",
   "fundo.seletor.nota": "Vale a partir da próxima rodada. Nada muda nas conversas.",
-  "fundo.seletor.motorRecusadoCurto": "Só roda no Claude",
-  "fundo.seletor.motorRecusado": "O {motor} não serve para esta função. Por segurança, ela ainda só roda no Claude: é lá que a Mexerica consegue bloquear o uso de ferramentas.",
   "fundo.seletor.semConta": "Nenhuma conta de {motor} está pronta para esta função. Conecte uma em Contas de IA.",
   "fundo.seletor.trocarDica": "Escolha um modelo para usar a conta {conta} nesta função.",
   "fundo.seletor.salvaConta": "A conta salva ({conta}) não serve a esta função agora: {estado}. Escolha outra; nada foi trocado sozinho.",
