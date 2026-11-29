@@ -36,7 +36,7 @@ export function ConfirmarLogin({ entryId, revisao, geracao, servico, bots, aoDec
   }
   const nomes = bots.length ? listaDeNomes(bots, t('mercado.bot.e')) : t('mercado.login.seusBots')
   return (
-    <div className="mercado-aviso alerta" role="alertdialog" aria-label={t('mercado.minhas.aConfirmar')}>
+    <div className="mercado-aviso alerta" role="group" aria-label={t('mercado.minhas.aConfirmar')}>
       <VStack gap={8}>
         <Text size="callout" as="div" dir="auto">{t('mercado.login.texto', { servico, bots: nomes })}</Text>
         {erro ? <Erro>{frasesDaRecusa(t, erro)}</Erro> : null}

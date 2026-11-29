@@ -766,15 +766,18 @@ async fn revogacao_antes_da_gravacao_nao_confirma_o_login() {
     let entry = aprovado(&hub, "ajudante").await;
     reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
     let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).unwrap();
+    let revogou = Arc::new(std::sync::atomic::AtomicBool::new(false));
     {
-        let revoker = hub.clone();
+        let (revoker, revogou) = (hub.clone(), revogou.clone());
         antes_da_gravacao(&hub, move || {
             revoker.revoke_device(&key).unwrap();
+            revogou.store(true, std::sync::atomic::Ordering::SeqCst);
         });
     }
     let r = crate::api::dispatch(&hub, &mac, "marketPropostaConfirmarLogin", confirmacao(&hub, &entry, &geracao, true))
         .await;
     assert!(r.is_err());
+    assert!(revogou.load(std::sync::atomic::Ordering::SeqCst), "a revogação rodou na fronteira da gravação");
     let conta = conta_do(&hub, &entry);
     assert_eq!(conta.candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao));
     assert!(!conta.oauth.as_ref().unwrap().signed_in());
