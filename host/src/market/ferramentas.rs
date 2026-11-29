@@ -1141,7 +1141,12 @@ pub(crate) fn digest_autorizado(db: &Connection, bot: &str, conta: &Connector, n
 }
 
 /// Decide uma chamada e, se recusada, grava o recibo. `true` = recusar.
+#[cfg(test)]
 fn chamar(store: &Store, bot: &str, conta: &str, pol: Option<&Politica>, nome: &str) -> bool {
+    !estado_da_chamada(store, bot, conta, pol, nome).passa()
+}
+
+fn estado_da_chamada(store: &Store, bot: &str, conta: &str, pol: Option<&Politica>, nome: &str) -> Estado {
     let estado = pol
         .ok_or_else(|| anyhow!("ficha da conta indisponível"))
         .and_then(|pol| decisao_em(&store.db.locked(), bot, conta, pol, nome).map(|(estado, _)| estado))
@@ -1149,11 +1154,40 @@ fn chamar(store: &Store, bot: &str, conta: &str, pol: Option<&Politica>, nome: &
             tracing::warn!(%error, "filtro de ferramentas indisponível; chamada recusada");
             Estado::Desligada(Motivo::SemInventario)
         });
-    let Estado::Desligada(motivo) = estado else { return false };
-    if let Err(error) = recibo(&store.db.locked(), conta, bot, nome, "recusada", motivo.codigo()) {
+    if let Estado::Desligada(motivo) = estado
+        && let Err(error) = recibo(&store.db.locked(), conta, bot, nome, "recusada", motivo.codigo())
+    {
         tracing::warn!(%error, "recibo de recusa não gravado");
     }
-    true
+    estado
+}
+
+/// O que o gateway faz com um `tools/call` de conta do catálogo.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Chamada {
+    Recusada,
+    Livre,
+    /// Perigosa ligada pela pessoa: cada chamada exige uma concessão de uso único do cartão.
+    ExigeConcessao,
+}
+
+/// `tools/call` de conta do catálogo. Qualquer falha recusa; cada recusa gera recibo.
+pub(crate) fn decidir(store: &Store, bot: &str, conta: &Connector, method: &str, params: &Value) -> Chamada {
+    if method != "tools/call" || conta.servico.is_none() {
+        return Chamada::Livre;
+    }
+    // Conta do catálogo nunca roda como comando local; ficha sumida ou divergente fecha tudo.
+    let pol = if conta.command.is_none() { politica(conta).ok().flatten() } else { None };
+    match estado_da_chamada(store, bot, &conta.id, pol.as_ref(), params["name"].as_str().unwrap_or_default()) {
+        Estado::Permitida => Chamada::Livre,
+        Estado::Ligada => Chamada::ExigeConcessao,
+        Estado::Desligada(_) => Chamada::Recusada,
+    }
+}
+
+/// A pessoa ligou neste bot a ferramenta perigosa da conta: o cartão dela vira concessão de uso único.
+pub(crate) fn ligada_pela_pessoa(db: &Connection, bot: &str, conta: &str, nome: &str) -> Result<bool> {
+    Ok(liberacoes(db, bot, conta)?.contains_key(nome))
 }
 
 /// `tools/call`: `true` = recusar. Qualquer falha também recusa. Cada recusa gera recibo.
@@ -1161,13 +1195,9 @@ fn chamar(store: &Store, bot: &str, conta: &str, pol: Option<&Politica>, nome: &
 /// FORA DO FILTRO (decisão em aberto do produto): conta sem ficha (MCP do próprio usuário, por link ou comando) segue como
 /// antes. O mesmo padrão fail-closed desligaria TODAS as ferramentas de quem já tem um conector próprio ligado até
 /// a pessoa liberar uma a uma; por isso fica de fora deste PR, só com o aviso "seu, não verificado".
+#[cfg(test)]
 pub(crate) fn recusar_chamada(store: &Store, bot: &str, conta: &Connector, method: &str, params: &Value) -> bool {
-    if method != "tools/call" || conta.servico.is_none() {
-        return false;
-    }
-    // Conta do catálogo nunca roda como comando local; ficha sumida ou divergente fecha tudo.
-    let pol = if conta.command.is_none() { politica(conta).ok().flatten() } else { None };
-    chamar(store, bot, &conta.id, pol.as_ref(), params["name"].as_str().unwrap_or_default())
+    decidir(store, bot, conta, method, params) == Chamada::Recusada
 }
 
 /// Descoberta do setup (sem bot): o mesmo tratamento do caminho do bot (`filtrar_lista_com`), sem filtrar a resposta.
@@ -1603,6 +1633,7 @@ pub(crate) fn esquecer_conta(c: &Connection, conta: &str) -> Result<()> {
     ] {
         c.execute(&format!("DELETE FROM {tabela} WHERE conta=?1"), [conta])?;
     }
+    crate::fork::aprovacao_escrita::revogar_conta(c, conta)?;
     // A geração nunca volta atrás: um pedido anotado antes da desconexão não instala inventário na conta nova.
     invalidar_em(c, conta)
 }

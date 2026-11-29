@@ -77,7 +77,7 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
   const alvoVisivel = alvo?.length === 3 && alvo.every(Boolean)
   const comandoLocal = d.toolKind === 'open_local_command'
   const comandoLocalSemDetalhe = comandoLocal && (!d.detail || !expanded)
-  const opcoes = detalheCortado || comandoLocalSemDetalhe || (cliqueLocal && !alvoVisivel) ? options.filter((o) => !o.kind.startsWith('allow')) : options
+  const opcoes = detalheCortado || (!!d.escrita && !d.escrita.completo) || comandoLocalSemDetalhe || (cliqueLocal && !alvoVisivel) ? options.filter((o) => !o.kind.startsWith('allow')) : options
   // The narrowest allow is the prominent one (`allow_once`, else the first allow the Hub offers).
   const prominent = (options.find((o) => o.kind === 'allow_once') ?? options.find((o) => o.kind.startsWith('allow')))?.optionId
   const store = useStoreRef()
@@ -153,6 +153,18 @@ export function PermissionCard({ entry, hostName, answering, respond }: { entry:
             <dt>{t('conversa.aprovacao.clique.botao')}</dt><dd><bdi>{alvo[2]}</bdi></dd>
           </dl>
         ) : null}
+        {d.escrita ? (
+          <dl className="approval-facts approval-escrita">
+            <dt>{t('conversa.aprovacao.escrita.conta')}</dt><dd><bdi className="selectable">{d.escrita.conta}</bdi></dd>
+            <dt>{t('conversa.aprovacao.escrita.acao')}</dt><dd><bdi className="selectable">{d.escrita.acao}</bdi></dd>
+            {d.escrita.campos.map((campo, i) => (
+              <div key={i} className="approval-escrita-campo">
+                <dt><bdi>{campo.rotulo}</bdi></dt><dd><bdi className="selectable approval-escrita-valor">{campo.valor}</bdi></dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {d.escrita && !d.escrita.completo ? <p className="approval-note">{t('conversa.aprovacao.escrita.incompleta')}</p> : null}
         {clickNote && pending ? <p className="approval-note">{clickNote}</p> : null}
         {captureNote && pending ? <p className="approval-note">{captureNote}</p> : null}
         {memoryNote ? <p className="approval-note">{memoryNote}</p> : null}

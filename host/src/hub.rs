@@ -318,6 +318,7 @@ impl Hub {
         crate::fork::grupo_entrega::recover(self).context("entregas pendentes de grupo não classificadas")?;
         crate::routines::start(self);
         crate::fork::tarefas_runtime::start(self);
+        crate::fork::aprovacao_escrita::start(self);
         crate::fork::resumo_diario::start(self);
         crate::fork::sessoes::encerrar::start(self);
         crate::analytics::start(self);

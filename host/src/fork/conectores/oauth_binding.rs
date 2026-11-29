@@ -311,6 +311,7 @@ fn invalidate_runtime(db: &Connection, before: &[Connector], after: &[Connector]
         if !after.iter().any(|c| c.id == old.id && same_generation(old, c)) {
             db.execute("DELETE FROM donna_guard_contexts WHERE connector=?1", [&old.id])?;
             db.execute("DELETE FROM donna_guard_setup WHERE connector=?1", [&old.id])?;
+            crate::fork::aprovacao_escrita::revogar_conta(db, &old.id)?;
         }
     }
     Ok(())

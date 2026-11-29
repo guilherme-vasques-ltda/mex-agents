@@ -216,6 +216,12 @@ fn canva_so_expoe_a_busca_de_designs() {
     assert_eq!(tipo.escopos_efetivos(&grupos), ["design:meta:read"]);
     assert!(tipo.ferramentas_curadas(&grupos).is_empty(), "canva não autoriza leituras automáticas");
     assert!(tipo.liberacoes_validas(Some(&["admin".into()])).is_err());
+    let fechados: Vec<_> = tipo.grupos.iter().filter(|g| !g.disponivel).collect();
+    assert!(fechados.iter().any(|g| g.ferramentas.contains(&"commit-editing-transaction")));
+    for grupo in fechados {
+        assert!(!grupo.padrao);
+        assert!(tipo.liberacoes_validas(Some(&[grupo.id.into()])).is_err());
+    }
 }
 
 #[test]

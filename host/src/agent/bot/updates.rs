@@ -384,11 +384,32 @@ impl Actor {
         // cartão ao dono; Deny continua deny. Ferramentas sem pedido de
         // permissão já foram removidas pelo recorte de servidores (decide).
         let catchup = self.active_routine.as_deref().is_some_and(|id| self.hub.routines.run_is_catchup(id));
-        let outcome = if (catchup || antigravity) && matches!(outcome, crate::fork::rules::gate::GateOutcome::Allow) {
-            crate::fork::rules::gate::GateOutcome::Ask
-        } else {
-            outcome
+        // Escrita ligada pela pessoa numa conta do catálogo: sempre um cartão de uso único, nunca permissão guardada.
+        let projecao = crate::fork::rules::gate::chamada_mcp(
+            &params,
+            recorded.as_ref().map(|entry| &entry.data),
+            self.conn.as_ref().map_or(super::Adapter::Other, |c| c.adapter),
+        )
+        .filter(|(server, tool, _)| {
+            crate::market::ferramentas::ligada_pela_pessoa(&self.hub.store.db.locked(), &self.cfg.id, server, tool)
+                .unwrap_or(true)
+        })
+        .map(|(server, tool, args)| crate::fork::aprovacao_escrita::projecao(&server, &tool, &args));
+        let escrita = projecao.is_some();
+        let options = match &projecao {
+            Some(projecao) => {
+                let aceitas: &[&str] =
+                    if projecao["completo"] == true { &["allow_once", "reject_once"] } else { &["reject_once"] };
+                options.into_iter().filter(|o| o["kind"].as_str().is_some_and(|k| aceitas.contains(&k))).collect()
+            }
+            None => options,
         };
+        let outcome =
+            if (catchup || antigravity || escrita) && matches!(outcome, crate::fork::rules::gate::GateOutcome::Allow) {
+                crate::fork::rules::gate::GateOutcome::Ask
+            } else {
+                outcome
+            };
         match outcome {
             crate::fork::rules::gate::GateOutcome::Allow => {
                 // Só `allow_once` representa a decisão única; sem ela, cartão.
@@ -458,6 +479,9 @@ impl Actor {
         });
         if antigravity {
             data["ownerDeviceOnly"] = json!(true);
+        }
+        if let Some(projecao) = projecao {
+            data["escrita"] = projecao;
         }
         if let Err(error) = self.show_card(
             &title,
@@ -644,7 +668,42 @@ impl Actor {
         entry.data["status"] = json!(status);
         entry.data["selected"] = json!(option_id);
         let execution = option_id.as_ref().map(|_| &pending.execution);
-        let committed = crate::fork::permission_card::commit(&self.hub, entry_id, &entry.data, execution, origem);
+        let concessao = if approving && option_id.is_some() {
+            crate::fork::rules::gate::chamada_mcp(
+                &pending.policy.params,
+                pending.policy.recorded.as_ref(),
+                pending.policy.adapter,
+            )
+        } else {
+            None
+        };
+        let aprovador = match origem {
+            Some(crate::fork::donna_fixa::pedido::Origem::Dono(..)) => crate::fork::aprovacao_escrita::Aprovador::Dono,
+            _ => crate::fork::aprovacao_escrita::Aprovador::Hub,
+        };
+        let committed =
+            crate::fork::permission_card::commit_checked(&self.hub, entry_id, &entry.data, execution, origem, |c| {
+                let Some((conta, ferramenta, argumentos)) = &concessao else { return Ok(()) };
+                if !crate::market::ferramentas::ligada_pela_pessoa(c, &self.cfg.id, conta, ferramenta)? {
+                    return Ok(());
+                }
+                let pedido = crate::fork::aprovacao_escrita::Pedido {
+                    bot: &self.cfg.id,
+                    lane: &self.lane.chat,
+                    run: self.active_routine.as_deref(),
+                    conta,
+                    ferramenta,
+                    argumentos,
+                };
+                crate::fork::aprovacao_escrita::conceder(
+                    c,
+                    entry_id,
+                    self.lane.session.as_deref(),
+                    &pedido,
+                    aprovador,
+                    crate::store::now_ms(),
+                )
+            });
         let confirmed = match committed {
             Ok(Some(confirmed)) => confirmed,
             // Guarda recusou: nada gravado; a espera continua para quem ainda tem autoridade.
