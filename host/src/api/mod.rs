@@ -147,9 +147,10 @@ pub async fn dispatch(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -
     crate::open_hub::check_request(caller, method, &b)?;
     let b = crate::fork::workspace::conferir_pedido(hub, origem(caller), b)?;
     // D368: a autoridade original do app do dono acompanha o pedido inteiro (`donna_fixa::pedido`).
-    let answer =
+    let mut answer =
         crate::fork::donna_fixa::pedido::com_pedido(hub, caller, Box::pin(dispatch_pedido(hub, caller, method, b)))
             .await?;
+    crate::fork::gaveta::projetar(&mut answer, crate::fork::gaveta::abas_visiveis(caller));
     if let Some(project) = project {
         return project(&answer).ok_or_else(|| Forbidden.into());
     }

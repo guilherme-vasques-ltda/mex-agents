@@ -31,6 +31,7 @@ impl Actor {
         if self.has_session_card(&lane) {
             self.session_card = None;
         }
+        crate::fork::gaveta::esquecer(&self.hub, &self.cfg.id, &lane);
         self.hub.publish_bot(&self.cfg.id);
         Ok(event)
     }
