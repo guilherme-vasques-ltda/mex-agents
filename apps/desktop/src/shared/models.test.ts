@@ -128,7 +128,8 @@ test('preferência de navegador antiga assume integrado e PC persiste em normali
 
 test('o schema atual invalida caches 29 até o anterior e conserva preferência sem transformar cache em autorização', () => {
   const stamp = mirrorCacheStamp('fixture-app', 'fixture-hub')
-  assert.equal(stamp, 'donnabot-mirror-v91/fixture-app/fixture-hub')
+  assert.equal(stamp, 'donnabot-mirror-v92/fixture-app/fixture-hub')
+  assert.equal(isCurrentMirrorSchema('donnabot-mirror-v91/fixture-app/fixture-hub'), false)
   assert.equal(isCurrentMirrorSchema('donnabot-mirror-v90/fixture-app/fixture-hub'), false)
   assert.equal(isCurrentMirrorSchema('donnabot-mirror-v89/fixture-app/fixture-hub'), false)
   assert.equal(isCurrentMirrorSchema('donnabot-mirror-v88/fixture-app/fixture-hub'), false)
