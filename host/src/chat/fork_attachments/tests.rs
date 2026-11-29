@@ -499,7 +499,7 @@ fn recibo_guarda_so_metadados_dos_ultimos_turnos() {
     assert_eq!(entry["formato"], "json");
     assert_eq!(entry["lidoComo"], "txt");
     assert_eq!(entry["motivo"], "lido");
-    assert_eq!(entry["entregue"], true);
+    assert_eq!(entry["incluidoNoPrompt"], true);
     assert_eq!(entry["bytesEnviados"], entry["bytesPrevia"]);
     assert!(entry["cobertura"].as_str().unwrap().starts_with("texto completo"));
     for _ in 0..MAX_RECEIPTS + 5 {
@@ -522,4 +522,20 @@ fn recibo_nao_segue_link() {
     append_prompt(&root, "Leia", std::slice::from_ref(&meta));
     assert_eq!(std::fs::read(&outside).unwrap(), b"[]");
     assert!(!std::fs::symlink_metadata(path.with_file_name(RECEIPT)).unwrap().file_type().is_symlink());
+}
+
+#[test]
+fn log_e_recibo_so_levam_extensao_de_lista_fixa() {
+    assert_eq!(logged_format("pdf"), "pdf");
+    assert_eq!(logged_format("json"), "json");
+    assert_eq!(logged_format("desconhecido"), "desconhecido");
+    assert_eq!(logged_format("fulanodetal"), "outro");
+    let (home, meta, _) = upload("dados.fulanodetal", b"texto ficticio");
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &meta).unwrap();
+    append_prompt(&root, "Leia", std::slice::from_ref(&meta));
+    let receipt = std::fs::read_to_string(path.with_file_name(RECEIPT)).unwrap();
+    assert!(!receipt.contains("fulanodetal"), "{receipt}");
+    let entries: Value = serde_json::from_str(&receipt).unwrap();
+    assert_eq!(entries[0]["formato"], "outro");
 }
