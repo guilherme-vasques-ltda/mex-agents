@@ -160,30 +160,33 @@ pub(crate) fn publicar(hub: &Hub, entry: &Entry) {
     emitir(hub, entry);
 }
 
-/// O cancelamento de uma tentativa fica no cartão: o passo de entrar ou a confirmação dela volta a `entrar`, e por isso o
-/// retorno que chega depois não vira candidata e a candidata que já chegou não é mais confirmada. A autoridade do dono é
-/// reconferida na transação da baixa.
+/// Cancela uma tentativa de login, de conta de cartão ou não. A autoridade do dono é reconferida na transação da baixa, e
+/// a marca da tentativa só é gravada depois dela, com a gravação da credencial serializada: um pedido recusado não
+/// cancela nada, e um retorno ou termina antes ou é recusado. No cartão, o passo de entrar ou a confirmação dela volta a
+/// `entrar`, e por isso o retorno que chega depois não vira candidata e a candidata que já chegou não é mais confirmada.
 pub(crate) fn cancelar(hub: &Hub, caller: &Caller, tentativa: &str) -> Result<()> {
     let resumo = resumo(tentativa);
-    let baixados = Autoridade::capturar(hub, caller)?.with_db(hub, None, |tx| {
-        let ids = tx
-            .prepare(
-                "SELECT id FROM entries WHERE instr(data, ?1) > 0 \
+    let baixados = crate::market::oauth::cancelar_tentativa(tentativa, || {
+        Autoridade::capturar(hub, caller)?.with_db(hub, None, |tx| {
+            let ids = tx
+                .prepare(
+                    "SELECT id FROM entries WHERE instr(data, ?1) > 0 \
                  AND json_extract(data, '$.catalogProposal.login.tentativa') = ?1",
-            )?
-            .query_map([&resumo], |r| r.get::<_, String>(0))?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
-        let mut baixados = Vec::new();
-        for id in ids {
-            let Some(entry) = Store::entry_on(tx, &id)? else { continue };
-            let login = &entry.data["catalogProposal"]["login"];
-            if matches!(login["estado"].as_str(), Some("entrando" | "confirmar"))
-                && login["tentativa"] == resumo.as_str()
-            {
-                baixados.push(gravar_login(tx, &entry, json!({"estado": "entrar"}), false)?);
+                )?
+                .query_map([&resumo], |r| r.get::<_, String>(0))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let mut baixados = Vec::new();
+            for id in ids {
+                let Some(entry) = Store::entry_on(tx, &id)? else { continue };
+                let login = &entry.data["catalogProposal"]["login"];
+                if matches!(login["estado"].as_str(), Some("entrando" | "confirmar"))
+                    && login["tentativa"] == resumo.as_str()
+                {
+                    baixados.push(gravar_login(tx, &entry, json!({"estado": "entrar"}), false)?);
+                }
             }
-        }
-        Ok(baixados)
+            Ok(baixados)
+        })
     })?;
     for entry in &baixados {
         emitir(hub, entry);

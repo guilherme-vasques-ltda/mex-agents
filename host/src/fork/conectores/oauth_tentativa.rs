@@ -45,7 +45,19 @@ pub(crate) fn do_pedido(b: &Value) -> Result<Option<String>> {
 }
 
 pub(crate) fn cancelar(tentativa: &str) {
+    marcar(&mut CANCELADAS.locked(), tentativa);
+}
+
+/// Roda `baixa` com a lista de marcas travada e só marca a tentativa se `baixa` passar. Quem grava a credencial com
+/// `viva_travando` segura a mesma trava: a gravação termina inteira antes da baixa ou encontra a marca.
+pub(crate) fn cancelar_depois<T>(tentativa: &str, baixa: impl FnOnce() -> Result<T>) -> Result<T> {
     let mut marcas = CANCELADAS.locked();
+    let valor = baixa()?;
+    marcar(&mut marcas, tentativa);
+    Ok(valor)
+}
+
+fn marcar(marcas: &mut Marcas, tentativa: &str) {
     let mapa = marcas.get_or_insert_with(HashMap::new);
     mapa.retain(|_, desde| desde.elapsed() < VALE_POR);
     mapa.insert(tentativa.to_owned(), Instant::now());
@@ -103,5 +115,33 @@ mod tests {
         assert!(viva(Some("nunca-marcada-0000000")).is_ok());
         cancelar("marcada-unitaria-0001");
         assert_eq!(viva(Some("marcada-unitaria-0001")).unwrap_err().to_string(), CANCELADA);
+    }
+
+    #[test]
+    fn cancelamento_recusado_nao_marca_e_o_aceito_espera_a_gravacao() {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        assert!(cancelar_depois("recusada-unitaria-0001", || -> Result<()> { bail!("recusado") }).is_err());
+        assert!(viva(Some("recusada-unitaria-0001")).is_ok());
+
+        let tentativa = "travada-unitaria-0001";
+        let trava = Trava::default();
+        viva_travando(Some(tentativa), &trava).unwrap();
+        let baixou = Arc::new(AtomicBool::new(false));
+        let fio = {
+            let baixou = baixou.clone();
+            std::thread::spawn(move || {
+                cancelar_depois(tentativa, || {
+                    baixou.store(true, Ordering::SeqCst);
+                    Ok(())
+                })
+            })
+        };
+        std::thread::sleep(Duration::from_millis(150));
+        assert!(!baixou.load(Ordering::SeqCst), "a baixa espera quem está gravando");
+        drop(trava);
+        fio.join().unwrap().unwrap();
+        assert!(baixou.load(Ordering::SeqCst));
+        assert_eq!(viva(Some(tentativa)).unwrap_err().to_string(), CANCELADA);
     }
 }

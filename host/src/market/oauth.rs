@@ -142,12 +142,14 @@ impl Pending {
     }
 }
 
-/// Cancelar vale por tentativa: a marca é gravada antes de tudo, e o que já estava registrado sai junto.
-pub(crate) fn cancelar_tentativa(tentativa: &str) {
-    oauth_tentativa::cancelar(tentativa);
+/// Cancelar vale por tentativa: a marca só é gravada se `baixa` passar, serializada com a gravação da credencial, e
+/// o que já estava registrado sai junto.
+pub(crate) fn cancelar_tentativa<T>(tentativa: &str, baixa: impl FnOnce() -> Result<T>) -> Result<T> {
+    let valor = oauth_tentativa::cancelar_depois(tentativa, baixa)?;
     if let Some(map) = PENDING.locked().as_mut() {
         map.retain(|_, p| p.tentativa.as_deref() != Some(tentativa));
     }
+    Ok(valor)
 }
 
 static PENDING: Mutex<Option<HashMap<String, Pending>>> = Mutex::new(None);
