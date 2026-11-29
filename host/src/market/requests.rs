@@ -579,11 +579,16 @@ async fn enable_connector(
     let _guard = hub.store.team_lock.lock().await;
     crate::chat::manage::recover_live(hub);
     let row = hub.store.bot(bot)?.ok_or_else(|| anyhow!("Unknown bot"))?;
-    let mut enabled = row.config.connectors;
+    let mut enabled = row.config.connectors.clone();
     if !enabled.iter().any(|s| s == connector_id) {
         enabled.push(connector_id.to_owned());
     }
-    hub.update_bot_by_user_authorized(&json!({"id":bot,"connectors":enabled}), None, Some(owner))?;
+    hub.update_bot_desde(
+        &json!({"id":bot,"connectors":enabled}),
+        None,
+        Some(owner),
+        crate::hub::BaseDasContas::Lida(&row.config),
+    )?;
     hub.send_cmd(bot, Cmd::RefreshTools)?;
     Ok(())
 }

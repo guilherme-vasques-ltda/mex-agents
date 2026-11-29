@@ -161,7 +161,10 @@
 .mercado-acao-descricao { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--sp-8) var(--sp-10); border-radius: var(--radius-s); background: var(--group); }
 
 /* Google direto: o grupo no catálogo, o guia com o cartão seguro e a escolha dos serviços */
-.mercado-google { background: var(--group); }
+.mercado-google { flex-wrap: wrap; }
+.mercado-google:hover { background: none; }
+.mercado-google > .mercado-card-texto { flex: 1 1 240px; }
+.mercado-google > button { flex: none; }
 .mercado-google-logos { display: inline-flex; flex: none; }
 .mercado-google-logos > * + * { margin-inline-start: calc(var(--sp-8) * -1); }
 .mercado-guia { display: flex; flex-direction: column; }

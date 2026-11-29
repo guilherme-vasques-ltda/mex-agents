@@ -76,3 +76,8 @@ export function ownerQuestionView(status: OwnerQuestionStatus, botName: string):
 export function onlyQuestionsPending(bot: { status: string; workingChat?: string | null; pendingQuestions?: readonly unknown[] }): boolean {
   return bot.status === 'needsInput' && !bot.workingChat && (bot.pendingQuestions?.length ?? 0) > 0
 }
+
+/** Perguntas pendentes da conversa aberta (de quem a pergunta e dos membros, num grupo): a principal (sessionId nulo) ou a sessão extra. */
+export function pendingQuestionsFor<B extends { pendingQuestions?: readonly PendingQuestion[] }>(askers: readonly B[], chatId: string, sessionId: string | null): { asker: B; question: PendingQuestion }[] {
+  return askers.flatMap((asker) => (asker.pendingQuestions ?? []).filter((q) => q.chatId === chatId && (q.sessionId ?? null) === sessionId).map((question) => ({ asker, question })))
+}

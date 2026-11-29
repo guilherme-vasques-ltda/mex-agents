@@ -65,6 +65,7 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.mensagens.intro.espacoPessoal": "{motor} · Espace personnel",
   "conversa.mensagens.intro.pasta": "{motor} dans {pasta}",
   "conversa.mensagens.intro.bot": "Dites ce dont vous avez besoin. Vous serez prévenu quand il aura fini ou aura besoin de vous.",
+  "conversa.mensagens.intro.principal": "Votre assistant principal : il organise ce que vous demandez et coordonne les autres bots.",
   "conversa.mensagens.trilha.titulo": "Conversation complète",
   "conversa.mensagens.trilha.vazio": "Rien pour l'instant.",
   "conversa.mensagens.trilha.rodada": "Tour {rodada}",

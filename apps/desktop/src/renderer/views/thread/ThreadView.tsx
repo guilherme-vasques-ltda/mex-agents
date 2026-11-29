@@ -1,6 +1,7 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
 import { focoBerga } from '../fork/atalho-berga/foco'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { comEnvioEmCurso } from '../fork/conversa/fila'
 import { isGroup, isWorkingIn, type Bot, type Entry } from '@shared/models'
 import { isOpenDesktop } from '@shared/fork-capacidades'
 import { BotAvatar, GroupAvatar } from '../../components/Avatar'
@@ -14,6 +15,7 @@ import { chatEntriesOf, useStore, useStoreRef } from '../../store/context'
 import { UpdateNeededCard } from '../UpdateNeededCard'
 import { chatView, relativeTime, rowIn, useArrivals, type ChatItem } from './chat-items'
 import { lastDecision } from './decisao'
+import { descricaoDoBot } from '../fork/descricao-bot/descricao'
 import { ChatTimeline } from './ChatTimeline'
 import type { TurnSteps } from './cards/tool-steps'
 import { stableAnchors, type ReceiptAnchor } from '../fork/recibo/presentation'
@@ -23,6 +25,7 @@ import { ChatRow, TimeSeparator, WorkingIndicator } from './ChatRows'
 import { MarcaCompactando, useCompactacao } from '../fork/contexto/Compactando'
 import { workingBlocks } from './working-blocks'
 import { Composer } from './Composer'
+import { PendingQuestionBar } from '../fork/pergunta-dono/PendingQuestionBar'
 import { DetailsPanel, type DetailsTab } from './DetailsPanel'
 import { TraceView } from './TraceView'
 import { MudancasDaResposta } from '../fork/mudancas/MudancasDaResposta'
@@ -384,6 +387,7 @@ export const ThreadView = memo(function ThreadView({ botId, panelScope }: { botI
           ) : (
             <>
               {failure ? <SessionFailureBanner notice={failure} onDismiss={() => store.sessions.dismiss(botId)} /> : null}
+              <PendingQuestionBar askers={bot ? [bot, ...(isGroup(bot) ? store.members(bot) : [])] : []} chatId={botId} sessionId={openSession} onAnswer={() => root.current?.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus({ preventScroll: true })} />
               <Composer
                 botId={botId}
                 sessionId={openSession}
@@ -481,7 +485,8 @@ const Transcript = memo(function Transcript({ botId, sessionId, sessions, openTr
   // "Compactando…": a marca no fluxo no lugar do "trabalhando" genérico; concluída e erro calmo (só do pedido manual) aparecem no mesmo lugar, enquanto a tela está aberta.
   const compactacao = useCompactacao(bot, botId, sessionId)
   // Rebuilt only when this chat changes: the store replaces a chat's list on every change.
-  const chatEntries = store.allEntries(botId)
+  const allEntries = store.allEntries(botId)
+  const chatEntries = useMemo(() => comEnvioEmCurso(allEntries, bot), [allEntries, bot])
   // MX-4 (C10): sessão, fila, itens, passos e recibos vêm do cache por lista (chatView) — a remontagem da
   // troca de conversa não refaz o pipeline. DON-907: as que esperam na fila ficam na bandeja, fora da conversa.
   const hasOlderHistory = store.canLoadOlder(botId)
@@ -684,6 +689,7 @@ function GroupIntroCard({ group }: { group: Bot }) {
 function IntroCard({ bot }: { bot: Bot }) {
   const store = useStore()
   const t = useT()
+  const descricao = descricaoDoBot(bot, useSelector(store.principal, (principal) => principal.id), t)
   return (
     <div className="intro-card">
       <BotAvatar bot={bot} size={72} />
@@ -691,7 +697,7 @@ function IntroCard({ bot }: { bot: Bot }) {
       <Text as="div" size="callout" tone="secondary" className="intro-card-path">
         {bot.managedWorkspace ? t('conversa.mensagens.intro.espacoPessoal', { motor: ptBackend(store.backendName(bot.backend)) }) : t('conversa.mensagens.intro.pasta', { motor: ptBackend(store.backendName(bot.backend)), pasta: bot.cwd })}
       </Text>
-      {bot.description ? <Text as="div" size="subheadline" tone="secondary">{bot.description}</Text> : null}
+      {descricao ? <Text as="div" size="subheadline" tone="secondary">{descricao}</Text> : null}
       <Text as="div" size="callout" tone="secondary" className="intro-card-hint">{t('conversa.mensagens.intro.bot')}</Text>
     </div>
   )

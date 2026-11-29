@@ -281,7 +281,7 @@ function NativeConnectorList({ query }: { query: string }) {
   // when the form closes, leaving focus on the page. Adicionar MCP, just below, is the one opener, and
   // the form gives focus back to it (D175 focus check).
   if (all.length === 0) {
-    return <EmptyState toque icon="point.3.connected.trianglepath.dotted" title={t('extensoes.nenhumMcp')} detail={t('extensoes.nenhumMcpDetalhe')} />
+    return <EmptyState icon="point.3.connected.trianglepath.dotted" title={t('extensoes.nenhumMcp')} detail={t('extensoes.nenhumMcpDetalhe')} />
   }
   return (
     <>
@@ -292,7 +292,7 @@ function NativeConnectorList({ query }: { query: string }) {
         </HStack>
       ) : null}
       {items.length === 0 ? (
-        <EmptyState toque icon="magnifyingglass" title={t('extensoes.nenhumMcpEncontrado')} detail={t('extensoes.nadaComMcp', { busca: isolado(query) })} />
+        <EmptyState icon="magnifyingglass" title={t('extensoes.nenhumMcpEncontrado')} detail={t('extensoes.nadaComMcp', { busca: isolado(query) })} />
       ) : (
         <ItemGrid>
           {items.map((c) => (
@@ -368,7 +368,7 @@ function InstalledView({ back, soConectores = false }: { back: () => void; /** D
       <div className="market-installed-body">
         <div className="market-scroll">
           <div className="market-page-content">
-            {empty ? <EmptyState toque icon="shippingbox" title={t('extensoes.nadaInstalado')} detail={t('extensoes.nadaInstaladoDetalhe')} /> : null}
+            {empty ? <EmptyState icon="shippingbox" title={t('extensoes.nadaInstalado')} detail={t('extensoes.nadaInstaladoDetalhe')} /> : null}
             {connectorsState === 'semConexao' ? <EmptyState icon="wifi.slash" title={t('extensoes.semConexao')} detail={t('extensoes.conectoresVoltam')} /> : null}
             {connectorsState === 'lendo' ? <SkeletonGrid /> : null}
             {connectorsState === 'erro' ? (

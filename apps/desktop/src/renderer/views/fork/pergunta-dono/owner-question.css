@@ -46,3 +46,21 @@
 }
 /* Retirada: legível, mas sem pedir nada (texto em ink-2, sem riscar). */
 .owner-question[data-status='withdrawn'] .owner-question-text { color: var(--context-ink-2, var(--ink-2)); font-weight: 500; }
+
+.pending-question-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  margin: 0 var(--sp-12) var(--sp-6);
+  padding: var(--sp-6) var(--sp-10);
+  border-radius: var(--radius-pill);
+  background: var(--field);
+  font-size: var(--text-caption);
+  min-width: 0;
+}
+.pending-question-text { display: flex; gap: var(--sp-6); min-width: 0; flex: 1; }
+.pending-question-text strong { white-space: nowrap; }
+.pending-question-excerpt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--context-ink-2, var(--ink-2)); min-width: 0; }
+.pending-question-more { white-space: nowrap; color: var(--context-ink-2, var(--ink-2)); }
+.pending-question-answer { font-weight: 600; white-space: nowrap; cursor: pointer; }
+

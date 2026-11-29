@@ -12,7 +12,6 @@ import { DEFAULT_TEXT_SIZE, prefs, TEXT_SIZES, usePref } from '../../lib/prefs'
 import { comAtalho, macDesteAparelho, webDesteAparelho } from '../../lib/atalhos'
 import { APP_FONTS, fontStack } from '../../lib/appearance-choices'
 import { useT, useIdioma, superficieIdioma } from '../../lib/fork-i18n/estado'
-import { MarcaMexerica } from '../../components/toques-mexerica/Toques'
 import './appearance.css'
 import { isMac } from './parts'
 import { semParametros } from './rotulo'
@@ -42,7 +41,6 @@ export function AppearanceSettings() {
   const appearance = useAppearance()
   const [theme, setTheme] = usePref(appearancePrefs.theme)
   const [accent, setAccent] = usePref(appearancePrefs.accent)
-  const [touches, setTouches] = usePref(appearancePrefs.mexericaTouches)
   const [font, setFont] = usePref(appearancePrefs.font)
   const [wallpaper, setWallpaper] = usePref(appearancePrefs.wallpaper)
   const [blur, setBlur] = usePref(appearancePrefs.blur)
@@ -145,12 +143,6 @@ export function AppearanceSettings() {
                   </button>
                 ))}
               </div>
-            </div>
-          </CardSection>
-          <CardSection footer={t('aparencia.toques.descricao')}>
-            <div className="mx-touch-setting">
-              <MarcaMexerica label={t('marca.app.nome')} />
-              <Switch on={touches} onChange={setTouches}>{t('aparencia.toques.titulo')}</Switch>
             </div>
           </CardSection>
           <CardSection
