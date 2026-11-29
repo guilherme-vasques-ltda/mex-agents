@@ -285,6 +285,13 @@ impl Registry {
         id
     }
 
+    /// O ID da conta fora do Hub que uma observação comprova: o da identidade de cota, ou o da origem sem identidade.
+    pub(crate) fn observed_id(&self, observation: &probe::Observation) -> String {
+        let quota =
+            observation.identity.as_ref().map(|identity| self.fingerprint(observation.backend, "quota", identity));
+        self.fingerprint(observation.backend, "account", quota.as_deref().unwrap_or(&observation.source))
+    }
+
     fn refresh(&mut self, observations: Vec<probe::Observation>) {
         let previous = self.accounts.clone();
         for account in &mut self.accounts {
@@ -324,8 +331,7 @@ impl Registry {
             }
             let quota =
                 observation.identity.as_ref().map(|identity| self.fingerprint(observation.backend, "quota", identity));
-            let identity = quota.as_deref().unwrap_or(&observation.source);
-            let id = self.fingerprint(observation.backend, "account", identity);
+            let id = self.observed_id(&observation);
             if observation.expected_account.as_ref().is_some_and(|expected| expected != &id) {
                 continue;
             }

@@ -1141,3 +1141,72 @@ async fn aba_nova_responde_so_com_o_login_do_codex_deste_computador() {
     let depois = login(&host.call("donnaEngineAccounts", json!({})).await);
     assert!(depois["botIds"].as_array().unwrap().contains(&json!(bot)), "o bot sem conta roda neste login: {depois}");
 }
+
+/// A aba antiga, criada antes do Hub conhecer o login deste computador, só passa a usá-lo quando um envio entra: a
+/// pré-checagem não grava nada e um envio recusado deixa a aba como estava. Depois, se o login da pasta muda, o turno
+/// é recusado no lançamento em vez de rodar com outra credencial sob o mesmo ID.
+#[tokio::test]
+async fn aba_antiga_so_fixa_o_login_quando_o_envio_entra_e_recusa_se_o_login_mudou() {
+    let amb = ambiente().await;
+    let host = &amb.host;
+    let criar = json!({"name":"Fixture","backend":"codex","connectors":[],"notify":false});
+    let bot = host.call("createBot", criar).await["bot"]["id"].as_str().unwrap().to_owned();
+    let aba = host.call("sessionCreate", json!({"botId": bot})).await;
+    let sessao = aba["session"]["id"].as_str().unwrap().to_owned();
+    assert!(aba["session"]["engine"]["accountId"].is_null(), "o Hub ainda não conhece o login: {aba}");
+    let contas = host.call("donnaEngineAccounts", json!({"refresh": true})).await;
+    let id = contas["accounts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["backend"] == "codex" && a["computerLogin"] == true)
+        .unwrap_or_else(|| panic!("sem o login do Codex deste computador: {contas}"))["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let conta_da_aba = || async {
+        let lista = host.call("sessions", json!({"botId": bot})).await;
+        lista["sessions"].as_array().unwrap().iter().find(|s| s["id"] == sessao.as_str()).unwrap()["engine"]
+            ["accountId"]
+            .clone()
+    };
+    let envio = |texto: &str, extra: Value| {
+        let mut corpo = json!({"botId":bot,"sessionId":sessao,"text":texto,
+            "clientNonce":uuid::Uuid::new_v4().to_string(),"contentOrigin":common::host::typed_origin(texto)});
+        corpo.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        corpo
+    };
+    host.refused("send", envio("Responda ok", json!({"replyTo": "mensagem-inexistente"}))).await;
+    assert!(conta_da_aba().await.is_null(), "envio recusado não deixa a escolha gravada");
+    host.call("send", envio("Responda ok", json!({}))).await;
+    assert_eq!(conta_da_aba().await, json!(id), "o envio que entrou fixa o login do computador");
+    let historico = || async { host.call("history", json!({"botId":bot,"sessionId":sessao})).await };
+    let prazo = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while !respondeu_ok(&historico().await) {
+        assert!(std::time::Instant::now() < prazo, "a aba não respondeu: {}", historico().await);
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    std::fs::create_dir_all(host.home.join("codex")).unwrap();
+    std::fs::write(host.home.join("codex").join("identidade"), "outra-pessoa").unwrap();
+    host.call("send", envio("Responda de novo", json!({}))).await;
+    let respostas =
+        |visto: &Value| visto["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "agent").count();
+    let prazo = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    loop {
+        let visto = historico().await;
+        let pedido = visto["entries"].as_array().unwrap().iter().find(|e| e["data"]["text"] == "Responda de novo");
+        if pedido.is_some_and(|e| e["data"]["status"] == "failed") {
+            assert_eq!(respostas(&visto), 1, "nenhuma resposta com o login trocado: {visto}");
+            break;
+        }
+        assert!(std::time::Instant::now() < prazo, "o lançamento não recusou o login trocado: {visto}");
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    std::fs::remove_file(host.home.join("codex").join("identidade")).unwrap();
+    host.call("send", envio("Responda ok", json!({}))).await;
+    let prazo = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while respostas(&historico().await) < 2 {
+        assert!(std::time::Instant::now() < prazo, "o login de volta não respondeu: {}", historico().await);
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+}

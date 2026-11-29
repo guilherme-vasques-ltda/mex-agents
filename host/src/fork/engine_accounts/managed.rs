@@ -459,6 +459,27 @@ pub(crate) fn migrated_legacy(account: &Account) -> bool {
                 .join(account.backend.profile_directory())
 }
 
+/// Conta fora do Hub (o login deste computador ou outro perfil CLI antigo): o login da pasta pode trocar sem o Hub
+/// saber, então cada lançamento sonda a pasta de novo e só segue se a identidade de agora comprova o mesmo ID escolhido.
+/// Sem essa prova, recusa.
+pub(crate) async fn prove_unmanaged(store: &Store, bot: &BotConfig) -> Result<()> {
+    let Some(id) = bot.fork_editor.engine_account_id.as_deref() else { return Ok(()) };
+    let registry = Registry::load(store)?;
+    let account = registry.account(id)?;
+    let LaunchReference::CliProfile { executable, directory } = &account.launch else { return Ok(()) };
+    if account.managed.is_some() || migrated_legacy(account) {
+        return Ok(());
+    }
+    let observation = probe::inspect(account.backend, executable, directory).await;
+    ensure!(
+        observation.state == State::Connected
+            && observation.identity.is_some()
+            && registry.observed_id(&observation) == id,
+        "account_identity_unproven: o login deste computador mudou; confira em Contas de IA."
+    );
+    Ok(())
+}
+
 pub(crate) fn resolve_for_bot(store: &Store, bot: &BotConfig) -> Result<Option<AccountLaunch>> {
     let Some(id) = bot.fork_editor.engine_account_id.as_deref() else { return Ok(None) };
     ensure!(!crate::fork::engine_setup::in_setup(store, id), "setup_in_progress: aguarde ou cancele o setup.");

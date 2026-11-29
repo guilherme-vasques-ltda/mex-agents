@@ -64,6 +64,7 @@ pub(crate) async fn prepare_job(
     tokio::fs::create_dir_all(&cwd).await?;
     let cwd = cwd.to_string_lossy().into_owned();
     let selected = crate::fork::engine_accounts::managed::resolve_for_bot(&hub.store, cfg)?;
+    crate::fork::engine_accounts::managed::prove_unmanaged(&hub.store, cfg).await?;
     if cfg.backend == "codex"
         && let Some(launch) = &selected
     {

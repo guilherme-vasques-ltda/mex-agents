@@ -215,7 +215,6 @@ pub(crate) fn send_lane(c: &rusqlite::Connection, chat: &str, body: &Value) -> R
             "session_chat_unsupported"
         );
     } else {
-        engine_choice::bind_computer_login_on(c, lane.session.as_deref().unwrap_or_default())?;
         extra_admissible(c, &lane)?;
     }
     Ok(lane)
@@ -238,6 +237,9 @@ pub(crate) fn extra_admissible(c: &rusqlite::Connection, lane: &crate::store::La
             .config;
         // A seleção do próximo turno (a próxima do dono, se houver), que é a que este envio vai executar.
         super::admissao::apply_configured(c, lane, &mut cfg)?;
+        if let Some(engine) = engine_choice::computer_login_for(c, lane.session_id())? {
+            engine.apply(&mut cfg);
+        }
         let account = match cfg.fork_editor.engine_account_id.as_deref() {
             None => None,
             Some(id) => {

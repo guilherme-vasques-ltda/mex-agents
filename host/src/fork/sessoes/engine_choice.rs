@@ -298,17 +298,27 @@ pub(crate) fn bind_computer_login(c: &Connection, engine: &mut SessionEngine) ->
     Ok(())
 }
 
-/// A extra criada antes de existir o login do computador no cadastro nunca executou (sem conta a extra recusa): fixa o
-/// login agora, na seleção efetiva. Escolha própria ou próxima pendente não mudam.
-pub(crate) fn bind_computer_login_on(c: &Connection, session: &str) -> Result<()> {
-    let Some(mut engine) = read_own(c, session)? else { return Ok(()) };
-    if engine.account_id.is_some() || engine.source != EngineSource::BotDefault {
-        return Ok(());
+/// A seleção que uma extra criada antes de existir o login do computador no cadastro passa a ter (sem conta a extra
+/// recusa, então nunca executou): a efetiva com esse login. Só leitura. Escolha própria, próxima pendente, conta já
+/// fixada ou login ausente → `None`.
+pub(crate) fn computer_login_for(c: &Connection, session: &str) -> Result<Option<SessionEngine>> {
+    let (effective, next): (Option<String>, Option<String>) = c
+        .query_row("SELECT engine_choice, engine_next FROM donna_bot_sessions WHERE id=?1", [session], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .optional()?
+        .ok_or_else(|| anyhow!("unknown_session"))?;
+    let Some(mut engine) = effective.as_deref().map(parse).transpose()? else { return Ok(None) };
+    if next.is_some() || engine.account_id.is_some() || engine.source != EngineSource::BotDefault {
+        return Ok(None);
     }
     bind_computer_login(c, &mut engine)?;
-    if engine.account_id.is_none() {
-        return Ok(());
-    }
+    Ok(engine.account_id.is_some().then_some(engine))
+}
+
+/// Grava `computer_login_for` na transação autorizada do envio, junto com a mensagem: recusado o envio, nada fica.
+pub(crate) fn bind_computer_login_on(c: &Connection, session: &str) -> Result<()> {
+    let Some(engine) = computer_login_for(c, session)? else { return Ok(()) };
     c.execute(
         "UPDATE donna_bot_sessions SET engine_choice=?2 WHERE id=?1 AND engine_next IS NULL AND engine_choice IS NOT NULL",
         params![session, serde_json::to_string(&engine)?],

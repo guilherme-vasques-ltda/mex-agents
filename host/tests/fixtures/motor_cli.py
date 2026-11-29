@@ -127,7 +127,8 @@ if name == "codex" and args == ["app-server"]:
         if method == "initialize":
             result = {"userAgent": "fixture"}
         elif method == "account/read":
-            account = {"type": "chatgpt", "email": f"{profile.name}@example.invalid", "planType": "pro"}
+            dono = (profile / "identidade").read_text().strip() if (profile / "identidade").is_file() else profile.name
+            account = {"type": "chatgpt", "email": f"{dono}@example.invalid", "planType": "pro"}
             result = {"account": None if (profile / "identidade-negada").exists() else account}
         elif method == "model/list":
             result = {"data": [{"id": "haiku"}]}

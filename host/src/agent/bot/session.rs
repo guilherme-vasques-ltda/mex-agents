@@ -337,6 +337,7 @@ impl Actor {
         crate::fork::spaces::prepare_workspace(&self.cfg)?;
         memory::engine::check_workspace(&self.cfg)?;
         let selected = crate::fork::engine_accounts::managed::resolve_for_bot(&self.hub.store, &self.cfg)?;
+        crate::fork::engine_accounts::managed::prove_unmanaged(&self.hub.store, &self.cfg).await?;
         let revision = selected.as_ref().map(|launch| launch.revision);
         let login_profile = match &plano {
             Some(plano) => plano.carimbo.clone(),
