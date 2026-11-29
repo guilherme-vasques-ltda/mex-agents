@@ -1159,8 +1159,12 @@ pub(crate) mod tests {
             } else {
                 serde_json::json!({"id":"selected","name":"renomeado"})
             };
-            let gravado =
-                hub.update_bot_desde(&patch, None, Some(&crate::fork::autoridade::Autoridade::local()), Some(&lido));
+            let gravado = hub.update_bot_desde(
+                &patch,
+                None,
+                Some(&crate::fork::autoridade::Autoridade::local()),
+                crate::hub::BaseDasContas::Lida(&lido),
+            );
             assert!(
                 gravado.is_ok() || gravado.unwrap_err().to_string() == "unknown bot",
                 "só o aviso ao bot parado falha"
@@ -1171,6 +1175,50 @@ pub(crate) mod tests {
             assert_eq!(bot.connectors, vec!["outra".to_owned()]);
             assert_eq!(bot.conta_padrao.get("notes"), None);
         }
+    }
+
+    #[test]
+    fn lista_do_app_de_antes_da_reconexao_nao_religa_a_conta() {
+        let hub = hub();
+        let conta = |id: &str| -> Connector {
+            serde_json::from_value(serde_json::json!({"id":id,"name":id,"url":"https://fixture.invalid","oauth":{"accessToken":"conta-a"}})).unwrap()
+        };
+        market::save_connectors(&hub.store, &[conta("notes"), conta("outra"), conta("nova")]).unwrap();
+        let cfg = serde_json::from_value(serde_json::json!({"id":"selected","name":"selected","backend":"fixture","command":"true","cwd":std::env::temp_dir(),"connectors":["notes","outra"]})).unwrap();
+        hub.store.save_bot(&cfg).unwrap();
+        let cache = serde_json::json!(["notes", "outra"]);
+        {
+            let mut db = hub.store.db.locked();
+            let tx = db.transaction().unwrap();
+            assert_eq!(soltar_dos_bots(&tx, "notes").unwrap(), vec!["selected".to_owned()]);
+            tx.commit().unwrap();
+        }
+        let app = |patch: serde_json::Value| {
+            hub.update_bot_desde(
+                &patch,
+                None,
+                Some(&crate::fork::autoridade::Autoridade::local()),
+                crate::hub::BaseDasContas::App,
+            )
+        };
+        let gravou = |r: Result<serde_json::Value>| r.is_ok() || r.unwrap_err().to_string() == "unknown bot";
+        let contas = || hub.store.bot("selected").unwrap().unwrap().config.connectors;
+        for recusado in [
+            serde_json::json!({"id":"selected","connectors":["notes","outra","nova"],"expectedConnectors":cache}),
+            serde_json::json!({"id":"selected","connectors":["notes","outra"],"expectedConnectors":cache}),
+            serde_json::json!({"id":"selected","connectors":["outra","notes"]}),
+            serde_json::json!({"id":"selected","connectors":["outra","notes"],"expectedConnectors":"outra"}),
+        ] {
+            let erro = app(recusado).unwrap_err().to_string();
+            assert!(erro.starts_with("connectors_stale"), "{erro}");
+            assert_eq!(contas(), vec!["outra".to_owned()]);
+        }
+        assert!(gravou(app(
+            serde_json::json!({"id":"selected","connectors":["outra","nova"],"expectedConnectors":["outra"]})
+        )));
+        assert_eq!(contas(), vec!["outra".to_owned(), "nova".to_owned()]);
+        assert!(gravou(app(serde_json::json!({"id":"selected","connectors":["nova"]}))));
+        assert_eq!(contas(), vec!["nova".to_owned()]);
     }
 
     #[test]

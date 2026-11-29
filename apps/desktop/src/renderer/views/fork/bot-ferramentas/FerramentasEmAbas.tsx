@@ -80,7 +80,7 @@ export function PainelDeFerramentas({ bot, save, saveSkill, feedback, disabled =
   // Cada gesto parte da seleção INTEIRA do bot e muda só o id tocado (`alternar`).
   const atual = useRef({ bot, save, saveSkill, plugins, sobreSkill })
   atual.current = { bot, save, saveSkill, plugins, sobreSkill }
-  const ligarConector = useCallback((id: string, on: boolean) => { const a = atual.current; a.save('connectors', { connectors: alternar(a.bot.connectors ?? [], id, on) }) }, [])
+  const ligarConector = useCallback((id: string, on: boolean) => { const a = atual.current; const base = a.bot.connectors ?? []; a.save('connectors', { connectors: alternar(base, id, on), expectedConnectors: base }) }, [])
   const ligarLogin = useCallback((id: string, on: boolean) => { const a = atual.current; a.save('logins', { logins: alternar(a.bot.logins ?? [], id, on) }) }, [])
   const ligarSkill = useCallback((id: string, on: boolean) => { const a = atual.current; const s = a.plugins?.skills.find((x) => x.id === id); if (s) a.saveSkill(s, on) }, [])
   const abrirSkill = useCallback((item: ItemDeFerramenta) => setSkill(atual.current.sobreSkill(item)), [])

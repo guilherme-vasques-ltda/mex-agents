@@ -169,6 +169,17 @@ pub struct Hub {
     pub(crate) sessao_clerk: crate::fork::sessao_clerk::Estado,
 }
 
+/// De onde vem a lista de contas (`connectors`) de uma gravação de bot.
+#[derive(Clone, Copy)]
+pub(crate) enum BaseDasContas<'a> {
+    /// Hub interno: a lista parte do perfil atual.
+    Interna,
+    /// Ligar ou desligar explícito por conta, montado sobre este perfil.
+    Lida(&'a BotConfig),
+    /// App: a lista vem do cache dele; conta nova só entra com `expectedConnectors` igual à lista atual do bot.
+    App,
+}
+
 impl Hub {
     pub(crate) fn bridge_port(&self) -> u16 {
         if self.desktop_socket.get().is_some() { crate::fork::bridge_http::SOCKET_PORT } else { self.port }
@@ -651,16 +662,16 @@ impl Hub {
         authority: Option<&crate::fork::engine_setup::access::Authority>,
         owner: Option<&crate::fork::autoridade::Autoridade>,
     ) -> Result<Value> {
-        self.update_bot_desde(patch, authority, owner, None)
+        self.update_bot_desde(patch, authority, owner, BaseDasContas::Interna)
     }
 
-    /// `lido`: perfil em que o chamador montou o `patch`; conta que saiu do bot depois dessa leitura não volta.
+    /// Conta que saiu do bot depois da leitura em que o `patch` foi montado não volta; ver `BaseDasContas`.
     pub(crate) fn update_bot_desde(
         &self,
         patch: &Value,
         authority: Option<&crate::fork::engine_setup::access::Authority>,
         owner: Option<&crate::fork::autoridade::Autoridade>,
-        lido: Option<&BotConfig>,
+        base: BaseDasContas<'_>,
     ) -> Result<Value> {
         if let Some(authority) = authority {
             authority.require_current(self)?;
@@ -683,7 +694,7 @@ impl Hub {
             if crate::screen::fork_mac_local::is_private(self) && k == "computer" {
                 continue;
             }
-            if !matches!(k.as_str(), "id" | "createdAt" | "createdBy" | "permissionChosenByUser")
+            if !matches!(k.as_str(), "id" | "createdAt" | "createdBy" | "permissionChosenByUser" | "expectedConnectors")
                 && (k != "permission" || permission_chosen)
             {
                 merged[k] = v.clone();
@@ -735,7 +746,12 @@ impl Hub {
             crate::agent::workspace::prepare(&mut cfg)?;
         }
         crate::agent::own_memory::settle(&mut cfg, &row.config, patch);
+        let lido = match base {
+            BaseDasContas::Lida(lido) => Some(lido),
+            BaseDasContas::Interna | BaseDasContas::App => None,
+        };
         let lidos: Vec<&BotConfig> = std::iter::once(&row.config).chain(lido).collect();
+        let base_do_app = matches!(base, BaseDasContas::App).then(|| &patch["expectedConnectors"]);
         {
             // Mesmo commit de autoridade de memória, team contextual e resposta ACP.
             let _boundary = self.store.memory_boundary.locked();
@@ -753,16 +769,16 @@ impl Hub {
                                 .config
                                 .browser_preference;
                         }
-                        crate::market::contas::manter_retiradas(db, &lidos, &mut cfg)?;
+                        crate::market::contas::manter_retiradas(db, &lidos, base_do_app, &mut cfg)?;
                         crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))
                     })?
                 }
                 (None, Some(authority)) => authority.with_db(self, |db| {
-                    crate::market::contas::manter_retiradas(db, &lidos, &mut cfg)?;
+                    crate::market::contas::manter_retiradas(db, &lidos, base_do_app, &mut cfg)?;
                     crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))
                 })?,
                 (None, None) => crate::fork::donna_fixa::pedido::gravar(&self.store, |db| {
-                    crate::market::contas::manter_retiradas(db, &lidos, &mut cfg)?;
+                    crate::market::contas::manter_retiradas(db, &lidos, base_do_app, &mut cfg)?;
                     crate::store::bots::save_bot(db, &cfg)
                 })?,
             };

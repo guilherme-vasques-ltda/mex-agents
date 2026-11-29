@@ -451,10 +451,26 @@ pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mu
 
 /// Na transação da gravação do bot: conta que saiu dele depois que `lidos` foram lidos (reconexão, desligar) não volta
 /// por uma gravação montada antes; só entra a conta que a própria gravação liga. Padrão de conta fora da lista some.
-pub(crate) fn manter_retiradas(db: &rusqlite::Connection, lidos: &[&BotConfig], cfg: &mut BotConfig) -> Result<()> {
+/// `base_do_app`: lista de contas em que o app montou o pedido (`expectedConnectors`). Com ela exigida, conta nova só
+/// entra se essa lista ainda é a do bot; um cache de antes da reconexão é recusado em vez de religar a conta.
+pub(crate) fn manter_retiradas(
+    db: &rusqlite::Connection,
+    lidos: &[&BotConfig],
+    base_do_app: Option<&Value>,
+    cfg: &mut BotConfig,
+) -> Result<()> {
     let atual = Store::bot_on(db, &cfg.id)?.filter(|b| !b.deleted).ok_or_else(|| anyhow!("unknown bot"))?.config;
     cfg.connectors.retain(|id| atual.connectors.contains(id) || !lidos.iter().any(|l| l.connectors.contains(id)));
     cfg.conta_padrao.retain(|_, conta| cfg.connectors.contains(conta));
+    let Some(base) = base_do_app else { return Ok(()) };
+    if cfg.connectors.iter().all(|id| atual.connectors.contains(id)) {
+        return Ok(());
+    }
+    let base: Option<BTreeSet<String>> = serde_json::from_value(base.clone()).ok();
+    ensure!(
+        base.is_some_and(|b| b == atual.connectors.into_iter().collect()),
+        "connectors_stale: as contas do bot mudaram; releia antes de ligar outra."
+    );
     Ok(())
 }
 
