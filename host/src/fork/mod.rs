@@ -1,6 +1,7 @@
 //! Regras próprias da Mexerica, com ganchos curtos no código herdado.
 pub(crate) mod anthropic_automation;
 pub(crate) mod antigravity;
+pub(crate) mod aprovacao_escrita;
 pub mod autoridade;
 pub(crate) mod berga_delegacao;
 pub mod bootstrap;
@@ -66,6 +67,7 @@ pub(crate) mod claude_ponte;
 pub(crate) mod claude_tools;
 pub(crate) mod codex_usage;
 pub(crate) mod compaction_prompt;
+pub(crate) mod composio_nuvem;
 pub(crate) mod composio_retirada;
 pub(crate) mod conectores;
 pub(crate) mod conexao_motores;
@@ -180,6 +182,7 @@ pub(crate) mod runtime_audiencia;
 /// Migra os dados preparatórios do fork; nunca configura motores nem aprova ações.
 pub(crate) fn migrate(store: &crate::store::Store) -> anyhow::Result<()> {
     nunca_fazer::migrate(&store.db.locked())?;
+    aprovacao_escrita::migrate(&store.db.locked())?;
     workspace::migrate(&store.db.locked())?;
     mailbox::migrate(&store.db.locked())?;
     sessao_clerk::migrate(&store.db.locked())?;
@@ -222,6 +225,7 @@ pub fn on_bot_deleted(c: &rusqlite::Connection, id: &str) -> anyhow::Result<()> 
     crate::screen::fork_mac_consent::set_on(c, id, false)?;
     routine_creation::external_grant::delete_bot(c, id)?;
     nunca_fazer::on_bot_deleted(c, id)?;
+    aprovacao_escrita::on_bot_deleted(c, id)?;
     usage_limits::on_bot_deleted(c, id)?;
     teto::on_bot_deleted(c, id)?;
     times::on_bot_deleted(c, id)?;

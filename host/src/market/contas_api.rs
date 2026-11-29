@@ -164,6 +164,12 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
                     }
                 }
             }
+            let servicos = catalogo
+                .servicos
+                .iter()
+                .filter(|s| exibir(s))
+                .map(|s| ficha(s, hoje, todas.as_deref(), &space, open))
+                .collect::<Vec<_>>();
             json!({
                 "versao": catalogo.versao,
                 "prazoConferenciaDias": catalogo.prazo_conferencia_dias,
@@ -176,8 +182,8 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Valu
                     std::iter::once(hub.port).chain(crate::fork::conectores::oauth_desktop::PORTAS)
                         .map(super::oauth::loopback_uri).collect::<Vec<_>>()
                 } else { Vec::new() },
-                "servicos": catalogo.servicos.iter().filter(|s| exibir(s))
-                    .map(|s| ficha(s, hoje, todas.as_deref(), &space, open)).collect::<Vec<_>>(),
+                "nuvem": crate::fork::composio_nuvem::catalogo(&crate::fork::composio_nuvem::WorkerDesligado, &servicos),
+                "servicos": servicos,
             })
         }
         "marketServico" => {

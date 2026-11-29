@@ -9,7 +9,7 @@ import { mesmaOrigem, origemDe, type EstadoLista, type Origem } from '../meus-mc
 import { mercadoApi, type PedidoPersonalizado } from './api'
 import { FluxoConectar } from './fluxo'
 import { FluxoGoogle } from './google-fluxo'
-import { cofreTrancado, ehDoGoogle } from './regras'
+import { cofreTrancado, ehDoGoogle, recusaDoExecutorDaOpen } from './regras'
 import { isOpenDesktop } from '../../../../shared/fork-capacidades'
 import type { AppGoogle, Catalogo, Conta, FerramentasDaConta, PedidoAprovarProposta, PedidoConfirmarLogin, PedidoDefinirVinculo, PedidoLigarFerramenta, ResultadoDesconectar, Servico, TipoConexao, VinculosDoBot } from './tipos'
 
@@ -17,9 +17,16 @@ const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 // ───────────────────────────── O Marketplace de um computador/Space ─────────────────────────────
 
-// A Open não tem o executor isolado da conferência do Hub: o login só chega aqui com o fim confirmado pelo Hub, e a chave guardada fica "salva, não verificada" no fluxo.
-const conferirConta = (c: HostClient, id: string) =>
-  isOpenDesktop(globalThis.window?.codync) ? Promise.resolve({ status: 'ready' }) : market.verifyConnector(c, id)
+// Um Hub da Open não tem o executor isolado da conferência e recusa com open_executor_unavailable: só essa recusa vale
+// como "pronta" (o login só chega aqui com o fim confirmado pelo Hub). Qualquer outra falha fica falha.
+const conferirConta = async (c: HostClient, id: string) => {
+  try {
+    return await market.verifyConnector(c, id)
+  } catch (e) {
+    if (isOpenDesktop(globalThis.window?.codync) && recusaDoExecutorDaOpen(e)) return { status: 'ready' }
+    throw e
+  }
+}
 
 export class Mercado extends Observable {
   private lido: { origem: Origem<HostClient>; catalogo: Catalogo; contas: Conta[]; contasErro: string | null } | null = null

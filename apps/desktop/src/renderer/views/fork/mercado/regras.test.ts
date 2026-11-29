@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   acoesQueAPessoaDecide, agruparContas, agruparPorCategoria, alternarGrupo, alternarVarios, blocosDeBots, botsParaLigar, categoriasDoCatalogo, codigoDaRecusa, contarPorCategoria, cofreTrancado, escolhasDeBots, estadoDoServico, filtrarServicos, gruposVisiveis, jeitoDaConta, jeitoEscolhido, jeitoRecomendado, linhasDoBot, listaDeNomes, loginAConfirmar,
-  mostraPersonalizar, motivosDoEmBreve, mudancasDeQuemUsa, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, principalBloqueado, recusaPedeNomes, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
+  mostraPersonalizar, motivosDoEmBreve, mudancasDeQuemUsa, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, principalBloqueado, recusaDoExecutorDaOpen, recusaPedeNomes, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
 } from './regras.ts'
 import { catalogo, conta, grupo, servico, tipo } from './dados-de-teste.ts'
 
@@ -378,4 +378,12 @@ test('o login de uma conta de cartão só pede confirmação com o cartão e a g
   assert.equal(loginAConfirmar({ cartao: 'e1', login: { estado: 'confirmar' } }), null)
   assert.equal(loginAConfirmar({ cartao: 'e1', login: null }), null)
   assert.equal(loginAConfirmar({ cartao: 'e1', login: { estado: 'conectado' } }), null)
+})
+
+test('só a recusa do executor da Open vale como conta pronta; qualquer outra falha da conferência não', () => {
+  assert.equal(recusaDoExecutorDaOpen(new Error('open_executor_unavailable: a Open não tem o executor isolado que confere a conta.')), true)
+  assert.equal(recusaDoExecutorDaOpen(new Error('400: open_executor_unavailable: sem executor')), true)
+  assert.equal(recusaDoExecutorDaOpen(new Error('This can only be done at the computer itself.')), false)
+  assert.equal(recusaDoExecutorDaOpen(new Error('Sign in before checking this connection.')), false)
+  assert.equal(recusaDoExecutorDaOpen(new Error("Can't reach your computer.")), false)
 })
