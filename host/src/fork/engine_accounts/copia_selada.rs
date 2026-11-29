@@ -112,7 +112,7 @@ async fn seal_in(root: &Path, store: &Store, registry: &Registry, account: &Acco
         }
         Err(error) => Err(error),
     };
-    if sealed.is_err() {
+    if sealed.is_err() && trusted_root(root) {
         remove(&root.join(&account.id));
     }
     sealed
@@ -387,13 +387,17 @@ mod tests {
     }
 
     #[cfg(unix)]
-    #[test]
-    fn varredura_nao_entra_em_outra_arvore_por_link_numa_pasta_acima_da_raiz() {
+    #[tokio::test]
+    async fn varredura_e_recusa_nao_entram_em_outra_arvore_por_link_numa_pasta_acima_da_raiz() {
         let base = std::env::temp_dir().join(format!("copia-selada-acima-{}", uuid::Uuid::new_v4()));
         private_dir(&base.join("alvo").join("sealed").join("ac_de_outra_arvore")).unwrap();
         std::os::unix::fs::symlink(base.join("alvo"), base.join("link")).unwrap();
 
-        sweep_in(&base.join("link").join("sealed"), &cadastro(&[]));
+        let pelo_link = base.join("link").join("sealed");
+        sweep_in(&pelo_link, &cadastro(&[]));
+        let registry = cadastro(&[conta("ac_de_outra_arvore", "connected", &base.join("sem-login"))]);
+        let store = Store::open(Path::new(":memory:")).unwrap();
+        assert!(seal_in(&pelo_link, &store, &registry, registry.account("ac_de_outra_arvore").unwrap()).await.is_err());
 
         assert!(base.join("alvo").join("sealed").join("ac_de_outra_arvore").exists(), "nada do alvo do link é apagado");
         std::fs::remove_dir_all(base).unwrap();
@@ -430,14 +434,15 @@ mod tests {
     async fn recusa_apaga_a_copia_anterior_e_pasta_com_link_nao_recebe_a_copia() {
         let fora = std::env::temp_dir().join(format!("copia-selada-origem-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(fora.join("sem-login")).unwrap();
+        let raiz = fora.join("seladas");
         let saiu = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
-        private_dir(&root().join(&saiu).join(".codex")).unwrap();
-        write_private(&root().join(&saiu).join(".codex").join("auth.json"), b"copia-antiga").unwrap();
+        private_dir(&raiz.join(&saiu).join(".codex")).unwrap();
+        write_private(&raiz.join(&saiu).join(".codex").join("auth.json"), b"copia-antiga").unwrap();
         let registry = cadastro(&[conta(&saiu, "connected", &fora.join("sem-login"))]);
         let store = Store::open(Path::new(":memory:")).unwrap();
-        let erro = seal(&store, &registry, registry.account(&saiu).unwrap()).await.err().unwrap().to_string();
+        let erro = seal_in(&raiz, &store, &registry, registry.account(&saiu).unwrap()).await.err().unwrap().to_string();
         assert_eq!(erro, UNREADABLE);
-        assert!(!root().join(&saiu).exists(), "logout no chat principal apaga a cópia anterior");
+        assert!(!raiz.join(&saiu).exists(), "logout no chat principal apaga a cópia anterior");
 
         let agora = chrono::Utc::now();
         let mut origem: Value = serde_json::from_slice(&origem(agora.timestamp() + 3_600)).unwrap();
@@ -447,12 +452,12 @@ mod tests {
         let alvo = fora.join("alvo");
         std::fs::create_dir_all(&alvo).unwrap();
         let ligada = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
-        private_dir(&root().join(&ligada)).unwrap();
-        std::os::unix::fs::symlink(&alvo, root().join(&ligada).join(".codex")).unwrap();
+        private_dir(&raiz.join(&ligada)).unwrap();
+        std::os::unix::fs::symlink(&alvo, raiz.join(&ligada).join(".codex")).unwrap();
         let registry = cadastro(&[conta(&ligada, "connected", &fora.join("login"))]);
-        assert!(seal(&store, &registry, registry.account(&ligada).unwrap()).await.is_err());
+        assert!(seal_in(&raiz, &store, &registry, registry.account(&ligada).unwrap()).await.is_err());
         assert_eq!(std::fs::read_dir(&alvo).unwrap().count(), 0, "a cópia nunca segue o link");
-        assert!(!root().join(&ligada).exists());
+        assert!(!raiz.join(&ligada).exists());
         std::fs::remove_dir_all(fora).unwrap();
     }
 
