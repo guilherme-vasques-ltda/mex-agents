@@ -154,6 +154,7 @@ async fn parada_sem_gravar_tira_a_mensagem_da_fila_e_para_o_turno_da_aba() {
     assert_eq!(actor.queue.len(), 1, "a mensagem da aba não roda depois; a da principal segue");
     assert!(matches!(&actor.queue[0], Queued::User { entry_id, .. } if *entry_id == da_principal));
     actor.requeue_unreserved_humans(std::slice::from_ref(&da_a));
+    actor.queue.push_back(Queued::RestoreUser { entry_id: da_a.clone(), retry_at: None });
     actor.retry_queue_restore();
     assert_eq!(actor.queue.len(), 1, "reler a fila do banco não traz de volta a mensagem retida");
     let erro = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap_err();
