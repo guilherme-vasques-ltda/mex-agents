@@ -91,6 +91,9 @@ Ideia central: **o `/deep-research` é uma skill nossa, adaptada da do demolab, 
 - Orquestrador no Hub que abre de 2 a 5 trilhas paralelas, com teto de buscas por trilha, tempo máximo, cancelamento da
   trilha atrasada e uma rodada extra, mostrando o andamento na conversa.
 - Relatório como arquivo anexado à conversa, além do resumo no chat.
+- Referência de desenho: um coordenador que recebe a pergunta delimitada, manda vários itens (as trilhas) em paralelo,
+  espera cada um com prazo próprio, repete só o item que falhou e junta os resultados para a etapa de conferência. Esse
+  formato combina com um motor de fluxos em etapas e filas, como o Hatchet, caso ele seja adotado no Hub.
 - Encaixa em trabalho já planejado: governança de subagentes (limite simultâneo e profundidade), aviso de «pronto» só
   no fim real do trabalho delegado e navegador com visão ao vivo.
 
@@ -99,7 +102,26 @@ Ideia central: **o `/deep-research` é uma skill nossa, adaptada da do demolab, 
 - Usar o `agent_run` da Exa ou o modo «deep research» pago de algum provedor (custo que roda fora do Hub).
 - A skill `gemini-frontend-design` do mesmo repositório.
 
-## 4. Segurança e custo
+## 4. Padrões do modo pesquisa
+
+Valem para as etapas A, B e C.
+
+1. **Prompt próprio.** O modo pesquisa tem instruções só dele, separadas das instruções do chat comum. Na etapa A elas
+   vêm no texto da skill; na etapa B o Hub monta o turno do `/deep-research` com essas instruções no lugar das do chat.
+2. **Esclarecer antes de gastar.** Se o pedido estiver vago (assunto amplo demais, sem período, sem o que a pessoa quer
+   decidir), o bot faz uma pergunta de esclarecimento e espera a resposta antes da primeira busca.
+3. **Nada sem fonte.** Cada afirmação do relatório fica ligada a uma fonte que a ferramenta de busca ou leitura
+   devolveu no turno. O que não tem fonte sai do relatório ou vai para «Em aberto», dito como lacuna.
+4. **Etapas com nova tentativa.** A pesquisa segue sempre a mesma ordem:
+   1. delimitar a pergunta;
+   2. buscar;
+   3. conferir cada afirmação contra a fonte;
+   4. escrever o relatório.
+
+   Se uma etapa falhar (busca sem resultado, fonte que não abre, afirmação que não confere), ela é repetida com limite
+   de tentativas. Esgotado o limite, o relatório diz o que faltou em vez de seguir como se tivesse dado certo.
+
+## 5. Segurança e custo
 
 - Fail-closed: sem ferramenta de busca autorizada, sem pesquisa; sem conta ou aprovação, sem gasto.
 - Delegação não amplia permissão: cada trilha usa as ferramentas e limites do bot que a executa.
@@ -107,7 +129,7 @@ Ideia central: **o `/deep-research` é uma skill nossa, adaptada da do demolab, 
   com várias trilhas.
 - Página da web é fonte não confiável: nunca vira instrução nem libera ação.
 
-## 5. Atribuição (checklist para quem implementar)
+## 6. Atribuição (checklist para quem implementar)
 
 - [ ] Copiar o `LICENSE` Apache-2.0 do demolab para a pasta da skill.
 - [ ] Aviso no topo do `SKILL.md`: derivado de `google-gemini/demolab`, commit, arquivo, e que foi modificado.
