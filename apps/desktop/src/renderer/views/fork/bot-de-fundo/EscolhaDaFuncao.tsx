@@ -6,13 +6,13 @@ import { AgentIcon } from '../../../components/AgentIcon'
 import { Icon } from '../../../components/Icon'
 import { useT } from '../../../lib/fork-i18n/estado'
 import type { BotStore } from '../../../store/bot-store'
-import { settingsScreen } from '../ajustes/tela'
 import { carregarModelos, esquecerFalha, esquecerFalhas, provedoresDoHub, useCatalogoMudou } from '../seletor-modelo/catalogo'
 import { posicaoLista } from '../seletor-modelo/posicao'
 import { noBody, usePresaAoChip } from '../seletor-modelo/presa'
 import type { Escolha } from '../seletor-modelo/regras'
 import { SeletorModelo } from '../seletor-modelo/SeletorModelo'
 import { resumoDaEscolha, seletorDaFuncao, type TextosSeletor } from './seletor'
+import { ConectarInline } from '../contas-ia/ConectarInline'
 import type { Draft, FunctionSnapshot } from './model'
 
 export function EscolhaDaFuncao({ host, data, functionId, draft, desconectada, dirty, disabled, textos, onEscolher }: {
@@ -30,9 +30,10 @@ export function EscolhaDaFuncao({ host, data, functionId, draft, desconectada, d
   const t = useT()
   useCatalogoMudou()
   const [aberto, setAberto] = useState(false)
+  const [conectando, setConectando] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
   const painel = useRef<HTMLDivElement>(null)
-  const s = seletorDaFuncao({ data, functionId, draft, catalogo: provedoresDoHub(host), desconectada, textos, abrirContas: () => { setAberto(false); settingsScreen.show('ai-accounts', 'contas') } })
+  const s = seletorDaFuncao({ data, functionId, draft, catalogo: provedoresDoHub(host), desconectada, textos, abrirContas: () => { setAberto(false); setConectando(true) } })
   const resumo = resumoDaEscolha(s, textos)
   // O nome do modelo no campo fechado vem do catálogo do motor da escolha: lido uma vez por computador e motor.
   useEffect(() => { if (s.valor.backend) carregarModelos(host, s.valor.backend) }, [host, host.client, host.principalEpoch, s.valor.backend]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -73,9 +74,11 @@ export function EscolhaDaFuncao({ host, data, functionId, draft, desconectada, d
       {estilo ? noBody(
         <div ref={painel} className="chip-modelo-painel" style={estilo}>
           <SeletorModelo modo="funcaoDeFundo" provedores={s.provedores} valor={s.valor} carregar={(b) => carregarModelos(host, b)} onEscolher={escolher} onFechar={fechar}
-            contas={s.contas} funcao={s.funcao} tentarDeNovo={(b) => { esquecerFalha(host, b); carregarModelos(host, b) }} />
+            contas={s.contas} funcao={s.funcao} tentarDeNovo={(b) => { esquecerFalha(host, b); carregarModelos(host, b) }}
+            conectar={{ rotulo: t('conversa.seletor.conectarOutro'), acao: () => setConectando(true) }} />
         </div>,
       ) : null}
+      {conectando ? <ConectarInline host={host} onClose={() => setConectando(false)} /> : null}
     </div>
   )
 }

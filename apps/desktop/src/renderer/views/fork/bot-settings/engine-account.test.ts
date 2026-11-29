@@ -4,7 +4,7 @@ import type { BotEditor, BotEditorSave } from '../../../../shared/fork-bot-edito
 import type { ManagedAccount } from '../../../../shared/fork-engine-accounts.ts'
 import { BotSettingsStore } from './bot-settings-store.ts'
 import { tradutor } from '../../../lib/fork-i18n/index.ts'
-import { accountOptions, accountPatch, applyEnginePatch, cobrancaDaConta, modelOptionPatch, modelPatch, motorPatch, selectedAccount } from './engine-account.ts'
+import { accountOptions, accountPatch, applyEnginePatch, cobrancaDaConta, modelOptionPatch, modelPatch, motorPatch, motoresProntos, CONECTAR_MOTOR, selectedAccount } from './engine-account.ts'
 
 // Fatia 3 (D454): as mensagens do editor e das skills seguem o idioma do <html>; o texto conferido aqui é o pt-BR.
 (globalThis as { document?: unknown }).document ??= { documentElement: { lang: 'pt-BR' } }
@@ -151,4 +151,25 @@ test('cobrança: API paga sem conexão continua Por chave; assinatura exige cone
   assert.equal(cobrancaDaConta({ billing: 'subscription', state: 'disconnected' }), null)
   assert.equal(cobrancaDaConta({ billing: 'subscription', state: 'connected' }), 'subscription')
   assert.equal(cobrancaDaConta({ billing: 'unverified', state: 'connected' }), 'unverified')
+})
+
+
+test('motoresProntos: só configurado com conta conectada; o motor atual continua mesmo sem conta', () => {
+  const backends = [
+    { id: 'codex', available: true, installed: true },
+    { id: 'claude', available: true, installed: true },
+    { id: 'grok', available: false, installed: true },
+    { id: 'antigravity', available: true, installed: false },
+  ] as never[]
+  const contas = [
+    { backend: 'claude', state: 'connected' },
+    { backend: 'codex', state: 'disconnected' },
+  ]
+  // só Claude tem conta pronta; grok indisponível e antigravity sem instalar ficam de fora.
+  assert.deepEqual(motoresProntos(backends, contas, '').map((b) => b.id), ['claude'])
+  // O motor atual continua marcado mesmo sem conta, para não esconder o que está em uso.
+  assert.deepEqual(motoresProntos(backends, contas, 'codex').map((b) => b.id), ['codex', 'claude'])
+  // Sem cadastro lido, nada além do atual entra (sem presumir conta).
+  assert.deepEqual(motoresProntos(backends, null, '').map((b) => b.id), [])
+  assert.equal(CONECTAR_MOTOR, '__conectar__')
 })

@@ -5,7 +5,7 @@
 import type { ConfigFuncao, ContaInativa, ContaMotor, Escolha, Provedor } from '../seletor-modelo/regras.ts'
 import type { Engine } from '../../../../shared/fork-engine-accounts.ts'
 import { accountTitle, engineName, engineRegistry } from '../contas-ia/regras.ts'
-import { automaticBackend, automaticoResolvivel, codexRefused, falhaDoRascunho, motivoDaConta, type Account, type Draft, type FunctionSnapshot, type Motivo } from './model.ts'
+import { automaticBackend, automaticoResolvivel, falhaDoRascunho, motivoDaConta, type Account, type Draft, type FunctionSnapshot, type Motivo } from './model.ts'
 
 export { motivoDaConta, type Motivo }
 
@@ -36,8 +36,6 @@ export interface TextosSeletor {
   confirmarLogin: string
   automatico: { nome: string; nomeCodex: string; etiqueta: string; meta: string }
   nota: string
-  recusadoCurto: string
-  recusado: (motor: string) => string
   semConta: (motor: string) => string
   trocarDica: (conta: string) => string
   automaticoFora: (conta: string) => string
@@ -62,13 +60,16 @@ export function seletorDaFuncao(o: { data: FunctionSnapshot; functionId: string;
   const motivos = new Map(data.accounts.map((a) => [a.id, motivoDaConta(a, functionId)] as const))
   const contas: ContaMotor[] = data.accounts.filter((a) => !motivos.get(a.id)).map((a) => ({ id: a.id, label: rotulos.get(a.id)!, backend: a.backend, state: 'connected', origin: 'managed', billing: a.billing, models: a.models.map((m) => ({ id: m.id })), automatico: automaticoResolvivel(a, functionId) }))
   const acao = (motivo: Motivo) => motivo === 'desconectada' ? { rotulo: textos.conectar, fazer: o.abrirContas } : motivo === 'naoConfirmada' ? { rotulo: textos.confirmarLogin, fazer: o.abrirContas } : undefined
+  // só as contas que servem ficam à mostra; das que não servem, só a da escolha salva continua, com o estado
+  // e a ação, para a pessoa entender por que a função parou.
   const inativas: ContaInativa[] = data.accounts.flatMap((a) => {
     const motivo = motivos.get(a.id)
     const a11y = motivo ? acao(motivo) : undefined
-    return motivo ? [{ id: a.id, label: rotulos.get(a.id)!, backend: a.backend, estado: textos.estado[motivo === 'motorRecusado' ? 'conectada' : motivo], ...(a11y ? { acao: a11y } : {}) }] : []
+    return motivo && a.id === draft.accountId ? [{ id: a.id, label: rotulos.get(a.id)!, backend: a.backend, estado: textos.estado[motivo], ...(a11y ? { acao: a11y } : {}) }] : []
   })
   const provedores = [...o.catalogo.filter((p) => data.accounts.some((a) => a.backend === p.id)), ...motoresSemCatalogo(data.accounts, o.catalogo)]
-  const recusados = Object.fromEntries(provedores.filter((p) => codexRefused(functionId, { backend: p.id })).map((p) => [p.id, { curto: textos.recusadoCurto, motivo: textos.recusado(p.name) }]))
+  // Sem recusa fixa do app: motor serve ou não pelo que o Hub resolve; a tela nunca esconde um motor por conta própria.
+  const recusados: ConfigFuncao['recusados'] = {}
   // O Automático só existe com conta que o Hub resolve (receita): sem nenhuma, a linha nem aparece (nada de "Recomendado" sem prova).
   const auto = automaticBackend(functionId)
   const comAutomatico = provedores.some((p) => p.id === auto) && contas.some((c) => c.backend === auto && c.automatico)
@@ -87,7 +88,7 @@ function semEscolhaDe(draft: Draft, accounts: readonly Account[], motivos: Reado
   if (!account) return null
   const conta = rotulos.get(account.id)!
   const motivo = motivos.get(account.id)
-  if (motivo) return { chave: 'fundo.seletor.salvaConta', params: { conta, estado: motivo === 'motorRecusado' ? textos.recusadoCurto : textos.estado[motivo] } }
+  if (motivo) return { chave: 'fundo.seletor.salvaConta', params: { conta, estado: textos.estado[motivo] } }
   switch (falhaDoRascunho(account, draft)) {
     case 'automatico': return { chave: 'fundo.seletor.automaticoFora', params: { conta } }
     case 'modelo': return draft.modelId ? { chave: 'fundo.seletor.salvaModelo', params: { conta, modelo: draft.modelId } } : null

@@ -68,6 +68,8 @@ export const textos: Traducao<typeof fonte> = {
   "botSettings.motor.rotulo": "引擎",
   "botSettings.motor.naoInstalado": "{nome}（未安装）",
   "botSettings.motor.comando": "通过命令配置",
+  "botSettings.motor.semConta": "{nome}（无账户）",
+  "botSettings.motor.conectarOutro": "连接其他引擎",
   "botSettings.motor.comandoCampo": "ACP 命令",
   "botSettings.motor.rapido": "快速模式",
   "botSettings.motor.rapidoAjuda": "支持此模式的模型可更快响应，但消耗更高。",

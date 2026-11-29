@@ -246,6 +246,18 @@ export interface ContaMotor {
 export const contasDoMotor = (contas: readonly ContaMotor[], backend: string) =>
   contas.filter((c) => c.origin === 'managed' && c.backend === backend && c.state === 'connected')
 
+/**
+ * os motores que o seletor pode oferecer são os que têm conta pronta no cadastro. Conta pronta = conectada,
+ * qualquer origem (o login direto do Hub, que o usuário vê como "Codex — login deste computador", também é conta pronta:
+ * para listar o motor basta existir; para levar a conversa a ele vale a regra de `contasDoMotor`). O motor em uso
+ * (`atual`) nunca sai: sem conta pronta ele continua, para a pessoa entender por que o bot não responde. Cadastro
+ * ainda não lido (`null`) ou falho: a lista vem como está, sem filtrar no escuro.
+ */
+export function provedoresComConta(provedores: readonly Provedor[], contas: CadastroContas, atual: string): Provedor[] {
+  if (!Array.isArray(contas)) return [...provedores]
+  return provedores.filter((p) => p.id === atual || contas.some((c) => c.backend === p.id && c.state === 'connected'))
+}
+
 /** A conta destino de uma troca para `backend`. */
 export type Destino =
   /** Mesmo motor: a conta atual da conversa continua. */

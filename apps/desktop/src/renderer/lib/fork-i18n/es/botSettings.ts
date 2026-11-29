@@ -68,6 +68,8 @@ export const textos: Traducao<typeof fonte> = {
   "botSettings.motor.rotulo": "Motor",
   "botSettings.motor.naoInstalado": "{nome} (no instalado)",
   "botSettings.motor.comando": "Configurar por comando",
+  "botSettings.motor.semConta": "{nome} (sin cuenta)",
+  "botSettings.motor.conectarOutro": "Conectar otro motor",
   "botSettings.motor.comandoCampo": "Comando ACP",
   "botSettings.motor.rapido": "Modo rápido",
   "botSettings.motor.rapidoAjuda": "Respuestas más rápidas con mayor consumo, en modelos compatibles.",

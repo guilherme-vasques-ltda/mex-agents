@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Button, CardForm, CardSection, ChoicePicker, IconButton, Spinner, ValueRow } from '../../../components/Controls'
 import { Spacer } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
@@ -13,12 +13,12 @@ import { PersonalTile, SpaceTile } from '../spaces/SpaceTile'
 import { EscolhaDaFuncao } from './EscolhaDaFuncao'
 import { fraseDaFuncao, rascunhoDaEscolha, resumoDaEscolha, seletorDaFuncao, type SemEscolha, type TextosSeletor } from './seletor'
 import { provedoresDoHub } from '../seletor-modelo/catalogo'
-import { settingsScreen } from '../ajustes/tela'
 import { textosEm } from '../contas-ia/textos'
 import type { AppLanguage } from '../../../../shared/fork-idioma.ts'
 import { BackgroundStore, accountOptions, savedAccountId, bindingOf, canBind, functionName, selecaoDoSpace, spaceDaPagina, computadorDaPagina, grupoDe, KNOWN_FUNCTIONS, MEMORIA_OCIOSA_MIN, automaticBackend, reasonText, shownReason, accountDisconnected, isDisconnected, suggestedAccount, taskKey, spaceChoiceIssue, spaceChoiceText, validDraft, type Account, type AccountWords, type BackgroundState, type Draft, type FunctionRow, type FunctionSnapshot, type Grupo } from './model'
 import { isolado } from '../../../../shared/bidi.ts'
 import { BotaoAbrirContas } from '../contas-ia/FalhaDeConta'
+import { ConectarInline } from '../contas-ia/ConectarInline'
 import { useEstadoDaPagina } from '../../settings/estado-pagina'
 import './bot-de-fundo.css'
 
@@ -34,8 +34,8 @@ function motivoTexto(t: Tradutor, reason: string | undefined, row: Pick<Function
 }
 function scopeOf(host: BotStore) { return `${host.hello?.hostId ?? ''}/${host.principalEpoch}/${host.connectedClient ? 'connected' : 'unavailable'}` }
 /** Nome e estado com os textos de Contas de IA; a recusa do Hub vem do catálogo de idiomas. */
-const accountWords = (t: Tradutor, idioma: AppLanguage): AccountWords => ({ legacy: textosEm(idioma).perfilAntigo, subscription: textosEm(idioma).assinatura, refused: t('memoria.modelo.conta.naoFuncionaBotDeFundo'), state: (state) => t(Object.hasOwn(ESTADOS, state) ? ESTADOS[state as keyof typeof ESTADOS] : 'fundo.conta.estado.disconnected') })
-const accountChoices = (accounts: Account[], selected: string, saved: string, functionId: string, words: AccountWords, t: Tradutor) => [{ id: '', label: t('fundo.escolhaConta') }, ...accountOptions(accounts, saved, words, functionId), ...(selected && !accounts.some((a) => a.id === selected) ? [{ id: selected, label: t('fundo.contaIndisponivel') }] : [])]
+const accountWords = (t: Tradutor, idioma: AppLanguage): AccountWords => ({ legacy: textosEm(idioma).perfilAntigo, subscription: textosEm(idioma).assinatura, state: (state) => t(Object.hasOwn(ESTADOS, state) ? ESTADOS[state as keyof typeof ESTADOS] : 'fundo.conta.estado.disconnected') })
+const accountChoices = (accounts: Account[], selected: string, saved: string, words: AccountWords, t: Tradutor) => [{ id: '', label: t('fundo.escolhaConta') }, ...accountOptions(accounts, saved, words), ...(selected && !accounts.some((a) => a.id === selected) ? [{ id: selected, label: t('fundo.contaIndisponivel') }] : [])]
 function choiceText(data: FunctionSnapshot, row: FunctionRow, t: Tradutor) {
   if (row.definition.managedInVoice) return t('fundo.gerenciadoVoz')
   const binding = bindingOf(row.selection)
@@ -192,17 +192,17 @@ function textoSemEscolha(t: Tradutor, s: SemEscolha): string {
 function textosDoSeletor(t: Tradutor, idioma: AppLanguage): TextosSeletor {
   return {
     legacy: textosEm(idioma).perfilAntigo,
-    estado: { desconectada: t('fundo.seletor.estado.desconectada'), indisponivel: t('fundo.seletor.estado.indisponivel'), naoConfirmada: t('fundo.seletor.estado.naoConfirmada'), motorRecusado: '', apiEmBreve: t('fundo.seletor.estado.apiEmBreve'), semAssinatura: t('fundo.seletor.estado.semAssinatura'), semModelo: t('fundo.seletor.estado.semModelo'), conectada: t('fundo.seletor.estado.conectada') },
+    estado: { desconectada: t('fundo.seletor.estado.desconectada'), indisponivel: t('fundo.seletor.estado.indisponivel'), naoConfirmada: t('fundo.seletor.estado.naoConfirmada'), apiEmBreve: t('fundo.seletor.estado.apiEmBreve'), semAssinatura: t('fundo.seletor.estado.semAssinatura'), semModelo: t('fundo.seletor.estado.semModelo'), conectada: t('fundo.seletor.estado.conectada') },
     conectar: t('fundo.seletor.acao.conectar'), confirmarLogin: t('fundo.seletor.acao.confirmarLogin'),
     automatico: { nome: t('fundo.seletor.automatico'), nomeCodex: t('fundo.seletor.automaticoCodex'), etiqueta: t('fundo.seletor.recomendado'), meta: t('fundo.seletor.hojeHaiku') },
     nota: t('fundo.seletor.nota'),
-    recusadoCurto: t('fundo.seletor.motorRecusadoCurto'), recusado: (motor) => t('fundo.seletor.motorRecusado', { motor }),
     semConta: (motor) => t('fundo.seletor.semConta', { motor }), trocarDica: (conta) => t('fundo.seletor.trocarDica', { conta }), automaticoFora: (conta) => t('fundo.seletor.automaticoFora', { conta }),
   }
 }
 
 function FunctionEditor({ host, row, data, draft, model, online, openActivity }: { host: BotStore; row: FunctionRow; data: FunctionSnapshot; draft: Draft; model: BackgroundStore; online: boolean; openActivity: () => void }) {
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot)
+  const [conectando, setConectando] = useState(false)
   const t = useT()
   const idioma = useIdioma()
   const language = superficieIdioma(idioma)
@@ -213,7 +213,7 @@ function FunctionEditor({ host, row, data, draft, model, online, openActivity }:
   const desconectada = accountDisconnected(data.accounts, draft.accountId, row)
   const sugerida = desconectada ? suggestedAccount(accounts, draft.functionId, draft.mode === 'automatic') : null
   // O botão usa o rótulo do conjunto completo do seletor, que traz o identificador das contas de mesmo nome.
-  const rotuloDe = (lista: Account[], conta: Account) => accountOptions(lista, '', words, draft.functionId).find((o) => o.id === conta.id)?.label ?? ''
+  const rotuloDe = (lista: Account[], conta: Account) => accountOptions(lista, '', words).find((o) => o.id === conta.id)?.label ?? ''
   // A alternativa (Haiku) também nunca aparece escolhida desconectada; não mexe na conta principal.
   const contasHaiku = data.accounts.filter((a) => a.backend === 'claude')
   const altDesconectada = draft.mode === 'automatic' && draft.functionId === 'bot_draft' && isDisconnected(data.accounts, draft.alternativeAccountId)
@@ -228,7 +228,7 @@ function FunctionEditor({ host, row, data, draft, model, online, openActivity }:
   const nenhumaPronta = seletor.contas.length === 0
   return <section className="background-editor" aria-label={nomeFuncao(row, t)}>
     {frase && <p className="background-frase">{frase.chave === 'fundo.frase.memoria' ? t(frase.chave, frase.params) : t(frase.chave, frase.params)} <button type="button" className="ajustes-link" onClick={openActivity}>{t('fundo.seletor.verEmAtividade')}</button></p>}
-    {nenhumaPronta && !data.accountsIssue && <div className="background-help" role="status"><p>{t('fundo.seletor.nenhumaPronta', { tarefa: t(taskKey(draft.functionId)) })}</p><div className="background-actions"><Button onClick={() => settingsScreen.show('ai-accounts', 'contas')}>{t('fundo.seletor.conectarConta')}</Button></div></div>}
+    {nenhumaPronta && !data.accountsIssue && <div className="background-help" role="status"><p>{t('fundo.seletor.nenhumaPronta', { tarefa: t(taskKey(draft.functionId)) })}</p><div className="background-actions"><Button onClick={() => setConectando(true)}>{t('fundo.seletor.conectarConta')}</Button></div></div>}
     {desconectada && !state.dirty && <div className="background-help" role="alert">
       <p>{t('fundo.motivo.desconectada', { tarefa: t(taskKey(draft.functionId)) })}</p>
       <div className="background-actions"><BotaoAbrirContas label={t('fundo.seletor.reconectar')} />{sugerida && <Button kind="secondary" disabled={disabled} onClick={() => model.change({ accountId: sugerida.id })}>{t('fundo.editor.usarConta', { conta: rotuloDe(accounts, sugerida) })}</Button>}</div>
@@ -241,12 +241,13 @@ function FunctionEditor({ host, row, data, draft, model, online, openActivity }:
       <p>{t('fundo.editor.alternativaDesconectada')}</p>
       <div className="background-actions"><BotaoAbrirContas />{altSugerida && <Button kind="secondary" disabled={disabled} onClick={() => model.change({ alternativeAccountId: altSugerida.id })}>{t('fundo.editor.usarConta', { conta: rotuloDe(contasHaiku, altSugerida) })}</Button>}</div>
     </div>}
-    {draft.mode === 'automatic' && draft.functionId === 'bot_draft' && <label><span>{t('fundo.editor.contaHaiku')}</span><ChoicePicker selection={altId} options={accountChoices(contasHaiku, altId, altDesconectada ? '' : savedAccountId(row.selection, true), draft.functionId, words, t)} disabled={disabled} onChange={(alternativeAccountId) => model.change({ alternativeAccountId })} language={language} /></label>}
+    {draft.mode === 'automatic' && draft.functionId === 'bot_draft' && <label><span>{t('fundo.editor.contaHaiku')}</span><ChoicePicker selection={altId} options={accountChoices(contasHaiku, altId, altDesconectada ? '' : savedAccountId(row.selection, true), words, t)} disabled={disabled} onChange={(alternativeAccountId) => model.change({ alternativeAccountId })} language={language} /></label>}
     {/* Entrega 4 (MX-7): o estado em uma frase simples; sem o botão Conferir (a releitura já confere). */}
     {!(desconectada && !state.dirty) && <p className={`background-result${!state.dirty && resolution?.status === 'available' ? ' ok' : ''}`} role="status">{!state.dirty && resolution?.status === 'available' && <Icon name="checkmark.circle" size={13} />}{state.dirty ? t('fundo.editor.confirmaAoSalvar') : !resolution ? t('fundo.editor.aguarde') : resolution.status === 'available' ? t('fundo.editor.pronto') : motivoTexto(t, resolution.unavailable.reason, row, data.accounts)}{resolution?.status === 'unavailable' && !desconectada && MOTIVOS_DE_CONTA.has(resolution.unavailable.reason ?? '') && <BotaoAbrirContas />}</p>}
 
     {grupoDe(row) === 'emPreparo' && <p className="background-help">{t('fundo.editor.emPreparo')}</p>}
     {state.conflict && <p role="alert">{t('fundo.editor.conflito')}</p>}
     <div className="background-actions">{state.dirty && <Button kind="secondary" disabled={state.busy} onClick={() => void model.load(true)}>{t('fundo.editor.descartar')}</Button>}<Button disabled={disabled || !state.dirty || state.conflict || !validDraft(data, draft)} onClick={() => void model.save()}>{state.dirty && resumo ? t('fundo.seletor.usar', { conta: resumo.conta }) : t('fundo.editor.salvar')}</Button></div>
+    {conectando ? <ConectarInline host={host} onClose={() => setConectando(false)} /> : null}
   </section>
 }
