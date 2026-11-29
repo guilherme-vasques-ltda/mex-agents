@@ -274,6 +274,42 @@ async fn regra_recusa_http_antes_do_post() {
 
 /// Marketplace, fatia 2: Bridge real → router do Hub → admissão final. A conta é do catálogo (ficha do Linear), então
 /// o alvo não é o servidor sintético: o que se prova aqui é a decisão do Hub imediatamente antes do envio.
+/// Novo pedido da ponte com um cartão aprovado para ele: a escrita ligada pela pessoa só sai com concessão de uso único.
+async fn pedido_aprovado(store: &crate::store::Store, ponte: &mut Bridge, nome: &str) {
+    ponte.begin();
+    ponte
+        .call(
+            "donnaGuardRuntime",
+            json!({"method":"tools/call","validateOnly":true,"beginRequest":true,"params":{"name":nome}}),
+        )
+        .await
+        .expect("pedido registrado no Hub");
+    let contexto = crate::guard_hub::mcp::contexto::Context::resolve(store, &ponte.context, "fixture").unwrap();
+    let geracao = crate::fork::conectores::oauth_binding::geracao_atual(store, "fixture").unwrap();
+    let argumentos = json!({});
+    let pedido = crate::fork::aprovacao_escrita::Pedido {
+        bot: &contexto.bot,
+        lane: &contexto.lane,
+        run: contexto.run.as_deref(),
+        execucao: contexto.binding.as_deref().unwrap_or_default(),
+        conta: "fixture",
+        geracao: &geracao,
+        ferramenta: nome,
+        argumentos: &argumentos,
+    };
+    let cartao = uuid::Uuid::new_v4().to_string();
+    let aprovador = crate::fork::aprovacao_escrita::Aprovador::Dono;
+    crate::fork::aprovacao_escrita::conceder(
+        &store.db.locked(),
+        &cartao,
+        None,
+        &pedido,
+        aprovador,
+        crate::store::now_ms(),
+    )
+    .unwrap();
+}
+
 async fn bridge_do_catalogo() -> (Fixture, Server, Bridge, crate::market::Connector) {
     let f = Fixture::with_memory_profile(|store, cfg| {
         cfg.connectors = vec!["fixture".into()];
@@ -339,7 +375,9 @@ async fn admissao_final_barra_o_envio_de_acao_nao_ligada_desligada_depois_ou_de_
         tools.iter().map(|t| t["name"].as_str().unwrap().to_owned()).collect();
     let geracao = Some(ferramentas::geracao(&f.hub.store, "fixture").unwrap());
     ferramentas::registrar(&f.hub.store, &conta, &tools, Some(&nomes), true, geracao).expect("inventário completo");
+    let store = &f.hub.store;
     let tentar = async |bridge: &mut Bridge, nome: &str| {
+        pedido_aprovado(store, bridge, nome).await;
         bridge.params = json!({"name": nome, "arguments": {}});
         bridge.admit(&Value::Null, "tools/call").await
     };
@@ -414,6 +452,7 @@ async fn duas_pontes_resposta_atrasada_e_descoberta_retida_nao_reabrem_o_inventa
     }
     let mut envios = 0;
     let mut tentar = async |ponte: &mut Bridge| {
+        pedido_aprovado(store, ponte, "list_issues").await;
         ponte.params = json!({"name": "list_issues", "arguments": {}});
         let passou = ponte.admit(&Value::Null, "tools/call").await.is_ok();
         envios += usize::from(passou);

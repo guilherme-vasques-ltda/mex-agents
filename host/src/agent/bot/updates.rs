@@ -39,6 +39,8 @@ struct PolicyRequest {
     recorded: Option<Value>,
     adapter: super::Adapter,
     origin: crate::fork::rules::avaliacao::Origem,
+    /// Geração do vínculo da conta quando o cartão de escrita foi mostrado.
+    geracao: Option<String>,
 }
 
 impl PolicyRequest {
@@ -63,6 +65,14 @@ impl PolicyRequest {
         {
             bail!("A política atual recusou esta aprovação. O cartão expirou.");
         }
+        if let Some(esperada) = &self.geracao {
+            let atual = crate::fork::rules::gate::chamada_mcp(&self.params, self.recorded.as_ref(), self.adapter)
+                .and_then(|(conta, _, _)| crate::fork::conectores::oauth_binding::geracao_atual(store, &conta).ok());
+            anyhow::ensure!(
+                atual.as_ref() == Some(esperada),
+                "A conta mudou de vínculo depois do cartão. O cartão expirou."
+            );
+        }
         Ok(())
     }
 }
@@ -84,6 +94,9 @@ fn check_context_permission(
 }
 
 fn mark_delivery_error(hub: &crate::hub::Hub, entry_id: &str, error: &anyhow::Error) {
+    if let Err(error) = crate::fork::aprovacao_escrita::revogar_cartao(&hub.store.db.locked(), entry_id) {
+        tracing::warn!(%error, "concessão do cartão não revogada");
+    }
     if let Some(mut entry) = hub.store.entry(entry_id) {
         entry.data["status"] =
             json!(if error.to_string().contains("política atual recusou") { "expired" } else { "cancelled" });
@@ -393,8 +406,18 @@ impl Actor {
         .filter(|(server, tool, _)| {
             crate::market::ferramentas::ligada_pela_pessoa(&self.hub.store.db.locked(), &self.cfg.id, server, tool)
                 .unwrap_or(true)
-        })
-        .map(|(server, tool, args)| crate::fork::aprovacao_escrita::projecao(&server, &tool, &args));
+        });
+        let geracao = projecao
+            .as_ref()
+            .map(|(server, _, _)| crate::fork::conectores::oauth_binding::geracao_atual(&self.hub.store, server));
+        let projecao = projecao.map(|(server, tool, args)| {
+            let mut projecao = crate::fork::aprovacao_escrita::projecao(&server, &tool, &args);
+            if !matches!(geracao, Some(Ok(_))) {
+                projecao["completo"] = json!(false);
+            }
+            projecao
+        });
+        let geracao = geracao.and_then(Result::ok);
         let escrita = projecao.is_some();
         let options = match &projecao {
             Some(projecao) => {
@@ -481,6 +504,9 @@ impl Actor {
             data["ownerDeviceOnly"] = json!(true);
         }
         if let Some(projecao) = projecao {
+            data["command"] = Value::Null;
+            data["detail"] = json!("");
+            data["diffs"] = json!([]);
             data["escrita"] = projecao;
         }
         if let Err(error) = self.show_card(
@@ -492,6 +518,7 @@ impl Actor {
                 params: params.clone(),
                 recorded: recorded.as_ref().map(|entry| entry.data.clone()),
                 adapter: self.conn.as_ref().map_or(super::Adapter::Other, |c| c.adapter),
+                geracao,
                 origin: if self.turn_text.is_some() {
                     crate::fork::rules::avaliacao::Origem::DonoDigitadoAutenticado
                 } else {
@@ -531,6 +558,7 @@ impl Actor {
                 recorded: None,
                 adapter: super::Adapter::Other,
                 origin: crate::fork::rules::avaliacao::Origem::Derivada,
+                geracao: None,
             },
         );
     }
@@ -691,7 +719,9 @@ impl Actor {
                     bot: &self.cfg.id,
                     lane: &self.lane.chat,
                     run: self.active_routine.as_deref(),
+                    execucao: pending.execution.acp_binding().unwrap_or_default(),
                     conta,
+                    geracao: pending.policy.geracao.as_deref().unwrap_or_default(),
                     ferramenta,
                     argumentos,
                 };
@@ -815,6 +845,11 @@ impl Actor {
                     delivery_error = Some(error);
                 }
             }
+        }
+        if (status == "expired" || delivery_error.is_some())
+            && let Err(error) = crate::fork::aprovacao_escrita::revogar_cartao(&self.hub.store.db.locked(), entry_id)
+        {
+            tracing::warn!(%error, "concessão do cartão não revogada");
         }
         if (status == "expired" || delivery_error.is_some())
             && let Some(mut e) = self.hub.store.entry(entry_id)

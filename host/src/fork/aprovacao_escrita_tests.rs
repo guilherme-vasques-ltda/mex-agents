@@ -12,7 +12,16 @@ fn banco() -> Connection {
 }
 
 fn pedido(argumentos: &Value) -> Pedido<'_> {
-    Pedido { bot: "bot", lane: "chat", run: None, conta: "conta", ferramenta: "criar", argumentos }
+    Pedido {
+        bot: "bot",
+        lane: "chat",
+        run: None,
+        execucao: "execucao",
+        conta: "conta",
+        geracao: "g1",
+        ferramenta: "criar",
+        argumentos,
+    }
 }
 
 fn estado(c: &Connection) -> String {
@@ -49,6 +58,7 @@ fn concessao_e_de_uso_unico() {
     conceder(&c, "cartao", None, &pedido(&args), Aprovador::Dono, 0).unwrap();
     assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 1).unwrap());
     assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Conferir, 2).unwrap());
+    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 2).unwrap());
     assert!(!admitir(&c, &pedido(&args), REQ_B, Fase::Consumir, 2).unwrap());
     assert!(!admitir(&c, &pedido(&args), REQ_B, Fase::Conferir, 2).unwrap());
     assert!(admitir(&c, &pedido(&args), "nao-uuid", Fase::Conferir, 2).is_err());
@@ -64,7 +74,8 @@ fn desfecho_e_gravado_uma_vez() {
     assert!(assentar(&c, REQ_A, Desfecho::Falha, 2).unwrap());
     assert!(!assentar(&c, REQ_A, Desfecho::Concluida, 3).unwrap());
     assert_eq!(estado(&c), "falha");
-    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Conferir, 3).unwrap());
+    assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Conferir, 3).unwrap());
+    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 3).unwrap());
 }
 
 #[test]
@@ -88,7 +99,7 @@ fn envio_sem_resposta_fica_incerto_e_nao_volta() {
     assert_eq!(incertas.len(), 1);
     assert_eq!(incertas[0].sessao.as_deref(), Some("sessao"));
     assert!(!assentar(&c, REQ_A, Desfecho::Concluida, 2 + PRAZO_ENVIO_MS).unwrap());
-    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Conferir, 2 + PRAZO_ENVIO_MS).unwrap());
+    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 2 + PRAZO_ENVIO_MS).unwrap());
     marcar_avisada(&c, &incertas[0].id).unwrap();
     assert_eq!(varrer(&c, 3 + PRAZO_ENVIO_MS, false).unwrap().len(), 0);
 }
@@ -111,6 +122,41 @@ fn trocar_o_vinculo_revoga_o_que_nao_foi_usado() {
     revogar_conta(&c, "conta").unwrap();
     assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 1).unwrap());
     assert_eq!(estado(&c), "revogada");
+}
+
+#[test]
+fn concessao_presa_a_execucao_e_a_geracao_da_conta() {
+    let c = banco();
+    let args = json!({"titulo": "a"});
+    conceder(&c, "cartao", None, &pedido(&args), Aprovador::Dono, 0).unwrap();
+    let mut outra_execucao = pedido(&args);
+    outra_execucao.execucao = "outra";
+    assert!(!admitir(&c, &outra_execucao, REQ_A, Fase::Consumir, 1).unwrap());
+    let mut reconectada = pedido(&args);
+    reconectada.geracao = "g2";
+    assert!(!admitir(&c, &reconectada, REQ_A, Fase::Consumir, 1).unwrap());
+    let mut sem_execucao = pedido(&args);
+    sem_execucao.execucao = "";
+    assert!(admitir(&c, &sem_execucao, REQ_A, Fase::Consumir, 1).is_err());
+    assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 1).unwrap());
+}
+
+#[test]
+fn desligar_a_ferramenta_ou_perder_o_cartao_revoga() {
+    let c = banco();
+    let args = json!({});
+    conceder(&c, "cartao", None, &pedido(&args), Aprovador::Dono, 0).unwrap();
+    revogar_ferramenta(&c, "bot", "conta", "outra").unwrap();
+    assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Conferir, 1).unwrap());
+    revogar_ferramenta(&c, "bot", "conta", "criar").unwrap();
+    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 1).unwrap());
+    conceder(&c, "cartao-2", None, &pedido(&args), Aprovador::Dono, 0).unwrap();
+    revogar_cartao(&c, "cartao-2").unwrap();
+    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 1).unwrap());
+    conceder(&c, "cartao-3", None, &pedido(&args), Aprovador::Dono, 0).unwrap();
+    assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 1).unwrap());
+    revogar_cartao(&c, "cartao-3").unwrap();
+    assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Conferir, 2).unwrap());
 }
 
 #[test]
@@ -139,4 +185,10 @@ fn projecao_mostra_tudo_ou_nao_deixa_aprovar() {
     assert_eq!(projecao("conta", "criar", &json!({"a": grande}))["completo"], false);
     assert_eq!(projecao("conta", "criar", &json!([1]))["completo"], false);
     assert_eq!(projecao("conta", "criar", &Value::Null)["completo"], true);
+    let grande = projecao("conta", "criar", &json!({"a": "x".repeat(LIMITE_CAMPO + 1)}));
+    assert_eq!(grande["campos"], json!([{"rotulo": "a", "valor": null}]));
+    let segredo = projecao("conta", "criar", &json!({"api_key": "fake-value", "Access-Token": "fake", "nome": "n"}));
+    assert_eq!(segredo["completo"], false);
+    assert!(!segredo.to_string().contains("fake"));
+    assert_eq!(segredo["campos"][2], json!({"rotulo": "nome", "valor": "n"}));
 }

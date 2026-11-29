@@ -50,11 +50,14 @@ fn chamada_recusada(
         crate::market::ferramentas::Chamada::Livre => false,
         crate::market::ferramentas::Chamada::Recusada => true,
         crate::market::ferramentas::Chamada::ExigeConcessao => {
+            let geracao = crate::fork::conectores::oauth_binding::geracao(conta);
             let pedido = escrita::Pedido {
                 bot: &context.bot,
                 lane: &context.lane,
                 run: context.run.as_deref(),
+                execucao: context.binding.as_deref().unwrap_or_default(),
                 conta: &conta.id,
+                geracao: &geracao,
                 ferramenta: params["name"].as_str().unwrap_or_default(),
                 argumentos: &params["arguments"],
             };
@@ -156,7 +159,11 @@ pub async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, body: Value) ->
                 conta_final.as_ref(),
                 mcp_method,
                 &body,
-                crate::fork::aprovacao_escrita::Fase::Consumir,
+                if body["beginRequest"] == true {
+                    crate::fork::aprovacao_escrita::Fase::Conferir
+                } else {
+                    crate::fork::aprovacao_escrita::Fase::Consumir
+                },
             )
         {
             return Ok(json!({"valid":false,"ruleDenied":true}));

@@ -1523,6 +1523,7 @@ pub(crate) fn conferir_ligar(store: &Store, pedido: &PedidoLigar<'_>, confirmado
 /// Grava a liberação na transação do dono, refazendo nela o que muda de verdade: o vínculo da conta com o bot (uma
 /// retirada concorrente não deixa liberação para trás), o inventário completo e o digest que a pessoa viu.
 pub(crate) fn gravar_liberacao(tx: &Connection, pedido: &PedidoLigar<'_>) -> Result<()> {
+    crate::fork::aprovacao_escrita::revogar_ferramenta(tx, pedido.bot, pedido.conta, pedido.ferramenta)?;
     let no_bot = Store::bot_on(tx, pedido.bot)?
         .is_some_and(|b| !b.deleted && b.config.connectors.iter().any(|c| c == pedido.conta));
     ensure!(no_bot, "conta_desligada_no_bot: ligue a conta neste bot antes.");
@@ -1594,6 +1595,7 @@ pub(crate) fn conferir_vinculo(tx: &Connection, bot: &str, conta: &str, vinculo:
 }
 
 pub(crate) fn gravar_desligamento(tx: &Connection, bot: &str, conta: &str, ferramenta: &str) -> Result<()> {
+    crate::fork::aprovacao_escrita::revogar_ferramenta(tx, bot, conta, ferramenta)?;
     let n = tx.execute(
         "DELETE FROM mexerica_ferramenta_liberacoes WHERE bot=?1 AND conta=?2 AND nome=?3",
         params![bot, conta, ferramenta],

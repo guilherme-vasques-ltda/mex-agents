@@ -58,7 +58,11 @@ pub(crate) struct Pedido<'a> {
     pub bot: &'a str,
     pub lane: &'a str,
     pub run: Option<&'a str>,
+    /// Vínculo da execução do motor (`ExecutionRef::acp_binding`) a que o cartão pertence.
+    pub execucao: &'a str,
     pub conta: &'a str,
+    /// Geração do vínculo OAuth da conta (`oauth_binding::geracao`) quando o cartão foi mostrado.
+    pub geracao: &'a str,
     pub ferramenta: &'a str,
     pub argumentos: &'a Value,
 }
@@ -83,7 +87,8 @@ pub(crate) fn migrate(db: &Connection) -> Result<()> {
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS mexerica_concessoes_escrita(
             id TEXT PRIMARY KEY, cartao TEXT NOT NULL UNIQUE, bot TEXT NOT NULL, lane TEXT NOT NULL,
-            sessao TEXT NOT NULL DEFAULT '', run TEXT NOT NULL DEFAULT '', conta TEXT NOT NULL,
+            sessao TEXT NOT NULL DEFAULT '', run TEXT NOT NULL DEFAULT '', execucao TEXT NOT NULL,
+            conta TEXT NOT NULL, geracao TEXT NOT NULL,
             ferramenta TEXT NOT NULL, argumentos TEXT NOT NULL, aprovador TEXT NOT NULL,
             estado TEXT NOT NULL CHECK(estado IN ('aprovada','em_envio','concluida','falha','incerta','vencida','revogada')),
             requisicao TEXT, criada_em INTEGER NOT NULL, expira_em INTEGER NOT NULL, enviada_em INTEGER,
@@ -122,35 +127,40 @@ pub(crate) fn digest(argumentos: &Value) -> String {
 /// Maior valor que o cartão mostra inteiro; acima dele a projeção fica incompleta e aprovar não é oferecido.
 pub(crate) const LIMITE_CAMPO: usize = 4000;
 
+const CHAVES_SENSIVEIS: &[&str] =
+    &["token", "secret", "segredo", "senha", "password", "passwd", "apikey", "authorization", "cookie", "credential"];
+
+fn sensivel(chave: &str) -> bool {
+    let normal: String = chave.chars().filter(char::is_ascii_alphanumeric).collect::<String>().to_ascii_lowercase();
+    CHAVES_SENSIVEIS.iter().any(|s| normal.contains(s))
+}
+
 /// Campo `escrita` do cartão (contrato com o app): `{conta, acao, campos: [{rotulo, valor}], completo}`. A tela mostra
-/// tudo, sem corte, antes dos botões. `completo == false` tira as opções de aprovar no Hub.
+/// tudo, sem corte, antes dos botões. `completo == false` tira as opções de aprovar no Hub. Valor grande demais ou de
+/// chave com cara de credencial não é gravado no cartão (fica `valor: null`) e também tira a aprovação: nada que não
+/// possa ser mostrado inteiro vai para o histórico, e nada que não foi mostrado pode ser aprovado.
 pub(crate) fn projecao(conta: &str, ferramenta: &str, argumentos: &Value) -> Value {
-    let (campos, mut completo) = match argumentos {
-        Value::Null => (Vec::new(), true),
-        Value::Object(itens) => {
-            let mut chaves: Vec<_> = itens.keys().collect();
-            chaves.sort();
-            let campos = chaves
-                .into_iter()
-                .map(|chave| {
-                    let valor = match &itens[chave] {
-                        Value::String(texto) => texto.clone(),
-                        outro => canonico(outro).to_string(),
-                    };
-                    (chave.clone(), valor)
-                })
-                .collect::<Vec<_>>();
-            (campos, true)
-        }
-        _ => (Vec::new(), false),
+    let itens = match argumentos {
+        Value::Null => Map::new(),
+        Value::Object(itens) => itens.clone(),
+        _ => return json!({"conta": conta, "acao": ferramenta, "campos": [], "completo": false}),
     };
-    completo &= campos.iter().all(|(_, valor)| valor.chars().count() <= LIMITE_CAMPO);
-    json!({
-        "conta": conta,
-        "acao": ferramenta,
-        "campos": campos.into_iter().map(|(rotulo, valor)| json!({"rotulo": rotulo, "valor": valor})).collect::<Vec<_>>(),
-        "completo": completo,
-    })
+    let mut chaves: Vec<_> = itens.keys().collect();
+    chaves.sort();
+    let mut completo = true;
+    let campos = chaves
+        .into_iter()
+        .map(|chave| {
+            let valor = match &itens[chave] {
+                Value::String(texto) => texto.clone(),
+                outro => canonico(outro).to_string(),
+            };
+            let mostra = !sensivel(chave) && valor.chars().count() <= LIMITE_CAMPO;
+            completo &= mostra;
+            json!({"rotulo": chave, "valor": mostra.then_some(valor)})
+        })
+        .collect::<Vec<_>>();
+    json!({"conta": conta, "acao": ferramenta, "campos": campos, "completo": completo})
 }
 
 /// Grava a concessão do cartão `cartao`. Chame na transação que confirma a aprovação.
@@ -165,8 +175,8 @@ pub(crate) fn conceder(
     ensure!(pedido.argumentos.is_object() || pedido.argumentos.is_null(), "concessao_argumentos_invalidos");
     c.execute(
         "INSERT INTO mexerica_concessoes_escrita(id,cartao,bot,lane,sessao,run,conta,ferramenta,argumentos,aprovador,
-            estado,criada_em,expira_em)
-         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'aprovada',?11,?12)",
+            estado,criada_em,expira_em,execucao,geracao)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'aprovada',?11,?12,?13,?14)",
         params![
             uuid::Uuid::new_v4().to_string(),
             cartao,
@@ -180,45 +190,63 @@ pub(crate) fn conceder(
             aprovador.codigo(),
             agora,
             agora + PRAZO_APROVACAO_MS,
+            pedido.execucao,
+            pedido.geracao,
         ],
     )?;
     Ok(())
 }
 
-const CASA: &str = "bot=?1 AND lane=?2 AND run=?3 AND conta=?4 AND ferramenta=?5 AND argumentos=?6";
-const LIVRE: &str = "SELECT id FROM mexerica_concessoes_escrita WHERE bot=?1 AND lane=?2 AND run=?3 AND conta=?4
-    AND ferramenta=?5 AND argumentos=?6 AND estado='aprovada' AND requisicao IS NULL AND expira_em>?7
-    ORDER BY criada_em LIMIT 1";
+const CASA: &str = "bot=?1 AND lane=?2 AND run=?3 AND conta=?4 AND ferramenta=?5 AND argumentos=?6 AND execucao=?7
+    AND geracao=?8";
 
-/// `true` = o pedido `requisicao` tem concessão. Em `Consumir`, a concessão passa a `em_envio` presa a ele; o mesmo
-/// pedido pode ser conferido de novo, nunca outro. Chame sob a guarda síncrona de quem envia.
+/// `true` = o pedido `requisicao` tem concessão. `Consumir` passa uma concessão livre a `em_envio` presa a ele, uma
+/// vez só: repetir `Consumir` do mesmo pedido é recusado, então o mesmo pedido não é enviado duas vezes. `Conferir`
+/// não muda nada; de um pedido já enviado continua valendo depois do desfecho, para que a revalidação após a resposta
+/// não perca o resultado. Chame sob a guarda síncrona de quem envia.
 pub(crate) fn admitir(c: &Connection, pedido: &Pedido, requisicao: &str, fase: Fase, agora: i64) -> Result<bool> {
     ensure!(uuid::Uuid::parse_str(requisicao).is_ok(), "concessao_pedido_invalido");
+    ensure!(!pedido.execucao.is_empty(), "concessao_sem_execucao");
     let digest = digest(pedido.argumentos);
     let run = pedido.run.unwrap_or_default();
-    let base = (pedido.bot, pedido.lane, run, pedido.conta, pedido.ferramenta, digest.as_str());
+    let base = params![
+        pedido.bot,
+        pedido.lane,
+        run,
+        pedido.conta,
+        pedido.ferramenta,
+        digest,
+        pedido.execucao,
+        pedido.geracao,
+        requisicao,
+        agora
+    ];
     let preso: Option<String> = c
         .query_row(
-            &format!("SELECT id FROM mexerica_concessoes_escrita WHERE {CASA} AND requisicao=?7 AND estado='em_envio'"),
-            params![base.0, base.1, base.2, base.3, base.4, base.5, requisicao],
+            &format!("SELECT estado FROM mexerica_concessoes_escrita WHERE {CASA} AND requisicao=?9 AND ?10=?10"),
+            base,
             |r| r.get(0),
         )
         .optional()?;
-    if preso.is_some() {
-        return Ok(true);
+    if let Some(estado) = preso {
+        return Ok(match fase {
+            Fase::Consumir => false,
+            Fase::Conferir => matches!(estado.as_str(), "em_envio" | "concluida" | "falha" | "incerta"),
+        });
     }
+    let livre = format!(
+        "SELECT id FROM mexerica_concessoes_escrita WHERE {CASA} AND ?9=?9 AND estado='aprovada' AND requisicao IS NULL
+         AND expira_em>?10 ORDER BY criada_em LIMIT 1"
+    );
     match fase {
-        Fase::Conferir => Ok(c
-            .query_row(LIVRE, params![base.0, base.1, base.2, base.3, base.4, base.5, agora], |r| r.get::<_, String>(0))
-            .optional()?
-            .is_some()),
+        Fase::Conferir => Ok(c.query_row(&livre, base, |r| r.get::<_, String>(0)).optional()?.is_some()),
         Fase::Consumir => {
             let mudou = c.execute(
                 &format!(
-                    "UPDATE mexerica_concessoes_escrita SET estado='em_envio', requisicao=?8, enviada_em=?7
-                     WHERE estado='aprovada' AND id=({LIVRE})"
+                    "UPDATE mexerica_concessoes_escrita SET estado='em_envio', requisicao=?9, enviada_em=?10
+                     WHERE estado='aprovada' AND id=({livre})"
                 ),
-                params![base.0, base.1, base.2, base.3, base.4, base.5, agora, requisicao],
+                base,
             )?;
             Ok(mudou == 1)
         }
@@ -232,6 +260,25 @@ pub(crate) fn assentar(c: &Connection, requisicao: &str, desfecho: Desfecho, ago
         params![requisicao, desfecho.codigo(), agora],
     )?;
     Ok(mudou == 1)
+}
+
+/// Fecha as concessões ainda não usadas de uma ferramenta. Chame na transação que liga ou desliga a ferramenta.
+pub(crate) fn revogar_ferramenta(c: &Connection, bot: &str, conta: &str, ferramenta: &str) -> Result<()> {
+    c.execute(
+        "UPDATE mexerica_concessoes_escrita SET estado='revogada'
+         WHERE bot=?1 AND conta=?2 AND ferramenta=?3 AND estado='aprovada'",
+        [bot, conta, ferramenta],
+    )?;
+    Ok(())
+}
+
+/// Fecha a concessão do cartão `cartao` se ainda não foi usada. Chame quando a resposta do cartão não chega ao motor.
+pub(crate) fn revogar_cartao(c: &Connection, cartao: &str) -> Result<()> {
+    c.execute(
+        "UPDATE mexerica_concessoes_escrita SET estado='revogada' WHERE cartao=?1 AND estado='aprovada'",
+        [cartao],
+    )?;
+    Ok(())
 }
 
 /// Fecha as concessões ainda não usadas da conta. Chame na transação que troca ou remove o vínculo.
@@ -322,8 +369,16 @@ pub(crate) fn avisar(hub: &Hub, reinicio: bool) {
     }
 }
 
+/// Depois de reiniciar o Hub, vence toda concessão não usada e marca como incerto todo envio aberto. Chame antes de
+/// iniciar os bots, rotinas e tarefas, para que nada retomado consuma uma concessão de antes do reinício.
+pub(crate) fn recuperar(hub: &Hub) -> Result<()> {
+    varrer(&hub.store.db.locked(), crate::store::now_ms(), true)?;
+    Ok(())
+}
+
+/// Publica os avisos pendentes e segue a varredura periódica.
 pub(crate) fn start(hub: &Arc<Hub>) {
-    avisar(hub, true);
+    avisar(hub, false);
     let weak = Arc::downgrade(hub);
     tokio::spawn(async move {
         let mut relogio = tokio::time::interval(Duration::from_secs(30));

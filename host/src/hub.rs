@@ -289,6 +289,7 @@ impl Hub {
         crate::fork::owner_question::sweep(self);
         // R1: pedido aberto vira interrompido (antes do envio ou incerto); nada é reenviado.
         crate::fork::retornos::recuperar(&self.store)?;
+        crate::fork::aprovacao_escrita::recuperar(self)?;
         // Trabalho do gerador não salvo não sobrevive ao recomeço; manifestos ficam.
         crate::fork_avatars::gerador::conjuntos::limpar_orfaos(&self.store);
         if !crate::environment::Environment::is_open() {
