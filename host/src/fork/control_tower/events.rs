@@ -54,7 +54,8 @@ pub(crate) fn runtime_changed(hub: &Hub, id: &str, before: Option<&Runtime>, aft
             continue;
         }
         let chat = current["workingChat"].as_str().or_else(|| previous["workingChat"].as_str()).unwrap_or(id);
-        let _ = hub.events.send(json!({"type":EVENT,"spaceId":space,"botId":id,"conversationId":chat}));
+        let abas = crate::fork::gaveta::so_abas(&previous, &current);
+        let _ = hub.events.send(json!({"type":EVENT,"spaceId":space,"botId":id,"conversationId":chat,"abas":abas}));
     }
 }
 
@@ -63,6 +64,9 @@ pub(crate) fn event(hub: &Hub, caller: &Caller, space: &str, input: &Value) -> O
         return None;
     }
     hub.store.require_space(space).ok()?;
+    if input["abas"] == true && !crate::fork::gaveta::abas_visiveis(caller) {
+        return None;
+    }
     // Vínculo removido: a invalidação capturada antes do commit revalida ingresso e Space, sem exigir o bot.
     if input["rosterChanged"] != true {
         let bot = input["botId"].as_str()?;

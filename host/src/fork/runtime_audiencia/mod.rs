@@ -128,29 +128,34 @@ pub(crate) fn revalidate_event(hub: &Hub, space: &str, bot: &mut Value) {
     );
     let row = live.filter(|row| row.config.space_id == space);
     let known = matches!(bot["status"].as_str(), Some("idle" | "working" | "needsInput" | "waiting" | "error"));
-    if !known
-        || !row.as_ref().is_some_and(|row| {
-            // Vale para individuais e grupos: vínculo antigo aberto não prova estado atual.
-            let current = hub.bot_json(row);
-            [
-                "status",
-                "activity",
-                "activityCode",
-                "startedAt",
-                "resumeAt",
-                "workingChat",
-                "workingSession",
-                "startingEntries",
-                "recentReplies",
-            ]
-            .iter()
-            .all(|key| bot[*key] == current[*key])
-        })
-    {
-        redact(bot);
-    }
+    let campos = |v: &Value| {
+        json!(RUNTIME.iter().map(|key| ((*key).to_owned(), v[*key].clone())).collect::<serde_json::Map<_, _>>())
+    };
+    // Vale para individuais e grupos: vínculo antigo aberto não prova estado atual.
+    let diferenca = row.as_ref().filter(|_| known).and_then(|row| {
+        let (antes, agora) = (campos(bot), campos(&hub.bot_json(row)));
+        if antes == agora { Some(false) } else { crate::fork::gaveta::so_abas(&antes, &agora).then_some(true) }
+    });
     bot["pendingQuestions"] = questions;
+    match diferenca {
+        Some(false) => {}
+        // Diferença só em aba extra: tira as abas em vez de apagar a conversa principal, que continua atual.
+        Some(true) => crate::fork::gaveta::projetar(bot, false),
+        None => redact(bot),
+    }
 }
+
+const RUNTIME: [&str; 9] = [
+    "status",
+    "activity",
+    "activityCode",
+    "startedAt",
+    "resumeAt",
+    "workingChat",
+    "workingSession",
+    "startingEntries",
+    "recentReplies",
+];
 
 /// O hello e os bots preparados no catch-up também precisam de comprovação no consumo.
 pub(crate) fn revalidate_snapshot(hub: &Hub, space: &str, mut event: Value) -> Option<Value> {

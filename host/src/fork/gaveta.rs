@@ -89,6 +89,14 @@ pub(crate) fn projetar(v: &mut Value, abas: bool) {
     }
 }
 
+/// Verdadeiro quando os dois estados de bot só diferem nas abas extras.
+pub(crate) fn so_abas(antes: &Value, depois: &Value) -> bool {
+    let (mut antes, mut depois) = (antes.clone(), depois.clone());
+    projetar(&mut antes, false);
+    projetar(&mut depois, false);
+    antes == depois
+}
+
 /// Sem abas, um estado de bot igual ao último que saiu (tirada a revisão) só contaria que uma aba extra mudou.
 pub(crate) fn repetido(vistos: &mut HashMap<String, Value>, event: &Value) -> bool {
     let Some(id) = event["bot"]["id"].as_str().filter(|_| event["type"] == "bot") else { return false };

@@ -176,6 +176,13 @@ fn parada_sem_gravar_o_cancelamento_nao_se_confirma() {
     hub.store.db.locked().execute(trava, []).unwrap();
     let erro = stop_lane(bot, &aba).unwrap_err();
     assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
+    let erro = stop_lane(bot, &aba).unwrap_err();
+    assert!(erro.to_string().contains("stop_not_persisted"), "a segunda tentativa ainda acha a mensagem: {erro}");
+    assert_eq!(PENDING.locked().as_ref().unwrap()[bot].len(), 1);
+    hub.store.db.locked().execute("DROP TRIGGER sem_gravar", []).unwrap();
+    stop_lane(bot, &aba).unwrap();
+    assert_eq!(status(&hub, &e.id), "cancelled");
+    assert!(PENDING.locked().as_ref().unwrap()[bot].is_empty());
     RUNNING.locked().as_mut().unwrap().remove(bot);
     PENDING.locked().as_mut().unwrap().remove(bot);
 }
@@ -194,4 +201,14 @@ fn parar_o_grupo_nao_para_a_conversa_direta_do_membro() {
     assert!(!*cancelado.borrow(), "a resposta em curso na conversa direta continua");
     RUNNING.locked().as_mut().unwrap().remove(bot);
     PENDING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn erro_de_leitura_nao_conta_como_mensagem_ausente() {
+    let bot = "bot-fila-leitura";
+    let hub = hub_de_teste(bot);
+    hub.store.db.locked().execute("ALTER TABLE entries RENAME TO entries_fora", []).unwrap();
+    assert!(!crate::fork::open_chat::mark_unsent(&hub, "qualquer", "open_chat_cancelled", ""));
+    let outro = hub_de_teste(bot);
+    assert!(crate::fork::open_chat::mark_unsent(&outro, "ausente", "open_chat_cancelled", ""));
 }

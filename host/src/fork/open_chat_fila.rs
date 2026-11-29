@@ -161,22 +161,28 @@ pub(crate) fn cancel_pending_lane(bot: &str, lane: &Lane) -> anyhow::Result<()> 
         *queue = kept;
         dropped
     };
-    cancelar(dropped)
+    cancelar(bot, dropped)
 }
 
 /// `stop` interrompe a resposta e também as mensagens que esperavam depois dela.
 pub(crate) fn cancel_pending(bot: &str) -> anyhow::Result<()> {
     let _running = RUNNING.locked();
     let dropped = PENDING.locked().as_mut().and_then(|pending| pending.remove(bot)).unwrap_or_default();
-    cancelar(dropped)
+    cancelar(bot, dropped)
 }
 
-/// A parada só se confirma com o cancelamento de cada mensagem gravado.
-fn cancelar(dropped: VecDeque<Queued>) -> anyhow::Result<()> {
-    let mut gravou = true;
-    for queued in dropped {
-        gravou &= mark_unsent(&queued.hub, &queued.entry.0, "open_chat_cancelled", "");
+/// A parada só se confirma com o cancelamento de cada mensagem gravado. A que não gravou volta à frente da fila, na
+/// mesma ordem, para a próxima tentativa encontrá-la. Quem chama segura RUNNING.
+fn cancelar(bot: &str, dropped: VecDeque<Queued>) -> anyhow::Result<()> {
+    let falhas: Vec<Queued> =
+        dropped.into_iter().filter(|q| !mark_unsent(&q.hub, &q.entry.0, "open_chat_cancelled", "")).collect();
+    if falhas.is_empty() {
+        return Ok(());
     }
-    anyhow::ensure!(gravou, "stop_not_persisted");
-    Ok(())
+    let mut pending = PENDING.locked();
+    let queue = pending.get_or_insert_with(HashMap::new).entry(bot.to_owned()).or_default();
+    for queued in falhas.into_iter().rev() {
+        queue.push_front(queued);
+    }
+    anyhow::bail!("stop_not_persisted")
 }

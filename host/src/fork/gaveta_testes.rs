@@ -218,3 +218,54 @@ fn evento_igual_depois_da_audiencia_nao_sai_de_novo() {
     assert!(!super::repetido(&mut vistos, &evento(3, "working")));
     assert!(!super::repetido(&mut vistos, &json!({"type": "entry", "rev": 4})));
 }
+
+#[test]
+fn mudanca_so_de_aba_sai_marcada_na_torre_e_nao_apaga_a_principal() {
+    let bot = "gaveta-torre";
+    let hub = hub_de_teste(bot);
+    let s1 = sessao(&hub, bot);
+    let mut eventos = hub.events.subscribe();
+    let torre = |eventos: &mut tokio::sync::broadcast::Receiver<serde_json::Value>| loop {
+        let e = eventos.try_recv().expect("evento da torre");
+        if e["type"] == crate::fork::control_tower::EVENT {
+            break e;
+        }
+    };
+    hub.set_runtime(bot, |rt| rt.lane = None);
+    while eventos.try_recv().is_ok() {}
+    hub.set_runtime(bot, |rt| rt.lane = Some(aba(bot, Some(&s1))));
+    assert_eq!(torre(&mut eventos)["abas"], true, "só a aba mudou: quem não vê abas não recebe o aviso");
+    hub.set_runtime(bot, |rt| {
+        rt.lane = Some(aba(bot, None));
+        rt.status = crate::hub::BotStatus::Working;
+    });
+    assert_eq!(torre(&mut eventos)["abas"], false, "o turno da principal avisa todos");
+
+    registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
+    let row = hub.store.bot(bot).unwrap().unwrap();
+    let mut atrasado = hub.bot_json(&row);
+    registrar(&hub, bot, &aba(bot, Some(&s1)), Desfecho::Failed);
+    crate::fork::runtime_audiencia::revalidate_event(&hub, &row.config.space_id, &mut atrasado);
+    assert_ne!(atrasado["status"], "unavailable");
+    let respostas = atrasado["recentReplies"].as_array().unwrap();
+    assert_eq!(respostas.len(), 1, "o desfecho da aba, invisível, não apaga a gaveta da principal");
+    assert_eq!(respostas[0]["session"], serde_json::Value::Null);
+}
+
+#[test]
+fn diferenca_so_nas_abas_e_reconhecida() {
+    let principal = json!({
+        "status": "idle", "activity": "", "activityCode": null, "startedAt": null, "resumeAt": null,
+        "workingChat": null, "workingSession": null, "startingEntries": [],
+        "recentReplies": [{"session": null, "outcome": "done"}],
+    });
+    let mut aba = principal.clone();
+    aba["status"] = json!("working");
+    aba["workingChat"] = json!("b");
+    aba["workingSession"] = json!("s1");
+    aba["recentReplies"] = json!([{"session": "s1", "outcome": "failed"}, {"session": null, "outcome": "done"}]);
+    assert!(super::so_abas(&principal, &aba));
+    let mut outra = principal.clone();
+    outra["recentReplies"] = json!([]);
+    assert!(!super::so_abas(&principal, &outra));
+}

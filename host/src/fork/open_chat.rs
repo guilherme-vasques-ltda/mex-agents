@@ -436,7 +436,9 @@ fn browser_allowed(store: &crate::store::Store, lane: &Lane, cfg: &BotConfig) ->
 /// `sent` e segue assim, mesmo que o turno aceite falhe depois.
 /// Falso só quando a entrada ainda esperava e a gravação falhou.
 pub(crate) fn mark_unsent(hub: &Hub, entry_id: &str, code: &str, account: &str) -> bool {
-    let Some(entry) = hub.store.entry(entry_id) else { return true };
+    let lida = crate::store::Store::entry_on(&hub.store.db.locked(), entry_id);
+    let Ok(lida) = lida else { return false };
+    let Some(entry) = lida else { return true };
     if !matches!(entry.data["status"].as_str(), Some("queued" | "sending")) {
         return true;
     }
