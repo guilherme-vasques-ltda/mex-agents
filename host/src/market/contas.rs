@@ -171,12 +171,30 @@ pub(crate) fn conectar(store: &Store, pedido: &Pedido<'_>) -> Result<Value> {
     conectar_em(store, ficha, pedido, catalogo::hoje())
 }
 
+/// A conexão aprovada num cartão de proposta: a marca do cartão entra na mesma transação que sela a conta, e uma marca
+/// já gravada recusa a transação inteira, então repetir a aprovação nunca cria a segunda conta.
+pub(crate) fn conectar_marcado(store: &Store, pedido: &Pedido<'_>, marca: &str) -> Result<Value> {
+    let ficha = catalogo::servico(pedido.servico)
+        .ok_or_else(|| anyhow!("servico_desconhecido: não há ficha para `{}`.", pedido.servico))?;
+    conectar_com(store, ficha, pedido, catalogo::hoje(), Some(marca))
+}
+
 /// Mesma conexão sobre uma ficha dada e um "hoje" dado (testes de vencimento e de chave).
 pub(crate) fn conectar_em(
     store: &Store,
     ficha: &'static Servico,
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
+) -> Result<Value> {
+    conectar_com(store, ficha, pedido, hoje, None)
+}
+
+fn conectar_com(
+    store: &Store,
+    ficha: &'static Servico,
+    pedido: &Pedido<'_>,
+    hoje: NaiveDate,
+    marca: Option<&str>,
 ) -> Result<Value> {
     let tipo = ficha.exigir_conectavel(pedido.tipo, hoje)?;
     let liberacoes = tipo.liberacoes_validas(pedido.liberacoes.as_deref())?;
@@ -249,8 +267,13 @@ pub(crate) fn conectar_em(
             Ok((publico, instancia))
         },
         // O recibo nasce na mesma transação que sela a conta no cofre.
-        |tx, (_, instancia)| {
-            contas_recibos::registrar_em(tx, Acao::Conectar, instancia, Some(ficha.id), pedido.space, "ok")
+        |tx, (publico, instancia)| {
+            contas_recibos::registrar_em(tx, Acao::Conectar, instancia, Some(ficha.id), pedido.space, "ok")?;
+            if let Some(marca) = marca {
+                let id = publico["id"].as_str().filter(|id| !id.is_empty()).ok_or_else(|| anyhow!("conta sem id"))?;
+                tx.execute("INSERT INTO kv(k, v) VALUES(?1, ?2)", rusqlite::params![marca, id])?;
+            }
+            Ok(())
         },
     )?;
     Ok(json!({"connector": publico, "proximoPasso": proximo}))

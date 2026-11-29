@@ -95,6 +95,28 @@ export interface Catalogo {
   oauthRedirectUris?: string[]
 }
 
+/** Uma proposta do catálogo como o Hub a grava na conversa (`catalogProposal`): o que ele leu da ficha ou do pacote. */
+export interface PropostaDoCatalogo {
+  kind: 'connection' | 'skill'
+  status: 'pending' | 'approved' | 'declined'
+  botId: string
+  title: string
+  description?: string | null
+  aviso?: string | null
+  tipos?: { id: string; rotulo: string; recomendado: boolean; auth: 'chave' | 'entrar'; escrita: boolean }[]
+  result?: { proximoPasso?: 'chave' | 'entrar' } | null
+}
+
+export interface PedidoAprovarProposta {
+  entryId: string
+  revisao: number
+  bots: string[]
+  tipo?: string
+  aceitaCredencialComEscrita?: boolean
+  nome?: string
+  nomePrimeira?: string
+}
+
 export interface BotDaConta { id: string; name: string; ligada: boolean; padraoDoServico: boolean }
 
 /** Uma conta do Space como `marketContas` a devolve (`auth`: `none`, `signedIn` ou `signedOut` = expirou). */

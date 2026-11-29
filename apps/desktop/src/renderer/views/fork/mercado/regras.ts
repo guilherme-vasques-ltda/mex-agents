@@ -12,6 +12,8 @@ export const CODIGOS_DE_RECUSA = [
   'liberacao_obrigatoria', 'conta_de_outro_space', 'conta_padrao_invalida', 'ficha_indisponivel', 'ligar_e_desligar', 'space_principal_fixed',
   'confirmacao_obrigatoria', 'ferramenta_mudou', 'vinculo_mudou', 'vinculo_obrigatorio', 'ferramenta_desconhecida', 'ferramenta_fora_da_ficha', 'conta_sem_ficha', 'conta_desligada_no_bot', 'descricao_invalida', 'descricao_desconhecida', 'app_desatualizado',
   'app_proprio_ausente', 'app_google_invalido', 'cofre_trancado', 'credencial_com_escrita',
+  'proposta_alterada', 'proposta_vencida', 'proposta_desatualizada', 'proposta_concluida', 'proposta_fora_do_space',
+  'proposta_desconhecida', 'bots_obrigatorio', 'bot_removido',
 ] as const
 export type CodigoDeRecusa = (typeof CODIGOS_DE_RECUSA)[number]
 

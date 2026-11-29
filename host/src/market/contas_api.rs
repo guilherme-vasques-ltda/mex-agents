@@ -294,7 +294,7 @@ fn desligar_ferramenta(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<Val
 /// Liga/desliga contas, escolhe a conta padrão e o "perguntar qual conta" de UM bot. Passa pelo caminho do dono
 /// (`update_bot_by_user_authorized`): o Berga e os principais de Space seguem protegidos pelos gatilhos, e o Hub
 /// recusa conta de outro Space (`validar_vinculo`).
-async fn definir_vinculo(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<Value> {
+pub(crate) async fn definir_vinculo(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Result<Value> {
     let bot = texto(b, "botId")?;
     let lista = |campo: &str| -> Result<Vec<String>> {
         match b.get(campo) {

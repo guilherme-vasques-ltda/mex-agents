@@ -101,7 +101,8 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 77: o aviso de conferência da mensagem de grupo interrompida usa `Entry.data.code` (`group_review`) para
 // tradução; cache anterior não tem o código e o aviso cairia no texto gravado.
 // Schema 78: a lista de skills (`skills`) traz `internas`, as que vêm com o app, só leitura.
-export const MIRROR_SCHEMA = 84
+// Schema 85: a entrada da conversa pode trazer `catalogProposal`, o cartão de proposta do catálogo.
+export const MIRROR_SCHEMA = 85
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`

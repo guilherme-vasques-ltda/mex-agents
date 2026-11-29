@@ -186,6 +186,8 @@ pub(crate) const MATRIZ: &[(&str, Minimo)] = &[
     ("marketContaDesconectar", Admin),
     ("marketContaRenomear", Admin),
     ("marketFerramentaDesligar", Admin),
+    ("marketPropostaAprovar", Admin),
+    ("marketPropostaRecusar", Admin),
     ("marketFerramentaLigar", Admin),
     ("marketContas", Admin),
     ("marketPersonalizado", Admin),

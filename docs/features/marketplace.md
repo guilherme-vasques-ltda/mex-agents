@@ -513,6 +513,24 @@ Todos os métodos aceitam `spaceId` (o Space atual; sem ele, Pessoal); erros sã
 
 Códigos de recusa: `nome_obrigatorio`, `nome_primeira_obrigatorio`, `nome_repetido`, `nome_invalido`, `ficha_vencida`, `servico_desconhecido`, `tipo_desconhecido`, `tipo_indisponivel`, `liberacao_desconhecida`, `liberacao_indisponivel`, `liberacao_obrigatoria`, `conta_de_outro_space`, `conta_padrao_invalida`, `ficha_indisponivel`, `ligar_e_desligar`, `app_proprio_ausente`, `app_google_invalido`, `cofre_trancado`. O bot ganha `contaPadrao` e `perguntarConta` (`MIRROR_SCHEMA` 49).
 
+### Propostas do catálogo
+
+`host/src/fork/propostas_catalogo/`: o bot pode **apontar** um serviço ou uma skill de texto do catálogo curado, mas não conecta, não instala e não liga nada. Três ferramentas, cada uma só com o id do catálogo e um motivo (qualquer outro campo é recusado com `proposta_argumento_invalido`):
+
+- `list_catalog`: os serviços com algum jeito de conectar disponível (ficha em dia, sem "em breve") e as skills de texto do catálogo.
+- `propose_connection` `{serviceId, reason}` e `propose_skill` `{catalogId, reason}`: põem na conversa um cartão (`Entry.data.catalogProposal`, `MIRROR_SCHEMA` 85) com o que o Hub leu da ficha ou do pacote e o digest exato dela. Id fora do catálogo é recusado (`servico_fora_do_catalogo`, `skill_fora_do_catalogo`); endereço, escopos, cabeçalhos, liberações e bots nunca vêm do bot, e link em mensagem não vale como ficha.
+
+O cartão mostra a conta ou a skill, os jeitos de conectar e a lista de bots com **só o bot da conversa marcado** (o Berga do Pessoal incluso, quando é ele). Só o dono responde, pelo app:
+
+| Método | Corpo | Resposta |
+| --- | --- | --- |
+| `marketPropostaAprovar` | `{entryId, revisao, bots[], tipo? (conexão), aceitaCredencialComEscrita?, nome?, nomePrimeira?}` | `{entryId, revisao, proposta}` com `status: "approved"` e `result` (`{contaId, tipo, proximoPasso: "chave" \| "entrar", bots}` ou `{skillId, bots}`) |
+| `marketPropostaRecusar` | `{entryId, revisao}` | `{entryId, revisao, proposta}` com `status: "declined"` |
+
+Na aprovação o Hub confere de novo, nesta ordem: autoridade original do dono (Local ou aparelho com Control; a ferramenta do bot nunca aprova), revisão do cartão (`proposta_alterada`), prazo de 24 horas (`proposta_vencida`), Space da conversa (`proposta_fora_do_space`), o bot que propôs (`bot_removido`), os bots marcados (1 a 50, sem grupo, do mesmo Space, nunca o principal de um Space: `bots_obrigatorio`, `conta_de_outro_space`, `space_principal_fixed`) e o digest da ficha ou do pacote (`proposta_desatualizada`). Uma resposta por vez; responder de novo devolve o mesmo cartão (`proposta_concluida` quando a resposta é outra). A conta nasce pelo mesmo caminho de `marketConectar`, com uma marca durável ligada ao cartão: repetir a aprovação depois de uma falha no meio reaproveita a conta em vez de criar outra. Depois ela é ligada só nos bots marcados, por `marketBotContasDefinir` com a autoridade do dono, e o próximo passo (guardar a chave ou entrar) é o de Minhas contas. A skill aprovada é instalada do catálogo pelo digest do cartão e ligada só nos bots marcados: é texto de orientação, não roda script e não dá acesso a conta nenhuma.
+
+O prompt dos bots e do Berga diz para usar `list_catalog` e propor; MCP fora do catálogo (por link, comando ou configuração) continua sendo adicionado só pelo usuário no app.
+
 ### Fichas com app OAuth próprio
 
 Uma ficha JSON pode usar `auth.modo: "app_proprio"` quando o fornecedor aceita um cliente confidencial criado pela
