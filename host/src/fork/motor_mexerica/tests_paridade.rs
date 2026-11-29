@@ -33,7 +33,7 @@ const CASOS: &[Caso] = &[
     caso("conector com readOnlyHint", "conector", "ler", false),
     caso("conector sem readOnlyHint", "conector", "gravar", false),
     caso("conector curado", "donna-curado-x", "ler", false),
-    caso("composio", "composio", "executar", false),
+    caso("MCP externo com nome da fonte Composio", "composio", "executar", false),
     caso("team", "team", "bot_request_status", false),
     caso("tasks", "tasks", "listar", false),
 ];
@@ -121,4 +121,11 @@ fn a_tabela_cobre_internos_e_conectores_nos_dois_lados_da_decisao() {
     assert!(expoe_mexerica(computers) && expoe_claude(computers) && expoe_codex(computers));
     let interno = CASOS.iter().find(|c| c.servidor == "chat").unwrap();
     assert!(!expoe_mexerica(interno) && !expoe_claude(interno) && !expoe_codex(interno));
+}
+
+#[test]
+fn nome_composio_nao_concede_permissoes_de_ferramenta_interna() {
+    let composio = CASOS.iter().find(|c| c.servidor == "composio").unwrap();
+    assert!(!crate::agent::engine_permissions::HUB_SERVERS.contains(&composio.servidor));
+    assert!(mexerica_pede_cartao(composio) && acp_pede_cartao(composio));
 }

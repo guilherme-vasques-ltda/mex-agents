@@ -57,6 +57,7 @@ export interface SkillOficial { url: string; origem: 'fornecedor' | 'skills_sh' 
 
 export interface Servico {
   id: string
+  fonte?: 'mexerica' | 'composio'
   /** A chave da logo do serviço no app. */
   marca: string
   nome: string

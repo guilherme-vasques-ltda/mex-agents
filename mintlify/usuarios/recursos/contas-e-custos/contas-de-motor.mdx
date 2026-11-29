@@ -137,7 +137,7 @@ relançar outra conta, modelo ou motor; a troca é a do fallback, abaixo.
 Código em
 `host/src/fork/fallback_contas/` (estado, escolha, prova, API, cartão do Mission Board) e `host/src/agent/bot/fork_fallback.rs`
 (ganchos do ator). **Só a conversa do dono no Pessoal** (principal e sessões extras); rotina, grupo, canal e conversa de outro Space
-seguem como antes (espera por limite da assinatura), com o mesmo portão antes do envio e no limite — ficam para uma etapa futura.
+ficam sem fallback entre contas, com o mesmo portão antes do envio e no limite — ficam para uma etapa futura. O que cada um faz ao atingir o limite está em [Espera da assinatura](/usuarios/recursos/contas-e-custos/assinatura-aguardando): por exemplo, turnos de canal encerram com aviso e não entram em Aguardando.
 
 **Ordem de reserva.** `donnaEngineFallbackSave {spaceId?, backend, botId?, accounts}` grava a ordem do Space por motor, ou
 a ordem só de um bot (`accounts: null` com `botId` tira a do bot). Até 3 reservas, cada conta uma vez, mesmo motor, só **assinatura

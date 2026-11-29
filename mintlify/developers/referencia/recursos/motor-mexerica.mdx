@@ -37,7 +37,7 @@ Um resultado de ferramenta só é guardado se responde a uma chamada ainda abert
 
 ## Retenção
 
-O arquivo tem teto de 64 conversas e 12 horas sem atividade, contadas da última mensagem, da reabertura ou do fechamento da sessão ou da conexão. Uma tarefa de limpeza apaga as vencidas a cada 10 minutos; uma conversa de sessão ainda aberta não é removida, e com todas as vagas em uso a conversa nova é recusada. Não é um descarte pontual em 12 horas: a cópia pode ficar na memória até a próxima rodada da limpeza.
+A cópia em memória tem teto de 64 conversas e 12 horas sem atividade, contadas da última mensagem, da reabertura ou do fechamento da sessão ou da conexão. Uma tarefa de limpeza apaga as vencidas a cada 10 minutos; uma conversa de sessão ainda aberta não é removida, e com todas as vagas em uso a conversa nova é recusada. Não é um descarte pontual em 12 horas: a cópia pode ficar na memória até a próxima rodada da limpeza.
 
 ## Reabrir a sessão
 
@@ -45,11 +45,11 @@ Trocar de modelo no app fecha a conexão e o bot abre outra com `session/load`. 
 
 ## Nova tentativa e cache do pedido
 
-- Uma recusa do fornecedor **antes** de qualquer processamento ou stream é repetida no mesmo pedido e na mesma conta: só 408, 409 e 429, a lista inteira do que significa «não aceitei o pedido». No máximo duas repetições por chamada, cada espera dentro do que o fornecedor pediu, até 30 s, e no máximo 60 s de espera de repetição por turno, somando todas as chamadas dele (uma volta de ferramentas gasta o mesmo orçamento). Espera pedida acima do teto falha na hora, com a mensagem do teto; orçamento do turno gasto encerra a repetição. Cancelar o turno durante a espera encerra o pedido sem chamada nova.
+- O motor repete, no mesmo pedido e na mesma conta, só pelo status HTTP da abertura da resposta, com a lista fixa 408, 409 e 429. A lista pressupõe que esses status indicam pedido não aceito, mas o motor não verifica nenhuma prova disso (o próprio código trata 408 como desistência de espera), então não há promessa de ausência de geração nem de cobrança. Erro sem status não é repetido. No máximo duas repetições por chamada, cada espera dentro do que o fornecedor pediu, até 30 s, e no máximo 60 s de espera de repetição por turno, somando todas as chamadas dele (uma volta de ferramentas gasta o mesmo orçamento). Espera pedida acima do teto falha na hora, com a mensagem do teto; orçamento do turno gasto encerra a repetição. Cancelar o turno durante a espera encerra o pedido sem chamada nova.
 - 400 (inclusive estouro de contexto), 401, 403, 404, 413, 422 e qualquer 5xx nunca são repetidos, mesmo que o fornecedor peça no cabeçalho `x-should-retry`. Um 5xx pode vir de um pedido que ele já começou a processar, e um erro sem status HTTP é uma conexão caída: repetir ali duplicaria geração e cobrança, então nenhum dos dois repete.
 - A repetição acontece na abertura da resposta HTTP: resposta que já começou a chegar, geração incerta e ferramenta já executada pelo Hub não são repetidas, e a conta (nem o plano) nunca é trocada por causa de uma recusa. No Google a repetição vale com a mesma lista, mas sem o `retry-after`: o SDK dele não expõe os cabeçalhos, então a espera é a do próprio motor.
 - A identidade de cache é um valor aleatório do Hub por conversa, conta e fornecedor — nunca o id da sessão que a ponte usa para controle, o id do bot ou texto da pessoa. O motor a manda como identidade de sessão do pedido (a chave de cache da OpenAI e os cabeçalhos de afinidade de quem os usa); sem ela, o campo não existe no pedido; trocar de conta ou de fornecedor cria outro valor.
-- O motor guarda a conversa: nenhum modelo usa a conversa no servidor do fornecedor (threads). Com a identidade de sessão, a Anthropic ligaria o beta de threads e passaria a guardar estado do lado dela, então isso fica desligado no modelo.
+- O Hub guarda a cópia da conversa em memória: nenhum modelo usa a conversa no servidor do fornecedor (threads). Com a identidade de sessão, a Anthropic ligaria o beta de threads e passaria a guardar estado do lado dela, então isso fica desligado no modelo.
 - `set_system_prompt` substitui o prompt anterior: a transcrição passa a ter uma única mensagem de sistema, no início, em vez de somar o texto de duas.
 
 ## Limites conhecidos

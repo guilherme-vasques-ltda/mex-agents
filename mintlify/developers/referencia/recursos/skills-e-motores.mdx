@@ -60,7 +60,7 @@ O método `donnaSkillsDoutor` recebe `{ "botId": "…" }` e devolve:
 Caminhos: nunca absolutos. `~/…` é a home efetiva do motor, `./…` a pasta do bot
 e `../…` seus ancestrais; nenhum nome de usuário sai do Hub.
 
-Garantias: não lê conteúdo, não apaga nem muda nada e não segue symlink. Cada base
+Garantias da sondagem das fontes nativas (a conferência do texto das Skills selecionadas pelo harness, acima, é separada e lê esse texto): não lê o conteúdo dessas fontes, não apaga nem muda nada e não segue symlink. Cada base
 (home, pasta do bot e ancestrais, `CODEX_HOME`) é aberta a partir da raiz com
 `openat` + `O_NOFOLLOW` em todo componente, e cada passo seguinte é relativo ao
 diretório já aberto (`fstatat` sem seguir o último link), então trocar um nome por

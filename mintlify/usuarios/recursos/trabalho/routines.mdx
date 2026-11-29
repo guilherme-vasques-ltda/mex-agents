@@ -486,8 +486,9 @@ connected before a real delivery has arrived.
 ## Tarefas próprias de todos os bots
 
 A agenda interna nasce disponível sem plugin, interruptor ou concessão por bot.
-Cada bot, inclusive o Berga, pode criar rotinas e recordações (`once`) para si pelo MCP `routines` quando o
-usuário inicia o turno. Turnos de rotina, webhook, outro bot ou mensagens geradas
+Cada bot, inclusive o Berga, pode criar rotinas e recordações (`once`) para si pelo MCP `routines`,
+mesmo sem pedido humano, como descrito acima. Já editar, pausar, apagar, disparar e girar chave
+exigem turno iniciado pelo usuário: turnos de rotina, webhook, outro bot ou mensagens geradas
 pelo host não autorizam mudanças nas rotinas da principal. Pela gestão do time,
 a mesma restrição se aplica às rotinas dos outros bots. As ações do usuário na
 API continuam disponíveis mesmo quando uma recuperação pendente falha.

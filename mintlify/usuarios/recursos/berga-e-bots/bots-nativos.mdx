@@ -87,14 +87,15 @@ associado por semelhança.
   "intent":"add",
   "expectedGeneration":0,
   "expectedRevision":0,
-  "backend":"codex"
+  "backend":"codex",
+  "engineAccountId":"id-da-conta-de-ia"
 }
 ```
 
 `clientRequestKey` tem 1–100 caracteres ASCII alfanuméricos ou `-_:`, e é
 preservada para retry do mesmo gesto. Expectativas vêm juntas da prévia do mesmo
-Hub/Space. Não aceitar configuração, IDs de bot, permission, grant, conta,
-runner, workspace, skills, conectores ou autoria pelo corpo. Versão diferente
+Hub/Space. Não aceitar configuração, IDs de bot, permission, grant,
+runner, workspace, skills, conectores ou autoria pelo corpo. Em Pessoal, não aceitar conta pelo corpo; fora dele, `engineAccountId` é obrigatório, deve ser uma conta de IA do mesmo motor de `backend` e é conferida pelo Hub como na criação manual. Versão diferente
 da atual exige reler antes de novo gesto; recibo conhecido é consultado antes
 da versão/slot e da validade dinâmica do backend atuais. Se o backend sair do
 registro depois da inclusão, retry com chave/corpo idênticos ainda resolve o
