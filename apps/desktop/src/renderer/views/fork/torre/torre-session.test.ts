@@ -117,11 +117,9 @@ test('assina antes de ler, relê no aviso, fica antiga sem link e esquece outro 
 test('Space excluído (400 space_not_found) apaga a fotografia; falha passageira mantém a antiga com aviso', async () => {
   const src = new Source()
   let fail: { status: number; message: string } | null = null
-  let pending: ((v: unknown) => void) | null = null
   src.connectedClient = {
     call: async () => {
       if (fail) throw Object.assign(new Error(fail.message), { status: fail.status })
-      if (src.reads >= 2) return new Promise((r) => { pending = r })
       return snap('h1', ++src.reads)
     },
     inSpace: () => ({ events: (_s, _c, onEvent) => { src.emit = onEvent; return () => {} } }),
