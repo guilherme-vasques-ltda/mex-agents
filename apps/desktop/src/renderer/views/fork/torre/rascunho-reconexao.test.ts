@@ -102,6 +102,17 @@ test('rascunho sobrevive à desmontagem e à reconexão; retry com o mesmo nonce
 
 // D341 (DON-896, D70): o Board real não lista bot parado nem sem estado, não conta Livre e, sem nada listado,
 // mostra só o vazio calmo, sem painel e sem contadores; sem conexão, o mesmo filtro.
+test('texto editado depois da falha é outra mensagem: nonce novo; o mesmo texto mantém o nonce', () => {
+  const drafts = new m.QuestionDrafts()
+  drafts.set('q', { botId: 'b', text: 'Sexta.', origin: undefined })
+  drafts.set('q', { nonce: 'n1' })
+  drafts.set('q', { text: 'Sexta.' })
+  assert.equal(drafts.get('q').nonce, 'n1')
+  drafts.set('q', { text: 'Sábado.' })
+  assert.equal(drafts.get('q').nonce, null)
+  assert.equal(drafts.get('q').text, 'Sábado.')
+})
+
 test('Board sem bots parados: fora da lista e dos números; vazio calmo', () => {
   const rt = (status: string) => ({ availability: 'available', source: 's', coverage: 'c', value: { status } })
   const card = (botId: string, name: string, runtime: unknown) => ({ botId, name, runtime, pending: U, queue: U, usage: {}, open: null })

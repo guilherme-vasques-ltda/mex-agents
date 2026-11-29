@@ -18,8 +18,11 @@ export class QuestionDrafts {
   /** Mesmo objeto enquanto não muda (serve de snapshot do useSyncExternalStore). */
   get(entryId: string): QuestionDraft { return this.drafts.get(entryId) ?? EMPTY }
 
+  /** Texto diferente é outra mensagem: perde o nonce, e Tentar de novo só repete o mesmo conteúdo. */
   set(entryId: string, patch: Partial<QuestionDraft>) {
-    this.drafts.set(entryId, { ...this.get(entryId), ...patch })
+    const current = this.get(entryId)
+    const edited = patch.text !== undefined && patch.text !== current.text && !('nonce' in patch)
+    this.drafts.set(entryId, { ...current, ...patch, ...(edited ? { nonce: null } : {}) })
     this.emit()
   }
 
