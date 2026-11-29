@@ -12,6 +12,7 @@ export const textos = {
   'memoria.modelo.modelo': "Modelo",
   'memoria.modelo.escolhaMotor': "Escolha um motor",
   'memoria.modelo.automatico': "Automático · Haiku, esforço baixo",
+  'memoria.modelo.escolhaModelo': "Escolha um modelo",
   'memoria.modelo.haiku': "Haiku · Rápido, gasta pouco do plano",
   'memoria.modelo.sonnet': "Sonnet · Equilibrado",
   'memoria.modelo.opus': "Opus · Mais capaz, gasta mais do plano",

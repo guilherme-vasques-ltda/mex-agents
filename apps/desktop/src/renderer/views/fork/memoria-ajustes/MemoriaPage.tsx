@@ -6,9 +6,9 @@ import { useModel } from '../../../lib/observable'
 import { superficieIdioma, useIdioma, useT, type Tradutor } from '../../../lib/fork-i18n/estado'
 import { useApp } from '../../../store/context'
 import type { BotStore } from '../../../store/bot-store'
-import { BackgroundStore, accountOptions, automaticoResolvivel, savedAccountId, validDraft, type AccountWords, type BackgroundState } from '../bot-de-fundo/model'
+import { BackgroundStore, accountOptions, savedAccountId, validDraft, type AccountWords, type BackgroundState } from '../bot-de-fundo/model'
 import { ConectarInline } from '../contas-ia/ConectarInline'
-import { LEARNINGS, LearningStore, modelFamily, modelNotices, modelPatch, type Learning } from './model'
+import { LEARNINGS, LearningStore, automaticoDisponivel, modelFamily, modelNotices, modelPatch, type Learning } from './model'
 import { CAMPOS, SobreVoceStore, identidade, type Campo } from './sobre-voce'
 import { useEstadoDaPagina } from '../../settings/estado-pagina'
 import './memoria-ajustes.css'
@@ -88,9 +88,7 @@ function ModelColumn({ t, host, state, model, online, off }: { t: Tradutor; host
     return family ? t(FAMILY[family]) : id
   }
   const modelId = draft?.mode === 'custom' ? draft.modelId : ''
-  // O Automático só é oferecido com prova de que o Hub resolve: uma conta conectada do motor do Automático com a
-  // receita anunciada. Sem ela, a opção some (nunca um modelo de conta que não existe); salva em Automático, continua.
-  const temAutomatico = draft?.mode === 'automatic' || accounts.some((a) => a.state === 'connected' && automaticoResolvivel(a, 'memory_consolidation'))
+  const temAutomatico = automaticoDisponivel(draft?.mode, accounts)
   const notices = row ? modelNotices(row.resolution, state) : null
   const pick = (id: string) => { for (const patch of modelPatch(id)) model.change(patch) }
   return <div className="memoria-coluna">
@@ -104,7 +102,7 @@ function ModelColumn({ t, host, state, model, online, off }: { t: Tradutor; host
           onChange={(accountId) => model.change({ accountId })} /></label>
       <label className="memoria-campo"><span>{t('memoria.modelo.modelo')}</span>
         <ChoicePicker language={superficieIdioma(idioma)} selection={modelId} disabled={disabled || !account}
-          options={[...(temAutomatico ? [{ id: '', label: t('memoria.modelo.automatico') }] : []), ...models.map((m) => ({ id: m.id, label: label(m.id) })),
+          options={[temAutomatico ? { id: '', label: t('memoria.modelo.automatico') } : { id: '', label: t('memoria.modelo.escolhaModelo'), disabled: true }, ...models.map((m) => ({ id: m.id, label: label(m.id) })),
             ...(modelId && !models.some((m) => m.id === modelId) ? [{ id: modelId, label: t('memoria.modelo.indisponivelNaConta') }] : [])]}
           onChange={pick} /></label>
       {notices?.saved && <p role="status" className="memoria-nota">{t(notices.saved)}</p>}
@@ -117,7 +115,7 @@ function ModelColumn({ t, host, state, model, online, off }: { t: Tradutor; host
         <Button kind="secondary" disabled={state.busy} onClick={() => void model.load(true)}>{t('memoria.modelo.recarregar')}</Button></div>}
     </>}
     <p className="memoria-nota">{t(off ? 'memoria.frequencia.desligada' : 'memoria.frequencia')}</p>
-    {conectando ? <ConectarInline host={host} onClose={() => setConectando(false)} /> : null}
+    {conectando ? <ConectarInline host={host} onClose={() => { setConectando(false); void model.load() }} /> : null}
   </div>
 }
 

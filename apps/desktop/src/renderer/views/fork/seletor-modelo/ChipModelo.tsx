@@ -57,7 +57,7 @@ function ChipModeloSessao({ bot, sessionId }: { bot: Bot; sessionId: string | nu
   const valor: Escolha = engine ?? { accountId: null, backend: bot.backend, model: bot.model ?? null, modelOptions: bot.modelOptions, fastMode: bot.fastMode }
   // R9: a capacidade é a do catálogo de sessões (anúncio do link e da época atuais), sem uma segunda fonte.
   const editavel = !!engine && sessions.can(bot.id, 'engine')
-  const provedoresTodos = provedoresDoHub(store)
+  const provedoresTodos = provedoresDoHub(store, valor.backend)
   const rotulo = rotuloChip(valor, provedoresTodos)
   const modelo = rotulo.modelo ?? t('conversa.seletor.chip.padraoDe', { motor: rotulo.motor })
   const nome = rotulo.esforco ? t('conversa.seletor.chip.nomeEsforco', { modelo, esforco: rotulo.esforco }) : t('conversa.seletor.chip.nome', { modelo })

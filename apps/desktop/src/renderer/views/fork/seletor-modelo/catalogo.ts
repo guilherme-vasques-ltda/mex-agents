@@ -21,9 +21,10 @@ const separar = (catalogo: AgentModels) => {
 }
 
 /** Os motores que o seletor oferece: instalados, disponíveis e sem login pendente. */
-export function provedoresDoHub(store: BotStore): Provedor[] {
+/** `manter`: o motor em uso continua na lista mesmo quando o Hub o anuncia sem login. */
+export function provedoresDoHub(store: BotStore, manter?: string): Provedor[] {
   const backends = store.hello?.backends ?? []
-  return backends.filter((b) => b.available && b.installed !== false && b.signedIn !== false && b.id !== 'custom').map((b) => {
+  return backends.filter((b) => b.available && b.installed !== false && (b.signedIn !== false || b.id === manter) && b.id !== 'custom').map((b) => {
     const lido = cache.get(`${store.computer.id}/${b.id}`)
     const catalogo = lido && lido !== 'falhou' ? lido : null
     const lista = catalogo ? separar(catalogo) : null

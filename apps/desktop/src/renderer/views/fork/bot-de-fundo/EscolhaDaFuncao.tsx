@@ -15,7 +15,7 @@ import { resumoDaEscolha, seletorDaFuncao, type TextosSeletor } from './seletor'
 import { ConectarInline } from '../contas-ia/ConectarInline'
 import type { Draft, FunctionSnapshot } from './model'
 
-export function EscolhaDaFuncao({ host, data, functionId, draft, desconectada, dirty, disabled, textos, onEscolher }: {
+export function EscolhaDaFuncao({ host, data, functionId, draft, desconectada, dirty, disabled, textos, onEscolher, onConectado }: {
   host: BotStore
   data: FunctionSnapshot
   functionId: string
@@ -26,6 +26,8 @@ export function EscolhaDaFuncao({ host, data, functionId, draft, desconectada, d
   disabled: boolean
   textos: TextosSeletor
   onEscolher: (escolha: Escolha) => void
+  /** A conexão feita ali mesmo terminou: relê as contas sem perder o rascunho. */
+  onConectado: () => void
 }) {
   const t = useT()
   useCatalogoMudou()
@@ -78,7 +80,7 @@ export function EscolhaDaFuncao({ host, data, functionId, draft, desconectada, d
             conectar={{ rotulo: t('conversa.seletor.conectarOutro'), acao: () => setConectando(true) }} />
         </div>,
       ) : null}
-      {conectando ? <ConectarInline host={host} onClose={() => setConectando(false)} /> : null}
+      {conectando ? <ConectarInline host={host} onClose={() => { setConectando(false); onConectado() }} /> : null}
     </div>
   )
 }

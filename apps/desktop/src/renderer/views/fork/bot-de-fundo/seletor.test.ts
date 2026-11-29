@@ -47,14 +47,14 @@ test('conta desconectada nunca vem escolhida e nunca é marcável; aparece com o
   assert.deepEqual(escolhaDoRascunho(rascunho({ accountId: 'caiu' }), s.contas, contas), SEM_ESCOLHA)
 })
 
-test('contas que não servem somem da lista; só a da escolha salva fica, com o estado e a ação', () => {
+test('contas que não servem: ficam a da escolha salva e as conectadas com impedimento, com o estado e a ação', () => {
   const s = monta([conta('u', { state: 'unverified' }), conta('i', { state: 'unavailable' }), conta('m', { models: [] })], rascunho())
   assert.equal(s.contas.length, 0, 'nenhuma pronta')
-  assert.deepEqual(s.funcao.inativas, [], 'nenhuma é da escolha salva: nenhuma aparece')
+  assert.deepEqual(s.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['m', 'sem modelo', undefined]], 'a conectada sem modelo continua à vista com o motivo; as não conectadas somem')
   assert.deepEqual(s.valor, SEM_ESCOLHA)
   // A mesma conta como escolha salva: continua à vista, com o estado e a ação que resolve.
   const salva = monta([conta('u', { state: 'unverified' }), conta('i', { state: 'unavailable' }), conta('m', { models: [] })], rascunho({ accountId: 'u' }))
-  assert.deepEqual(salva.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['u', 'login não confirmado', 'Confirmar login']])
+  assert.deepEqual(salva.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['u', 'login não confirmado', 'Confirmar login'], ['m', 'sem modelo', undefined]])
   assert.deepEqual(salva.semEscolha, { chave: 'fundo.seletor.salvaConta', params: { conta: 'Conta u', estado: 'login não confirmado' } })
   const salvaDesconectada = monta([conta('i', { state: 'unavailable' })], rascunho({ accountId: 'i' }))
   assert.deepEqual(salvaDesconectada.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['i', 'indisponível', undefined]])

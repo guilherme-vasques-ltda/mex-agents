@@ -15,6 +15,7 @@ export const textos: Traducao<typeof fonte> = {
   'memoria.modelo.modelo': "Model",
   'memoria.modelo.escolhaMotor': "Choose an engine",
   'memoria.modelo.automatico': "Automatic · Haiku, low effort",
+  'memoria.modelo.escolhaModelo': "Choose a model",
   'memoria.modelo.haiku': "Haiku · Fast, uses little of your plan",
   'memoria.modelo.sonnet': "Sonnet · Balanced",
   'memoria.modelo.opus': "Opus · Most capable, uses more of your plan",

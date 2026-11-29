@@ -60,12 +60,12 @@ export function seletorDaFuncao(o: { data: FunctionSnapshot; functionId: string;
   const motivos = new Map(data.accounts.map((a) => [a.id, motivoDaConta(a, functionId)] as const))
   const contas: ContaMotor[] = data.accounts.filter((a) => !motivos.get(a.id)).map((a) => ({ id: a.id, label: rotulos.get(a.id)!, backend: a.backend, state: 'connected', origin: 'managed', billing: a.billing, models: a.models.map((m) => ({ id: m.id })), automatico: automaticoResolvivel(a, functionId) }))
   const acao = (motivo: Motivo) => motivo === 'desconectada' ? { rotulo: textos.conectar, fazer: o.abrirContas } : motivo === 'naoConfirmada' ? { rotulo: textos.confirmarLogin, fazer: o.abrirContas } : undefined
-  // só as contas que servem ficam à mostra; das que não servem, só a da escolha salva continua, com o estado
-  // e a ação, para a pessoa entender por que a função parou.
+  // das que não servem, ficam à mostra a da escolha salva e as conectadas com impedimento (sem modelo, sem assinatura,
+  // API), com o estado e a ação, para a pessoa entender por que não servem; as desconectadas que não são a escolha somem.
   const inativas: ContaInativa[] = data.accounts.flatMap((a) => {
     const motivo = motivos.get(a.id)
     const a11y = motivo ? acao(motivo) : undefined
-    return motivo && a.id === draft.accountId ? [{ id: a.id, label: rotulos.get(a.id)!, backend: a.backend, estado: textos.estado[motivo], ...(a11y ? { acao: a11y } : {}) }] : []
+    return motivo && (a.id === draft.accountId || a.state === 'connected') ? [{ id: a.id, label: rotulos.get(a.id)!, backend: a.backend, estado: textos.estado[motivo], ...(a11y ? { acao: a11y } : {}) }] : []
   })
   const provedores = [...o.catalogo.filter((p) => data.accounts.some((a) => a.backend === p.id)), ...motoresSemCatalogo(data.accounts, o.catalogo)]
   // Sem recusa fixa do app: motor serve ou não pelo que o Hub resolve; a tela nunca esconde um motor por conta própria.

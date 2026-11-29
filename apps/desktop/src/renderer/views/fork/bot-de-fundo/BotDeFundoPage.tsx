@@ -234,7 +234,7 @@ function FunctionEditor({ host, row, data, draft, model, online, openActivity }:
       <div className="background-actions"><BotaoAbrirContas label={t('fundo.seletor.reconectar')} />{sugerida && <Button kind="secondary" disabled={disabled} onClick={() => model.change({ accountId: sugerida.id })}>{t('fundo.editor.usarConta', { conta: rotuloDe(accounts, sugerida) })}</Button>}</div>
     </div>}
     <label className="background-campo"><span>{t('fundo.seletor.rotulo')}</span>
-      <EscolhaDaFuncao host={host} data={data} functionId={draft.functionId} draft={draft} desconectada={desconectada} dirty={state.dirty} disabled={disabled} textos={textos} onEscolher={(escolha) => model.choose(rascunhoDaEscolha(escolha))} />
+      <EscolhaDaFuncao host={host} data={data} functionId={draft.functionId} draft={draft} desconectada={desconectada} dirty={state.dirty} disabled={disabled} textos={textos} onEscolher={(escolha) => model.choose(rascunhoDaEscolha(escolha))} onConectado={() => void model.load()} />
     </label>
     {seletor.semEscolha && <p className="background-help" role="status">{textoSemEscolha(t, seletor.semEscolha)}</p>}
     {altDesconectada && <div className="background-help" role="alert">
@@ -248,6 +248,6 @@ function FunctionEditor({ host, row, data, draft, model, online, openActivity }:
     {grupoDe(row) === 'emPreparo' && <p className="background-help">{t('fundo.editor.emPreparo')}</p>}
     {state.conflict && <p role="alert">{t('fundo.editor.conflito')}</p>}
     <div className="background-actions">{state.dirty && <Button kind="secondary" disabled={state.busy} onClick={() => void model.load(true)}>{t('fundo.editor.descartar')}</Button>}<Button disabled={disabled || !state.dirty || state.conflict || !validDraft(data, draft)} onClick={() => void model.save()}>{state.dirty && resumo ? t('fundo.seletor.usar', { conta: resumo.conta }) : t('fundo.editor.salvar')}</Button></div>
-    {conectando ? <ConectarInline host={host} onClose={() => setConectando(false)} /> : null}
+    {conectando ? <ConectarInline host={host} onClose={() => { setConectando(false); void model.load() }} /> : null}
   </section>
 }

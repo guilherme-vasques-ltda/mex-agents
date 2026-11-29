@@ -15,6 +15,7 @@ export const textos: Traducao<typeof fonte> = {
   'memoria.modelo.modelo': "النموذج",
   'memoria.modelo.escolhaMotor': "اختر محرّكًا",
   'memoria.modelo.automatico': "تلقائي · Haiku، جهد منخفض",
+  'memoria.modelo.escolhaModelo': "اختر نموذجًا",
   'memoria.modelo.haiku': "Haiku · سريع، يستهلك القليل من خطتك",
   'memoria.modelo.sonnet': "Sonnet · متوازن",
   'memoria.modelo.opus': "Opus · الأكثر قدرة، يستهلك المزيد من خطتك",

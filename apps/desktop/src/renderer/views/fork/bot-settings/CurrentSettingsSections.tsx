@@ -168,7 +168,7 @@ export function CurrentEngineSettings({ bot, save, feedback, accounts }: { bot: 
   <MotorIndisponiveis />
   <Dialog open={pendingMotor !== null} title={t('botSettings.motor.trocarTitulo')} message={t('botSettings.motor.trocarAjuda', { nome: bot.name })}
     cancel={t('botSettings.motor.cancelar')} language={superficieIdioma(idioma)} onClose={() => setPendingMotor(null)} actions={[{ title: t('botSettings.motor.trocar'), action: () => { if (pendingMotor) changeMotor(pendingMotor) } }]} />
-  {conectando ? <ConectarInline host={store} onClose={() => setConectando(false)} /> : null}
+  {conectando ? <ConectarInline host={store} onClose={() => { setConectando(false); void accounts?.model.refresh() }} /> : null}
   </>
 }
 
