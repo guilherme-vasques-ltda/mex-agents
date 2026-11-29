@@ -1190,6 +1190,19 @@ pub(crate) fn ligada_pela_pessoa(db: &Connection, bot: &str, conta: &str, nome: 
     Ok(liberacoes(db, bot, conta)?.contains_key(nome))
 }
 
+/// Revisão da liberação que a pessoa deu: o digest e o recibo de quando ligou. Muda a cada desligar e ligar de novo.
+pub(crate) fn revisao_liberacao(db: &Connection, bot: &str, conta: &str, nome: &str) -> Result<Option<String>> {
+    Ok(db
+        .query_row(
+            "SELECT l.digest || ':' || (SELECT MAX(r.id) FROM mexerica_ferramenta_recibos r
+                 WHERE r.bot=l.bot AND r.conta=l.conta AND r.ferramenta=l.nome AND r.evento='ligada')
+             FROM mexerica_ferramenta_liberacoes l WHERE l.bot=?1 AND l.conta=?2 AND l.nome=?3",
+            params![bot, conta, nome],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
 /// `tools/call`: `true` = recusar. Qualquer falha também recusa. Cada recusa gera recibo.
 ///
 /// FORA DO FILTRO (decisão em aberto do produto): conta sem ficha (MCP do próprio usuário, por link ou comando) segue como

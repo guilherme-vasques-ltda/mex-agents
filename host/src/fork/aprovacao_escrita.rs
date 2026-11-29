@@ -135,6 +135,14 @@ fn sensivel(chave: &str) -> bool {
     CHAVES_SENSIVEIS.iter().any(|s| normal.contains(s))
 }
 
+fn guarda_sensivel(valor: &Value) -> bool {
+    match valor {
+        Value::Object(campos) => campos.iter().any(|(chave, valor)| sensivel(chave) || guarda_sensivel(valor)),
+        Value::Array(itens) => itens.iter().any(guarda_sensivel),
+        _ => false,
+    }
+}
+
 /// Campo `escrita` do cartão (contrato com o app): `{conta, acao, campos: [{rotulo, valor}], completo}`. A tela mostra
 /// tudo, sem corte, antes dos botões. `completo == false` tira as opções de aprovar no Hub. Valor grande demais ou de
 /// chave com cara de credencial não é gravado no cartão (fica `valor: null`) e também tira a aprovação: nada que não
@@ -155,7 +163,7 @@ pub(crate) fn projecao(conta: &str, ferramenta: &str, argumentos: &Value) -> Val
                 Value::String(texto) => texto.clone(),
                 outro => canonico(outro).to_string(),
             };
-            let mostra = !sensivel(chave) && valor.chars().count() <= LIMITE_CAMPO;
+            let mostra = !sensivel(chave) && !guarda_sensivel(&itens[chave]) && valor.chars().count() <= LIMITE_CAMPO;
             completo &= mostra;
             json!({"rotulo": chave, "valor": mostra.then_some(valor)})
         })
@@ -268,6 +276,16 @@ pub(crate) fn revogar_ferramenta(c: &Connection, bot: &str, conta: &str, ferrame
         "UPDATE mexerica_concessoes_escrita SET estado='revogada'
          WHERE bot=?1 AND conta=?2 AND ferramenta=?3 AND estado='aprovada'",
         [bot, conta, ferramenta],
+    )?;
+    Ok(())
+}
+
+/// Fecha as concessões ainda não usadas da conversa. Chame quando o turno termina: a aprovação vale só para o turno
+/// em que o cartão foi respondido.
+pub(crate) fn revogar_turno(c: &Connection, bot: &str, lane: &str) -> Result<()> {
+    c.execute(
+        "UPDATE mexerica_concessoes_escrita SET estado='revogada' WHERE bot=?1 AND lane=?2 AND estado='aprovada'",
+        [bot, lane],
     )?;
     Ok(())
 }

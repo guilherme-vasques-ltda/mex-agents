@@ -767,6 +767,13 @@ async fn catalog_local_guard_filtra_descoberta_e_revalida_admissao() {
     assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", reenvio).await.unwrap()["ruleDenied"], true);
     crate::fork::aprovacao_escrita::conceder(&hub.store.db.locked(), "cartao-2", None, &pedido, aprovador, agora)
         .unwrap();
+    let vista = revisao_liberacao(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
+    assert!(vista.is_some());
+    gravar_desligamento(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
+    assert_eq!(revisao_liberacao(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap(), None);
+    gravar_liberacao(&hub.store.db.locked(), &liberar).unwrap();
+    let religada = revisao_liberacao(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
+    assert!(religada.is_some() && religada != vista, "religar muda a revisão que o cartão viu");
     gravar_desligamento(&hub.store.db.locked(), "b1", &conta.id, "create_item").unwrap();
     let ultimo = request(envio, json!({"requestId": uuid::Uuid::new_v4().to_string()}));
     assert_eq!(call(&hub, &Caller::Local, "donnaGuardRuntime", ultimo).await.unwrap()["ruleDenied"], true);

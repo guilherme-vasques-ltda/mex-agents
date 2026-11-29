@@ -191,4 +191,26 @@ fn projecao_mostra_tudo_ou_nao_deixa_aprovar() {
     assert_eq!(segredo["completo"], false);
     assert!(!segredo.to_string().contains("fake"));
     assert_eq!(segredo["campos"][2], json!({"rotulo": "nome", "valor": "n"}));
+    let aninhado = projecao(
+        "conta",
+        "criar",
+        &json!({"corpo": {"headers": [{"Authorization": "fake-aninhado"}]}, "lista": [{"senha": "fake-lista"}]}),
+    );
+    assert_eq!(aninhado["completo"], false);
+    assert!(!aninhado.to_string().contains("fake"));
+}
+
+#[test]
+fn fim_do_turno_fecha_o_que_nao_foi_usado() {
+    let c = banco();
+    let args = json!({});
+    conceder(&c, "cartao", None, &pedido(&args), Aprovador::Dono, 0).unwrap();
+    revogar_turno(&c, "bot", "outro-chat").unwrap();
+    assert!(admitir(&c, &pedido(&args), REQ_A, Fase::Conferir, 1).unwrap());
+    revogar_turno(&c, "bot", "chat").unwrap();
+    assert!(!admitir(&c, &pedido(&args), REQ_A, Fase::Consumir, 1).unwrap());
+    conceder(&c, "cartao-2", None, &pedido(&args), Aprovador::Dono, 0).unwrap();
+    assert!(admitir(&c, &pedido(&args), REQ_B, Fase::Consumir, 1).unwrap());
+    revogar_turno(&c, "bot", "chat").unwrap();
+    assert!(admitir(&c, &pedido(&args), REQ_B, Fase::Conferir, 2).unwrap(), "o envio já em curso não é desfeito");
 }

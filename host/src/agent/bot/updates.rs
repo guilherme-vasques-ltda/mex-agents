@@ -41,6 +41,8 @@ struct PolicyRequest {
     origin: crate::fork::rules::avaliacao::Origem,
     /// Geração do vínculo da conta quando o cartão de escrita foi mostrado.
     geracao: Option<String>,
+    /// Revisão da liberação da ferramenta quando o cartão de escrita foi mostrado.
+    liberacao: Option<String>,
 }
 
 impl PolicyRequest {
@@ -410,9 +412,14 @@ impl Actor {
         let geracao = projecao
             .as_ref()
             .map(|(server, _, _)| crate::fork::conectores::oauth_binding::geracao_atual(&self.hub.store, server));
+        let liberacao = projecao.as_ref().and_then(|(server, tool, _)| {
+            crate::market::ferramentas::revisao_liberacao(&self.hub.store.db.locked(), &self.cfg.id, server, tool)
+                .ok()
+                .flatten()
+        });
         let projecao = projecao.map(|(server, tool, args)| {
             let mut projecao = crate::fork::aprovacao_escrita::projecao(&server, &tool, &args);
-            if !matches!(geracao, Some(Ok(_))) {
+            if !matches!(geracao, Some(Ok(_))) || liberacao.is_none() {
                 projecao["completo"] = json!(false);
             }
             projecao
@@ -481,7 +488,14 @@ impl Actor {
                 self.turn,
                 &self.lane.chat,
             );
-        let title = crate::fork::permission_card::action_title(tool, recorded.as_ref().map(|entry| &entry.data));
+        let title = match &projecao {
+            Some(projecao) => format!(
+                "Autorizar escrita: {} · {}",
+                projecao["acao"].as_str().unwrap_or_default(),
+                projecao["conta"].as_str().unwrap_or_default()
+            ),
+            None => crate::fork::permission_card::action_title(tool, recorded.as_ref().map(|entry| &entry.data)),
+        };
         let mut detail = json!({"output": "", "diffs": []});
         merge_tool_content(&mut detail, &tool["content"]);
         let raw = &tool["rawInput"];
@@ -519,6 +533,7 @@ impl Actor {
                 recorded: recorded.as_ref().map(|entry| entry.data.clone()),
                 adapter: self.conn.as_ref().map_or(super::Adapter::Other, |c| c.adapter),
                 geracao,
+                liberacao,
                 origin: if self.turn_text.is_some() {
                     crate::fork::rules::avaliacao::Origem::DonoDigitadoAutenticado
                 } else {
@@ -559,6 +574,7 @@ impl Actor {
                 adapter: super::Adapter::Other,
                 origin: crate::fork::rules::avaliacao::Origem::Derivada,
                 geracao: None,
+                liberacao: None,
             },
         );
     }
@@ -715,6 +731,11 @@ impl Actor {
                 if !crate::market::ferramentas::ligada_pela_pessoa(c, &self.cfg.id, conta, ferramenta)? {
                     return Ok(());
                 }
+                anyhow::ensure!(
+                    crate::market::ferramentas::revisao_liberacao(c, &self.cfg.id, conta, ferramenta)?
+                        == pending.policy.liberacao,
+                    "A ferramenta foi desligada ou ligada de novo depois do cartão. O cartão expirou."
+                );
                 let pedido = crate::fork::aprovacao_escrita::Pedido {
                     bot: &self.cfg.id,
                     lane: &self.lane.chat,
