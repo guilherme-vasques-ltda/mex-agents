@@ -43,7 +43,7 @@ pub(crate) fn group_idle_observed(group: &BotConfig, runtime: &HashMap<String, R
     !group.members.is_empty() && group.members.iter().all(|member| runtime.contains_key(member))
 }
 
-/// Única escrita dos seis campos de runtime em snapshots completos/incrementais e eventos.
+/// Única escrita dos campos de runtime em snapshots completos/incrementais e eventos.
 pub(crate) fn project(hub: &Hub, cfg: &BotConfig, rt: Option<&Runtime>, bot: &mut Value) {
     project_in_space(hub, cfg, &cfg.space_id, rt, bot);
 }
@@ -77,6 +77,7 @@ pub(crate) fn project_in_space(hub: &Hub, cfg: &BotConfig, space: &str, rt: Opti
     bot["startedAt"] = rt.started_at.into();
     bot["resumeAt"] = rt.resume_at.into();
     bot["workingChat"] = rt.lane.as_ref().map(|l| l.chat.clone()).into();
+    bot["startingEntries"] = if rt.message.is_some() { json!(rt.starting) } else { json!([]) };
 }
 
 /// Revalida o vínculo atual de uma conversa capturada, inclusive ao invalidar o
@@ -113,7 +114,7 @@ pub(crate) fn revalidate_event(hub: &Hub, space: &str, bot: &mut Value) {
         || !row.as_ref().is_some_and(|row| {
             // Vale para individuais e grupos: vínculo antigo aberto não prova estado atual.
             let current = hub.bot_json(row);
-            ["status", "activity", "activityCode", "startedAt", "resumeAt", "workingChat"]
+            ["status", "activity", "activityCode", "startedAt", "resumeAt", "workingChat", "startingEntries"]
                 .iter()
                 .all(|key| bot[*key] == current[*key])
         })
@@ -140,6 +141,7 @@ fn redact(bot: &mut Value) {
     bot["startedAt"] = Value::Null;
     bot["resumeAt"] = Value::Null;
     bot["workingChat"] = Value::Null;
+    bot["startingEntries"] = json!([]);
 }
 
 fn config(c: &Connection, id: &str) -> Result<Option<BotConfig>> {

@@ -513,6 +513,7 @@ conferir a política do titular. Ver também [TRADEMARK.md](TRADEMARK.md).
 | Cal.com | `cal-com.svg` | https://cal.com/brand (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Use os assets e guidelines para representar o Cal.com adequadamente (brand kit disponível em cal.com/brand com zip de assets) | `449335d3618b314f15b07225057e44721697c0b22c89769f794c55249e1ac2ef` |
 | Calendly | `calendly.svg` | https://calendly.com/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Página de marca imprensa (calendly.com/press) não publica kit nem regras legíveis; logo (símbolo) obtida do arquivo SVG oficial servido pelo próprio site Calendly, uso nominativo para indicar integração, sem alterar cores ou forma. | `ef2004d8cc8278f8036e3a0a3f57aa1ce11a28289aa64f16356ae74712b7bcfd` |
 | Camtasia (TechSmith) | `camtasia.svg` | https://camtasia.techsmith.com/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Página de marca não encontrada: logo tirada do site oficial do Camtasia, uso nominativo | `07c2ceaef2cb23430803ddd9593a738d4e36e5e72f5e4b7ff92c716b023ac987` |
+| Canva | `canva.svg` | https://www.canva.dev/assets/connect/Canva-logos.zip (pacote oficial de logos da página de marca https://www.canva.dev/docs/apps/rest-apis/brand-guidelines/, baixado em 2026-11-28; arquivo `Canva logos/svg/Canva Icon logo.svg`). Regra de uso: as diretrizes de marca do Canva mandam usar o ícone (icon logo) dentro da interface de produtos que integram o Canva, sem mudar forma, cores ou proporção e sem combiná-lo com outras marcas; usado o ícone sem nenhuma alteração do arquivo. | `fbbd91cfb0dcc0f9e9eeabc7ea5a6393974167bb06902c27df0b5b50c1fe798f` |
 | Cloudflare | `cloudflare.svg` | https://www.cloudflare.com/brand/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Brand guidelines oficiais: usar as cores oficiais do logo (logomarca laranja tangerina #F6821F e manga #FBAD41, logotipo preto) sem alterar cores; em fundos coloridos usar a versão branca; espaço livre mínimo de 100% da altura da logomarca e tamanho mínimo de 100 px de largura na versão horizontal. Logo baixada do próprio site oficial cloudflare.com. | `c9ec1d5d5e4b0924666756a70179395c26b010372f8d7eec3539575281cebf1b` |
 | Coda (Superhuman Docs) | `coda.png` | https://coda.io/ (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: Página de marca não encontrada: logo tirada do site oficial (favicon), uso nominativo | `4fc7c9baa8c1e306cbdcff58e039b7b58c6931e17c8204caa5489393428ad980` |
 | Descript | `descript.svg` | https://static-cdn.descript.com/descript-website/images/descript-nav-logo-light.svg (fonte oficial do fornecedor, baixada em 2026-11-18). Regra de uso: página de marca não encontrada: logo (wordmark) tirada do site oficial, uso nominativo | `879e70492770525e8a0c92d7dcdb8c02cbfff6331a2165f2b18924058ddcd5b8` |
@@ -598,6 +599,24 @@ dependência de produção do app Electron). Os crates `r-efi` oferecem MIT ou A
 ### MCP Microsoft 365 (Softeria)
 
 O [ms-365-mcp-server](https://github.com/Softeria/ms-365-mcp-server) v0.191.1 (commit `0b67243ca95d49cc699c625f8b7eda508bcd89a9`, MIT, conferido em 27/11/2026) e a árvore npm de produção sem opcionais são empacotados sem alteração pelo script em `packaging/softeria/`. A árvore inclui dependências sob MIT, Apache-2.0, BSD, ISC e Python-2.0; os textos de licença seguem no pacote com os módulos. O [Node.js](https://nodejs.org/dist/v24.22.3/) v24.22.3, MIT com avisos de terceiros, acompanha o pacote como executável oficial verificado; o arquivo `LICENSE` da distribuição segue ao lado do executável.
+
+### Preparo de anexos no Hub
+
+Bibliotecas baixadas pelo Cargo na compilação; o código-fonte não foi copiado para este repositório.
+As versões e os hashes estão fixados em `host/Cargo.lock`.
+
+| Crate e origem | Versão | Licença |
+| --- | --- | --- |
+| [calamine](https://crates.io/crates/calamine/0.38.0) | 0.38.0 | MIT |
+| [chardetng](https://crates.io/crates/chardetng/1.0.0) | 1.0.0 | Apache-2.0 OR MIT |
+| [csv](https://crates.io/crates/csv/1.4.0) | 1.4.0 | MIT (opção oferecida pelo pacote) |
+| [encoding_rs](https://crates.io/crates/encoding_rs/0.8.44) | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+| [lopdf](https://crates.io/crates/lopdf/0.47.0) | 0.47.0 | MIT |
+| [quick-xml](https://crates.io/crates/quick-xml/0.42.0) | 0.42.0 | MIT |
+
+`csv-core` também oferece a opção MIT. Os dados Unicode usados por
+[`unicode-properties`](https://crates.io/crates/unicode-properties) têm o
+[aviso Unicode-3.0](https://www.unicode.org/license.txt), junto à opção MIT ou Apache-2.0 para o código do crate.
 
 ### Helper de tela do Linux (apps/screen-linux)
 

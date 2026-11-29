@@ -60,6 +60,9 @@ pub struct Runtime {
     /// The user's message that started the running turn; `None` for a turn a routine, a room or another bot
     /// started. Memory cites it as where a fact was learned.
     pub message: Option<String>,
+    /// The user's messages the starting turn took from the queue. They stay `queued` until the engine accepts the
+    /// turn; meanwhile the app shows them as being sent, not as waiting.
+    pub(crate) starting: Vec<String>,
     /// The ACP session the running turn prompts. A memory write made there is one that session already knows.
     pub session: Option<String>,
     /// Uma falha ao marcar a sessão fecha a escrita até o próximo turno.

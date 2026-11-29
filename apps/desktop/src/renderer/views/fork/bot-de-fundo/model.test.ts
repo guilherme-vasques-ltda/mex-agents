@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BackgroundStore, accountOptions, grupoDe, canBind, codexRefused, readFunctions, savedAccountId, readHistory, readSpaces, reasonText, shownReason, suggestedAccount, reasonCodeText, taskKey, accountDisconnected, spaceChoiceIssue, spaceChoiceText, selecaoDoSpace, spaceDaPagina, computadorDaPagina, type Transport } from './model.ts'
+import { BackgroundStore, accountOptions, grupoDe, canBind, readFunctions, savedAccountId, readHistory, readSpaces, reasonText, shownReason, suggestedAccount, reasonCodeText, taskKey, accountDisconnected, spaceChoiceIssue, spaceChoiceText, selecaoDoSpace, spaceDaPagina, computadorDaPagina, type Transport } from './model.ts'
 import { installBackgroundFixture } from './demo.ts'
 
 function fixture() {
@@ -549,32 +549,39 @@ test('conta explícita ausente continua distinta, inclusive no automático sem v
   }
 })
 
-test('contas do seletor (Bot de fundo e Memória): nome de Contas de IA, nunca dois textos iguais, conectadas com assinatura primeiro', () => {
-  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', refused: 'Ainda não funciona', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
+test('contas do seletor (Bot de fundo e Memória): nome humano do Hub, só conectadas mais a escolha salva, nunca dois textos iguais', () => {
+  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
   const base = { backend: 'claude', models: [] }
-  // O caso do dono: dois perfis antigos do mesmo motor e login, um desconectado e um conectado com assinatura.
   const accounts = [
     { ...base, id: 'old-off', label: 'Claude — login deste computador', origin: 'legacy', state: 'disconnected', billing: 'subscription' },
     { ...base, id: 'empresa', label: 'Empresa', origin: 'managed', state: 'disconnected', billing: 'unverified' },
     { ...base, id: 'codex', label: 'Codex — login deste computador', origin: 'legacy', backend: 'codex', state: 'connected', billing: 'unverified' },
     { ...base, id: 'old-on', label: 'Claude — login deste computador', origin: 'legacy', state: 'connected', billing: 'subscription' },
   ]
-  // Função que aceita Codex (Rascunho de bot usa Codex por padrão): a ordem só depende de conexão e assinatura.
-  const options = accountOptions(accounts, '', words, 'bot_draft')
-  assert.deepEqual(options.map((o) => o.id), ['old-on', 'codex', 'old-off', 'empresa'], 'assinatura confirmada, outras conectadas, não conectadas; estável em cada grupo')
+  // desconectadas somem; conectadas ficam, assinatura confirmada primeiro; nada de "Perfil antigo do Hub".
+  const options = accountOptions(accounts, '', words)
+  assert.deepEqual(options.map((o) => o.id), ['old-on', 'codex'], 'só as conectadas, assinatura confirmada primeiro')
   assert.deepEqual(options.map((o) => o.label), [
-    'Perfil antigo do Hub · Claude Code #ldon · Conectada · Assinatura confirmada',
-    'Perfil antigo do Hub · Codex · Conectada',
-    'Perfil antigo do Hub · Claude Code #doff · Desconectada',
-    'Empresa · Claude Code · Desconectada',
+    'Claude — login deste computador · Conectada · Assinatura confirmada',
+    'Codex — login deste computador · Conectada',
   ])
-  assert.deepEqual(options.map((o) => o.disabled), [false, false, true, true], 'não conectada fica marcada e não é escolha nova')
-  // A escolha salva desconectada continua visível e escolhível.
-  assert.equal(accountOptions(accounts, 'old-off', words, 'bot_draft').find((o) => o.id === 'old-off')?.disabled, false)
+  assert.deepEqual(options.map((o) => o.disabled), [false, false])
+  // A escolha salva desconectada continua visível, marcada com o estado, e escolhível como está.
+  const comSalva = accountOptions(accounts, 'old-off', words)
+  assert.deepEqual(comSalva.map((o) => o.id), ['old-on', 'codex', 'old-off'])
+  const salva = comSalva.find((o) => o.id === 'old-off')!
+  assert.equal(salva.disabled, false)
+  assert.match(salva.label, /Desconectada/)
+  // O identificador curto separa contas de mesmo nome no mesmo motor, mesmo que uma delas seja a salva.
+  assert.match(salva.label, /#doff/, 'mesmo nome da conectada: o fim do id diferencia')
   // Mesmo nome e estado: o número separa; nenhum texto se repete.
-  const twins = accountOptions([accounts[3]!, { ...accounts[3]!, id: 'old-on-2' }], '', words, 'bot_draft')
-  assert.deepEqual(twins.map((o) => o.label), ['Perfil antigo do Hub · Claude Code #ldon · Conectada · Assinatura confirmada', 'Perfil antigo do Hub · Claude Code #don2 · Conectada · Assinatura confirmada'])
-  assert.equal(new Set(accountOptions([...accounts, { ...accounts[0]!, id: 'x' }, { ...accounts[1]!, id: 'y' }], '', words, 'bot_draft').map((o) => o.label)).size, 6)
+  const twins = accountOptions([accounts[3]!, { ...accounts[3]!, id: 'old-on-2' }], '', words)
+  assert.deepEqual(twins.map((o) => o.label), ['Claude — login deste computador #ldon · Conectada · Assinatura confirmada', 'Claude — login deste computador #don2 · Conectada · Assinatura confirmada'])
+  const repetidas = accountOptions([accounts[3]!, { ...accounts[3]!, id: 'x' }, { ...accounts[3]!, id: 'y' }], '', words).map((o) => o.label)
+  assert.equal(new Set(repetidas).size, 3)
+  // Perfil antigo sem rótulo (Hub antigo): cai no nome traduzido com o motor.
+  const semRotulo = accountOptions([{ ...base, id: 'vazio', label: '', origin: 'legacy', state: 'connected', billing: 'subscription' }], '', words)
+  assert.equal(semRotulo[0]!.label, 'Perfil antigo do Hub · Claude Code · Conectada · Assinatura confirmada')
   // A escolha salva vem da seleção do Hub (personalizada, automática ou a alternativa Haiku).
   assert.equal(savedAccountId({ mode: 'custom', accountId: 'old-off', modelId: 'haiku', modelOptions: {} }), 'old-off')
   assert.equal(savedAccountId({ mode: 'automatic', accountId: null, binding: { accountId: 'old-on', modelId: 'haiku', modelOptions: {} }, alternativeAccountId: 'empresa' }), 'old-on')
@@ -582,43 +589,36 @@ test('contas do seletor (Bot de fundo e Memória): nome de Contas de IA, nunca d
   assert.equal(savedAccountId(null), '')
 })
 
-test('Codex na memória e nos títulos: espelho de background_selection.rs (marcada, desabilitada, antes das desconectadas)', () => {
-  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', refused: 'Ainda não funciona para a memória', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
+test('Codex conectado serve em toda função, inclusive memória e títulos; nada é recusado por motor', () => {
+  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
   const base = { models: [], origin: 'legacy' }
   const claudeOn = { ...base, id: 'claude-on', label: 'Claude — login deste computador', backend: 'claude', state: 'connected', billing: 'subscription' }
-  const claudeOff = { ...base, id: 'claude-off', label: 'Claude — login deste computador', backend: 'claude', state: 'disconnected', billing: 'subscription' }
   const codex = { ...base, id: 'codex', label: 'Codex — login deste computador', backend: 'codex', state: 'connected', billing: 'subscription' }
-  for (const fn of ['memory_consolidation', 'bot_naming']) {
-    assert.equal(codexRefused(fn, codex), true, fn)
-    const options = accountOptions([claudeOff, codex, claudeOn], '', words, fn)
-    assert.deepEqual(options, [
-      { id: 'claude-on', label: 'Perfil antigo do Hub · Claude Code #deon · Conectada · Assinatura confirmada', disabled: false },
-      { id: 'codex', label: 'Perfil antigo do Hub · Codex · Conectada · Ainda não funciona para a memória', disabled: true },
-      { id: 'claude-off', label: 'Perfil antigo do Hub · Claude Code #eoff · Desconectada', disabled: true },
-    ], 'Codex conectada fica marcada, desabilitada e antes das desconectadas; Claude igual')
-    // O caso do dono: Codex já salva continua visível, marcada e escolhível como está.
-    const saved = accountOptions([claudeOff, codex, claudeOn], 'codex', words, fn).find((o) => o.id === 'codex')
-    assert.deepEqual(saved, { id: 'codex', label: 'Perfil antigo do Hub · Codex · Conectada · Ainda não funciona para a memória', disabled: false })
+  for (const fn of ['memory_consolidation', 'bot_naming', 'vision', 'context_compression', 'bot_draft']) {
+    const options = accountOptions([claudeOn, codex], '', words)
+    assert.deepEqual(options.map((o) => o.disabled), [false, false], fn)
+    assert.deepEqual(options.map((o) => o.label), [
+      'Claude — login deste computador · Conectada · Assinatura confirmada',
+      'Codex — login deste computador · Conectada · Assinatura confirmada',
+    ], fn)
   }
-  // Funções que não passam pelo trabalhador de fundo continuam aceitando Codex.
-  for (const fn of ['vision', 'context_compression', 'bot_draft']) {
-    assert.equal(codexRefused(fn, codex), false, fn)
-    assert.equal(accountOptions([codex], '', words, fn)[0]?.disabled, false, fn)
-  }
-  assert.equal(codexRefused('memory_consolidation', claudeOn), false)
 })
 
-test('R1-02: Codex desconectado vai para o último grupo; o grupo recusado é só de Codex conectado', () => {
-  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', refused: 'Ainda não funciona para a memória', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
+test('R1-02: conta desconectada some da lista; só a escolha salva continua, marcada e escolhível como está', () => {
+  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
   const base = { models: [], origin: 'managed', backend: 'codex', billing: 'subscription' }
   const off = { ...base, id: 'codex-off', label: 'Codex A', state: 'disconnected' }
   const on = { ...base, id: 'codex-on', label: 'Codex B', state: 'connected' }
   const claudeOff = { ...base, id: 'claude-off', label: 'Claude', backend: 'claude', state: 'disconnected' }
-  // Chegam na ordem inversa: o desconectado primeiro.
-  const options = accountOptions([off, claudeOff, on], '', words, 'memory_consolidation')
-  assert.deepEqual(options.map((o) => o.id), ['codex-on', 'codex-off', 'claude-off'])
-  assert.deepEqual(options.map((o) => o.label), ['Codex B · Codex · Conectada · Ainda não funciona para a memória', 'Codex A · Codex · Desconectada', 'Claude · Claude Code · Desconectada'])
-  assert.deepEqual(options.map((o) => o.disabled), [true, true, true])
+  // Sem escolha salva desconectada: só a conectada aparece.
+  const options = accountOptions([off, claudeOff, on], '', words)
+  assert.deepEqual(options.map((o) => o.id), ['codex-on'])
+  assert.deepEqual(options.map((o) => o.disabled), [false])
+  // A salva desconectada entra no fim e continua escolhível como está.
+  const comSalva = accountOptions([off, claudeOff, on], 'codex-off', words)
+  assert.deepEqual(comSalva.map((o) => o.id), ['codex-on', 'codex-off'])
+  assert.deepEqual(comSalva.map((o) => o.disabled), [false, false])
+  assert.deepEqual(accountOptions([off, claudeOff, on], 'claude-off', words).map((o) => o.id), ['codex-on', 'claude-off'])
 })
 
 test('Entrega 4: grupo da função pelo `consumer` do Hub; sem o campo ou com valor desconhecido, o grupo neutro', () => {
@@ -660,7 +660,7 @@ test('Hub sem o método (Hub antigo): vira "semRecurso", não falha de leitura; 
 })
 
 test('conta desconectada: motivo simples, sugestão da primeira pronta e código do Hub (MEX-1355)', () => {
-  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', refused: 'x', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
+  const words = { legacy: 'Perfil antigo do Hub', subscription: 'Assinatura confirmada', state: (s: string) => s === 'connected' ? 'Conectada' : 'Desconectada' }
   const base = { models: [{ id: 'haiku', options: [] }], origin: 'legacy', backend: 'claude', billing: 'subscription' }
   const off = { ...base, id: 'off-aaaa', label: 'Claude — login deste computador', state: 'disconnected' }
   const on = { ...base, id: 'on-bbbb', label: 'Claude — login deste computador', state: 'connected' }
@@ -672,10 +672,13 @@ test('conta desconectada: motivo simples, sugestão da primeira pronta e código
   assert.equal(shownReason('account_missing', row, [off, on]), 'account_missing')
   assert.equal(suggestedAccount([off, on], 'memory_consolidation')?.id, 'on-bbbb')
   assert.equal(suggestedAccount([off], 'memory_consolidation'), null)
-  assert.equal(suggestedAccount([{ ...base, id: 'cx', label: 'c', backend: 'codex', state: 'connected' }], 'memory_consolidation'), null, 'Codex é recusado na memória')
+  assert.equal(suggestedAccount([{ ...base, id: 'cx', label: 'c', backend: 'codex', state: 'connected' }], 'memory_consolidation')?.id, 'cx', 'Codex conectado serve; o Hub continua autoridade sobre o que ele aceita')
   // Mesmo nome, uma conectada e outra não: o identificador curto separa.
-  const labels = accountOptions([off, on], '', words, 'memory_consolidation').map((o) => o.label)
-  assert.deepEqual(labels, ['Perfil antigo do Hub · Claude Code #bbbb · Conectada · Assinatura confirmada', 'Perfil antigo do Hub · Claude Code #aaaa · Desconectada'])
+  const labels = accountOptions([off, on], '', words).map((o) => o.label)
+  assert.deepEqual(labels, ['Claude — login deste computador · Conectada · Assinatura confirmada'], 'desconectada não aparece; nome humano do Hub, sem Perfil antigo')
+  // Com a desconectada como escolha salva: ela volta, e o identificador curto separa as duas.
+  const comSalva = accountOptions([off, on], 'off-aaaa', words).map((o) => o.label)
+  assert.deepEqual(comSalva, ['Claude — login deste computador #bbbb · Conectada · Assinatura confirmada', 'Claude — login deste computador #aaaa · Desconectada'])
   assert.equal(reasonCodeText('account_disconnected'), 'fundo.atividade.motivo.account_disconnected')
   assert.equal(reasonCodeText('outro'), null)
   assert.equal(taskKey('memory_consolidation'), 'fundo.tarefa.memory_consolidation')
@@ -715,11 +718,11 @@ test('sugestão "Usar …": só conta que o Hub aceita (com modelo; sem API paga
   assert.equal(suggestedAccount([soSonnet], 'memory_consolidation', true), null)
   assert.equal(suggestedAccount([soSonnet], 'memory_consolidation')?.id, 'ss', 'com modelo escolhido à mão, qualquer conta que serve')
   // O rótulo do botão vem do conjunto completo: duplicatas mantêm o identificador curto.
-  const words = { legacy: 'Perfil', subscription: 'Assinatura', refused: 'x', state: () => 'Conectada' }
+  const words = { legacy: 'Perfil', subscription: 'Assinatura', state: () => 'Conectada' }
   const dup = { ...comModelo, id: 'ac_zzzz' }
-  const rotulo = accountOptions([comModelo, dup], '', words, 'bot_draft').find((o) => o.id === 'cm')!.label
+  const rotulo = accountOptions([comModelo, dup], '', words).find((o) => o.id === 'cm')!.label
   assert.match(rotulo, /#/)
-  assert.notEqual(rotulo, accountOptions([comModelo], '', words, 'bot_draft')[0]!.label)
+  assert.notEqual(rotulo, accountOptions([comModelo], '', words)[0]!.label)
 })
 
 test('Neste Space: só a seleção do Space ativo aparece, as dos outros ficam fora', () => {

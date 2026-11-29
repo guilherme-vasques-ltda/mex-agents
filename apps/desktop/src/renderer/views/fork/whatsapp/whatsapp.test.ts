@@ -178,6 +178,17 @@ test('estado do wacli vira aviso claro, com Tentar de novo só na falha', () => 
   assert.equal(avisoWacli(t, { installed: false })!.titulo, 'wacli não instalado', 'Hub do R2, sem state')
 })
 
+test('wacli antigo oferece Atualizar; a versão igual não oferece', () => {
+  const base = { installed: true, version: '0.26.1' }
+  const old = avisoWacli(t, { ...base, state: 'update_available', installedVersion: '0.25.1' })!
+  assert.equal(old.atualizar, true)
+  const current = avisoWacli(t, { ...base, state: 'ready', installedVersion: '0.26.1' })!
+  assert.equal(current.tentar, false)
+  const busy = avisoWacli(t, { ...base, state: 'failed', installedVersion: '0.25.1', reason: 'wacli_busy: em uso' })!
+  assert.equal(busy.titulo, 'A versão anterior foi mantida')
+  assert.match(busy.detalhe, /Desligue o plugin/)
+})
+
 test('conectar explica o wacli; a tela relê só enquanto baixa', () => {
   const v = leitura(true)
   const com = (wacli: LeituraWhatsapp['plugin']['wacli']) => ({ ...v, plugin: { ...v.plugin, wacli } })

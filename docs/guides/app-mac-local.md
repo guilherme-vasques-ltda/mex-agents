@@ -51,6 +51,13 @@ O app só abre depois do login confirmado. Uma preferência antiga de boas-vinda
 - No Mac, use o app empacotado conectado ao Hub remoto. `npm run dev` compila o Hub
   localmente e não faz parte deste fluxo; as checagens do Hub rodam no servidor.
 
+## Atualizar o Spark CLI
+
+Em **Extensões → Plugins → Mail Manager**, o app mostra a versão do Spark CLI
+quando encontra o CLI do Spark Desktop neste Mac. **Atualizar** abre o Spark
+Desktop para você conferir as atualizações no próprio Spark. A Mexerica não
+instala o CLI, não lê contas nem e-mails e não conecta o Spark ao plugin.
+
 ## Acesso à tela pelo Hub local de teste
 
 O comando comum `dist:mac:dev` não produz o par XPC pinado. O pacote de teste com Hub
