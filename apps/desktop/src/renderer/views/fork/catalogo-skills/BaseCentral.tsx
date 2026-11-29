@@ -149,7 +149,7 @@ export function BaseCentral({ busca, onVerCatalogo }: { busca: string; onVerCata
         <Text size="footnote" className="bc-rolar" aria-hidden>{tx(frase('skills.matriz.role'))}</Text>
       </HStack>
       <div className={`bc-faixa${status ? '' : ' vazia'}`} role="status" aria-live="polite">{status}</div>
-      {visiveis.length === 0 ? <EmptyState toque icon="magnifyingglass" title={tx(frase('skills.nenhumaEncontrada'))} detail={tx(frase('skills.nadaCom', { busca: busca.trim() }))} />
+      {visiveis.length === 0 ? <EmptyState icon="magnifyingglass" title={tx(frase('skills.nenhumaEncontrada'))} detail={tx(frase('skills.nadaCom', { busca: busca.trim() }))} />
         : colunas.length === 0 ? <EmptyState icon="magnifyingglass" title={tx(frase('skills.matriz.nenhumBot'))} detail={tx(frase('skills.nadaCom', { busca: filtroBots.trim() }))} /> : (
         <div className="bc-matriz" tabIndex={0} role="region" aria-label={tx(frase('skills.matriz.regiao'))}>
           {/* Largura fixa pela soma das colunas: texto longo não alarga a tabela. */}

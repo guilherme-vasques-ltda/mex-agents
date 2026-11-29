@@ -142,7 +142,7 @@ export function SkillsInstaladas({ naPagina = false, busca = '', onVerCatalogo, 
     }
     if (visiveis.length === 0) {
       if (internas.length > 0) return null
-      return <EmptyState toque icon="magnifyingglass" title={tx(frase('skills.nenhumaInstaladaEncontrada'))} detail={tx(frase('skills.nadaCom', { busca: busca.trim() }))} />
+      return <EmptyState icon="magnifyingglass" title={tx(frase('skills.nenhumaInstaladaEncontrada'))} detail={tx(frase('skills.nadaCom', { busca: busca.trim() }))} />
     }
     return grupos.map((g) => {
       const cabeca = `${uid}-${g.id}`

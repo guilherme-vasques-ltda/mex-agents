@@ -117,13 +117,8 @@ test('D529b: controles têm nome distinto nos seis idiomas, foco rolável e reto
   assert.equal((source.match(/<ChoicePicker restoreFocusOnClose/g) ?? []).length, 2)
 })
 
-// D530/R2: o interruptor acompanha os controles roláveis do layout D529b.
-test('D530 R2: Toques Mexerica fica uma única vez na coluna de controles, fora da prévia', () => {
+test('Aparência não tem mais a chave Toques Mexerica', () => {
   const html = render()
-  const split = html.indexOf('class="appearance-controls"')
-  assert.ok(split > 0)
-  assert.doesNotMatch(html.slice(0, split), /Toques Mexerica|mx-touch-setting/)
-  assert.match(html.slice(split), /mx-touch-setting/)
-  assert.equal((html.match(/Toques Mexerica/g) ?? []).length, 1)
-  assert.match(html.slice(split), /role="switch"[^>]*aria-checked="true"/)
+  assert.doesNotMatch(html, /Toques Mexerica|mx-touch-setting|mx-logo/)
+  assert.doesNotMatch(source, /mexericaTouches|aparencia\.toques\.(titulo|descricao)/)
 })
