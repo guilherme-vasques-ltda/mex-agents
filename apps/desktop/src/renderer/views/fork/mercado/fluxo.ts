@@ -230,7 +230,9 @@ export class FluxoConectar extends Observable {
         this.passo = 'pronto'
         return
       } else if (!(await this.deps.entrar(this.conta.id))) {
-        this.changed(); return
+        if (tentativa !== this.tentativaDispositivo || !this.conta) return
+        this.falhaDeEntrada = 'login_nao_concluido'; this.changed()
+        return
       }
     } catch (e) {
       if (tentativa !== this.tentativaDispositivo || !this.conta) return
@@ -259,8 +261,8 @@ export class FluxoConectar extends Observable {
     this.ocupado = false
     this.aviso = guardada?.aviso ?? null
     if (guardada?.verified === false) {
-      await this.deps.reler().catch(() => undefined)
       this.passo = 'salva'; this.changed()
+      await this.deps.reler().catch(() => undefined)
       return
     }
     await this.conferir()
