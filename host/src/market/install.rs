@@ -91,6 +91,8 @@ async fn custom(name: &str, b: &Value, all: &[Connector]) -> Result<Connector> {
         liberacoes: vec![],
         space: crate::fork::spaces::personal_id(),
         identidade: None,
+        cartao: None,
+        candidata: None,
     };
     let url =
         ["url", "serverUrl", "httpUrl"].iter().find_map(|k| b[*k].as_str()).map(str::trim).filter(|s| !s.is_empty());

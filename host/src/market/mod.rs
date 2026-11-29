@@ -99,6 +99,12 @@ pub struct Connector {
     /// E-mail ou login legível do fornecedor, só para a tela; recibos usam um identificador opaco.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub identidade: Option<String>,
+    /// Cartão de proposta que criou a conta. Só nasce na aprovação e nunca muda (`conta_do_cartao`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) cartao: Option<String>,
+    /// Login pelo navegador à espera da confirmação do dono; nunca é usado nem renovado.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) candidata: Option<crate::fork::conectores::conta_do_cartao::Candidata>,
 }
 
 impl Connector {
@@ -181,6 +187,8 @@ impl Connector {
             "liberacoes": self.liberacoes,
             "space": self.space,
             "identidade": self.identidade,
+            "cartao": self.cartao,
+            "login": self.candidata.as_ref().map(|c| json!({"estado": "confirmar", "geracao": c.geracao, "expira": c.expira})),
             "auth": match &self.oauth {
                 None => "none",
                 Some(o) if o.signed_in() && !self.oauth_binding.as_ref().is_some_and(oauth_binding::Binding::scopes_retained) => "signedIn",
@@ -323,6 +331,7 @@ fn reserved_connector_ids(store: &crate::store::Store, all: &[Connector]) -> Res
     for row in store.bots()? {
         ids.extend(row.config.connectors);
     }
+    ids.extend(crate::fork::propostas_catalogo::login::contas_registradas(&store.db.locked())?);
     Ok(ids)
 }
 
@@ -367,6 +376,8 @@ mod tests {
             liberacoes: vec![],
             space: crate::fork::spaces::personal_id(),
             identidade: None,
+            cartao: None,
+            candidata: None,
         };
         let exe = std::path::Path::new("/bin/codync-host");
         let config = c.acp(exe, 1).unwrap();
@@ -404,6 +415,8 @@ mod tests {
             liberacoes: vec![],
             space: crate::fork::spaces::personal_id(),
             identidade: None,
+            cartao: None,
+            candidata: None,
         };
         save_connectors(&store, &[c]).unwrap();
         assert_eq!(verify::verify(&store, "exemplo-mcp", (19222, None)).await.unwrap()["status"], "ready");

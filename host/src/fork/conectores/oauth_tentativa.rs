@@ -3,12 +3,16 @@
 //! O app dá a cada tentativa um identificador próprio, antes de abrir qualquer página. Cancelar grava a marca aqui, sem
 //! depender de a tentativa já estar registrada nem de descartar nada; o Hub confere a marca imediatamente antes de
 //! gravar a credencial. Uma tentativa marcada nunca conclui, nem se o callback chegou antes do cancelamento.
+//!
+//! Ordem das travas: a lista de marcas é sempre a última. Ela só fica travada dentro de `cancelar` e `viva`, que não
+//! travam mais nada, então pode ser conferida e gravada com o `connector_lock` ou o banco já travados, e nunca o
+//! contrário. A serialização entre cancelar e gravar a credencial vem do banco: quem cancela grava a marca depois do
+//! commit da baixa, ainda com o banco travado, e quem grava a credencial confere a marca dentro da própria transação.
 use crate::LockExt;
 use anyhow::{Result, bail};
 use serde_json::Value;
-use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::{Mutex, MutexGuard};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// O método que conclui ou cancela um login; o cancelamento por tentativa não depende do cofre.
@@ -24,9 +28,6 @@ const RECUSA: &str = "O identificador da tentativa de login é inválido.";
 const VALE_POR: Duration = Duration::from_secs(30 * 60);
 
 type Marcas = Option<HashMap<String, Instant>>;
-
-/// A trava da lista de marcas, segurada de ponto a ponto por quem vai gravar a credencial.
-pub(crate) type Trava = RefCell<Option<MutexGuard<'static, Marcas>>>;
 
 static CANCELADAS: Mutex<Marcas> = Mutex::new(None);
 
@@ -60,15 +61,6 @@ fn conferir(marcas: &Marcas, tentativa: &str) -> Result<()> {
 pub(crate) fn viva(tentativa: Option<&str>) -> Result<()> {
     let Some(tentativa) = tentativa else { return Ok(()) };
     conferir(&CANCELADAS.locked(), tentativa)
-}
-
-/// Confere a marca e a mantém travada em `trava`: quem cancela espera quem grava terminar, então a gravação ou
-/// vem antes do cancelamento ou nunca acontece. A trava cai quando `trava` sai de escopo.
-pub(crate) fn viva_travando(tentativa: Option<&str>, trava: &Trava) -> Result<()> {
-    let Some(tentativa) = tentativa else { return Ok(()) };
-    let mut guarda = trava.borrow_mut();
-    let marcas = guarda.get_or_insert_with(|| CANCELADAS.locked());
-    conferir(marcas, tentativa)
 }
 
 #[cfg(test)]

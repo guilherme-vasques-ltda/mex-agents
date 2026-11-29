@@ -12,6 +12,7 @@ use super::{
     oauth, reserved_connector_ids, unique_id, update_connectors_com,
 };
 use crate::fork::conectores::catalogo_servicos::{self as catalogo, Auth, Servico, TipoConexao};
+use crate::fork::conectores::conta_do_cartao;
 use crate::fork::conectores::oauth_binding::Binding;
 use crate::fork::spaces::PERSONAL;
 use crate::store::{BotConfig, Store};
@@ -176,11 +177,12 @@ pub(crate) fn conectar(store: &Store, pedido: &Pedido<'_>) -> Result<Value> {
 pub(crate) fn conectar_aprovado(
     store: &Store,
     pedido: &Pedido<'_>,
+    cartao: &str,
     efeito: impl FnOnce(&rusqlite::Connection, &str) -> Result<()>,
 ) -> Result<Value> {
     let ficha = catalogo::servico(pedido.servico)
         .ok_or_else(|| anyhow!("servico_desconhecido: não há ficha para `{}`.", pedido.servico))?;
-    conectar_com(store, ficha, pedido, catalogo::hoje(), efeito)
+    conectar_com(store, ficha, pedido, catalogo::hoje(), Some(cartao), efeito)
 }
 
 /// Mesma conexão sobre uma ficha dada e um "hoje" dado (testes de vencimento e de chave).
@@ -190,7 +192,7 @@ pub(crate) fn conectar_em(
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
 ) -> Result<Value> {
-    conectar_com(store, ficha, pedido, hoje, |_, _| Ok(()))
+    conectar_com(store, ficha, pedido, hoje, None, |_, _| Ok(()))
 }
 
 fn conectar_com(
@@ -198,6 +200,7 @@ fn conectar_com(
     ficha: &'static Servico,
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
+    cartao: Option<&str>,
     efeito: impl FnOnce(&rusqlite::Connection, &str) -> Result<()>,
 ) -> Result<Value> {
     let tipo = ficha.exigir_conectavel(pedido.tipo, hoje)?;
@@ -224,6 +227,8 @@ fn conectar_com(
         liberacoes,
         space: pedido.space.to_owned(),
         identidade: None,
+        cartao: cartao.map(str::to_owned),
+        candidata: None,
     };
     let proximo = match &tipo.auth {
         Auth::Oauth { .. } => {
@@ -251,32 +256,35 @@ fn conectar_com(
             "entrar"
         }
     };
-    let (publico, _) = update_connectors_com(
-        store,
-        |all| {
-            // Recalculado sob o `connector_lock`: duas conexões simultâneas não furam a regra de nomes.
-            let nomes = planejar_nomes(all, ficha, pedido.space, pedido.nome, pedido.nome_primeira)?;
-            if let Some((id, novo)) = &nomes.primeira
-                && let Some(primeira) = all.iter_mut().find(|c| &c.id == id)
-            {
-                primeira.name.clone_from(novo);
-            }
-            conta.name = nomes.nova;
-            conta.id = unique_id(ficha.id, &reserved_connector_ids(store, all)?);
-            let binding = Binding::new();
-            let instancia = binding.instance().to_owned();
-            conta.oauth_binding = Some(binding);
-            let publico = conta.public();
-            all.push(conta);
-            Ok((publico, instancia))
-        },
-        // O recibo nasce na mesma transação que sela a conta no cofre.
-        |tx, (publico, instancia)| {
-            contas_recibos::registrar_em(tx, Acao::Conectar, instancia, Some(ficha.id), pedido.space, "ok")?;
-            let id = publico["id"].as_str().filter(|id| !id.is_empty()).ok_or_else(|| anyhow!("conta sem id"))?;
-            efeito(tx, id)
-        },
-    )?;
+    let licenca = conta_do_cartao::Licenca::Aprovar(cartao.unwrap_or_default().to_owned());
+    let (publico, _) = conta_do_cartao::com_licenca(licenca, || {
+        update_connectors_com(
+            store,
+            |all| {
+                // Recalculado sob o `connector_lock`: duas conexões simultâneas não furam a regra de nomes.
+                let nomes = planejar_nomes(all, ficha, pedido.space, pedido.nome, pedido.nome_primeira)?;
+                if let Some((id, novo)) = &nomes.primeira
+                    && let Some(primeira) = all.iter_mut().find(|c| &c.id == id)
+                {
+                    primeira.name.clone_from(novo);
+                }
+                conta.name = nomes.nova;
+                conta.id = unique_id(ficha.id, &reserved_connector_ids(store, all)?);
+                let binding = Binding::new();
+                let instancia = binding.instance().to_owned();
+                conta.oauth_binding = Some(binding);
+                let publico = conta.public();
+                all.push(conta);
+                Ok((publico, instancia))
+            },
+            // O recibo nasce na mesma transação que sela a conta no cofre.
+            |tx, (publico, instancia)| {
+                contas_recibos::registrar_em(tx, Acao::Conectar, instancia, Some(ficha.id), pedido.space, "ok")?;
+                let id = publico["id"].as_str().filter(|id| !id.is_empty()).ok_or_else(|| anyhow!("conta sem id"))?;
+                efeito(tx, id)
+            },
+        )
+    })?;
     Ok(json!({"connector": publico, "proximoPasso": proximo}))
 }
 

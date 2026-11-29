@@ -516,24 +516,34 @@ async fn upstream02_cancelar_depois_do_callback_vale_ate_a_gravacao_sem_depender
 
 #[tokio::test]
 async fn upstream02_cancelar_durante_a_gravacao_espera_a_gravacao_e_nunca_a_deixa_pela_metade() {
+    use crate::LockExt;
     use crate::fork::conectores::oauth_tentativa as marca;
     let f = Fixture::new().await;
     let tentativa = "cancelada-durante-a-gravacao-03";
     let state = f.start_com(Some(tentativa)).await;
-    let trava = marca::Trava::default();
-    marca::viva_travando(Some(tentativa), &trava).unwrap();
+    let gravando = f.hub.store.db.locked();
     let cancelou = Arc::new(AtomicBool::new(false));
     let fio = {
-        let cancelou = cancelou.clone();
+        let (hub, cancelou) = (f.hub.clone(), cancelou.clone());
         std::thread::spawn(move || {
-            marca::cancelar(tentativa);
+            let cancelado =
+                crate::fork::propostas_catalogo::login::cancelar(&hub, &api::devices::Caller::Local, tentativa);
             cancelou.store(true, Ordering::SeqCst);
+            cancelado
         })
     };
     std::thread::sleep(std::time::Duration::from_millis(200));
     assert!(!cancelou.load(Ordering::SeqCst), "cancelar passou por cima de quem estava gravando");
-    drop(trava);
-    fio.join().unwrap();
+    let (conferiu, conferida) = std::sync::mpsc::channel();
+    std::thread::spawn(move || conferiu.send(marca::viva(Some(tentativa)).is_ok()));
+    assert_eq!(
+        conferida.recv_timeout(std::time::Duration::from_secs(5)),
+        Ok(true),
+        "quem grava, com o banco travado, confere a marca sem esperar o cancelamento pendente"
+    );
+    drop(gravando);
+    fio.join().unwrap().unwrap();
+    assert_eq!(marca::viva(Some(tentativa)).unwrap_err().to_string(), marca::CANCELADA);
     let before = f.saved();
     assert!(!f.callback(&state).await.contains("notes conectado"));
     assert_eq!(f.saved(), before);
