@@ -76,14 +76,17 @@ export function CartaoDaProposta({ entry }: { entry: Entry }) {
         <VStack gap={10}>
           {conexao && proposta.aviso ? <Aviso>{proposta.aviso}</Aviso> : null}
           {conexao ? null : <Aviso>{t('mercado.proposta.skillSoTexto')}</Aviso>}
-          {escolhido?.mantidoPor || escolhido?.permissoes?.length ? (
+          {escolhido ? (
             <VStack gap={2}>
+              <Text size="caption" tone="secondary" dir="auto">{t(escolhido.auth === 'chave' ? 'mercado.proposta.authChave' : 'mercado.proposta.authEntrar')}</Text>
               {escolhido.mantidoPor ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.mantidoPor', { quem: escolhido.mantidoPor })}</Text> : null}
               {escolhido.permissoes?.length ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.permissoes', { lista: escolhido.permissoes.join(', ') })}</Text> : null}
             </VStack>
           ) : null}
-          {!conexao && (proposta.origem || proposta.licenca || proposta.requisitos?.length) ? (
+          {!conexao && (proposta.origem || proposta.licenca || proposta.requisitos?.length || proposta.revisao || proposta.arquivos?.length) ? (
             <VStack gap={2}>
+              {proposta.revisao ? <Text size="caption" tone="secondary" dir="auto" title={proposta.revisao}>{t('mercado.proposta.revisao', { revisao: proposta.revisao.slice(0, 12) })}</Text> : null}
+              {proposta.arquivos?.length ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.arquivos', { lista: proposta.arquivos.map((a) => t('mercado.proposta.arquivo', { nome: a.path, kb: String(Math.max(1, Math.ceil(a.bytes / 1024))) })).join(', ') })}</Text> : null}
               {proposta.origem ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.origem', { origem: proposta.origem })}</Text> : null}
               {proposta.licenca ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.licenca', { licenca: proposta.licenca })}</Text> : null}
               {proposta.requisitos?.length ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.requisitos', { lista: proposta.requisitos.join(', ') })}</Text> : null}

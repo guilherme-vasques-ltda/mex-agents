@@ -107,6 +107,8 @@ export interface PropostaDoCatalogo {
   origem?: string | null
   licenca?: string | null
   requisitos?: string[] | null
+  revisao?: string | null
+  arquivos?: { path: string; bytes: number }[] | null
   result?: { proximoPasso?: 'chave' | 'entrar' } | null
 }
 

@@ -274,7 +274,13 @@ pub(super) fn persist_as_owner(
     owner.with_db(hub, None, |tx| persist_on(tx, all, state, removed, true))
 }
 
-fn persist_on(tx: &Connection, all: &[Skill], state: &State, removed: Option<&str>, dono: bool) -> Result<()> {
+pub(super) fn persist_on(
+    tx: &Connection,
+    all: &[Skill],
+    state: &State,
+    removed: Option<&str>,
+    dono: bool,
+) -> Result<()> {
     let expected = state.observed.as_ref().ok_or_else(|| anyhow!(installation::UNAVAILABLE))?;
     installation::validate_metadata(state)?;
     let ids: BTreeSet<_> = all.iter().map(|skill| skill.id.as_str()).collect();

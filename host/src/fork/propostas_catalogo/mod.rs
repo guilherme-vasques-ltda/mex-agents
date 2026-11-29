@@ -98,7 +98,7 @@ pub(crate) fn call(
             let proposta = json!({"protocol": PROTOCOLO, "kind": "skill", "status": "pending", "botId": row.config.id,
                 "spaceId": space, "catalogId": id, "title": item["name"], "description": item["description"],
                 "origem": item["source"], "licenca": item["license"], "requisitos": item["requirements"],
-                "digest": item["digest"]});
+                "revisao": item["revision"], "arquivos": item["files"], "digest": item["digest"]});
             publicar(hub, lane, turn, args, proposta, execution)
         }
         _ => bail!("Unknown connection tool"),
@@ -205,13 +205,8 @@ pub(crate) async fn call_method(hub: &Arc<Hub>, caller: &Caller, method: &str, b
             crate::fork::donna_fixa::pedido::gravar(&hub.store, |db| baixar(db, &entry, "declined", Value::Null))?;
         return Ok(Some(emitir(hub, &baixada)));
     }
-    ensure!(now_ms() - entry.created_at <= PRAZO_MS, "proposta_vencida: peça ao bot uma nova proposta.");
-    let space = crate::fork::spaces::chat_space(hub, texto(&proposta, "chatId")?)?;
-    ensure!(proposta["spaceId"] == space.as_str(), "proposta_fora_do_space");
-    hub.store
-        .bot(texto(&proposta, "botId")?)?
-        .filter(|r| !r.deleted)
-        .ok_or_else(|| anyhow!("bot_removido: o bot que propôs foi removido."))?;
+    conferir_origem(&hub.store.db.locked(), &entry)?;
+    let space = texto(&proposta, "spaceId")?.to_owned();
     let bots = bots_escolhidos(hub, b, &space)?;
     let baixada = match proposta["kind"].as_str() {
         Some("connection") => conectar(hub, &entry, &proposta, &space, &bots, b).await?,
@@ -245,10 +240,29 @@ fn conferir_bot(db: &Connection, id: &str, space: &str) -> Result<BotConfig> {
     Ok(row.config)
 }
 
-/// Na transação do efeito: o cartão continua pendente e na revisão que o dono aprovou ou recusou.
+/// Prazo e origem do cartão, conferidos antes dos efeitos e de novo na transação do commit: a proposta não venceu, a
+/// conversa continua no Space do cartão e o bot que propôs ainda existe nele. O cartão não depende do turno nem da sessão
+/// do bot: ele fica à espera do dono depois que o turno acaba.
+fn conferir_origem(db: &Connection, entry: &Entry) -> Result<()> {
+    ensure!(now_ms() - entry.created_at <= PRAZO_MS, "proposta_vencida: peça ao bot uma nova proposta.");
+    let proposta = &entry.data["catalogProposal"];
+    let space = texto(proposta, "spaceId")?;
+    ensure!(crate::fork::spaces::chat_space_on(db, texto(proposta, "chatId")?)? == space, "proposta_fora_do_space");
+    let bot = Store::bot_on(db, texto(proposta, "botId")?)?
+        .filter(|r| !r.deleted)
+        .ok_or_else(|| anyhow!("bot_removido: o bot que propôs foi removido."))?;
+    ensure!(bot.config.space_id == space, "proposta_fora_do_space");
+    Ok(())
+}
+
+/// Na transação do efeito: o cartão continua pendente e na revisão que o dono aprovou ou recusou; numa aprovação, o
+/// prazo e a origem também.
 fn baixar(db: &Connection, lida: &Entry, status: &str, resultado: Value) -> Result<Entry> {
     let atual = Store::entry_on(db, &lida.id)?.ok_or_else(|| anyhow!("proposta_desconhecida"))?;
     ensure!(atual.rev == lida.rev && atual.data["catalogProposal"]["status"] == "pending", "{ALTERADA}");
+    if status == "approved" {
+        conferir_origem(db, &atual)?;
+    }
     let mut data = atual.data;
     data["catalogProposal"]["status"] = json!(status);
     data["catalogProposal"]["result"] = resultado;
@@ -318,21 +332,12 @@ async fn conectar(
     baixada.context("cartão sem baixa")
 }
 
-/// A instalação vem antes e sozinha não chega a nenhum bot; ligar nos bots e baixar o cartão é uma transação só.
+/// O registro da skill, os vínculos nos bots e a baixa do cartão entram numa transação só: até lá a skill não existe
+/// para bot nenhum, e uma recusa no commit não deixa nada instalado.
 fn ligar_skill(hub: &Hub, entry: &Entry, proposta: &Value, space: &str, bots: &[String]) -> Result<Entry> {
     let id = texto(proposta, "catalogId")?;
     let digest = texto(proposta, "digest")?;
-    let item = skill_do_catalogo(hub, id, Some(digest))?;
-    let origem = crate::fork::donna_fixa::pedido::origem_efetiva();
-    let conferir = || crate::fork::donna_fixa::pedido::conferir(origem.as_ref());
-    if item["installed"] != true {
-        skill_catalog::install_open_approved(
-            &hub.store,
-            &json!({"catalogId": id, "expectedDigest": digest}),
-            conferir,
-        )?;
-    }
-    let instalacao = skill_catalog::open_skill_installation(&hub.store, id, conferir)?;
+    skill_do_catalogo(hub, id, Some(digest))?;
     let versoes = bots
         .iter()
         .map(|bot| {
@@ -345,7 +350,7 @@ fn ligar_skill(hub: &Hub, entry: &Entry, proposta: &Value, space: &str, bots: &[
         })
         .collect::<Result<Vec<_>>>()?;
     let mut baixada = None;
-    skill_selection::enable_approved(hub, id, instalacao, &versoes, |db| {
+    skill_selection::enable_approved(hub, id, digest, &versoes, |db| {
         for bot in bots {
             conferir_bot(db, bot, space)?;
         }

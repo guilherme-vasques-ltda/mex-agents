@@ -927,9 +927,16 @@ pub(crate) fn open_catalog(store: &Store, check: impl FnOnce() -> Result<()>) ->
     if let Some(items) = result["items"].as_array_mut() {
         items.retain(|item| item["id"].as_str().is_some_and(open::permitida) && item["installable"] == true);
         for item in items {
+            let files: Vec<Value> = item["files"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|f| json!({"path": f["path"], "bytes": f["bytes"]}))
+                .collect();
             *item = json!({
                 "id": item["id"], "name": item["name"], "description": item["description"],
                 "source": item["source"], "license": item["license"], "requirements": item["requirements"],
+                "revision": item["origin"]["revision"], "files": files,
                 "digest": item["digest"], "installed": item["installed"],
             });
         }
@@ -1050,12 +1057,74 @@ fn remove_with(
     Ok(())
 }
 
+/// Instalação aprovada no cartão de proposta: os arquivos vão para a pasta, mas o registro, sem o qual nenhum bot lê a
+/// skill, só entra pela Vista na transação de `write`, junto dos vínculos e da baixa do cartão. Se `write` falha, a pasta
+/// criada aqui é apagada; a que sobrar de uma queda fica sem registro e só é reaproveitada com o recibo idêntico.
+pub(crate) fn with_open_install<T>(
+    store: &Store,
+    id: &str,
+    digest: &str,
+    check: impl FnOnce() -> Result<()>,
+    write: impl FnOnce(&Vista, String) -> Result<T>,
+) -> Result<T> {
+    open::conferir(id)?;
+    let p = registry::find(id)?;
+    ensure!(p.metadata.digest == digest && p.install_id == id, "open_tools_skill_catalog_changed");
+    p.validate()?;
+    ensure!(p.installable(), "{}", p.metadata.reason);
+    let _guard = MUTATION.locked();
+    let _file = root_lock(store)?;
+    check()?;
+    let (mut all, mut state) = installation::load_initialized(store)?;
+    let r = receipt(&p);
+    if let Some(skill) = all.iter().find(|s| s.id == id) {
+        ensure!(installed_receipt(&state, id) == Some(&r), "open_tools_skill_catalog_changed");
+        installation::checked_document(store, skill, &state)?;
+        let instalacao = installation_id(store, skill, &state)?;
+        let observed = state.observed.ok_or_else(|| anyhow!(installation::UNAVAILABLE))?;
+        return write(&Vista(Conferencia::Observado(observed)), instalacao);
+    }
+    let created = publish(store, id, &p.assets, Some(&r))?;
+    let skill = Skill {
+        id: id.to_owned(),
+        name: p.metadata.name.clone(),
+        description: p.metadata.description.clone(),
+        source: format!("catalog:{}", p.metadata.id),
+    };
+    all.push(skill.clone());
+    state.installed.insert(skill.id.clone(), r.digest.clone());
+    state.receipts.insert(r.digest.clone(), r);
+    state.seed_done |= p.metadata.id == SEED;
+    let result = installation::issue(&skill, &mut state)
+        .and_then(|()| installation_id(store, &skill, &state))
+        .and_then(|instalacao| write(&Vista(Conferencia::Registro(all, Box::new(state))), instalacao));
+    if result.is_err()
+        && created
+        && installation::load_initialized(store).is_ok_and(|(all, _)| all.iter().all(|s| s.id != id))
+    {
+        let _ = fs::remove_dir_all(dir(store, &skill));
+    }
+    result
+}
+
+fn installation_id(store: &Store, skill: &Skill, state: &State) -> Result<String> {
+    Ok(public(store, skill, state)?["installationId"].as_str().context("open_tools_skill_not_installed")?.to_owned())
+}
+
 /// c1: catálogo observado sob MUTATION + filesystem, conferido de novo na Connection da escrita.
-pub(crate) struct Vista(storage::Snapshot);
+pub(crate) struct Vista(Conferencia);
+enum Conferencia {
+    Observado(storage::Snapshot),
+    Registro(Vec<Skill>, Box<State>),
+}
 impl Vista {
-    /// Só a Connection recebida: nenhum Store, Cloud ou lock novo dentro da transação.
+    /// Só a Connection recebida: nenhum Store, Cloud ou lock novo dentro da transação. Na instalação aprovada pelo
+    /// cartão, também grava ali o registro da skill, depois de conferir que o catálogo é o observado.
     pub(crate) fn conferir(&self, db: &rusqlite::Connection) -> Result<()> {
-        storage::unchanged(db, &self.0)
+        match &self.0 {
+            Conferencia::Observado(observed) => storage::unchanged(db, observed),
+            Conferencia::Registro(all, state) => storage::persist_on(db, all, state, None, false),
+        }
     }
 }
 
@@ -1080,7 +1149,7 @@ pub(crate) fn with_installations<T>(
         }
     }
     let observed = state.observed.ok_or_else(|| anyhow!(installation::UNAVAILABLE))?;
-    write(&Vista(observed))
+    write(&Vista(Conferencia::Observado(observed)))
 }
 
 pub(crate) fn seed(store: &Store) -> Result<()> {

@@ -275,6 +275,95 @@ async fn revogacao_antes_da_gravacao_nao_liga_skill_nem_baixa_o_cartao() {
     assert!(crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", corpo).await.is_err());
     assert_eq!((skills("ajudante"), skills("outro")), antes, "aparelho revogado não liga a skill em bot nenhum");
     assert_eq!(cartao(&hub, &id)["proposta"]["status"], "pending");
+    assert!(!skill_instalada(&hub), "aparelho revogado não deixa a skill instalada nem a pasta");
+}
+
+/// Registrada no catálogo ou com a pasta no disco.
+fn skill_instalada(hub: &Hub) -> bool {
+    let registrada = crate::fork::skill_catalog::open_catalog(&hub.store, || Ok(())).unwrap()["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| i["id"] == "brainstorming" && i["installed"] == true);
+    registrada || hub.store.skills_root.join("brainstorming").exists()
+}
+
+#[tokio::test]
+async fn cartao_de_skill_mudado_antes_da_gravacao_nao_deixa_skill_instalada() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let (mac, _) = aparelho(&hub);
+    let r = ferramenta(&hub, "ajudante", "propose_skill", &json!({"catalogId": "brainstorming", "reason": "Ideias"}))
+        .unwrap();
+    let id = r["proposalId"].as_str().unwrap().to_owned();
+    let c = cartao(&hub, &id);
+    assert!(c["proposta"]["revisao"].as_str().is_some_and(|r| !r.is_empty()), "o cartão mostra a revisão");
+    assert!(c["proposta"]["arquivos"].as_array().is_some_and(|a| a.iter().any(|f| f["path"] == "SKILL.md")));
+    {
+        let hub2 = hub.clone();
+        let id = id.clone();
+        antes_da_gravacao(&hub, move || {
+            let data = hub2.store.entry(&id).unwrap().data;
+            hub2.set_entry(&id, &data).unwrap();
+        });
+    }
+    let corpo = json!({"entryId": c["entryId"], "revisao": c["revisao"], "bots": ["ajudante"]});
+    let r = crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", corpo).await;
+    assert!(erro(r).starts_with("proposta_alterada"));
+    assert!(!skill_instalada(&hub), "CAS falho no commit não deixa a skill instalada nem a pasta");
+    assert_eq!(hub.store.bot("ajudante").unwrap().unwrap().config.skills, Vec::<String>::new());
+    let atual = cartao(&hub, &id);
+    let corpo = json!({"entryId": atual["entryId"], "revisao": atual["revisao"], "bots": ["ajudante"]});
+    let r = crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", corpo).await.unwrap();
+    assert_eq!(r["proposta"]["status"], "approved");
+    assert!(skill_instalada(&hub));
+}
+
+#[tokio::test]
+async fn prazo_vencido_entre_a_leitura_e_o_commit_e_recusado_no_commit() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let (mac, _) = aparelho(&hub);
+    let c = propor_linear(&hub, "ajudante");
+    let id = c["entryId"].as_str().unwrap().to_owned();
+    {
+        let hub2 = hub.clone();
+        let id = id.clone();
+        antes_da_gravacao(&hub, move || {
+            let antigo = crate::store::now_ms() - super::PRAZO_MS - 1;
+            hub2.store
+                .db
+                .locked()
+                .execute("UPDATE entries SET created_at=?2 WHERE id=?1", rusqlite::params![id, antigo])
+                .unwrap();
+        });
+    }
+    let r = crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", aprovacao(&c, &["ajudante"])).await;
+    assert!(erro(r).starts_with("proposta_vencida"));
+    assert_eq!(contas(&hub), 0);
+    assert_eq!(ligadas(&hub, "ajudante"), Vec::<String>::new());
+    assert_eq!(cartao(&hub, &id)["proposta"]["status"], "pending");
+}
+
+#[tokio::test]
+async fn bot_que_propos_removido_antes_do_commit_e_recusado_no_commit() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let _outro = bot(&hub, "outro", PERSONAL);
+    let (mac, _) = aparelho(&hub);
+    let c = propor_linear(&hub, "ajudante");
+    let id = c["entryId"].as_str().unwrap().to_owned();
+    {
+        let hub2 = hub.clone();
+        antes_da_gravacao(&hub, move || {
+            hub2.store.db.locked().execute("UPDATE bots SET deleted=1 WHERE id='ajudante'", []).unwrap();
+        });
+    }
+    let r = crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", aprovacao(&c, &["outro"])).await;
+    assert!(erro(r).starts_with("bot_removido"));
+    assert_eq!(contas(&hub), 0);
+    assert_eq!(ligadas(&hub, "outro"), Vec::<String>::new());
+    assert_eq!(cartao(&hub, &id)["proposta"]["status"], "pending");
 }
 
 #[test]
