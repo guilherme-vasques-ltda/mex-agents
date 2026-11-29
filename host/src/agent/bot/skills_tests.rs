@@ -694,7 +694,7 @@ async fn api_candidata_parada_pessoal_real_recusa_antes_do_ack() {
     let held = acp.hold_input().await;
     actor.on_skill_read(json!("candidate-refusal"), params.clone());
     tokio::time::timeout(Duration::from_secs(20), acp.scoped_entered()).await.unwrap();
-    actor.cancel_turn_kept_bridges().await;
+    actor.cancel_turn_kept_bridges().await.unwrap();
     assert!(actor.stop_requested && actor.turn.is_some());
     assert_eq!(
         f.hub.runtime("bot").memory_turn_token.as_deref(),

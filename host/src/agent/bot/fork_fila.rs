@@ -75,7 +75,7 @@ fn lane_of(entry: &Entry) -> Lane {
 }
 
 /// O slot ACP da `lane`, como no preparo do turno: extra, conversa de Space ou a principal (`None`).
-fn slot_of(bot: &str, lane: &Lane) -> Option<String> {
+pub(super) fn slot_of(bot: &str, lane: &Lane) -> Option<String> {
     lane.session
         .as_ref()
         .map(|s| format!("{EXTRA_SLOT}{s}"))
@@ -421,7 +421,10 @@ impl Actor {
             self.notice(if compacting { COMPACTACAO_ENCERRADA } else { INTERROMPIDA }, NoticeStyle::Info);
         }
         let slot = slot_of(&self.cfg.id, &target);
-        self.stop_lane(&target, slot.as_deref()).await
+        self.stop_lane(&target, slot.as_deref()).await.unwrap_or_else(|error| {
+            tracing::error!(%error, "a interrupção do Mandar agora não foi gravada");
+            true
+        })
     }
 
     /// O lote do "Mandar agora" leva só a mensagem escolhida; o resto da fila continua esperando. Só a marca do

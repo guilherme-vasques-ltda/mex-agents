@@ -1,5 +1,6 @@
 use super::{PENDING, cancel_pending, finish, submit};
 use crate::LockExt;
+use crate::fork::open_chat::stop_lane;
 use crate::fork::open_chat::{RUNNING, Running};
 use crate::store::{EntryKind, Lane};
 use serde_json::json;
@@ -131,7 +132,83 @@ fn stop_cancela_as_mensagens_que_esperavam_a_resposta() {
     let _reserva = reservar(&hub, bot);
     let (a, cfg) = mensagem(&hub, bot, 1);
     submit(&hub, &cfg, Lane::main(bot), 1, (a.clone(), None), "m1".into());
-    cancel_pending(bot);
+    cancel_pending(bot).unwrap();
     assert_eq!(status(&hub, &a), "cancelled");
     RUNNING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn parar_uma_aba_nao_para_as_outras_conversas_do_bot() {
+    let bot = "bot-fila-aba";
+    let hub = hub_de_teste(bot);
+    let (_reserva, cancelado) = reservar(&hub, bot);
+    let aba = |s: &str| Lane { chat: bot.into(), session: Some(s.into()) };
+    RUNNING.locked().as_mut().unwrap().get_mut(bot).unwrap().lane = Some(aba("a"));
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let na = |s: &str, n: i64| {
+        let e = hub.add_entry(&aba(s), EntryKind::User, n, &json!({"text": "x", "status": "queued"})).unwrap();
+        submit(&hub, &cfg, aba(s), n, (e.id.clone(), None), "x".into());
+        e.id
+    };
+    let (a, b) = (na("a", 1), na("b", 2));
+    stop_lane(bot, &aba("b")).unwrap();
+    assert_eq!(status(&hub, &b), "cancelled", "a mensagem da aba parada sai da fila");
+    assert_eq!(status(&hub, &a), "queued", "a da outra aba segue esperando");
+    assert!(!*cancelado.borrow(), "a resposta em curso é de outra aba e continua");
+    stop_lane(bot, &aba("a")).unwrap();
+    assert!(*cancelado.borrow(), "parar a aba da resposta em curso interrompe só ela");
+    assert_eq!(status(&hub, &a), "cancelled");
+    RUNNING.locked().as_mut().unwrap().remove(bot);
+    PENDING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn parada_sem_gravar_o_cancelamento_nao_se_confirma() {
+    let bot = "bot-fila-falha";
+    let hub = hub_de_teste(bot);
+    let _reserva = reservar(&hub, bot);
+    let aba = Lane { chat: bot.into(), session: Some("a".into()) };
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let e = hub.add_entry(&aba, EntryKind::User, 1, &json!({"text": "x", "status": "queued"})).unwrap();
+    submit(&hub, &cfg, aba.clone(), 1, (e.id.clone(), None), "x".into());
+    assert_eq!(PENDING.locked().as_ref().unwrap()[bot].len(), 1);
+    let trava = "CREATE TRIGGER sem_gravar BEFORE UPDATE ON entries BEGIN SELECT RAISE(ABORT, 'falha'); END";
+    hub.store.db.locked().execute(trava, []).unwrap();
+    let erro = stop_lane(bot, &aba).unwrap_err();
+    assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
+    let erro = stop_lane(bot, &aba).unwrap_err();
+    assert!(erro.to_string().contains("stop_not_persisted"), "a segunda tentativa ainda acha a mensagem: {erro}");
+    assert_eq!(PENDING.locked().as_ref().unwrap()[bot].len(), 1);
+    hub.store.db.locked().execute("DROP TRIGGER sem_gravar", []).unwrap();
+    stop_lane(bot, &aba).unwrap();
+    assert_eq!(status(&hub, &e.id), "cancelled");
+    assert!(PENDING.locked().as_ref().unwrap()[bot].is_empty());
+    RUNNING.locked().as_mut().unwrap().remove(bot);
+    PENDING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn parar_o_grupo_nao_para_a_conversa_direta_do_membro() {
+    let bot = "bot-fila-membro";
+    let hub = hub_de_teste(bot);
+    let (_reserva, cancelado) = reservar(&hub, bot);
+    let sala = Lane::main("grupo-do-membro");
+    RUNNING.locked().as_mut().unwrap().get_mut(bot).unwrap().lane = Some(Lane::main(bot));
+    let (direta, cfg) = mensagem(&hub, bot, 1);
+    submit(&hub, &cfg, Lane::main(bot), 1, (direta.clone(), None), "m1".into());
+    stop_lane(bot, &sala).unwrap();
+    assert_eq!(status(&hub, &direta), "queued", "a conversa direta do membro segue");
+    assert!(!*cancelado.borrow(), "a resposta em curso na conversa direta continua");
+    RUNNING.locked().as_mut().unwrap().remove(bot);
+    PENDING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn erro_de_leitura_nao_conta_como_mensagem_ausente() {
+    let bot = "bot-fila-leitura";
+    let hub = hub_de_teste(bot);
+    hub.store.db.locked().execute("ALTER TABLE entries RENAME TO entries_fora", []).unwrap();
+    assert!(!crate::fork::open_chat::mark_unsent(&hub, "qualquer", "open_chat_cancelled", ""));
+    let outro = hub_de_teste(bot);
+    assert!(crate::fork::open_chat::mark_unsent(&outro, "ausente", "open_chat_cancelled", ""));
 }

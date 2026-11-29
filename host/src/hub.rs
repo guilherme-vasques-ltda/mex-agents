@@ -79,6 +79,8 @@ pub struct Runtime {
     pub(crate) pending_questions: Vec<crate::fork::owner_question::PendingQuestion>,
     /// Revisão do banco da última lista aplicada; leituras mais antigas são descartadas (MB-1b S1).
     pub(crate) pending_questions_rev: i64,
+    /// Gaveta: desfecho das últimas respostas, uma por conversa e aba, mais nova primeiro.
+    pub(crate) respostas: Vec<crate::fork::gaveta::Resposta>,
 }
 
 impl Runtime {
