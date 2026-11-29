@@ -135,3 +135,46 @@ async fn arquivar_a_aba_parada_tira_o_desfecho_dela_da_gaveta() {
     let gaveta = hub.bot_json(&hub.store.bot("b").unwrap().unwrap())["recentReplies"].clone();
     assert_eq!(gaveta, json!([]), "a aba arquivada sozinha não deixa desfecho para trás");
 }
+
+const SEM_GRAVAR: &str = "CREATE TRIGGER sem_gravar BEFORE UPDATE ON entries BEGIN SELECT RAISE(ABORT, 'falha'); END";
+
+#[tokio::test]
+async fn parada_sem_gravar_tira_a_mensagem_da_fila_e_para_o_turno_da_aba() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let da_a = queued(&mut actor, &aba(&a));
+    let da_principal = queued(&mut actor, &Lane::main("b"));
+    actor.lane = aba(&a);
+    actor.turn = Some(1);
+    hub.store.db.locked().execute(SEM_GRAVAR, []).unwrap();
+    let erro = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap_err();
+    assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
+    assert!(actor.stop_requested, "o turno da aba para mesmo sem gravar o cancelamento");
+    assert_eq!(actor.queue.len(), 1, "a mensagem da aba não roda depois; a da principal segue");
+    assert!(matches!(&actor.queue[0], Queued::User { entry_id, .. } if *entry_id == da_principal));
+    let erro = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap_err();
+    assert!(erro.to_string().contains("stop_not_persisted"), "a segunda tentativa ainda acha a mensagem: {erro}");
+    hub.store.db.locked().execute("DROP TRIGGER sem_gravar", []).unwrap();
+    let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
+    assert_eq!(parada["entryIds"], json!([da_a]));
+    assert_eq!(status(&hub, &da_a), "cancelled");
+    assert_eq!(status(&hub, &da_principal), "queued");
+}
+
+#[tokio::test]
+async fn recomeco_com_parada_que_falha_ainda_faz_a_limpeza() {
+    let hub = fixture();
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let main = Lane::main("b");
+    actor.lane = main.clone();
+    actor.pending_admission =
+        Some(fork_admission::Pending::Recovery { lane: main.clone(), legacy: Some("admissionVersion".into()) });
+    actor.handoff = Some("antiga".into());
+    actor.handoff_chat = Some(main.clone());
+    let revision = hub.store.space_conversation(PERSONAL, "b").unwrap().revision;
+    let erro = actor.primary_restart("b", revision, &Autoridade::local()).await.unwrap_err();
+    assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
+    assert_eq!(actor.handoff, None, "a passagem antiga sai mesmo com a parada sem gravar");
+    assert_eq!(actor.handoff_chat, None);
+}
