@@ -57,7 +57,6 @@ export function PermissoesDelegadas({ snapshot, live, goTo }: {
           <p className="pedidos-more">{t.plural('torre.permDeleg.maisAntigos', observed.value.omitted)}</p>
         ) : null}
       </div>
-      <p className="torre-foot"><Icon name="info.circle" size={13} /> {t('torre.permDeleg.rodape')}</p>
     </section>
   )
 }
