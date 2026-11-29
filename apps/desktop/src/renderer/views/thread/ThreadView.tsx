@@ -14,6 +14,7 @@ import { chatEntriesOf, useStore, useStoreRef } from '../../store/context'
 import { UpdateNeededCard } from '../UpdateNeededCard'
 import { chatView, relativeTime, rowIn, useArrivals, type ChatItem } from './chat-items'
 import { lastDecision } from './decisao'
+import { descricaoDoBot } from '../fork/descricao-bot/descricao'
 import { ChatTimeline } from './ChatTimeline'
 import type { TurnSteps } from './cards/tool-steps'
 import { stableAnchors, type ReceiptAnchor } from '../fork/recibo/presentation'
@@ -686,6 +687,7 @@ function GroupIntroCard({ group }: { group: Bot }) {
 function IntroCard({ bot }: { bot: Bot }) {
   const store = useStore()
   const t = useT()
+  const descricao = descricaoDoBot(bot, useSelector(store.principal, (principal) => principal.id), t)
   return (
     <div className="intro-card">
       <BotAvatar bot={bot} size={72} />
@@ -693,7 +695,7 @@ function IntroCard({ bot }: { bot: Bot }) {
       <Text as="div" size="callout" tone="secondary" className="intro-card-path">
         {bot.managedWorkspace ? t('conversa.mensagens.intro.espacoPessoal', { motor: ptBackend(store.backendName(bot.backend)) }) : t('conversa.mensagens.intro.pasta', { motor: ptBackend(store.backendName(bot.backend)), pasta: bot.cwd })}
       </Text>
-      {bot.description ? <Text as="div" size="subheadline" tone="secondary">{bot.description}</Text> : null}
+      {descricao ? <Text as="div" size="subheadline" tone="secondary">{descricao}</Text> : null}
       <Text as="div" size="callout" tone="secondary" className="intro-card-hint">{t('conversa.mensagens.intro.bot')}</Text>
     </div>
   )
