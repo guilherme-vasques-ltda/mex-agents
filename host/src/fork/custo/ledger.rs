@@ -170,6 +170,49 @@ pub(crate) fn begin_background_on(
     Ok(id)
 }
 
+/// Turno de fundo interrompido depois de uma amostra: grava o piso medido e deixa a linha `parcial`, sem preço, que o
+/// teto conta como não conferida.
+pub(crate) fn parcial_background(store: &Store, id: &str, model: Option<&str>, tokens: &UsoFundo) -> Result<()> {
+    let contar = |n: u64| i64::try_from(n).ok();
+    let db = store.db.locked();
+    let updated = db.execute(
+        "UPDATE donna_turn_usage SET model=COALESCE(?2,model), input_tokens=?3, cached_read_tokens=?4,
+         cached_write_tokens=?5, output_tokens=?6, amount=NULL, currency=NULL, source='parcial'
+         WHERE id=?1 AND source='fundo'",
+        params![
+            id,
+            model,
+            contar(tokens.input),
+            tokens.read.and_then(contar),
+            tokens.write.and_then(contar),
+            contar(tokens.output)
+        ],
+    )?;
+    if updated == 0 {
+        db.execute(
+            "UPDATE donna_ceiling_detached_usage SET input_tokens=?2,output_tokens=?3,parcial=1 WHERE receipt=?1",
+            params![id, contar(tokens.input), contar(tokens.output)],
+        )?;
+    }
+    Ok(())
+}
+
+/// A linha ainda aberta (sem tokens nem preço) do turno de conversa, quando há uma só.
+pub(crate) fn linha_aberta(store: &Store, lane: &Lane, turn: i64) -> Result<Option<String>> {
+    let db = store.db.locked();
+    let mut stmt = db.prepare(
+        "SELECT id FROM donna_turn_usage WHERE bot_id=?1 AND chat_id=?1 AND session_id=?2 AND turn=?3
+         AND input_tokens IS NULL AND output_tokens IS NULL AND source='sem preço' LIMIT 2",
+    )?;
+    let ids = stmt
+        .query_map(params![lane.chat, lane.session.as_deref().unwrap_or(&lane.chat), turn], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(match ids.as_slice() {
+        [id] => Some(id.clone()),
+        _ => None,
+    })
+}
+
 /// Uso devolvido pelo motor para o envio já registrado; sem uso, a linha fica NULL.
 /// MX-159: com modelo na tabela e tokens conhecidos, estima o custo (`source`
 /// vira `estimado`); sem isso, a linha segue `fundo` sem preço — o teto de
@@ -224,7 +267,7 @@ pub(crate) fn complete_background(
     if updated == 0 {
         db.execute(
             "UPDATE donna_ceiling_detached_usage SET receipt=NULL,input_tokens=?2,output_tokens=?3,amount=?4,currency=?5
-             WHERE receipt=?1",
+             WHERE receipt=?1 AND parcial=0",
             params![id, input, output, amount, currency],
         )?;
     }
@@ -326,6 +369,49 @@ impl Pending {
         self
     }
 
+    pub(crate) fn with_model(mut self, model: Option<String>) -> Self {
+        if model.is_some() {
+            self.model = model;
+        }
+        self
+    }
+
+    pub(crate) fn sent(&self) -> bool {
+        self.sent
+    }
+
+    /// O pedido comprovadamente não saiu: a linha aberta deixa de valer e `finish` não grava nada.
+    pub(crate) fn unsent(&mut self) {
+        self.sent = false;
+    }
+
+    pub(crate) fn discard(self, store: &Store) -> Result<()> {
+        store.db.locked().execute("DELETE FROM donna_turn_usage WHERE id=?1", [&self.id])?;
+        Ok(())
+    }
+
+    /// Evidência do ENVIO: a linha nasce antes de o pedido sair, com tokens NULL (uso não conferido). `finish`
+    /// reconcilia a mesma linha com o uso medido; sem ele, ela segue indeterminada e o teto a conta como tal.
+    pub(crate) fn open(&self, store: &Store) -> Result<()> {
+        store.db.locked().execute(
+            "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,parent_session_id,account_id,model,at,
+             input_tokens,cached_read_tokens,cached_write_tokens,output_tokens,amount,currency,source,turn)
+             VALUES(?1,?2,?3,?4,?5,?6,?7,?8,NULL,NULL,NULL,NULL,NULL,NULL,'sem preço',?9)",
+            params![
+                self.id,
+                self.bot,
+                self.lane.chat,
+                self.lane.session.as_deref().unwrap_or(&self.lane.chat),
+                self.parent,
+                self.account,
+                self.model,
+                now_ms(),
+                self.turn
+            ],
+        )?;
+        Ok(())
+    }
+
     pub(crate) fn dispatched(&mut self, store: &Store) -> Result<()> {
         // Consumir sem commit de finish (Shutdown, crash ou erro SQL) é uma lacuna.
         // A pré-imagem deste turno fica em memória, mas o próximo nunca pode herdá-la.
@@ -357,6 +443,16 @@ impl Pending {
     }
 
     pub(crate) fn finish(self, store: &Store, answer: Option<&Value>) -> Result<()> {
+        self.finish_as(store, answer, false)
+    }
+
+    /// Turno interrompido depois de uma amostra: os tokens medidos ficam como piso, mas a linha segue `parcial`
+    /// (sem preço) e o teto a conta como não conferida; só um turno concluído fecha o total.
+    pub(crate) fn finish_parcial(self, store: &Store, answer: Option<&Value>) -> Result<()> {
+        self.finish_as(store, answer, true)
+    }
+
+    fn finish_as(self, store: &Store, answer: Option<&Value>, parcial: bool) -> Result<()> {
         if !self.sent {
             return Ok(());
         }
@@ -364,7 +460,7 @@ impl Pending {
         // Um `cost` inválido no turno torna o acumulado final desconhecido:
         // a diferença não é confiável → `sem preço`, e o cursor é invalidado
         // (o consumo escondido nunca é atribuído ao turno seguinte).
-        let limpo = matches!(self.custo, CustoObservado::Valido(_));
+        let limpo = !parcial && matches!(self.custo, CustoObservado::Valido(_));
         let ultimo = self.custo.ultimo();
         let motor = ultimo.filter(|_| limpo).and_then(|last| {
             let baseline = match &self.before {
@@ -387,13 +483,15 @@ impl Pending {
             motor,
             self.custo.presente(),
             super::precos::politica_cache(&self.backend, self.adapter_versao.as_deref()),
-        );
+        )
+        .filter(|_| !parcial);
         for n in [tokens.input, tokens.read, tokens.write, tokens.output].into_iter().flatten() {
             ensure!(n >= 0, "invalid_turn_tokens");
         }
         let mut db = store.db.locked();
         let tx = db.transaction()?;
         if let Some(account) = self.account.as_deref()
+            && !parcial
             && crate::fork::engine_accounts::Registry::load_db(&tx)?.accounts.iter().all(|row| row.id != account)
         {
             tx.execute(
@@ -407,6 +505,7 @@ impl Pending {
                     priced.as_ref().map(|(c, _)| &c.currency)
                 ],
             )?;
+            tx.execute("DELETE FROM donna_turn_usage WHERE id=?1", [&self.id])?;
             tx.commit()?;
             return Ok(());
         }
@@ -426,7 +525,11 @@ impl Pending {
             tx.execute(
                 "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,parent_session_id,account_id,model,at,
                 input_tokens,cached_read_tokens,cached_write_tokens,output_tokens,amount,currency,source,turn)
-                VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)",
+                VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)
+                ON CONFLICT(id) DO UPDATE SET model=excluded.model,input_tokens=excluded.input_tokens,
+                cached_read_tokens=excluded.cached_read_tokens,cached_write_tokens=excluded.cached_write_tokens,
+                output_tokens=excluded.output_tokens,amount=excluded.amount,currency=excluded.currency,
+                source=excluded.source",
                 params![
                     self.id,
                     self.bot,
@@ -442,7 +545,7 @@ impl Pending {
                     tokens.output,
                     priced.as_ref().map(|(c, _)| c.amount),
                     priced.as_ref().map(|(c, _)| &c.currency),
-                    priced.as_ref().map_or("sem preço", |(_, s)| *s),
+                    if parcial { "parcial" } else { priced.as_ref().map_or("sem preço", |(_, s)| *s) },
                     self.turn
                 ],
             )?;
