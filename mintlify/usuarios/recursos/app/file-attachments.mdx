@@ -37,11 +37,11 @@ Files travel in both directions: users attach inputs, and bots explicitly share 
 
 ## Como o Hub prepara o anexo
 
-Quando o upload termina, o Hub prepara o anexo num processo isolado, com limite de tempo, memória e tamanho. O resultado fica em `.mexerica-prepared.json`, na pasta do upload. O bot recebe esse material preparado e não abre o original por fora do Hub.
+Quando o upload termina, o Hub prepara o anexo num processo isolado, com limite de tempo, memória e tamanho. O resultado fica em `.mexerica-prepared.json`, na pasta do upload. O prompt do motor leva esse material preparado.
 
 ### Formato pelo conteúdo
 
-O leitor é escolhido pelos primeiros bytes do arquivo, não pela extensão. PDF, imagens (PNG, JPEG, GIF, WebP), vídeo (MP4 e MOV), Word (.docx), Excel (.xlsx e .xls) e CSV têm leitor próprio. Qualquer outro arquivo cujo conteúdo seja texto é lido como texto: `.json`, `.log`, `.py`, `.html` ou um arquivo sem extensão. Quando o leitor difere da extensão, o bot vê `lido_como`.
+O leitor é escolhido primeiro pelos primeiros bytes do arquivo. Quando eles não indicam um formato binário conhecido, uma extensão conhecida decide o leitor: um CSV salvo como `.txt` é lido como texto, e o mesmo conteúdo salvo como `.csv` é lido como tabela. PDF, imagens (PNG, JPEG, GIF, WebP), vídeo (MP4 e MOV), Word (.docx), Excel (.xlsx e .xls) e CSV têm leitor próprio. Qualquer outro arquivo cujo conteúdo seja texto é lido como texto: `.json`, `.log`, `.py`, `.html` ou um arquivo sem extensão. Quando o leitor difere da extensão, o bot vê `lido_como`.
 
 ### Cobertura exata
 
@@ -67,6 +67,8 @@ Quando o preparo não funciona, o bot recebe um destes motivos e o explica para 
 | `formato_nao_suportado` | O Hub ainda não sabe ler esse tipo de arquivo. |
 | `texto_ilegivel` | O conteúdo não pôde ser lido como texto. |
 | `previa_nao_confirmada` | O Hub não conseguiu confirmar a prévia gravada e não a usou. |
+| `falha_interna` | O preparo falhou por um erro interno. Envie o arquivo de novo; o log do Hub registra o motivo. |
+| `sem_previa` | Não há prévia para este anexo, por exemplo uma imagem sem prévia visual. Envie o arquivo de novo. |
 
 Quando a leitura dá certo, os códigos são `lido` (tudo lido), `parcial` (só uma parte coube na prévia), `paginas_nao_lidas` (algumas páginas do PDF ficaram de fora) ou `sem_texto` (o arquivo não tem texto, como um PDF só de imagens).
 
