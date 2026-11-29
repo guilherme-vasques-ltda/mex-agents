@@ -404,6 +404,22 @@ impl StartIntent {
     /// Captura canônica, migração e concessão nova são uma única gravação por CAS.
     /// `connector_lock` só cobre operações síncronas; chave/open/selagem fora de DB.
     pub(crate) fn begin(self, hub: &Hub) -> Result<(Origin, Connector)> {
+        self.begin_checked(hub, |c| {
+            let url = c
+                .url
+                .as_deref()
+                .filter(|_| c.command.is_none())
+                .ok_or_else(|| anyhow!("{} runs on this computer; it has nothing to sign in to", c.name))?;
+            super::oauth_urls::conector(url)?;
+            Ok(())
+        })
+    }
+
+    pub(crate) fn begin_checked(
+        self,
+        hub: &Hub,
+        verificar: impl FnOnce(&Connector) -> Result<()>,
+    ) -> Result<(Origin, Connector)> {
         let store = &hub.store;
         let _guard = store.connector_lock.locked();
         // Recusar slot/`Origin` antigos ANTES de open. Isso não autoriza a escrita adiante.
@@ -420,13 +436,7 @@ impl StartIntent {
         // None->Some de OUTROS legados é migração, não revogação de contexto.
         let before = all.clone();
         let c = all.iter_mut().find(|c| c.id == self.connector).ok_or_else(changed_start)?;
-        let url = c
-            .url
-            .as_deref()
-            .filter(|_| c.command.is_none())
-            .ok_or_else(|| anyhow!("{} runs on this computer; it has nothing to sign in to", c.name))?;
-        // M2-A: só parse, sem IO, antes de reconnect/geração/limpeza de tokens.
-        super::oauth_urls::conector(url)?;
+        verificar(c)?;
         let original = c.clone();
         let binding = c.oauth_binding.as_mut().ok_or_else(changed_start)?;
         binding.reconnect();

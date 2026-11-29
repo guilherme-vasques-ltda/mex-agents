@@ -13,8 +13,8 @@ test('a hora tem a mesma altura no CSS e no TimeGrid', () => {
 
 test('o que fica atrás de Rotinas some e as faixas (de ícones e do topo da janela) continuam', () => {
   const css = read('../views/rotinas-central/routines-central.css')
-  assert.match(css, /\.rc-host\[data-coberto\] \.split > :not\(\.space-rail, \.janela-header, \.app-wallpaper, \.app-veil\) \{\s*visibility: hidden;/)
-  assert.match(read('../views/rotinas-central/camada.tsx'), /\.split > :not\(\.space-rail, \.janela-header, \.app-wallpaper, \.app-veil\)/)
+  assert.match(css, /\.rc-host\[data-coberto\] \.split > :not\(\.space-rail, \.janela-header\) \{\s*visibility: hidden;/)
+  assert.match(read('../views/rotinas-central/camada.tsx'), /\.split > :not\(\.space-rail, \.janela-header\)/)
   assert.match(read('../views/rotinas-central/camada.tsx'), /data-coberto=\{covered \? '' : undefined\}/)
 })
 
@@ -32,8 +32,8 @@ test('qualquer camada aberta esconde o que está atrás, sem janela visível', (
   for (const [camada, host, cssPath] of camadas) {
     const tsx = read(camada)
     assert.match(tsx, new RegExp(`className="${host}" data-coberto=\\{[^}]*\\? '' : undefined\\}`), camada)
-    assert.match(tsx, /\.split > :not\(\.space-rail, \.janela-header, \.app-wallpaper, \.app-veil\)/, camada)
-    assert.match(read(cssPath), new RegExp(`\\.${host}\\[data-coberto\\] \.split > :not\\(\\.space-rail, \.janela-header, \.app-wallpaper, \.app-veil\\) \\{\\s*visibility: hidden;`), cssPath)
+    assert.match(tsx, /\.split > :not\(\.space-rail, \.janela-header\)/, camada)
+    assert.match(read(cssPath), new RegExp(`\\.${host}\\[data-coberto\\] \.split > :not\\(\\.space-rail, \.janela-header\\) \\{\\s*visibility: hidden;`), cssPath)
   }
   // Ajustes e Extensões abrem dentro do host de Rotinas: o covered precisa cobri-los também.
   assert.match(read('../views/rotinas-central/camada.tsx'), /screen\.open \|\| settings\.open \|\| extensions\.open/)

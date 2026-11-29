@@ -1,9 +1,3 @@
-/* D165 fase E (components/ChatTimeline), D436 e pedido do dono (07/11, "como no T3": "ao passar o mouse ele vai
-   crescendo, sem bordas, pequeno"): traços de 2 px no gutter de 36 px, todos começando no mesmo x (6 px da borda),
-   sem contorno nem sombra (sobre wallpaper, só o contorno nítido de 1 px abaixo), passo de 8 px como no T3. Repouso: 9 px os seus, 7 px os do bot, em `ink-3` (a 80% sem
-   wallpaper); as da tela em `ink-2`; a da posição atual 1,5× e em `ink`. No hover crescem só no comprimento, com a
-   escala medida no T3 (3× / 2× / 1,25×, duas vizinhas de cada lado), e a marca sob o ponteiro fica em `ink`. A maior
-   (27 px) termina a 33 px, antes da prévia (34 px). */
 .chat-timeline {
   position: absolute;
   z-index: 4;
@@ -39,8 +33,7 @@
 .chat-tick.is-bot {
   width: 7px;
 }
-/* Sem wallpaper o fundo é o `canvas`: o `ink-3` a 80% já dá 3,44:1 (claro) e 4,09:1 (escuro), mais leve que o cheio. */
-html:not([data-wallpaper]) .chat-tick:not(.is-view):not(.is-current):not(.is-hover):not(.is-unread) {
+html .chat-tick:not(.is-view):not(.is-current):not(.is-hover):not(.is-unread) {
   background: color-mix(in srgb, var(--ink-3) 80%, transparent);
 }
 /* Share the real gap evenly: neighbours must never cover each other's visual mark. */
@@ -62,9 +55,7 @@ html:not([data-wallpaper]) .chat-tick:not(.is-view):not(.is-current):not(.is-hov
   outline: none;
 }
 .chat-tick.is-unread {
-  /* R1-2 (#524): sobre wallpaper, o accent adaptado a 3:1 contra a pior cor sob o vidro (lib/appearance.ts); sem
-     wallpaper, o accent do tema (7,11:1 no claro, 9,60:1 no escuro). */
-  background: var(--accent-marca, var(--accent));
+    background: var(--accent-marca, var(--accent));
 }
 /* The focused tick shows the focus ring as a small accent bar beside it. */
 .chat-tick:focus-visible::after {
@@ -77,14 +68,6 @@ html:not([data-wallpaper]) .chat-tick:not(.is-view):not(.is-current):not(.is-hov
   width: 2px;
   border-radius: 1px;
   background: var(--accent-marca, var(--accent));
-}
-/* Pedido do dono (16/11): sem véu, painel nem blur atrás da régua; os tracinhos ficam direto sobre a conversa.
-   Sobre um wallpaper cada marca leva só um contorno nítido de 1 px (sem blur, sem sombra difusa) na cor `glass-raised`,
-   o mesmo chão contra o qual `--ink-2`/`--ink-3`/`--accent-marca` são adaptados (lib/appearance.ts), então o 3:1 se
-   mantém em qualquer foto. A barrinha de foco (`::after`) leva o mesmo contorno e o accent adaptado, para não sumir quando a foto tem a cor do destaque. Sem wallpaper não há contorno. A área de clique (`::before`) segue existindo, invisível. */
-html[data-wallpaper] .chat-tick,
-html[data-wallpaper] .chat-tick:focus-visible::after {
-  box-shadow: 0 0 0 1px var(--glass-raised);
 }
 .chat-tick-tip {
   position: absolute;

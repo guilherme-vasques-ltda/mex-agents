@@ -33,10 +33,11 @@ pub fn validate_bot(c: &Connection, cfg: &BotConfig) -> Result<()> {
 }
 
 pub fn chat_space(hub: &Hub, id: &str) -> Result<String> {
-    hub.store
-        .db
-        .locked()
-        .query_row("SELECT space_id FROM donna_space_conversations WHERE id=?1", [id], |r| r.get(0))
+    chat_space_on(&hub.store.db.locked(), id)
+}
+
+pub fn chat_space_on(db: &Connection, id: &str) -> Result<String> {
+    db.query_row("SELECT space_id FROM donna_space_conversations WHERE id=?1", [id], |r| r.get(0))
         .optional()?
         .ok_or_else(|| anyhow!("chat_not_found"))
 }

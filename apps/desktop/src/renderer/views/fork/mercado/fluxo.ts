@@ -1,6 +1,7 @@
 // Marketplace (fatia 1b): o fluxo de conectar uma conta pela ficha. Sem React nem DOM: só `.ts` nos imports, para os
 // testes do Node rodarem direto. O Hub decide (nome, liberações, ficha); aqui só se anda de passo em passo.
 import { Observable } from '../../../lib/observable.ts'
+import { isMicrosoftLoginPageURL } from '../../../../shared/fork-microsoft-login.ts'
 import { mercadoApi, type PedidoConectar } from './api.ts'
 import { alternarGrupo, codigoDaRecusa, nomeSugerido, padraoSeguro, planoDeNomes, type CodigoDeRecusa } from './regras.ts'
 import type { AppProprio, Conta, ProximoPasso, Servico, TipoConexao } from './tipos.ts'
@@ -12,6 +13,7 @@ export interface Dependencias {
   cliente(): Promise<import('../../../client/host-client').HostClient>
   /** O login do navegador (`connectorSignIn` → `connectorSignInFinish`); true só com o fim confirmado pelo Hub; desistir volta false. */
   entrar(id: string): Promise<boolean>
+  abrirNoNavegador(url: string): void
   /** Desiste do login em andamento: fecha o ouvinte e invalida a tentativa antes de qualquer outra coisa. */
   cancelarLogin(id: string): Promise<void>
   /** `connectorVerify`: devolve o estado que o Hub achou. */
@@ -60,6 +62,11 @@ export class FluxoConectar extends Observable {
   /** A chave ficou salva, mas o Hub não conseguiu avisar algum bot: a tela diz isso em vez de falhar. */
   aviso: string | null = null
   ocupado = false
+  aceitaExecucaoLocal = false
+  codigoDispositivo: { codigo: string; url: string } | null = null
+  private tentativaDispositivo = 0
+  private ticketDispositivo: string | null = null
+  private contaExistente = false
   appProprio: AppProprio | null = null
   erroAppProprio = false
   private proximo: ProximoPasso | null = null
@@ -87,9 +94,25 @@ export class FluxoConectar extends Observable {
     return this.tipo.grupos.some((g) => g.imposicao === 'filtro' && this.escolhidos.includes(g.id))
   }
 
+  get execucaoLocal(): boolean { return this.tipo.id === 'outlook.local' || this.tipo.id === 'microsoft-365.local' }
+
+  reentrar(conta: Conta): Promise<void> {
+    this.contaExistente = true
+    this.conta = conta
+    return this.entrar()
+  }
+
+  aceitarExecucaoLocal(aceita: boolean) { this.aceitaExecucaoLocal = aceita; this.changed() }
+
+  abrirLoginDispositivo(): void {
+    if (this.passo !== 'entrando' || this.falhaDeEntrada || !this.ticketDispositivo || !this.codigoDispositivo) return
+    this.deps.abrirNoNavegador(this.codigoDispositivo.url)
+  }
+
   /** Dá para confirmar a configuração: ao menos uma liberação e os nomes que a regra pede preenchidos. */
   get podeContinuar(): boolean {
     if (this.ocupado || this.escolhidos.length === 0) return false
+    if (this.execucaoLocal && !this.aceitaExecucaoLocal) return false
     if (this.tipo.auth.modo === 'app_proprio' && this.tipo.auth.configuracao && !this.appProprio?.configurado) return false
     const n = this.nomes
     if (n.pedeNomeDaNova && this.nomeDaNova.trim() === '') return false
@@ -146,6 +169,7 @@ export class FluxoConectar extends Observable {
         servico: this.servico.id, tipo: this.tipo.id, liberacoes: this.escolhidos,
         ...(this.cadastro ? { spaceId: this.cadastro.spaceId } : {}),
         ...(this.credencialComEscrita ? { aceitaCredencialComEscrita: true } : {}),
+        ...(this.execucaoLocal && this.aceitaExecucaoLocal ? { aceitaExecucaoLocal: true } : {}),
         ...(n.pedeNomeDaNova ? { nome: this.nomeDaNova.trim() } : {}),
         ...(n.pedeNomeDaPrimeira ? { nomePrimeira: this.nomeDaPrimeira.trim() } : {}),
       }
@@ -171,11 +195,51 @@ export class FluxoConectar extends Observable {
   async entrar(): Promise<void> {
     if (!this.conta) return
     this.passo = 'entrando'; this.falhaDeEntrada = null; this.limpezaFalhou = false; this.changed()
+    const tentativa = ++this.tentativaDispositivo
     try {
-      if (!(await this.deps.entrar(this.conta.id))) { this.changed(); return }
+      if (this.execucaoLocal) {
+        const cliente = await this.deps.cliente()
+        const id = this.conta?.id
+        if (!id || tentativa !== this.tentativaDispositivo) return
+        if (this.ticketDispositivo) {
+          await mercadoApi.cancelarLoginDispositivo(cliente, this.ticketDispositivo)
+          if (tentativa !== this.tentativaDispositivo || !this.conta) return
+          this.ticketDispositivo = null
+        }
+        const plano = await mercadoApi.iniciarLoginDispositivo(cliente, id)
+        if (tentativa !== this.tentativaDispositivo || !this.conta) {
+          await mercadoApi.cancelarLoginDispositivo(cliente, plano.deviceTicket).catch(() => undefined)
+          return
+        }
+        if (plano.callback !== 'device_code' || !isMicrosoftLoginPageURL(plano.url) || !plano.deviceCode || !plano.deviceTicket) {
+          throw new Error('microsoft_device_login')
+        }
+        this.ticketDispositivo = plano.deviceTicket
+        this.codigoDispositivo = { codigo: plano.deviceCode, url: plano.url }; this.changed()
+        while (tentativa === this.tentativaDispositivo && this.conta) {
+          const { status } = await mercadoApi.estadoLoginDispositivo(await this.deps.cliente(), plano.deviceTicket)
+          if (tentativa !== this.tentativaDispositivo || !this.conta) return
+          if (status !== 'pending') this.ticketDispositivo = null
+          if (status === 'authorized') break
+          if (status !== 'pending') throw new Error('microsoft_device_login')
+          await new Promise((resolve) => setTimeout(resolve, 1500))
+        }
+        if (tentativa !== this.tentativaDispositivo || !this.conta) return
+        await this.deps.reler()
+        if (tentativa !== this.tentativaDispositivo || !this.conta) return
+        this.passo = 'pronto'
+        return
+      } else if (!(await this.deps.entrar(this.conta.id))) {
+        this.changed(); return
+      }
     } catch (e) {
+      if (tentativa !== this.tentativaDispositivo || !this.conta) return
       this.falhaDeEntrada = mensagem(e); this.changed()
       return
+    } finally {
+      if (tentativa === this.tentativaDispositivo) {
+        this.codigoDispositivo = null; this.changed()
+      }
     }
     await this.conferir()
   }
@@ -224,10 +288,25 @@ export class FluxoConectar extends Observable {
     const conta = this.conta
     if (!conta || this.passo === 'pronto' || this.passo === 'salva') return true
     try {
-      await this.deps.cancelarLogin(conta.id)
+      if (this.execucaoLocal) {
+        this.tentativaDispositivo++
+        this.codigoDispositivo = null
+        this.changed()
+        if (this.ticketDispositivo) {
+          await mercadoApi.cancelarLoginDispositivo(await this.deps.cliente(), this.ticketDispositivo)
+          this.ticketDispositivo = null
+        }
+      } else {
+        await this.deps.cancelarLogin(conta.id)
+      }
     } catch (e) {
       this.falhaDeEntrada = mensagem(e); this.changed()
       return false
+    }
+    if (this.contaExistente) {
+      await this.deps.reler()
+      this.conta = null
+      return true
     }
     // Hub ocupado ou link caído: uma segunda tentativa; se ainda assim falhar, a conta segue conectada e a falha aparece.
     let falha: unknown = null

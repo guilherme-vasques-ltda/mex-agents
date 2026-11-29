@@ -24,6 +24,7 @@ mod contas_recibos;
 pub(crate) mod ferramentas;
 pub(crate) mod google_app;
 pub mod logins;
+pub(crate) mod microsoft_device;
 pub mod oauth;
 pub mod passwords;
 pub mod requests;
@@ -143,7 +144,7 @@ impl Connector {
         {
             return None;
         }
-        if crate::fork::conectores::catalogo_local::da_conta(self).is_some() {
+        if crate::fork::conectores::catalogo_local::da_conta(self).is_some_and(|a| a.legado()) {
             return Some(json!({"name":self.id,"command":exe,
                 "args":["mcp","local","--catalog-local","--connector",self.id,"--port",port.to_string()],"env":[]}));
         }
@@ -285,6 +286,12 @@ pub(crate) fn update_connectors_com<T>(
     oauth_binding::lifecycle(&before, &mut all)?;
     oauth_binding::persist_locked(store, &before, &all, |tx| extra(tx, &result))?;
     for old in &before {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if microsoft_device::Conta::de(old).is_some()
+            && !all.iter().any(|c| oauth_binding::same_target(c, old) && c.oauth == old.oauth)
+        {
+            store.microsoft_graph.revoke(&old.id);
+        }
         if !all.iter().any(|c| oauth_binding::same_target(c, old)) {
             oauth::invalidate(old);
         }

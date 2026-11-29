@@ -389,6 +389,10 @@ pub(crate) fn redigir_json(value: &Value, secrets: &[String]) -> Value {
 }
 
 pub(super) fn inspect(frame: &Value, method: &str, secrets: &[String]) -> GuardedResult {
+    inspect_with_limit(frame, method, secrets, MAX_FRAME)
+}
+
+pub(super) fn inspect_with_limit(frame: &Value, method: &str, secrets: &[String], limit: usize) -> GuardedResult {
     let source_id = uuid::Uuid::new_v4().to_string();
     let receipt = uuid::Uuid::new_v4().to_string();
     let mut inspector = Inspector {
@@ -401,7 +405,7 @@ pub(super) fn inspect(frame: &Value, method: &str, secrets: &[String]) -> Guarde
     };
     let bytes = frame.to_string().len();
     let mut message = None;
-    if bytes <= MAX_FRAME && depth(frame) <= 16 {
+    if bytes <= limit && depth(frame) <= 16 {
         if let Some(id) = frame.get("id") {
             if frame.get("method").is_none() {
                 let version = (method == "initialize")

@@ -1,5 +1,4 @@
-// MX-1287 (D2): o halo do header respira 9 s. Duas pausas, só atributos no <html> (o CSS em
-// views/shell/janela-header.css faz o `animation-play-state: paused`; nada de estilo nem I/O aqui):
+// Duas pausas das animações ambientes, só atributos no <html> (o CSS de cada animação faz o `animation-play-state: paused`; nada de estilo nem I/O aqui):
 // - `data-janela-oculta`: documento oculto OU janela sem foco; volta ao focar.
 // - `data-janela-ociosa`: janela em primeiro plano, mas 60 s sem mouse, teclado, rolagem ou toque. Com o app parado
 //   a respiração é o único movimento da tela e mantém o compositor (processo de GPU) acordado para nada; qualquer

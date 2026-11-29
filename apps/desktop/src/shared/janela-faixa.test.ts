@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { coresControles, FAIXA_ALTURA, hexOpaco, logoComNome, SEMAFOROS } from './janela-faixa.ts'
 
-test('faixa de 29 px com os botões do Mac centrados', () => {
-  assert.equal(FAIXA_ALTURA, 29)
+test('faixa de 39 px com os botões do Mac centrados', () => {
+  assert.equal(FAIXA_ALTURA, 39)
   // Botões de 12 px: o centro fica no meio da faixa (meio pixel de tolerância).
   assert.ok(Math.abs(SEMAFOROS.y + 6 + 0.5 - FAIXA_ALTURA / 2) <= 0.5)
 })

@@ -174,6 +174,7 @@ pub(crate) struct AppDaFicha {
     servico: &'static str,
     tipo: &'static str,
     emissor: &'static str,
+    cliente_publico: bool,
 }
 
 pub(crate) const APP_DA_FICHA_AUSENTE: &str = "app_da_ficha_ausente: cadastre o app OAuth desta ficha primeiro.";
@@ -181,7 +182,13 @@ pub(crate) const APP_DA_FICHA_AUSENTE: &str = "app_da_ficha_ausente: cadastre o 
 impl AppDaFicha {
     pub(crate) fn novo(ficha: &Servico, tipo: &TipoConexao) -> Option<Self> {
         let Auth::AppProprio { emissor, configuracao: Some(_), .. } = tipo.auth else { return None };
-        Some(Self { servico: ficha.id, tipo: tipo.id, emissor })
+        let cliente_publico = crate::fork::conectores::catalogo_local::da_ficha(ficha.id, tipo.id)
+            .is_some_and(|artefato| !artefato.legado());
+        Some(Self { servico: ficha.id, tipo: tipo.id, emissor, cliente_publico })
+    }
+
+    pub(crate) fn cliente_publico(&self) -> bool {
+        self.cliente_publico
     }
 
     pub(crate) fn resolver(servico: &str, tipo: &str) -> Result<Self> {
@@ -226,6 +233,13 @@ impl AppDaFicha {
                     !s.is_empty() && s.len() <= 1024 && !s.chars().any(|c| c.is_control() || c.is_whitespace())
                 };
                 let (id, chave) = (id.trim(), chave.trim());
+                if self.cliente_publico {
+                    ensure!(
+                        uuid::Uuid::parse_str(id).is_ok() && chave.is_empty(),
+                        "app_oauth_invalido: forneça só o ID público do app Entra."
+                    );
+                    return Ok(CredenciaisApp { client_id: id.to_owned(), client_secret: String::new() });
+                }
                 ensure!(
                     validar(id) && validar(chave),
                     "app_oauth_invalido: preencha o ID e a chave do cliente sem espaços."

@@ -160,19 +160,104 @@ async fn catalog_list(
 }
 
 fn link_fixture_tool(hub: &Hub, proof: &LocalTurn) {
+    link_named_fixture_tool(hub, proof, "list_issues");
+}
+
+fn link_named_fixture_tool(hub: &Hub, proof: &LocalTurn, tool: &str) {
     let bot = &proof.lane().chat;
     let list = ferramentas::listar(&hub.store, bot, ACCOUNT).unwrap();
-    let item = list["ferramentas"].as_array().unwrap().iter().find(|item| item["nome"] == "list_issues").unwrap();
-    let pedido = ferramentas::PedidoLigar {
-        bot,
-        conta: ACCOUNT,
-        ferramenta: "list_issues",
-        digest: item["digest"].as_str().unwrap(),
-    };
+    let item = list["ferramentas"].as_array().unwrap().iter().find(|item| item["nome"] == tool).unwrap();
+    let pedido =
+        ferramentas::PedidoLigar { bot, conta: ACCOUNT, ferramenta: tool, digest: item["digest"].as_str().unwrap() };
     ferramentas::conferir_ligar(&hub.store, &pedido, true).unwrap();
     let db = hub.store.db.locked();
     ferramentas::conferir_apresentacao(&db, &pedido, item["apresentacao"].as_str()).unwrap();
     ferramentas::gravar_liberacao(&db, &pedido).unwrap();
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test]
+async fn mcp_open_microsoft_softeria_envia_leitura_ao_graph_do_hub_e_desconecta() -> Result<()> {
+    use axum::http::HeaderMap;
+
+    if !Environment::is_open() {
+        return Ok(());
+    }
+    let Some(artifacts) = std::env::var_os("MEXERICA_SOFTERIA_FIXTURE_ARTIFACTS") else { return Ok(()) };
+    let artifacts = std::fs::canonicalize(artifacts)?;
+    let root = tempfile::tempdir()?;
+    std::os::unix::fs::symlink(&artifacts, root.path().join("mcp-artifacts"))?;
+    let connector: Connector = serde_json::from_value(json!({
+        "id":ACCOUNT,"name":"Fixture Outlook","servico":"outlook","tipo":"outlook.local","liberacoes":["email"],
+        "space":crate::fork::spaces::PERSONAL,
+        "oauth":{"clientId":uuid::Uuid::nil().to_string(),
+            "tokenEndpoint":"https://login.microsoftonline.com/consumers/oauth2/v2.0/token",
+            "accessToken":OLD,"expiresAt":market::oauth::now()+3600}
+    }))?;
+    let (hub, _ticket, proof) = turn_for_account(connector, "local");
+    let proof = proof.unwrap();
+    let sent = Arc::new(AtomicUsize::new(0));
+    let active = Arc::new(tokio::sync::Notify::new());
+    let graph_server = Router::new().route(
+        "/v1.0/me/messages",
+        axum::routing::get({
+            let sent = sent.clone();
+            let active = active.clone();
+            move |headers: HeaderMap, axum::extract::RawQuery(query): axum::extract::RawQuery| async move {
+                assert!(headers.get("authorization").is_some_and(|h| h == format!("Bearer {OLD}").as_str()));
+                assert_eq!(query.as_deref(), Some("%24top=1"));
+                if sent.fetch_add(1, Ordering::SeqCst) == 1 {
+                    active.notify_one();
+                    std::future::pending::<()>().await;
+                }
+                Json(json!({"value":[{"id":"fixture-mail","subject":"Mensagem fictícia do Graph",
+                "@microsoft.graph.downloadUrl":"https://fixture.example.invalid/temporary"}]}))
+            }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).await?;
+    let endpoint = Url::parse(&format!("http://{}", listener.local_addr()?))?;
+    let server = tokio::spawn(async move { axum::serve(listener, graph_server).await });
+    catalog_list(&hub, &proof, Some(root.path()), "allow").await?;
+    assert_eq!(sent.load(Ordering::SeqCst), 0);
+    link_named_fixture_tool(&hub, &proof, "list-mail-messages");
+    let args = json!({"account":ACCOUNT,"tool":"list-mail-messages","arguments":{"top":1}});
+    let call = || run(&hub, &proof, CALL, &args, Some(endpoint.clone()), Some(root.path()));
+    let mut events = hub.events.subscribe();
+    let (result, ()) = tokio::join!(call(), async {
+        let card = next_card(&hub, &mut events).await;
+        answer(&hub, &card, "allow");
+    });
+    let text = result?.to_string();
+    assert!(text.contains("Mensagem fictícia do Graph"));
+    assert!(!text.contains(OLD) && !text.contains("fixture.example.invalid"));
+    assert_eq!(sent.load(Ordering::SeqCst), 1);
+
+    let mut inflight = std::pin::pin!(call());
+    let received = async {
+        let card = next_card(&hub, &mut events).await;
+        answer(&hub, &card, "allow");
+        active.notified().await;
+    };
+    tokio::select! {
+        early = &mut inflight => {
+            early?;
+            anyhow::bail!("A leitura terminou antes de o Graph fictício responder");
+        }
+        ready = tokio::time::timeout(Duration::from_secs(60), received) => {
+            ready.context("A segunda leitura não chegou ao Graph fictício")?;
+        }
+    }
+    let disconnected = market::contas::desconectar(&hub.store, ACCOUNT, crate::fork::spaces::PERSONAL)?;
+    assert_eq!(disconnected["revogadoNoFornecedor"], false);
+    let result = tokio::time::timeout(Duration::from_secs(2), inflight)
+        .await
+        .context("Desconectar não encerrou a chamada em andamento")?;
+    assert!(result.is_err());
+    assert!(tokio::time::timeout(Duration::from_secs(2), call()).await?.is_err());
+    assert_eq!(sent.load(Ordering::SeqCst), 2);
+    server.abort();
+    Ok(())
 }
 
 #[tokio::test]

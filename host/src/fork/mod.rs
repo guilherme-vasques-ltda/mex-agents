@@ -8,6 +8,8 @@ pub(crate) mod bridge_http;
 pub(crate) mod cadeias;
 #[cfg(unix)]
 pub(crate) mod desktop_socket;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) mod microsoft_graph;
 pub(crate) mod open_access;
 pub(crate) mod open_canal;
 pub(crate) mod open_chat;
@@ -129,6 +131,7 @@ pub(crate) mod plugins;
 pub(crate) mod private_fs;
 pub(crate) mod projetos;
 pub(crate) mod propostas;
+pub(crate) mod propostas_catalogo;
 pub(crate) mod prova_health;
 #[cfg(target_os = "linux")]
 pub(crate) mod publicacao_atualizacao;

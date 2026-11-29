@@ -9,8 +9,6 @@
   --surface-opaque: var(--surface);
   /* Diff removal stays the root danger, independently of a local error tint (the island). */
   --diff-removal-ink: var(--danger);
-  /* Under the conversation while it still has text outside bubbles: the canvas at the glass's
-     effective opacity (lib/appearance.ts), so nothing reads straight off a wallpaper. */
   --glass-plate: var(--canvas);
 
   /* The Mac text preference: conversation size / 12 pt scales the chrome too. */
@@ -37,10 +35,6 @@
   color-scheme: dark;
 }
 
-/* Foregrounds only, bounded by ink-2 in appearance.ts. The same selected rows exist without a
-   wallpaper and with reduced transparency, so the text variants apply in all three cases. Original
-   tokens still paint accents, status lights, badges and focus; sheets/menus outside these scopes keep
-   their original foregrounds. New layers/tints must be proved before joining these scopes. */
 :where(.sidebar, .detail) {
   --text-accent: var(--legible-accent);
   --text-attention: var(--legible-attention);
@@ -100,113 +94,6 @@
     --morph: 0s;
     --layout: 0s;
   }
-}
-
-/* The space's wallpaper (Aparência → Fundo) under everything, then the veil that softens it.
-   Rendered only with a wallpaper chosen: the default, Nenhum, keeps the opaque app. The blur runs
-   on a layer larger than the window (2× the radius) so its edge never shows. */
-.app-wallpaper,
-.app-veil {
-  position: absolute;
-  pointer-events: none;
-}
-.app-wallpaper {
-  inset: calc(var(--wp-blur, 0px) * -2);
-  background: var(--wp-image, none) center / cover no-repeat var(--canvas);
-  filter: blur(var(--wp-blur, 0px));
-  transition: filter var(--morph);
-}
-/* Fork (Barra05, PR 2): o fundo desfocado numa camada própria. Sem isso, ele é pintado na camada raiz e cada
-   quadro de uma animação de largura (fixar o painel, a barra) repinta o desfoque da janela inteira; medido por
-   trace no fixar/soltar o painel, o raster cai ~43%. Custa uma textura do tamanho da janela, só com fundo. */
-html[data-wallpaper] .app-wallpaper {
-  will-change: transform;
-}
-.app-veil {
-  inset: 0;
-  background: var(--wallpaper-veil);
-}
-/* Glass: what floats on the wallpaper blurs and saturates it. Off without a wallpaper (nothing to
-   see through) and with reduced transparency, where every glass token is opaque. */
-html[data-wallpaper] .glass-panel {
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-}
-html[data-wallpaper] .glass-raised {
-  -webkit-backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-wallpaper] .glass-panel,
-  html[data-wallpaper] .glass-raised {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* D169 (personalizacao.md, Transparência por área): with a wallpaper, the message box, the details panel
-   beside the conversation and the plate behind the messages take their area's glass from lib/appearance.ts
-   (the sidebar and rail already read theme glass). Only backgrounds change, never `opacity`, so text, icons,
-   controls, borders and focus stay as they are. Without a wallpaper none of this applies. `:root` keeps these
-   above the views' own rules without touching their files. */
-:root[data-wallpaper] .composer-surface {
-  background: var(--glass-composer, var(--glass-raised));
-}
-/* The wide window's details card; the compact one is a sheet and stays opaque, like every sheet. */
-:root[data-wallpaper] .bot-details-side-panel .bot-details-card {
-  background: var(--glass-details, var(--raised));
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-}
-/* Its corner buttons' band is no opaque plate over that glass: what scrolls fades out under it, as the
-   conversation does under its top. With keyboard focus on the scroll, the band takes the glass so the ring
-   shows whole. */
-:root[data-wallpaper] .bot-details-side-panel .bot-details-card > .details-actions {
-  background: transparent;
-}
-:root[data-wallpaper] .bot-details-side-panel .bot-details-card > .details-scroll {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 40px, #000 54px);
-  mask-image: linear-gradient(to bottom, transparent 40px, #000 54px);
-}
-:root[data-wallpaper] .bot-details-side-panel .bot-details-card > .details-scroll:focus-visible {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-:root[data-wallpaper] .bot-details-side-panel .bot-details-card:has(> .details-scroll:focus-visible) > .details-actions {
-  background: var(--glass-details, var(--raised));
-}
-/* Fundo da conversa: a canvas plate behind the messages, none at 100% (the conversation on the wallpaper).
-   It is the message column's own ground (the transcript frame), never the window's: the details panel
-   beside it and the message box under it keep only their own glass over the wallpaper (D169 R1-F1). It
-   fades in under the header like the messages do and ends at the top edge of the message box's dock. */
-:root[data-wallpaper] .conversation > .transcript-frame {
-  background: linear-gradient(to bottom,
-    transparent 0,
-    var(--glass-conversation, transparent) var(--chat-header-height, 108px),
-    var(--glass-conversation, transparent) calc(100% - var(--composer-height, 70px) - 24px),
-    transparent calc(100% - var(--composer-height, 70px)));
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-wallpaper] .bot-details-side-panel .bot-details-card {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-/* D169 (fundo contínuo): one picture under the whole window (`.app-wallpaper` is a single layer under
-   `.split`). With a wallpaper the docked sidebar is glass on it with no edge of its own: no ring or drop
-   shadow, and its resize edge draws no hairline. It takes no width either, so no 1px sliver of the bare
-   picture replaces the line. The grab area (`::after`) stays, and the keyboard ring shows at width 0, as on
-   the details panel's edge. The floating sidebar keeps its shadow over the conversation; without a wallpaper
-   nothing changes. */
-:root[data-wallpaper] .sidebar:not(.floating) {
-  box-shadow: none;
-}
-:root[data-wallpaper] .split > .resize-handle {
-  width: 0;
-  background: transparent;
-}
-:root[data-wallpaper] .split > .resize-handle:focus-visible {
-  outline-offset: 0;
 }
 
 *,

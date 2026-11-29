@@ -154,6 +154,8 @@ impl super::Store {
     /// D82 conserva a seleção no perfil: remover o conector revoga pelo ID explícito.
     pub(crate) fn guard_connector_removed(&self, connector: &str) -> anyhow::Result<()> {
         use crate::LockExt;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        self.microsoft_graph.revoke(connector);
         let namespace = self.guard_runtime_namespace()?;
         let mut db = self.db.locked();
         let tx = db.transaction()?;
