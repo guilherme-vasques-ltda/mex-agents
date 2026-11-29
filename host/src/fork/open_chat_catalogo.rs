@@ -115,7 +115,21 @@ impl<'a> Catalog<'a> {
         Ok(())
     }
 
-    pub(super) fn history(&self) -> Result<Vec<Value>> {
+    /// Registra a thread que aceitou a reinjeção nas entradas reinjetadas: mensagem da pessoa em `deliveredThread`,
+    /// resposta do agente em `thread`.
+    pub(super) fn mark_injected(&self, items: &[(String, Value)], thread: &str) -> Result<()> {
+        for (id, item) in items {
+            let field = if item["role"] == "user" { "deliveredThread" } else { "thread" };
+            if let Some(entry) = self.store.entry(id) {
+                let mut data = entry.data;
+                data[field] = thread.into();
+                self.store.update_entry(id, &data)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn history(&self) -> Result<Vec<(String, Value)>> {
         let db = self.store.db.locked();
         self.validate(&db)?;
         let entries =
@@ -162,7 +176,7 @@ impl<'a> Catalog<'a> {
                 break;
             }
             remaining -= size;
-            items.push(item);
+            items.push((entry.id.clone(), item));
         }
         items.reverse();
         Ok(items)

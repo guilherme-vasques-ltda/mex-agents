@@ -1017,13 +1017,14 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
             &json!({"text":"Pergunta atual","contentOrigin":{"ingress":{"caller":"local"}}}),
         )
         .unwrap();
-    hub.add_entry(
-        &lane,
-        EntryKind::Agent,
-        after_cut.turn,
-        &json!({"text":"Resposta anterior","final":true,"author":bot}),
-    )
-    .unwrap();
+    let reply_entry = hub
+        .add_entry(
+            &lane,
+            EntryKind::Agent,
+            after_cut.turn,
+            &json!({"text":"Resposta anterior","final":true,"author":bot}),
+        )
+        .unwrap();
     hub.set_runtime(bot, |runtime| {
         runtime.status = BotStatus::Working;
         runtime.lane = Some(lane.clone());
@@ -1111,6 +1112,9 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
                     {"type":"message","role":"assistant","content":[{"type":"output_text","text":"Resposta anterior"}]}
                 ])
             );
+            let delivered = if opt_in { "thread-2" } else { "thread-1" };
+            assert_eq!(hub.store.entry(&after_cut.id).unwrap().data["deliveredThread"], delivered);
+            assert_eq!(hub.store.entry(&reply_entry.id).unwrap().data["thread"], delivered);
         } else {
             assert!(method("thread/inject_items").is_none());
         }
@@ -1131,7 +1135,7 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
     assert!(latest.guard(|| panic!("corte vencido não pode enviar histórico")).is_err());
     let after = Catalog::read(&hub.store, &key, &lane, &current.id, account, tools.offered_catalog()).unwrap();
     assert_eq!(after.resume(), None);
-    assert_eq!(after.history().unwrap(), [] as [Value; 0]);
+    assert_eq!(after.history().unwrap(), [] as [(String, Value); 0]);
     assert_eq!(hub.store.entry(&current.id).unwrap().session_id, bot);
     drop(ticket);
     drop(hub);

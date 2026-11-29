@@ -502,6 +502,7 @@ pub(crate) fn run(
             browser,
         )
         .await;
+        reply.thread = hub.store.entry(&entry_id).and_then(|e| e.data["deliveredThread"].as_str().map(str::to_owned));
         reply.close();
         if alive() {
             if let Err(error) = &outcome {
@@ -1039,6 +1040,8 @@ struct Stream {
     flushed: Instant,
     /// Turno interno (compactação): o texto só é acumulado, nada entra na conversa.
     silent: bool,
+    /// Thread do Codex que recebeu o pedido desta resposta; só quando a entrega foi aceita.
+    thread: Option<String>,
 }
 
 impl Stream {
@@ -1052,13 +1055,18 @@ impl Stream {
             text: String::new(),
             flushed: Instant::now(),
             silent: false,
+            thread: None,
         }
     }
     fn silent(hub: &Arc<Hub>, lane: &Lane, bot: &str) -> Self {
         Self { silent: true, ..Self::new(hub, lane, 0, bot) }
     }
     fn data(&self, last: bool) -> Value {
-        json!({"text": self.text, "final": last, "author": self.bot})
+        let mut data = json!({"text": self.text, "final": last, "author": self.bot});
+        if let Some(thread) = &self.thread {
+            data["thread"] = thread.as_str().into();
+        }
+        data
     }
     /// Falso quando a resposta passou do limite: o turno é interrompido em vez de seguir gerando.
     fn push(&mut self, delta: &str) -> bool {
@@ -1359,11 +1367,13 @@ async fn drive_inner(
             ensure!(*catalog.tools() == tools.offered_catalog(), "open_chat_cancelled");
             if !was_resumed {
                 ensure!(Some(thread.as_str()) != catalog.previous_id(), "open_chat_failed");
-                let items = catalog.history()?;
+                let history = catalog.history()?;
+                let items: Vec<Value> = history.iter().map(|(_, item)| item.clone()).collect();
                 if !items.is_empty() {
                     send(rpc, delivery, 12, "thread/inject_items", json!({"threadId": thread, "items": items}))
                         .await?
                         .map_err(|_| anyhow!("open_chat_failed"))?;
+                    catalog.mark_injected(&history, &thread)?;
                 }
             }
         }

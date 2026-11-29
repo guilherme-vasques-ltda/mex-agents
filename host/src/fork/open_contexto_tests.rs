@@ -228,6 +228,41 @@ fn clear_recusa_se_a_thread_trocou_depois_da_entrega() {
 }
 
 #[test]
+fn clear_so_apaga_resposta_gravada_com_a_thread_resumida() {
+    let casos = [
+        (json!({"text": "r", "final": true, "author": "bot-a", "thread": "t-a"}), true),
+        (json!({"text": "r", "final": true, "author": "bot-a"}), false),
+        (json!({"text": "Retorno dos pedidos", "final": true, "author": "bot-a", "thread": "t-outra"}), false),
+    ];
+    for (data, apaga) in casos {
+        let (hub, dir) = hub_de_teste();
+        v4(&hub, "conta-a", "t-a", "p");
+        entries(&hub, None);
+        hub.add_entry(&Lane::main("bot-a"), EntryKind::Agent, 1, &data).unwrap();
+        let resultado = clear_as(&hub, "conta-a");
+        if apaga {
+            resultado.unwrap();
+            assert_eq!(count(&hub, None), 0);
+        } else {
+            assert_eq!(resultado.unwrap_err().to_string(), "clear_unproven_messages", "{data}");
+            assert_eq!(count(&hub, None), 2, "nada foi apagado");
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[test]
+fn clear_recusa_mensagem_com_anexo() {
+    let (hub, dir) = hub_de_teste();
+    v4(&hub, "conta-a", "t-a", "p");
+    let data = json!({"text": "x", "status": "sent", "deliveredThread": "t-a", "attachments": [{"name": "a.txt"}]});
+    hub.add_entry(&Lane::main("bot-a"), EntryKind::User, 1, &data).unwrap();
+    assert_eq!(clear_as(&hub, "conta-a").unwrap_err().to_string(), "clear_unproven_messages");
+    assert_eq!(count(&hub, None), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn clear_sem_thread_e_com_historico_nao_apaga() {
     let (hub, dir) = hub_de_teste();
     entries(&hub, None);
