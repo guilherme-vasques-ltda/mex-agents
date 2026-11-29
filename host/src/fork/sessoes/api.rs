@@ -215,6 +215,7 @@ pub(crate) fn send_lane(c: &rusqlite::Connection, chat: &str, body: &Value) -> R
             "session_chat_unsupported"
         );
     } else {
+        engine_choice::bind_computer_login_on(c, &session.id)?;
         extra_admissible(c, &lane)?;
     }
     Ok(lane)

@@ -287,6 +287,35 @@ pub(crate) fn bind_account(
     Ok(())
 }
 
+/// Fora do Open, sem conta no padrão do bot, fixa na seleção o login deste computador do mesmo motor, o perfil com que a
+/// principal roda sem conta. Sem esse login conectado, a seleção continua sem conta e a extra recusa no envio.
+pub(crate) fn bind_computer_login(c: &Connection, engine: &mut SessionEngine) -> Result<()> {
+    if engine.account_id.is_some() {
+        return Ok(());
+    }
+    let registry = crate::fork::engine_accounts::Registry::load_db(c)?;
+    engine.account_id = registry.computer_login(&engine.backend).map(|account| account.id.clone());
+    Ok(())
+}
+
+/// A extra criada antes de existir o login do computador no cadastro nunca executou (sem conta a extra recusa): fixa o
+/// login agora, na seleção efetiva. Escolha própria ou próxima pendente não mudam.
+pub(crate) fn bind_computer_login_on(c: &Connection, session: &str) -> Result<()> {
+    let Some(mut engine) = read_own(c, session)? else { return Ok(()) };
+    if engine.account_id.is_some() || engine.source != EngineSource::BotDefault {
+        return Ok(());
+    }
+    bind_computer_login(c, &mut engine)?;
+    if engine.account_id.is_none() {
+        return Ok(());
+    }
+    c.execute(
+        "UPDATE donna_bot_sessions SET engine_choice=?2 WHERE id=?1 AND engine_next IS NULL AND engine_choice IS NOT NULL",
+        params![session, serde_json::to_string(&engine)?],
+    )?;
+    Ok(())
+}
+
 /// Grava o retrato do padrão numa sessão recém-criada do Pessoal (principal ou extra), na transação do chamador.
 /// Fora do Pessoal não grava. Padrão fora do formato recusa a criação da extra; na principal, fica NULL e ela segue
 /// a fonte canônica.
@@ -301,6 +330,8 @@ pub(crate) fn snapshot_on_create(
     let mut engine = SessionEngine::snapshot(&cfg);
     if !principal && crate::environment::Environment::is_open() {
         bind_account(c, &cfg, &mut engine, reconnecting)?;
+    } else if !principal {
+        bind_computer_login(c, &mut engine)?;
     }
     if let Err(error) = engine.check() {
         if principal {

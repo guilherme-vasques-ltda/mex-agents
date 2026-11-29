@@ -246,6 +246,19 @@ impl Registry {
     pub(crate) fn account(&self, id: &str) -> Result<&Account> {
         self.accounts.iter().find(|a| a.id == id).ok_or_else(|| anyhow!("account_not_found: conta não encontrada."))
     }
+    /// O login deste computador do motor `backend`, conectado: o mesmo perfil com que o bot roda sem conta escolhida
+    /// (`probe::default_profile`). Ausente ou ambíguo → `None`.
+    pub(crate) fn computer_login(&self, backend: &str) -> Option<&Account> {
+        let mut found = self.accounts.iter().filter(|a| {
+            a.managed.is_none()
+                && a.backend.id() == backend
+                && a.state == State::Connected
+                && matches!(&a.launch, LaunchReference::CliProfile { directory, .. }
+                    if *directory == probe::default_profile(a.backend))
+        });
+        let account = found.next()?;
+        found.next().is_none().then_some(account)
+    }
     /// Perfil antigo que pode sair da lista: já desconectado, perfil CLI do próprio computador (sem cópia de credencial
     /// do Hub nem cofre) e na revisão que o DTO mostra. Falha fechada: o resto continua `legacy_preserved`.
     /// Remover tira só o registro; nenhum arquivo, login ou segredo é apagado.
