@@ -107,7 +107,7 @@ def prompt(request):
         target = message_text.split()[1]
         update({"sessionUpdate": "tool_call", "toolCallId": "delegate", "title": "Ask reviewer", "status": "in_progress"})
         message = "REPORT" if "_REPORT " in message_text else "PERMISSION review the changes"
-        if message_text.startswith("DELEGATE "):
+        if message_text.startswith(("DELEGATE ", "MESSAGE ")):
             parts = message_text.split(maxsplit=2)
             if len(parts) == 3:
                 message = parts[2]
@@ -135,6 +135,32 @@ def prompt(request):
             response = mcp_call("chat", "send_message", {"text": "Second report for the user"})
             assert not response.get("isError"), response
             reply = "Private completion trace"
+        update({"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": reply}})
+        send({"id": request["id"], "result": {"stopReason": "end_turn"}})
+        return
+    if text.split("\n\n")[-1] == "LOCAL_CLI":
+        # Comando fictício na pasta do bot: só roda depois que o dono aprova o escalonamento no cartão.
+        command = ["sh", "triagem-ficticia.sh"]
+        update({"sessionUpdate": "tool_call", "toolCallId": "local-cli", "title": "Run sh triagem-ficticia.sh",
+                "kind": "execute", "status": "pending", "rawInput": {"command": command}})
+        permission_ids.add("local-cli")
+        send({"id": "local-cli", "method": "session/request_permission", "params": {
+            "sessionId": current_session,
+            "toolCall": {"toolCallId": "local-cli", "title": "Run sh triagem-ficticia.sh", "kind": "execute",
+                         "rawInput": {"command": command, "sandbox_permissions": "require_escalated",
+                                      "justification": "O comando precisa de rede."}},
+            "options": [{"optionId": "allow", "name": "Allow", "kind": "allow_once"},
+                        {"optionId": "reject", "name": "Reject", "kind": "reject_once"}],
+        }})
+        while not cancel.is_set() and not permission.wait(0.01):
+            pass
+        if (permission_reply or {}).get("outcome", {}).get("optionId") == "allow":
+            ran = subprocess.run(command, capture_output=True, text=True, check=True)
+            update({"sessionUpdate": "tool_call_update", "toolCallId": "local-cli", "status": "completed"})
+            reply = "Saída: " + ran.stdout.strip()
+        else:
+            update({"sessionUpdate": "tool_call_update", "toolCallId": "local-cli", "status": "failed"})
+            reply = "Recusado no cartão; nada rodou."
         update({"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": reply}})
         send({"id": request["id"], "result": {"stopReason": "end_turn"}})
         return

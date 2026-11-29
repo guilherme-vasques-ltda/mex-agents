@@ -130,7 +130,11 @@ impl Actor {
             if self.cfg.context.is_some() {
                 String::new()
             } else {
-                crate::computers::context::block(&self.hub, &self.cfg, self.active_routine.is_some())
+                format!(
+                    "{}{}",
+                    crate::fork::shell_do_mac::turno(&self.hub),
+                    crate::computers::context::block(&self.hub, &self.cfg, self.active_routine.is_some())
+                )
             }
         );
         Ok(turn_layout(head, &context::turn_context(), &prompt))

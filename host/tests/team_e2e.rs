@@ -188,6 +188,49 @@ async fn agent_messages_another_bot_then_finishes_before_recipient_approval() {
     assert_eq!(replies, ["Message queued", summary]);
 }
 
+/// O Berga encaminha um comando local ao bot da área; o escalonamento vira cartão do dono e só a aprovação roda o
+/// comando fictício. A saída, ou a recusa, volta à conversa de quem encaminhou.
+async fn exercise_local_command(option: &str) -> (Value, bool) {
+    let host = Host::start().await;
+    let lead = host.bot("lead").await;
+    let area = host.bot("area").await;
+    let folder = host.workspaces.root().join("area");
+    std::fs::write(folder.join("triagem-ficticia.sh"), "touch rodou\nprintf 'triagem ficticia: 2 itens'\n").unwrap();
+    host.call("send", json!({"botId": lead, "text": format!("MESSAGE {area} LOCAL_CLI")})).await;
+    let card = host.wait_for(&area, |e| e["kind"] == "permission" && e["data"]["status"] == "pending").await;
+    assert!(!folder.join("rodou").exists(), "nada roda antes do cartão");
+    let queued = host.wait_for(&lead, |e| e["kind"] == "agent" && e["data"]["final"] == true).await;
+    assert_eq!(queued["data"]["text"], "Message queued");
+    host.call(
+        "respondPermission",
+        json!({"botId": card["botId"], "entryRev": card["rev"], "entryId": card["id"], "optionId": option}),
+    )
+    .await;
+    let summary = host
+        .wait_for(&lead, |e| {
+            e["kind"] == "agent"
+                && e["data"]["final"] == true
+                && e["data"]["text"].as_str().is_some_and(|t| t.starts_with("Retorno dos pedidos"))
+        })
+        .await;
+    host.wait_finished().await;
+    (summary, folder.join("rodou").exists())
+}
+
+#[tokio::test]
+async fn forwarded_local_command_runs_only_after_the_owner_approves_and_returns_to_the_sender() {
+    let (summary, ran) = exercise_local_command("allow").await;
+    assert!(ran);
+    assert_eq!(summary["data"]["text"], "Retorno dos pedidos\n\narea:\nSaída: triagem ficticia: 2 itens");
+}
+
+#[tokio::test]
+async fn forwarded_local_command_refused_on_the_card_never_runs() {
+    let (summary, ran) = exercise_local_command("reject").await;
+    assert!(!ran);
+    assert_eq!(summary["data"]["text"], "Retorno dos pedidos\n\narea:\nRecusado no cartão; nada rodou.");
+}
+
 #[tokio::test]
 async fn ask_returns_only_the_bot_answer_and_does_not_publish_a_user_report() {
     let host = Host::start().await;
