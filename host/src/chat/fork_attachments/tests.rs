@@ -146,6 +146,38 @@ fn previa_visual_nao_aceita_sidecar_alterado_copiado_ou_original_modificado() {
 }
 
 #[test]
+fn alteracao_no_workspace_antes_do_preparo_nao_autentica_a_previa() {
+    use super::super::uploads;
+    let home = tempfile::tempdir().unwrap();
+    let root = home.path().canonicalize().unwrap();
+    let mut sent = Cursor::new(Vec::new());
+    let mut alternate = Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(8, 8).write_to(&mut sent, image::ImageFormat::Png).unwrap();
+    image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(8, 8, image::Rgb([240, 0, 0])))
+        .write_to(&mut alternate, image::ImageFormat::Png)
+        .unwrap();
+    let (mut sent, mut alternate) = (sent.into_inner(), alternate.into_inner());
+    let size = sent.len().max(alternate.len());
+    sent.resize(size, 0);
+    alternate.resize(size, 0);
+    let id = uuid::Uuid::new_v4().to_string();
+    let name = "dividido.png";
+    assert_eq!(uploads::append(&root, &id, name, 0, &sent, false).unwrap(), None);
+    let (path, _) = uploads::resolve(&root, &id).unwrap();
+    assert_eq!(uploads::append(&root, &id, name, 0, &sent, false).unwrap(), None);
+    std::fs::write(&path, &alternate).unwrap();
+    let meta = uploads::append(&root, &id, name, size as u64, &[0], true).unwrap().unwrap();
+    assert!(read_prepared(&path).unwrap()["preview"]["status"].as_str().unwrap().contains("bytes recebidos"));
+    assert_eq!(visual_frames(&root, &[meta]), [] as [(String, String); 0]);
+
+    let valid_id = uuid::Uuid::new_v4().to_string();
+    uploads::append(&root, &valid_id, name, 0, &sent, false).unwrap();
+    uploads::append(&root, &valid_id, name, 0, &sent, false).unwrap();
+    let meta = uploads::append(&root, &valid_id, name, size as u64, &[0], true).unwrap().unwrap();
+    assert_eq!(visual_frames(&root, &[meta]).len(), 1);
+}
+
+#[test]
 fn png_transparente_mantem_o_desenho_visivel_no_jpeg() {
     let image = image::RgbaImage::from_fn(32, 16, |x, _| image::Rgba([0, 0, 0, if x < 16 { 0 } else { 255 }]));
     let frame = media::frame(&image::DynamicImage::ImageRgba8(image), String::new()).unwrap();
@@ -231,7 +263,7 @@ fn texto_com_codificacao_e_conteudo_sem_autoridade() {
 fn tamanho_corrompido_e_formato_desconhecido_falham_sem_perder_o_original() {
     let file = tempfile::tempfile().unwrap();
     file.set_len(MAX_INPUT + 1).unwrap();
-    let saved: Value = serde_json::from_slice(&prepare(file, Path::new("grande.pdf")).unwrap()).unwrap();
+    let saved: Value = serde_json::from_slice(&prepare(file, Path::new("grande.pdf"), None).unwrap()).unwrap();
     assert!(saved["preview"]["status"].as_str().unwrap().contains("acima do limite"));
     for name in ["invalido.pdf", "invalido.docx", "invalido.xlsx", "invalido.xls"] {
         let (_, _, preview) = upload(name, b"fixture corrompida");

@@ -1,4 +1,5 @@
 mod documents;
+mod ingress;
 mod media;
 #[cfg(not(test))]
 mod memory;
@@ -8,6 +9,7 @@ mod video;
 
 use anyhow::{Result, ensure};
 use hmac::{Hmac, KeyInit as _, Mac as _};
+pub(crate) use ingress::received_digest;
 use serde::Serialize;
 use sha2::{Digest as _, Sha256};
 use std::{
@@ -67,7 +69,7 @@ fn format(name: &str) -> String {
         .map_or_else(|| "desconhecido".to_owned(), str::to_ascii_lowercase)
 }
 
-fn prepare(mut original: File, path: &Path) -> Result<Vec<u8>> {
+fn prepare(mut original: File, path: &Path, received: Option<[u8; 32]>) -> Result<Vec<u8>> {
     let name = path.file_name().and_then(std::ffi::OsStr::to_str).ok_or_else(|| anyhow::anyhow!("anexo sem nome"))?;
     let format = format(name);
     let size = original.metadata()?.len();
@@ -81,7 +83,7 @@ fn prepare(mut original: File, path: &Path) -> Result<Vec<u8>> {
         } else {
             None
         };
-    let prepared = if let Some(status) = unavailable {
+    let mut prepared: serde_json::Value = if let Some(status) = unavailable {
         serde_json::to_value(Prepared::new(&format, status, String::new()))?
     } else {
         original.rewind()?;
@@ -94,9 +96,23 @@ fn prepare(mut original: File, path: &Path) -> Result<Vec<u8>> {
             ))?,
         }
     };
+    let tag = if let Some(digest) = prepared["digest"].as_str() {
+        if received.is_some_and(|hash| super::files::digest_hex(&hash) == digest) {
+            Some(visual_tag(path, &prepared)?)
+        } else {
+            prepared = serde_json::to_value(Prepared::new(
+                &format,
+                "Prévia visual não enviada: o Hub não conseguiu confirmar os bytes recebidos. Peça para reenviar o arquivo.",
+                String::new(),
+            ))?;
+            None
+        }
+    } else {
+        None
+    };
     let mut saved = serde_json::json!({"source": name, "size": size, "preview": prepared});
-    if saved["preview"]["digest"].is_string() {
-        saved["visualTag"] = visual_tag(path, &saved["preview"])?.into();
+    if let Some(tag) = tag {
+        saved["visualTag"] = tag.into();
     }
     Ok(serde_json::to_vec(&saved)?)
 }
@@ -263,13 +279,18 @@ fn parse(original: impl Read, format: &str) -> Result<Vec<u8>> {
 }
 
 #[cfg(unix)]
-pub(crate) fn save_in(dir: &crate::fork::motor_exec::fd::Directory, original: File, path: &Path) {
+pub(crate) fn save_in(
+    dir: &crate::fork::motor_exec::fd::Directory,
+    original: File,
+    path: &Path,
+    received: Option<[u8; 32]>,
+) {
     use crate::fork::motor_exec::fd;
     use std::{ffi::OsStr, os::fd::AsRawFd as _};
     let result = (|| -> Result<()> {
         fd::own(&dir.0)?;
         fd::own(&original)?;
-        let bytes = prepare(original, path)?;
+        let bytes = prepare(original, path, received)?;
         let temp = format!(".attachment-{}.tmp", uuid::Uuid::new_v4());
         let mut target = dir.file(OsStr::new(&temp), libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL, 0o600)?;
         let temp = fd::name(OsStr::new(&temp))?;
@@ -293,7 +314,7 @@ pub(crate) fn save_in(dir: &crate::fork::motor_exec::fd::Directory, original: Fi
     }
 }
 
-pub(crate) fn save(path: &Path) {
+pub(crate) fn save(path: &Path, received: Option<[u8; 32]>) {
     let Some(parent) = path.parent() else { return };
     #[cfg(unix)]
     {
@@ -302,14 +323,14 @@ pub(crate) fn save(path: &Path) {
             && let Some(name) = path.file_name()
             && let Ok(original) = dir.file(name, libc::O_RDONLY, 0)
         {
-            save_in(&dir, original, path);
+            save_in(&dir, original, path, received);
         }
     }
     #[cfg(windows)]
     {
         if let Ok(_parents) = super::files::pin_regular_parents(path)
             && let Ok(original) = super::files::open_regular(path)
-            && let Ok(bytes) = prepare(original, path)
+            && let Ok(bytes) = prepare(original, path, received)
             && let Ok(mut target) = tempfile::NamedTempFile::new_in(parent)
             && target.write_all(&bytes).is_ok()
         {

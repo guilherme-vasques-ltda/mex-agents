@@ -73,8 +73,9 @@ pub fn append(root: &Path, upload: &str, name: &str, offset: u64, data: &[u8], d
     } else if end != len {
         bail!("upload out of order: at {len}, got {offset}");
     }
+    let received = super::fork_attachments::received_digest(&path, offset, data, done.then_some(end));
     if done {
-        super::fork_attachments::save(&path);
+        super::fork_attachments::save(&path, received);
     }
     Ok(done.then(|| json!({"id": upload, "name": path.file_name().map(|n| n.to_string_lossy()), "size": end})))
 }
