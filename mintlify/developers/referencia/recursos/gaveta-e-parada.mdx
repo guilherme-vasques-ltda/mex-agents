@@ -44,12 +44,27 @@ conversa principal dele. `sessionId` sem `chatId`, um valor que não é texto ou
 que não confere devolvem `invalid_reply_selector`. Num canal, só vale a sala
 (`chatId` igual ao `botId`, sem `sessionId`), e a parada encerra a rodada dos membros nela.
 
+### Turno visto (`startedAt`)
+
+Junto do seletor, mande o `startedAt` do bot que o cliente mostrava quando o usuário
+apertou o **x** (`null` se não havia turno na tela):
+
+```json
+{"botId": "b", "chatId": "b", "sessionId": "s1", "startedAt": 1764450000000}
+```
+
+Se o turno que roda naquela aba tem outro `startedAt`, ele começou depois do que o
+usuário viu: o Hub não para esse turno e não cancela as mensagens dele, e a resposta traz
+`stopRequested: false`. Mensagens criadas depois de o pedido chegar ao Hub também
+seguem na fila. Sem o campo, o Hub para o que estiver rodando na aba, como antes. Um
+`startedAt` que não é número nem `null` devolve `invalid_reply_selector`. Por enquanto,
+a conferência vale para bots no Hub; num canal e na Open o campo é ignorado.
+
 ### Falha ao gravar
 
 Parar uma aba também grava como `cancelled` as mensagens dela que ainda esperavam na
 fila. A parada é fail-closed: se essa gravação falhar, o Hub para a aba mesmo assim,
 tira da fila de execução as mensagens dela e só então devolve `stop_not_persisted`.
-Nenhum trabalho já autorizado daquela aba continua por causa de uma falha de gravação.
 
 As mensagens cuja parada não gravou ficam retidas em memória: seguem `queued` no banco,
 e as releituras da fila do ator e da fila da Open não as devolvem ao motor. Uma nova
