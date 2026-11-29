@@ -10,7 +10,7 @@ try {
   await server.listen(0)
   const url = new URL('qa-composio.html', server.resolvedUrls.local[0])
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
-  for (const search of ['', '?conversa', '?conversa&pendente', '?desligado', '?em-breve']) {
+  for (const search of ['', '?conversa', '?conversa&pendente', '?desligado', '?em-breve', '?catalogo', '?catalogo&desligado', '?catalogo&vencida']) {
     const page = await browser.newPage()
     const falhas = []
     page.on('pageerror', (error) => falhas.push(error))
@@ -21,7 +21,35 @@ try {
     })
     url.search = search
     await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 60000 })
-    if (search === '?desligado' || search === '?em-breve') {
+    if (search.includes('catalogo')) {
+      const ficha = (nome) => page.getByRole('button', { name: `Abrir ${nome}`, exact: true })
+      for (const nome of ['Google', 'Microsoft', 'Canva']) await expect(ficha(nome)).toBeVisible()
+      if (search.includes('desligado')) await expect(ficha('Outlook')).toBeVisible()
+      else await expect(ficha('Outlook')).toBeHidden()
+      const grupoGoogle = page.getByRole('region', { name: 'Google', exact: true })
+      if (search === '?catalogo') {
+        await expect(grupoGoogle).toHaveCount(0)
+        await expect(ficha('Gmail')).toBeHidden()
+        const busca = page.getByRole('textbox')
+        await busca.fill('Gmail')
+        await expect(ficha('Gmail')).toBeVisible()
+        await expect(ficha('Microsoft')).toBeHidden()
+        await busca.clear()
+        await expect(ficha('Gmail')).toBeHidden()
+        const avancado = page.locator('summary').filter({ hasText: 'Avançado' })
+        await avancado.focus()
+        await page.keyboard.press('Enter')
+        await expect(ficha('Gmail')).toHaveCount(1)
+        await expect(ficha('Gmail')).toBeVisible()
+        await expect(ficha('Outlook')).toBeVisible()
+        await ficha('Google').click()
+        await expect(page.getByRole('button', { name: 'Conectar', exact: true })).toBeVisible()
+      } else {
+        await expect(grupoGoogle.getByText('Gmail', { exact: true })).toBeVisible()
+        await grupoGoogle.getByRole('button', { name: 'Conectar o Google' }).click()
+        await expect(page.getByRole('heading', { name: 'Gmail', exact: true })).toBeVisible()
+      }
+    } else if (search === '?desligado' || search === '?em-breve') {
       const aviso = search === '?desligado'
         ? 'A conexão de nuvem não está disponível nesta sessão.'
         : 'Ainda não disponível'
@@ -43,7 +71,7 @@ try {
     if (falhas.length) throw new AggregateError(falhas, 'Falhas na demo local.')
     await page.close()
   }
-  console.log('Ficha, conversa, tentativa pendente, serviço desligado e ficha em breve passaram.')
+  console.log('Ficha, conversa, tentativa pendente, serviço desligado, ficha em breve e catálogo passaram.')
 } finally {
   await browser?.close()
   await server.close()

@@ -29,6 +29,7 @@ export const textos: Traducao<typeof fonte> = {
   "mercado.selo.oficial": "官方",
   "mercado.selo.vencida": "核对已过期",
   "mercado.selo.indisponivel": "暂不可用",
+  "mercado.nuvem.avancado": "高级",
   "mercado.nuvem.titulo": "云端连接",
   "mercado.nuvem.privacidade": "操作数据会经过 Composio，后者可能保留这些数据长达一年。",
   "mercado.nuvem.pendente": "在浏览器中完成操作，然后回来检查连接。",
