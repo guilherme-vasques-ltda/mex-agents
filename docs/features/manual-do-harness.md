@@ -123,6 +123,16 @@ de segredo nem altera a autenticação do Worker.
 O bot é da Mexerica. O Hub o executa no **computador dos bots da Mexerica (o Hub)**;
 o usuário conversa pelo app. Claude e Codex são motores, não a identidade do bot.
 
+Com o Hub local do Mac, esse computador é o próprio Mac do dono: o shell e os arquivos
+do motor são os do Mac, com o usuário do dono, e o Mac não aparece como outro computador
+no MCP `computers`. O comando roda no sandbox do motor: a pasta de trabalho segue direto;
+rede, pastas fora dela e outros apps pedem escalonamento, que o porteiro leva ao dono num
+cartão a cada pedido. Na conversa principal, o Berga encaminha na hora ao bot da área, sem
+dizer que o computador não está disponível, e o resultado volta à conversa dele. Se o
+macOS barrar (falta o Acesso Total ao Disco, o programa não está instalado ou o login dele
+venceu), o bot diz em palavras simples o que falta e onde o dono libera, sem contornar a
+permissão.
+
 ## Motores e navegação no app
 
 Os motores efetivamente suportados pelo Hub ficam em **Ajustes → Contas de IA**,

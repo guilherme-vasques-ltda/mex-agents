@@ -9,6 +9,7 @@ import type { EstadoWhatsapp } from './estado'
 import { ConectarNumero, EstadoDoNumero } from './Numero'
 import { avisoWacli, computadorPessoal, MODO_TEXTO, oQueOBotPode, quatroEstados, transcricaoTexto, type BotWhatsapp, type LeituraWhatsapp, type Modo } from './regras'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
+import { ltr } from '@shared/bidi'
 
 // D544: Agenda é trabalho interno dos bots em Rotinas; Plugins conserva o WhatsApp.
 // Revisão do app (Entrega 2): esta é a tela do plugin WhatsApp ABERTO. A lista de plugins, fechada, é
@@ -66,7 +67,7 @@ function WhatsappPlugin({ store, openVoice }: { store: BotStore; openVoice: () =
           <span>{semParametros(t)(MODO_TEXTO[mode])}</span>
         </div>
         <QuatroEstados estados={quatroEstados(leitura)} fino />
-        {enabled ? <LinhaWacli estado={estado} /> : null}
+        <LinhaWacli estado={estado} />
         <CardSection title={t('whatsapp.ajustes.bots')} accessory={<span className="wa-nota">{t('whatsapp.ajustes.botsDetalhe')}</span>} footer={t('whatsapp.ajustes.botsRodape')}>
           {leitura.bots.length === 0 ? <p className="wa-nota">{t('whatsapp.ajustes.nenhumBot')}</p> : null}
           {ativos.map(linha)}
@@ -115,15 +116,23 @@ function LinhaBot({ bot, store, nome, ligado, estado, leitura }: { bot: BotWhats
 }
 
 /** R7: o estado do download do wacli, com "Tentar de novo" depois de uma falha. */
-function LinhaWacli({ estado }: { estado: EstadoWhatsapp }) {
+export function LinhaWacli({ estado }: { estado: EstadoWhatsapp }) {
   const t = useT()
-  const aviso = avisoWacli(t, estado.leitura?.plugin.wacli)
+  const plugin = estado.leitura?.plugin
+  const wacli = plugin?.wacli
+  if (!wacli || (!plugin?.enabled && !wacli.installed && !wacli.installedVersion)) return null
+  const aviso = avisoWacli(t, wacli)
   if (!aviso) return null
   return (
     <div className={`wa-wacli tom-${aviso.tom}`} role={aviso.tom === 'atencao' ? 'alert' : 'status'}>
       <span className="wa-ponto" aria-hidden="true" />
-      <span className="wa-wacli-texto"><b>{aviso.titulo}</b><span className="wa-nota" dir="auto">{aviso.detalhe}</span></span>
-      {aviso.tentar ? <Button kind="secondary" disabled={estado.salvando} onClick={() => void estado.tentarWacli()}>{t('whatsapp.estados.tentarDeNovo')}</Button> : null}
+      <span className="wa-wacli-texto">
+        <b>{aviso.titulo}</b>
+        {wacli.version && wacli.installedVersion ? <span className="wa-nota">{t('whatsapp.estados.wacli.versoes', { instalada: ltr(wacli.installedVersion), pacote: ltr(wacli.version) })}</span>
+          : wacli.version && wacli.installedVersion === null ? <span className="wa-nota">{t('whatsapp.estados.wacli.versaoPacote', { pacote: ltr(wacli.version) })}</span> : null}
+        {aviso.detalhe ? <span className="wa-nota" dir="auto">{aviso.detalhe}</span> : null}
+      </span>
+      {aviso.tentar ? <Button kind="secondary" disabled={estado.salvando} onClick={() => void estado.tentarWacli()}>{t(aviso.atualizar ? 'whatsapp.estados.wacli.atualizar' : 'whatsapp.estados.tentarDeNovo')}</Button> : null}
     </div>
   )
 }

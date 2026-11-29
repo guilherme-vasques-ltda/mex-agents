@@ -1,8 +1,6 @@
 import type { SpaceAppearance } from '../../shared/fork-spaces'
 import { useSyncExternalStore } from 'react'
 import { pref } from './prefs'
-import { toquesMexericaPref } from './toques-mexerica'
-import { TOQUES_HOVER_FILL, toquesHoverInk } from './toques-hover'
 import { channelBounds, controlGlassAlpha, effectiveGlass, glassAlpha, layerGround, legibleOn, over, readableForeground, safeFloor, saturatedBounds, veiledBounds, worstOf, type Bounds, type GlassLayer, type RGB } from './legibility'
 import { Intents } from './intents'
 import { areaChoice, conversationPlate, detailsLayer, isAreaValues, isTransparencyMode, type AreaValues, type TransparencyArea, type TransparencyMode } from './transparency-areas'
@@ -269,7 +267,6 @@ const keepsAlpha = (file: File) => /^image\/(png|webp)$/i.test(file.type) || /\.
 const WALLPAPER_CHOICE_IDS: ReadonlySet<string> = new Set([...HOUSE_WALLPAPERS.map((w) => w.id), 'none', 'custom'])
 
 export const appearancePrefs = {
-  mexericaTouches: toquesMexericaPref,
   theme: pref<ThemeChoice>('appearanceTheme', 'system'),
   accent: pref<AccentChoice>('appearanceAccent', DEFAULT_ACCENT, (value): value is AccentChoice => typeof value === 'string' && ACCENTS.some((a) => a.id === value)),
   /** Barra04: Ajustes → Aparência → Fonte (lib/appearance-choices.ts); padrão DM Sans. */
@@ -689,7 +686,6 @@ export function apply() {
   const root = document.documentElement
   const dark = resolvedDark()
   root.dataset.theme = dark ? 'dark' : 'light'
-  root.dataset.toquesMexerica = appearancePrefs.mexericaTouches.get() ? 'on' : 'off'
   root.dataset.accent = appearancePrefs.accent.get()
   const font = fontStack(appearancePrefs.font.get())
   if (font) root.style.setProperty('--font-sans', font)
@@ -710,10 +706,6 @@ export function apply() {
   const plate = conversationPlate(areaChoice('conversation', mode, general, own))
   const opts = { moreContrast: moreContrast.get(), reduceTransparency: reduceTransparency.get() }
   const style = root.style
-  // Papéis exclusivos do hover D530. Não sobrescrevem --hover, --accent nem as guardas existentes.
-  const hoverInk = toquesHoverInk(rgb(tokenColor(`accent-${appearancePrefs.accent.get()}`, dark)), rgb(tokenColor('surface', dark)), dark)
-  style.setProperty('--mx-hover-fill', TOQUES_HOVER_FILL)
-  style.setProperty('--mx-hover-ink', `rgb(${hoverInk.join(', ')})`)
   // Text on the covered layers must be at least as legible as the secondary text in use (ink-2, or its darker/
   // lighter version over clear glass), even on opaque selected rows. Original accents/status tokens remain the
   // fills and focus colors. Written on every path (no wallpaper, reduced transparency, a cached floor); an

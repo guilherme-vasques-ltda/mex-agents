@@ -101,6 +101,14 @@ fn command(binary: &Path, dir: &Path) -> std::io::Result<Command> {
     Ok(command)
 }
 
+pub(super) async fn verifies_version(binary: &Path, dir: &Path, version: &str) -> bool {
+    let Ok(mut command) = command(binary, dir) else { return false };
+    let output =
+        tokio::time::timeout(Duration::from_secs(5), command.arg("--version").stdout(Stdio::piped()).output()).await;
+    matches!(output, Ok(Ok(out)) if out.status.success()
+        && String::from_utf8_lossy(&out.stdout).trim() == format!("wacli {version}"))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Method {
     Code,
@@ -188,7 +196,7 @@ pub(super) struct Session {
     pub phone: Option<String>,
 }
 
-/// `--read-only auth status --json` (wacli v0.25.1): lê a sessão sem a trava do store, então
+/// `--read-only auth status --json` (wacli v0.26.1): lê a sessão sem a trava do store, então
 /// funciona com o `sync` de pé. Envelope `{"success","data","error"}` (`internal/out/out.go:9-25`);
 /// `data` = `authenticated` e, pareado, `linked_jid` (JID do aparelho sem o número do
 /// aparelho, `ToNonAD`) e `phone` (a parte antes do `@`): `cmd/wacli/auth.go:301-331`,
@@ -218,7 +226,7 @@ fn linked_phone(data: &Value) -> Option<String> {
     ok.then(|| format!("+{phone}"))
 }
 
-/// R3b: baixa a mídia de uma mensagem para `output`, sem mexer no store (wacli v0.25.1
+/// R3b: baixa a mídia de uma mensagem para `output`, sem mexer no store (wacli v0.26.1
 /// `--read-only --json media download --chat --id --output`, `cmd/wacli/media.go:236-267`:
 /// em só leitura o `--output` é obrigatório, `:246-247`, e o arquivo vem direto do servidor
 /// do `WhatsApp`, `cmd/wacli/media_download.go:63-79`). Devolve os bytes que o wacli diz ter
@@ -249,7 +257,7 @@ pub(super) enum Sent {
     Uncertain,
 }
 
-/// `send text` do wacli v0.25.1 (`cmd/wacli/send.go:56-172`): `--to` com o JID exato (com `@`
+/// `send text` do wacli v0.26.1 (`cmd/wacli/send.go:56-172`): `--to` com o JID exato (com `@`
 /// o wacli não procura por nome, `recipient.go:34-36`), `--message`, sem prévia de link, e sempre
 /// `--reply-to` (`send.go:164`): mensagem citada que o wacli não acha dá erro, nunca envio
 /// solto (`send.go:302-305,626-638`). Com o
@@ -288,7 +296,7 @@ pub(super) async fn logout(binary: &Path, dir: &Path) -> bool {
     matches!(tokio::time::timeout(Duration::from_secs(20), command.status()).await, Ok(Ok(s)) if s.success())
 }
 
-/// `chats cleanup --jid <JID> --confirm` (comando oficial do wacli v0.25.1,
+/// `chats cleanup --jid <JID> --confirm` (comando oficial do wacli v0.26.1,
 /// `cmd/wacli/chats_cleanup.go`): apaga do `wacli.db` a conversa e, em cascata, as mensagens
 /// e chamadas dela. Só a cópia local; nada no `WhatsApp`. Precisa da trava do store, então o
 /// `sync` do bot tem de estar parado.

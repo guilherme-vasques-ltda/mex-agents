@@ -1,6 +1,10 @@
 // Mail Manager (registro.ts): a tela do plugin em Extensões → Plugins. Chaves completas; docs/guides/idiomas.md.
 export const textos = {
   "mailManager.nomePlugin": "Mail Manager",
+  "mailManager.spark.titulo": "Spark CLI {versao}",
+  "mailManager.spark.detalhe": "Para atualizar o CLI, abra o Spark Desktop e confira as atualizações nele.",
+  "mailManager.spark.atualizar": "Atualizar",
+  "mailManager.spark.falhou": "Não foi possível abrir o Spark Desktop.",
   "mailManager.descricao": "Caixas de e-mail e o que cada bot pode fazer nelas.",
   "mailManager.ligar": "Ligar o Mail Manager",
   "mailManager.selo.ligado": "Ligado",

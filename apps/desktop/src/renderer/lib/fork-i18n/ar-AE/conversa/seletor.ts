@@ -13,6 +13,7 @@ export const textos: Traducao<typeof fonte> = {
   'conversa.seletor.semResultado': "لا يوجد نموذج بهذا الاسم.",
   'conversa.seletor.semFavoritos': "ضع نجمة على نموذج ليظهر هنا. أول ثلاثة لها اختصار.",
   'conversa.seletor.semModelos': "هذا المحرك لا يعرض نماذج.",
+  'conversa.seletor.conectarOutro': "ربط محرك آخر",
   'conversa.seletor.contexto': "سياق بحجم {tamanho}",
   'conversa.seletor.favoritar': "إضافة {modelo} إلى المفضلة",
   'conversa.seletor.desfavoritar': "إزالة {modelo} من المفضلة",

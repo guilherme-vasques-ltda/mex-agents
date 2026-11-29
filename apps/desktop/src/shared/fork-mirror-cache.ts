@@ -101,9 +101,10 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 77: o aviso de conferência da mensagem de grupo interrompida usa `Entry.data.code` (`group_review`) para
 // tradução; cache anterior não tem o código e o aviso cairia no texto gravado.
 // Schema 78: a lista de skills (`skills`) traz `internas`, as que vêm com o app, só leitura.
-// Schema 85: a falha de preparo ganha os códigos `account_token_expired` e `account_identity_unproven` em `reason` (login
+// Schema 86: o app esvazia a conversa ao receber `chatCleared` (/clear da Open).
+// Schema 87: a falha de preparo ganha os códigos `account_token_expired` e `account_identity_unproven` em `reason` (login
 // do Codex deste computador vencido ou trocado); cache anterior não sabe a frase desses códigos e cairia no texto genérico.
-export const MIRROR_SCHEMA = 85
+export const MIRROR_SCHEMA = 87
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`

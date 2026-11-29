@@ -195,8 +195,6 @@ export const textos: Traducao<typeof fonte> = {
   "fundo.seletor.recomendado": "موصى به",
   "fundo.seletor.hojeHaiku": "حاليًا: Haiku",
   "fundo.seletor.nota": "يسري من الجولة التالية. لا يتغير شيء في محادثاتك.",
-  "fundo.seletor.motorRecusadoCurto": "يعمل مع Claude فقط",
-  "fundo.seletor.motorRecusado": "لا يصلح {motor} لهذه الوظيفة. لأسباب أمنية تعمل حاليًا مع Claude فقط، فهناك تستطيع Mexerica منع استخدام الأدوات.",
   "fundo.seletor.semConta": "لا يوجد حساب {motor} جاهز لهذه الوظيفة. اربط حسابًا من حسابات الذكاء الاصطناعي.",
   "fundo.seletor.trocarDica": "اختر نموذجًا لاستخدام الحساب {conta} في هذه الوظيفة.",
   "fundo.seletor.salvaConta": "الحساب المحفوظ ({conta}) لا يصلح لهذه الوظيفة الآن: {estado}. اختر حسابًا آخر؛ لم يتغير شيء تلقائيًا.",

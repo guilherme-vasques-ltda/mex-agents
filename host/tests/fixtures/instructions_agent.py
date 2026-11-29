@@ -7,6 +7,8 @@ them to compact. A prompt containing COMPACT_NOW, or one that is a `/compact` co
 `USAGE <n>` (optionally `SIZE <m>`) reports that much context in use. Every request is appended to
 `requests.jsonl` in the working directory.
 `hold` records the prompt but leaves the user's turn open until the host stops it.
+A prompt containing CREATE_ROUTINE_OVER_MCP calls `save_routine` through the session's `routines` server and appends
+the outcome to `routine-over-mcp.jsonl` in the Hub home.
 """
 import json
 import os
@@ -21,6 +23,7 @@ sessions = 0
 claude_job_active = False
 compactions = 0
 scripted = set()
+servers_by_session = {}
 last_usage = {"used": 0, "size": 1000000}
 permission_mode = os.environ.get("INITIAL_AGENT_MODE", "agent") if mode == "codex" else "acceptEdits"
 
@@ -40,6 +43,31 @@ def update(session, value):
     if value.get("sessionUpdate") == "usage_update":
         last_usage = {"used": value["used"], "size": value["size"]}
     send({"method": "session/update", "params": {"sessionId": session, "update": value}})
+
+
+def create_routine_over_mcp(session):
+    """As an engine would: open the `routines` server the Hub handed to this session and save the asked routine."""
+    servers = servers_by_session.get(session, [])
+    record = {"session": session, "servers": [s["name"] for s in servers]}
+    server = next((s for s in servers if s["name"] == "routines"), None)
+    if server is not None:
+        env = {**os.environ, **{e["name"]: e["value"] for e in server.get("env", [])}}
+        with subprocess.Popen([server["command"], *server["args"]], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True, env=env) as mcp:
+            def rpc(identifier, method, arguments):
+                mcp.stdin.write(json.dumps({"jsonrpc": "2.0", "id": identifier, "method": method,
+                                            "params": arguments}) + "\n")
+                mcp.stdin.flush()
+                return json.loads(mcp.stdout.readline())
+
+            rpc(1, "initialize", {"protocolVersion": "2025-06-18"})
+            record["tools"] = [t["name"] for t in rpc(2, "tools/list", {})["result"]["tools"]]
+            record["saved"] = rpc(3, "tools/call", {"name": "save_routine", "arguments": {
+                "name": "Água às 9h", "instruction": "Lembre o dono de beber água.",
+                "triggers": [{"type": "cron", "expression": "0 9 * * *", "timeZone": "America/Sao_Paulo"}]}})
+            mcp.stdin.close()
+    with open(pathlib.Path(os.environ["MEXERICA_HOME"]) / "routine-over-mcp.jsonl", "a", encoding="utf-8") as out:
+        out.write(json.dumps(record) + "\n")
 
 
 def compact(session):
@@ -115,8 +143,10 @@ for line in sys.stdin:
                         for server in json.loads(persisted.read_text()).get("mcpServers", {}).values():
                             subprocess.run(server["command"], shell=True, check=True)
         sessions += 1
+        servers_by_session[f"s{sessions}"] = params.get("mcpServers", [])
         result = {"sessionId": f"s{sessions}"}
     elif method == "session/load":
+        servers_by_session[params["sessionId"]] = params.get("mcpServers", [])
         result = {}
     elif method == "session/set_config_option" and params.get("configId") == "permission-policy":
         permission_mode = params["value"]
@@ -144,6 +174,8 @@ for line in sys.stdin:
             continue
         if mode == "hold" or "--hold" in sys.argv:
             continue
+        if "CREATE_ROUTINE_OVER_MCP" in text:
+            create_routine_over_mcp(session)
         scripted.update(
             word for word in ("LATE_DUPLICATE", "LATE_OLDEST", "LATE_STALE", "FAIL_COMPACT", "CAPTURE_2_7_0") if word in text
         )

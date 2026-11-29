@@ -13,6 +13,7 @@ export const textos: Traducao<typeof fonte> = {
   'conversa.seletor.semResultado': "No model with that name.",
   'conversa.seletor.semFavoritos': "Star a model to see it here. The first three get a shortcut.",
   'conversa.seletor.semModelos': "This engine doesn't list models.",
+  'conversa.seletor.conectarOutro': "Connect another engine",
   'conversa.seletor.contexto': "{tamanho} context",
   'conversa.seletor.favoritar': "Add {modelo} to favorites",
   'conversa.seletor.desfavoritar': "Remove {modelo} from favorites",

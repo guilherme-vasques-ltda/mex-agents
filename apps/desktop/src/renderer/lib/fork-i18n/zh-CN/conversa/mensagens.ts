@@ -65,6 +65,7 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.mensagens.intro.espacoPessoal": "{motor} · 个人空间",
   "conversa.mensagens.intro.pasta": "{motor} 位于 {pasta}",
   "conversa.mensagens.intro.bot": "说出你的需求。它完成或需要你时，你会收到通知。",
+  "conversa.mensagens.intro.principal": "你的主助手：整理你的需求，并协调其他机器人。",
   "conversa.mensagens.trilha.titulo": "完整对话",
   "conversa.mensagens.trilha.vazio": "暂无内容。",
   "conversa.mensagens.trilha.rodada": "第 {rodada} 轮",

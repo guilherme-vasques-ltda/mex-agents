@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BackgroundStore } from '../bot-de-fundo/model.ts'
-import { LearningStore, modelFamily, modelNotices, modelPatch, readLearning } from './model.ts'
+import { BackgroundStore, type Account } from '../bot-de-fundo/model.ts'
+import { LearningStore, automaticoDisponivel, modelFamily, modelNotices, modelPatch, readLearning } from './model.ts'
 
 test('D389 lê só os três modos e um contador inteiro', () => {
   assert.deepEqual(readLearning({ mode: 'suggest', pending: 2 }), { mode: 'suggest', pending: 2 })
@@ -111,3 +111,13 @@ test('R1-01: com a releitura pendente depois de salvar, nenhum aviso usa a resol
     assert.deepEqual(modelNotices(row().resolution, store.getSnapshot()), expected, 'depois da releitura, o aviso da escolha salva')
   }
 })
+
+test('o Automático da memória só aparece com conta que o Hub resolve, ou quando já está salvo', () => {
+  const conta = (extra: Partial<Account> = {}): Account => ({ id: 'a', label: 'Conta a', backend: 'claude', state: 'connected', billing: 'subscription', models: [{ id: 'haiku', options: [] }], ...extra })
+  assert.equal(automaticoDisponivel('custom', [conta()]), true, 'conta Claude conectada com a receita')
+  assert.equal(automaticoDisponivel('automatic', []), true, 'escolha salva em Automático continua à vista')
+  assert.equal(automaticoDisponivel('custom', [conta({ backend: 'codex', models: [{ id: 'gpt', options: [] }] })]), false, 'só Codex: sem Automático')
+  assert.equal(automaticoDisponivel('custom', [conta({ state: 'disconnected' })]), false, 'desconectada não conta')
+  assert.equal(automaticoDisponivel(undefined, []), false)
+})
+

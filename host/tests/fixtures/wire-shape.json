@@ -135,6 +135,7 @@
     "event:bot.bot.skills": "array",
     "event:bot.bot.spaceId": "string",
     "event:bot.bot.startedAt": "null",
+    "event:bot.bot.startingEntries": "array",
     "event:bot.bot.status": "string",
     "event:bot.bot.title": "string",
     "event:bot.bot.unread": "number",

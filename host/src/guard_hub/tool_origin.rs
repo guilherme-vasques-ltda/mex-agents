@@ -35,6 +35,7 @@ pub(crate) fn internal_servers(
     };
     crate::agent::engine_permissions::HUB_SERVERS
         .iter()
+        .chain(crate::agent::engine_permissions::HUB_DELIVERED_SERVERS)
         .filter(|name| {
             let mut matches = definitions.iter().filter(|d| d["name"].as_str() == Some(**name));
             let mut expected = serde_json::json!({"name":name,"command":exe,
@@ -250,14 +251,19 @@ pub(crate) fn record(
         }
         None => {}
     }
-    data["hubToolOrigin"] = if server.is_some_and(|s| {
-        servers.is_some_and(|known| known.contains(&s))
+    let proven = server.filter(|s| {
+        servers.is_some_and(|known| known.contains(s))
             && (s != "routines" || routine_creation_claim(update, adapter, version))
-    }) && !matches!(data["toolKind"].as_str(), Some("fetch" | "search"))
-    {
-        "internal"
-    } else {
-        "unknown"
+            && !matches!(data["toolKind"].as_str(), Some("fetch" | "search"))
+    });
+    data["hubToolOrigin"] = match proven {
+        // O Codex pode preferir um servidor do próprio config.toml com o mesmo nome ao enviado pelo Hub, e o
+        // evento só traz o nome: sem prova da definição efetiva, team e tasks ficam sem origem nele.
+        Some(s) if crate::agent::engine_permissions::HUB_DELIVERED_SERVERS.contains(&s.as_str()) => {
+            if matches!(adapter, crate::agent::bot::Adapter::Codex) { "unknown" } else { "hubDelivered" }
+        }
+        Some(_) => "internal",
+        None => "unknown",
     }
     .into();
 }
@@ -279,7 +285,8 @@ pub(crate) fn revise(
     {
         return;
     }
-    let internal = data["hubToolOrigin"] == "internal";
+    let proven =
+        data["hubToolOrigin"].as_str().filter(|o| matches!(*o, "internal" | "hubDelivered")).map(str::to_owned);
     let previous_server = data["mcpServer"].as_str().map(str::to_owned);
     let claim = identity_claim(update, adapter, version);
     record(data, update, servers, adapter, version);
@@ -294,14 +301,19 @@ pub(crate) fn revise(
             object.remove("mcpServer");
         }
     }
-    if !internal {
+    match proven {
         // Uma notificação posterior não reabilita proveniência que já era incerta.
-        data["hubToolOrigin"] = "unknown".into();
-    } else if matches!(claim, IdentityClaim::Absent) && !matches!(data["toolKind"].as_str(), Some("fetch" | "search")) {
+        None => data["hubToolOrigin"] = "unknown".into(),
         // Update sem canal de identidade não desmente a prova já gravada: é a
         // mesma chamada (toolCallId) e ausência de alegação não é contradição.
         // Alegação rejeitada ou divergente deixa o unknown gravado por record.
-        data["hubToolOrigin"] = "internal".into();
+        Some(origin)
+            if matches!(claim, IdentityClaim::Absent)
+                && !matches!(data["toolKind"].as_str(), Some("fetch" | "search")) =>
+        {
+            data["hubToolOrigin"] = origin.into();
+        }
+        Some(_) => {}
     }
 }
 
@@ -861,6 +873,56 @@ mod tests {
             let update = json!({"_meta":{"is_mcp_tool_call":true},"rawInput":{"server":"routines","tool":"save_routine","arguments":{}}});
             record(&mut data, &update, Some(&known), crate::agent::bot::Adapter::Codex, Some(version));
             assert_eq!(exposes_memory(&data), version == "unknown");
+        }
+    }
+
+    #[test]
+    fn team_do_hub_e_provado_pela_definicao_e_continua_marcando_conteudo_de_fora() {
+        let definition = json!({"name":"team","command":"/hub",
+            "args":["mcp","team","--bot","donna","--port","123"],
+            "env":[{"name":"DONNABOT_SPACE_ID","value":"personal-fixture"},
+                {"name":SESSION_SLOT_ENV,"value":MAIN_SLOT},
+                {"name":crate::fork::sessoes::bindings::ENV,"value":"binding-fixture"}]});
+        let known = |definitions: &Value| {
+            internal_servers(
+                definitions,
+                Path::new("/hub"),
+                "donna",
+                (123, None),
+                "personal-fixture",
+                None,
+                None,
+                Some("binding-fixture"),
+            )
+        };
+        let update = json!({"_meta":{"claudeCode":{"toolName":"mcp__team__send_message"}},"rawInput":{}});
+        let proven = known(&json!([definition]));
+        assert!(proven.contains("team"));
+        let mut data = json!({"toolKind":"other"});
+        record(&mut data, &update, Some(&proven), crate::agent::bot::Adapter::Claude, None);
+        assert_eq!(data["hubToolOrigin"], "hubDelivered");
+        assert!(exposes_memory(&data), "a resposta de outro bot continua contando como de fora");
+
+        let mut forged = definition.clone();
+        forged["command"] = "/not-the-hub".into();
+        let foreign = known(&json!([forged]));
+        assert!(!foreign.contains("team"), "servidor de fora com o nome do Hub não é do Hub");
+        let mut data = json!({"toolKind":"other"});
+        record(&mut data, &update, Some(&foreign), crate::agent::bot::Adapter::Claude, None);
+        assert_eq!(data["hubToolOrigin"], "unknown");
+        assert!(exposes_memory(&data));
+
+        let mut data = json!({"toolKind":"other"});
+        record(&mut data, &update, Some(&proven), crate::agent::bot::Adapter::Claude, None);
+        revise(&mut data, &json!({"rawInput":{}}), Some(&proven), crate::agent::bot::Adapter::Claude, None);
+        assert_eq!(data["hubToolOrigin"], "hubDelivered", "update sem alegação não desfaz a prova");
+        revise(&mut data, &codex("external"), Some(&proven), crate::agent::bot::Adapter::Codex, Some("2.6.0"));
+        assert_eq!(data["hubToolOrigin"], "unknown", "troca de servidor derruba a prova");
+
+        for version in ["2.2.2", "2.6.0"] {
+            let mut data = json!({"toolKind":"other"});
+            record(&mut data, &codex("team"), Some(&proven), crate::agent::bot::Adapter::Codex, Some(version));
+            assert_eq!(data["hubToolOrigin"], "unknown", "no Codex o nome não prova a definição efetiva");
         }
     }
 }

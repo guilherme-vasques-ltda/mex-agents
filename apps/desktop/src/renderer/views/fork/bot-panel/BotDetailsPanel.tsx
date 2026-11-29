@@ -142,7 +142,7 @@ function BotPanel({ bot, routineId, tab, setTab, sessions, openSession, onOpenSe
   const openSettings = useOpenBotSettings()
   const principal = useModel(store.principal)
   const state = sessions.combined
-  const role = principal.id === bot.id ? t('bots.painel.principal') : bot.title?.trim() || bot.description?.trim() || ''
+  const role = principal.id === bot.id ? t('bots.painel.principal') : bot.title?.trim() || ''
   const model = `${store.backendName(bot.backend)}${bot.model ? ` · ${bot.model}` : ''}`
   const tabs = visibleTabs(BOT_TABS, { bot, wa, plugin: caixa.leitura.leitura?.plugin.enabled === true, routines: true })
   const current = currentTab(tabs, tab)
@@ -456,7 +456,7 @@ function ChannelSettings({ channel, members, leader }: { channel: Bot; members: 
       {members.map((bot) => (
         <button key={bot.id} className={`ld-row${leader === bot.id ? ' on' : ''}`} role="radio" aria-checked={leader === bot.id} disabled={offline} onClick={() => { void choose(bot.id) }}>
           <BotAvatar bot={bot} size={24} />
-          <span className="mt2"><span className="n2"><bdi dir="auto">{bot.name}</bdi></span><span className="r2"><span className="r2-text">{bot.title?.trim() || bot.description?.trim() || ' '}</span></span></span>
+          <span className="mt2"><span className="n2"><bdi dir="auto">{bot.name}</bdi></span><span className="r2"><span className="r2-text">{bot.title?.trim() || ' '}</span></span></span>
           <span className="rd" aria-hidden />
         </button>
       ))}

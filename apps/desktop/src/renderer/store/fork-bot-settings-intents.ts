@@ -6,7 +6,10 @@ import type { ChaveTexto } from '../lib/fork-i18n/index.ts'
 import { ErroComChave, type Mensagem } from '../views/fork/bot-settings/mensagem.ts'
 
 /** Controles existentes: cada intenção exclui identidade, autoria e gestão. Skills têm intenção própria (c1). */
-export type BotSettingsIntent = Partial<Pick<BotDraft, 'backend' | 'command' | 'model' | 'modelOptions' | 'fastMode' | 'cwd' | 'connectors' | 'logins' | 'notify' | 'computer' | 'ownerPreferences'> & Pick<Bot, 'localCommandsEnabled'>>
+export type BotSettingsIntent = Partial<Pick<BotDraft, 'backend' | 'command' | 'model' | 'modelOptions' | 'fastMode' | 'cwd' | 'connectors' | 'logins' | 'notify' | 'computer' | 'ownerPreferences'> & Pick<Bot, 'localCommandsEnabled'> & {
+  /** A lista de contas em que o gesto partiu; o Hub recusa ligar conta se ela já não é a do bot. */
+  expectedConnectors: string[]
+}>
 
 /** Motor salvo não gera patch; custom só chega ao Hub com comando preenchido. */
 export function engineSettingsIntent(backend: string, command: string | null = null, savedBackend?: string): BotSettingsIntent | null {
@@ -24,7 +27,9 @@ export async function saveBotSettingsIntent(store: BotStore, id: string, patch: 
     if (Object.keys(patch).length !== 1) throw new Error('macLocalScreenEnabled requires a dedicated update')
     return (await store.ready()).call('updateBot', { id, macLocalScreenEnabled: patch.computer })
   }
-  return (await store.ready()).call('updateBot', { id, ...patch })
+  try { return await (await store.ready()).call('updateBot', { id, ...patch }) } catch (error) {
+    throw error instanceof Error && error.message.startsWith('connectors_stale:') ? new ErroComChave('bots.ajustes.contasMudaram', { cause: error }) : error
+  }
 }
 
 // Fatia 3 (D454) e R1 do #572: cada recusa vira a CHAVE do catálogo (bots.ajustes.skill.*); a tela traduz ao mostrar.
