@@ -1,11 +1,11 @@
 #![allow(clippy::unwrap_used)]
 //! Leitura do Gmail contra um MCP falso: só as ferramentas de leitura chegam ao servidor, nada marca
 //! como lido, o token não sai e cada recusa tem o seu código.
-use super::{super::model::Participant, super::store, READONLY, call, na_sessao};
+use super::{super::model::Participant, super::store, READONLY, call};
 use crate::{
     LockExt,
     api::devices::Caller,
-    fork::{conectores::oauth_binding, spaces::PERSONAL, web_local::WebState},
+    fork::{conectores::oauth_binding, spaces::PERSONAL},
     hub::Hub,
     market::{self, Connector},
 };
@@ -331,9 +331,10 @@ async fn revogar_e_conceder_ver_de_novo_no_meio_da_leitura_nao_entrega() {
     rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap();
 }
 
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn logout_no_meio_da_leitura_nao_entrega_e_corta_as_proximas() {
-    let web = Arc::new(WebState::new(std::path::PathBuf::from("/"), 0));
+    let web = Arc::new(crate::fork::web_local::WebState::new(std::path::PathBuf::from("/"), 0));
     let headers = web.fixture_session_headers();
     let peer: std::net::SocketAddr = "127.0.0.1:9".parse().unwrap();
     let (hub, mailbox) = fixture();
@@ -347,7 +348,7 @@ async fn logout_no_meio_da_leitura_nao_entrega_e_corta_as_proximas() {
     link(&hub, &mailbox).await.unwrap();
     let guard = web.autenticar_stream(&headers, peer).unwrap();
     let body = json!({"mailboxId":mailbox});
-    let error = na_sessao(guard, call(&hub, &Caller::Local, "donnaMailManagerThreads", body.clone()))
+    let error = super::na_sessao(guard, call(&hub, &Caller::Local, "donnaMailManagerThreads", body.clone()))
         .await
         .unwrap_err()
         .to_string();
@@ -357,9 +358,10 @@ async fn logout_no_meio_da_leitura_nao_entrega_e_corta_as_proximas() {
     assert!(web.autenticar_stream(&headers, peer).is_none(), "a sessão saiu no logout");
 }
 
+#[cfg(target_os = "linux")]
 #[tokio::test]
 async fn sessao_encerrada_antes_de_comecar_nao_chega_ao_servidor() {
-    let web = Arc::new(WebState::new(std::path::PathBuf::from("/"), 0));
+    let web = Arc::new(crate::fork::web_local::WebState::new(std::path::PathBuf::from("/"), 0));
     let headers = web.fixture_session_headers();
     let peer: std::net::SocketAddr = "127.0.0.1:9".parse().unwrap();
     let server = server(search_schema()).await;
@@ -368,10 +370,11 @@ async fn sessao_encerrada_antes_de_comecar_nao_chega_ao_servidor() {
     link(&hub, &mailbox).await.unwrap();
     let guard = web.autenticar_stream(&headers, peer).unwrap();
     web.remove_session(&headers);
-    let error = na_sessao(guard, call(&hub, &Caller::Local, "donnaMailManagerThreads", json!({"mailboxId":mailbox})))
-        .await
-        .unwrap_err()
-        .to_string();
+    let error =
+        super::na_sessao(guard, call(&hub, &Caller::Local, "donnaMailManagerThreads", json!({"mailboxId":mailbox})))
+            .await
+            .unwrap_err()
+            .to_string();
     assert_eq!(code(&error), "access_denied");
     assert!(server.calls.lock().unwrap().is_empty());
 }
