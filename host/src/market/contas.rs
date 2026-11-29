@@ -36,16 +36,6 @@ pub(crate) fn space_do_pedido(store: &Store, body: &Value) -> Result<String> {
     Ok(space.to_owned())
 }
 
-/// Recusa estável (`principal_sem_contas`) de qualquer ligação de conta de serviço no bot principal. O app a lê pelo código.
-pub(crate) const PRINCIPAL_SEM_CONTAS: &str = "principal_sem_contas: o bot principal do Space não usa contas.";
-
-/// O principal do Space: o Berga do Pessoal (`team.settings`) ou o principal de um Space (`principalBotId`). Sempre pelo
-/// id gravado no Hub, nunca pelo nome.
-fn eh_principal(store: &Store, id: &str) -> Result<bool> {
-    Ok(store.team_settings()?.primary_bot_id.as_deref() == Some(id)
-        || store.spaces()?.spaces.iter().any(|s| s.principal_bot_id.as_deref() == Some(id)))
-}
-
 fn conta_de_outro_space() -> anyhow::Error {
     anyhow!("conta_de_outro_space: essa conta pertence a outro Space.")
 }
@@ -397,7 +387,7 @@ pub(crate) fn listar(store: &Store, space: &str) -> Result<Value> {
 
 // MARK: vínculo bot × conta
 
-/// Conferido na gravação do bot (`updateBot`, criação, pedido de conexão): o principal não recebe conta nova; conta nova só entra em bot do Space dela;
+/// Conferido na gravação do bot (`updateBot`, criação, pedido de conexão): conta nova só entra em bot do Space dela, o Berga incluso;
 /// o padrão precisa ser uma conta do serviço, do Space e ligada; padrão cuja conta saiu da lista é apagado.
 /// Só abre o cofre quando algo relevante mudou.
 pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mut BotConfig) -> Result<()> {
@@ -426,12 +416,6 @@ pub(crate) fn validar_vinculo(store: &Store, antes: Option<&BotConfig>, cfg: &mu
     }
     let todas = super::connectors(store)?;
     let por_id = |id: &str| todas.iter().find(|c| c.id == id);
-    // O principal não usa contas de serviço: conta nova da ficha (ou padrão novo) nele é recusada em todo caminho que
-    // grava o bot (`marketBotContasDefinir`, `updateBot`, aprovação de pedido de conexão). Tirar conta continua
-    // permitido, e os MCPs próprios do dono seguem pela regra da `donna_fixa` (só o dono mexe nas ferramentas do Berga).
-    if !novos_padroes.is_empty() || novas.iter().any(|id| por_id(id).is_some_and(|c| c.servico.is_some())) {
-        ensure!(!eh_principal(store, &cfg.id)?, "{PRINCIPAL_SEM_CONTAS}");
-    }
     for id in &novas {
         // Id desconhecido continua aceito como antes (sem conta não há ferramenta); conta de outro Space, nunca.
         if let Some(conta) = por_id(id) {

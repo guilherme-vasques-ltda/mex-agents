@@ -23,7 +23,8 @@ export function ContasDoBot({ bot }: { bot: Pick<Bot, 'id' | 'name'> }) {
   const t = useT()
   const mercado = useMercado(store)
   const principal = useModel(store.principal)
-  const ehPrincipal = principal.id === bot.id
+  const pessoal = store.spaces?.personalSpaceId
+  const ehPrincipalDeSpace = principal.id === bot.id && !(pessoal !== undefined && (store.spaceId ?? pessoal) === pessoal)
   const [vinculos, setVinculos] = useState<VinculosDoBot | null>(null)
   const [falhou, setFalhou] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -37,7 +38,7 @@ export function ContasDoBot({ bot }: { bot: Pick<Bot, 'id' | 'name'> }) {
     setFalhou(false)
     try { setVinculos(await lerDoBot(store, bot.id)) } catch { setFalhou(true) }
   }, [store, bot.id])
-  useEffect(() => { setVinculos(null); setAberta(null); setEscolher(false); if (online && !ehPrincipal) { void ler(); void mercadoPara(store).ler() } }, [bot.id, hub, online, ehPrincipal, ler, store])
+  useEffect(() => { setVinculos(null); setAberta(null); setEscolher(false); if (online && !ehPrincipalDeSpace) { void ler(); void mercadoPara(store).ler() } }, [bot.id, hub, online, ehPrincipalDeSpace, ler, store])
 
   const definir = async (pedido: Omit<PedidoDefinirVinculo, 'botId'>) => {
     setSalvando(true); setErro(null)
@@ -45,9 +46,10 @@ export function ContasDoBot({ bot }: { bot: Pick<Bot, 'id' | 'name'> }) {
   }
 
   if (!online) return null
-  // O principal do Space nunca recebe conector (regra do Hub): sem tabela nem leitura de contas, só a explicação.
-  if (ehPrincipal) {
-    return <section className="mercado-secao mercado-no-bot"><Titulo titulo={t('mercado.bot.titulo', { bot: bot.name })} sub={t('mercado.bot.sub')} nivel="title3" /><Aviso>{t('mercado.bots.berga')}</Aviso></section>
+  // O principal de um Space tem os conectores fixos (regra do Hub): sem tabela nem leitura de contas, só a explicação.
+  // O Berga do Pessoal recebe contas como os outros bots.
+  if (ehPrincipalDeSpace) {
+    return <section className="mercado-secao mercado-no-bot"><Titulo titulo={t('mercado.bot.titulo', { bot: bot.name })} sub={t('mercado.bot.sub')} nivel="title3" /><Aviso>{t('mercado.bots.principalDoSpace')}</Aviso></section>
   }
   const catalogo = mercado.catalogo
   const titulo = <Titulo titulo={t('mercado.bot.titulo', { bot: bot.name })} sub={t('mercado.bot.sub')} nivel="title3" />

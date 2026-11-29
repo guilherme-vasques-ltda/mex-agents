@@ -760,7 +760,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ligacao_depois_de_conectar_recusa_o_principal_com_o_codigo_estavel() {
+    async fn ligacao_depois_de_conectar_vale_para_o_principal_do_pessoal() {
         let (hub, dir) = fixture();
         hub.store.set_team_settings(&json!({"primaryBotId": "bot"})).unwrap();
         let pedido = crate::market::contas::Pedido {
@@ -774,9 +774,8 @@ mod tests {
         };
         crate::market::contas::conectar(&hub.store, &pedido).unwrap();
         let owner = crate::fork::autoridade::Autoridade::local();
-        let e = format!("{:#}", enable_connector(&hub, "bot", "linear", &owner).await.unwrap_err());
-        assert!(e.starts_with("principal_sem_contas"), "{e}");
-        assert_eq!(hub.store.bot("bot").unwrap().unwrap().config.connectors, Vec::<String>::new());
+        enable_connector(&hub, "bot", "linear", &owner).await.unwrap();
+        assert_eq!(hub.store.bot("bot").unwrap().unwrap().config.connectors, ["linear"]);
         hub.shutdown().await;
         let _ = std::fs::remove_dir_all(dir);
     }

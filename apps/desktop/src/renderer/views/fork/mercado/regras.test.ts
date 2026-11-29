@@ -245,8 +245,8 @@ test('o que vai ao Hub nunca leva o principal, mesmo marcado por engano', () => 
   assert.deepEqual(botsParaLigar(new Set(['ber', 'vit', 'zzz']), escolhas()), ['vit'])
 })
 
-test('a recusa do principal vem do código estável do Hub', () => {
-  assert.equal(codigoDaRecusa(new Error('principal_sem_contas: o bot principal do Space não usa contas.')), 'principal_sem_contas')
+test('a recusa do principal de um Space vem do código estável do Hub', () => {
+  assert.equal(codigoDaRecusa(new Error('space_principal_fixed')), 'space_principal_fixed')
 })
 
 test('as ações que a pessoa decide: tudo menos o permitido, em ordem de rótulo; a recusa do Hub tem código estável', () => {

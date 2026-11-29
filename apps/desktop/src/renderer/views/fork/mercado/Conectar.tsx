@@ -381,8 +381,11 @@ function Pronto({ fluxo, conta, usarNosBots, aoConcluir }: { fluxo: FluxoConecta
   const principal = useModel(store.principal)
   const times = useModel(store.timesRoster)
   const bots = conta?.bots ?? []
-  // O principal vem do mesmo lugar da tabela "Contas no bot" (`principal.protectedId`), nunca do nome.
-  const escolhas = escolhasDeBots(bots, (id) => store.bots.get(id)?.title, times.snapshot, principal.protectedId)
+  // O principal vem do mesmo lugar da tabela "Contas no bot" (`principal.protectedId`), nunca do nome. No Pessoal ele é o
+  // Berga, que recebe conta como os outros bots; só o principal de um Space fica bloqueado.
+  const pessoal = store.spaces?.personalSpaceId
+  const noPessoal = pessoal !== undefined && (store.spaceId ?? pessoal) === pessoal
+  const escolhas = escolhasDeBots(bots, (id) => store.bots.get(id)?.title, times.snapshot, noPessoal ? null : principal.protectedId)
   const nome = conta?.name ?? fluxo.conta?.name ?? fluxo.servico.nome
   const concluir = async () => {
     // O principal nunca sai daqui (o Hub o recusa de qualquer jeito): botsParaLigar o tira da lista.
@@ -408,7 +411,6 @@ function Pronto({ fluxo, conta, usarNosBots, aoConcluir }: { fluxo: FluxoConecta
         <aside className="mercado-ficha-lateral">
           <Titulo titulo={t('mercado.bots.titulo')} sub={t('mercado.bots.sub')} />
           {bots.length === 0 ? <Aviso>{t('mercado.bots.nenhum')}</Aviso> : <EscolherBots escolhas={escolhas} marcados={marcados} aoMudar={setMarcados} desabilitado={salvando} />}
-          {escolhas.some((b) => b.principal) ? null : <Aviso>{t('mercado.bots.berga')}</Aviso>}
           {falha ? <Erro>{falha}</Erro> : null}
         </aside>
       </div>

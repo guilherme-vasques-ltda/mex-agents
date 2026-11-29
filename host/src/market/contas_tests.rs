@@ -464,7 +464,7 @@ async fn migracao_da_lista_antiga_de_conectores_do_bot_e_das_contas() {
 }
 
 #[tokio::test]
-async fn berga_continua_protegido_e_principal_de_space_continua_sem_conector() {
+async fn berga_recebe_conta_pelo_dono_e_principal_de_space_continua_sem_conector() {
     let hub = hub();
     let trabalho = novo_space(&hub, "Trabalho").await;
     let _p = bot(&hub, "donna", PERSONAL, &[]);
@@ -492,35 +492,28 @@ async fn berga_continua_protegido_e_principal_de_space_continua_sem_conector() {
         )
         .unwrap();
     assert_eq!(triggers, 2, "gatilhos do Berga seguem instalados");
-    // O principal não usa contas: nem o Berga do Pessoal pelo caminho do dono, em NENHUM caminho que grava o bot, e
-    // todos recusam com o mesmo código estável. A proteção do Berga (gatilhos acima) continua ligada.
+    // Decisão do dono (29/11/2026): o Berga do Pessoal recebe conta de serviço como os outros bots, mas só pela
+    // intenção do dono; os gatilhos acima continuam recusando qualquer outra escrita.
+    crate::api::dispatch(
+        &hub,
+        &Caller::Local,
+        "marketBotContasDefinir",
+        json!({"botId": "donna", "ligar": ["linear"], "padrao": {"linear": "linear"}}),
+    )
+    .await
+    .unwrap();
+    let cfg = hub.store.bot("donna").unwrap().unwrap().config;
+    assert_eq!(cfg.connectors, ["linear"]);
+    assert_eq!(cfg.conta_padrao.get("linear").map(String::as_str), Some("linear"));
+    crate::api::dispatch(&hub, &Caller::Local, "updateBot", json!({"id": "donna", "connectors": []})).await.unwrap();
+    crate::api::dispatch(&hub, &Caller::Local, "updateBot", json!({"id": "donna", "connectors": ["linear"]}))
+        .await
+        .unwrap();
+    assert_eq!(hub.store.bot("donna").unwrap().unwrap().config.connectors, ["linear"]);
     let recusa = |r: anyhow::Result<Value>| {
         let e = format!("{:#}", r.unwrap_err());
-        assert!(e.starts_with("principal_sem_contas"), "{e}");
+        assert!(e.contains("space_principal_fixed"), "{e}");
     };
-    recusa(
-        crate::api::dispatch(
-            &hub,
-            &Caller::Local,
-            "marketBotContasDefinir",
-            json!({"botId": "donna", "ligar": ["linear"]}),
-        )
-        .await,
-    );
-    recusa(
-        crate::api::dispatch(&hub, &Caller::Local, "updateBot", json!({"id": "donna", "connectors": ["linear"]})).await,
-    );
-    recusa(
-        crate::api::dispatch(
-            &hub,
-            &Caller::Local,
-            "marketBotContasDefinir",
-            json!({"botId": "donna", "ligar": ["linear"], "padrao": {"linear": "linear"}}),
-        )
-        .await,
-    );
-    assert_eq!(hub.store.bot("donna").unwrap().unwrap().config.connectors, Vec::<String>::new());
-    // O id gravado decide, não o nome (aqui o principal se chama "donna"): um bot comum do Pessoal segue podendo ligar a conta.
     let _comum = bot(&hub, "comum", PERSONAL, &[]);
     crate::api::dispatch(
         &hub,
@@ -531,7 +524,7 @@ async fn berga_continua_protegido_e_principal_de_space_continua_sem_conector() {
     .await
     .unwrap();
     assert_eq!(hub.store.bot("comum").unwrap().unwrap().config.connectors, ["linear"]);
-    // Principal de um Space: o mesmo código, em todos os caminhos.
+    // Principal de um Space: persona e poderes fixos, conectores inclusive, em todos os caminhos.
     let principal = bot(&hub, "berga-trabalho", &trabalho, &[]);
     hub.store
         .db

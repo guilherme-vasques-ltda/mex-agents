@@ -28,7 +28,7 @@ export const ChaveDoErro: Record<CodigoDeRecusa, ChaveTexto> = {
   conta_padrao_invalida: 'mercado.erro.conta_padrao_invalida',
   ficha_indisponivel: 'mercado.erro.ficha_indisponivel',
   ligar_e_desligar: 'mercado.erro.ligar_e_desligar',
-  principal_sem_contas: 'mercado.erro.principal_sem_contas',
+  space_principal_fixed: 'mercado.erro.principal_do_space',
   confirmacao_obrigatoria: 'mercado.erro.confirmacao_obrigatoria',
   ferramenta_mudou: 'mercado.erro.ferramenta_mudou',
   vinculo_mudou: 'mercado.erro.vinculo_mudou',
