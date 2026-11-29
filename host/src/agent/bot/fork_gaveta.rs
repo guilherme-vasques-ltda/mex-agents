@@ -52,6 +52,13 @@ impl Actor {
         self.queue.retain(
             |q| !matches!(q, Queued::User { entry_id, .. } | Queued::RestoreUser { entry_id, .. } if ids.contains(entry_id)),
         );
+        for id in &ids {
+            if cancelados.contains(id) {
+                self.retidas.remove(id);
+            } else {
+                self.retidas.insert(id.clone());
+            }
+        }
         let slot = slot_of(&self.cfg.id, lane);
         let stopped = self.stop_lane(lane, slot.as_deref()).await?;
         anyhow::ensure!(gravou, "stop_not_persisted");

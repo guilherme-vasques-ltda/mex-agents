@@ -153,11 +153,15 @@ async fn parada_sem_gravar_tira_a_mensagem_da_fila_e_para_o_turno_da_aba() {
     assert!(actor.stop_requested, "o turno da aba para mesmo sem gravar o cancelamento");
     assert_eq!(actor.queue.len(), 1, "a mensagem da aba não roda depois; a da principal segue");
     assert!(matches!(&actor.queue[0], Queued::User { entry_id, .. } if *entry_id == da_principal));
+    actor.requeue_unreserved_humans(std::slice::from_ref(&da_a));
+    actor.retry_queue_restore();
+    assert_eq!(actor.queue.len(), 1, "reler a fila do banco não traz de volta a mensagem retida");
     let erro = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap_err();
     assert!(erro.to_string().contains("stop_not_persisted"), "a segunda tentativa ainda acha a mensagem: {erro}");
     hub.store.db.locked().execute("DROP TRIGGER sem_gravar", []).unwrap();
     let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
     assert_eq!(parada["entryIds"], json!([da_a]));
+    assert!(actor.retidas.is_empty(), "gravada a parada, nada fica retido");
     assert_eq!(status(&hub, &da_a), "cancelled");
     assert_eq!(status(&hub, &da_principal), "queued");
 }

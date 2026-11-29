@@ -13,8 +13,7 @@ com o nome dela (ou **Conversa principal**) e o estado da resposta:
 
 As respostas em curso vêm primeiro, depois as que terminaram, das mais novas para as
 mais antigas. A aba aberta fica de fora, porque o andamento dela já aparece na
-própria conversa. A gaveta guarda até cinco respostas por bot, e a conversa
-principal sempre tem lugar, mesmo quando muitas abas novas respondem.
+própria conversa. A gaveta guarda até cinco respostas por bot.
 
 Clique num item para abrir a aba dele.
 
@@ -27,7 +26,8 @@ segundos, o botão desarma.
 
 Parar também cancela as mensagens dessa aba que ainda esperavam na fila. Se o Hub
 não conseguir gravar o cancelamento, a resposta para do mesmo jeito, e essas
-mensagens não são entregues ao bot. Parar de novo confirma o cancelamento.
+mensagens ficam retidas, sem chegar ao bot. Se o Hub for reiniciado antes de o
+cancelamento gravar, elas voltam para a fila.
 
 Numa resposta que já terminou, o **x** só tira o item da lista.
 

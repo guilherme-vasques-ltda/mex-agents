@@ -19,8 +19,9 @@ Vêm no evento `bot` e no catch-up, como os outros campos de runtime:
 (`null` na principal), `outcome` é `done`, `failed` ou `stopped`, e `at` é o
 instante do desfecho em milissegundos.
 
-A lista guarda até cinco respostas, contadas só entre as que quem pede pode ver,
-e a conversa principal mantém o seu lugar mesmo quando muitas abas respondem. Uma
+A lista guarda até cinco respostas, contadas só entre as que quem pede pode ver;
+para quem não vê as abas extras, a conversa principal mantém o seu lugar mesmo quando
+muitas abas respondem. Uma
 aba fechada ou excluída não ganha desfecho, nem de um turno que terminou depois do
 fechamento. Um cliente que não pode ver as abas extras recebe `recentReplies` só da
 principal, e uma resposta em curso numa aba extra aparece para ele como bot parado.
@@ -50,9 +51,11 @@ fila. A parada é fail-closed: se essa gravação falhar, o Hub para a aba mesmo
 tira da fila de execução as mensagens dela e só então devolve `stop_not_persisted`.
 Nenhum trabalho já autorizado daquela aba continua por causa de uma falha de gravação.
 
-As mensagens cuja parada não gravou ficam retidas: nunca são entregues ao motor, e a
-próxima parada da mesma aba as encontra e tenta gravar de novo. A parada só confirma
-quando o cancelamento grava.
+As mensagens cuja parada não gravou ficam retidas em memória: seguem `queued` no banco,
+mas nenhuma releitura da fila as devolve ao motor. Uma nova chamada de `stop` para a
+mesma aba as encontra e tenta gravar de novo, e só confirma quando o cancelamento grava.
+A retenção não sobrevive a um reinício do Hub: depois dele, essas mensagens seguem
+`queued` e voltam à fila. Enquanto retidas, elas ainda contam no limite da fila.
 
-Recomeçar a conversa principal também para a resposta em curso nela. Se essa parada falhar, o Hub termina a limpeza da aba e só depois devolve
-o erro da parada.
+Recomeçar a conversa principal também para a resposta em curso nela. Se essa parada
+falhar, o Hub termina a limpeza da conversa e só depois devolve o erro da parada.
