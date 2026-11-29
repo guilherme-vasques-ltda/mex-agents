@@ -161,13 +161,16 @@ pub(crate) fn publicar(hub: &Hub, entry: &Entry) {
 }
 
 /// Cancela uma tentativa de login, de conta de cartão ou não. A autoridade do dono é reconferida na transação da baixa, e
-/// a marca da tentativa só é gravada depois dela, com a gravação da credencial serializada: um pedido recusado não
-/// cancela nada, e um retorno ou termina antes ou é recusado. No cartão, o passo de entrar ou a confirmação dela volta a
-/// `entrar`, e por isso o retorno que chega depois não vira candidata e a candidata que já chegou não é mais confirmada.
+/// a marca da tentativa só é gravada depois do commit, ainda com o banco travado. Quem grava a credencial confere a marca
+/// na própria transação, com o mesmo banco travado: um pedido recusado não cancela nada, e um retorno ou termina antes
+/// ou é recusado. No cartão, o passo de entrar ou a confirmação dela volta a `entrar`, e por isso o retorno que chega
+/// depois não vira candidata e a candidata que já chegou não é mais confirmada.
 pub(crate) fn cancelar(hub: &Hub, caller: &Caller, tentativa: &str) -> Result<()> {
     let resumo = resumo(tentativa);
-    let baixados = crate::market::oauth::cancelar_tentativa(tentativa, || {
-        Autoridade::capturar(hub, caller)?.with_db(hub, None, |tx| {
+    let baixados = Autoridade::capturar(hub, caller)?.commit_and_admit(
+        hub,
+        None,
+        |tx| {
             let ids = tx
                 .prepare(
                     "SELECT id FROM entries WHERE instr(data, ?1) > 0 \
@@ -186,8 +189,24 @@ pub(crate) fn cancelar(hub: &Hub, caller: &Caller, tentativa: &str) -> Result<()
                 }
             }
             Ok(baixados)
-        })
-    })?;
+        },
+        |baixados| {
+            crate::fork::conectores::oauth_tentativa::cancelar(tentativa);
+            baixados
+        },
+    )?;
+    crate::market::oauth::esquecer_tentativa(tentativa);
+    if !baixados.is_empty() {
+        let descartar = |all: &mut Vec<Connector>| {
+            for c in all.iter_mut().filter(|c| c.candidata.as_ref().is_some_and(|cand| cand.tentativa == tentativa)) {
+                c.candidata = None;
+            }
+            Ok(())
+        };
+        if let Err(error) = crate::market::update_connectors_com(&hub.store, descartar, |_, ()| Ok(())) {
+            tracing::warn!(%error, "login cancelado; candidata não apagada");
+        }
+    }
     for entry in &baixados {
         emitir(hub, entry);
     }

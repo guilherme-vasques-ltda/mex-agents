@@ -834,8 +834,10 @@ async fn login_pendente_nao_e_apagado_por_outro_inicio_e_cancelar_depois_do_reto
 
     super::login::cancelar(&hub, &Caller::Local, "tentativa-fixture-0009").unwrap();
     assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar", "outra tentativa não muda nada");
+    assert!(conta_do(&hub, &entry).candidata.is_some(), "outra tentativa não apaga a candidata");
     super::login::cancelar(&hub, &Caller::Local, "tentativa-fixture-0001").unwrap();
     assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "entrar");
+    assert!(conta_do(&hub, &entry).candidata.is_none(), "o cancelamento apaga a candidata da tentativa");
     let confirmar = confirmacao(&hub, &entry, &geracao, true);
     assert!(
         erro(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", confirmar).await)

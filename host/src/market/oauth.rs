@@ -133,23 +133,13 @@ impl Pending {
         self.ainda_vale()?;
         oauth_tentativa::viva(self.tentativa.as_deref())
     }
-
-    /// Ordem das travas: `connector_lock` antes da lista de marcas, nunca o contrário. A marca só fica travada dentro
-    /// de `binding::change` (que já segura o `connector_lock`) e é solta ao sair dele.
-    fn viva_travando(&self, trava: &oauth_tentativa::Trava) -> Result<()> {
-        self.ainda_vale()?;
-        oauth_tentativa::viva_travando(self.tentativa.as_deref(), trava)
-    }
 }
 
-/// Cancelar vale por tentativa: a marca só é gravada se `baixa` passar, serializada com a gravação da credencial, e
-/// o que já estava registrado sai junto.
-pub(crate) fn cancelar_tentativa<T>(tentativa: &str, baixa: impl FnOnce() -> Result<T>) -> Result<T> {
-    let valor = oauth_tentativa::cancelar_depois(tentativa, baixa)?;
+/// Descarta o login registrado de uma tentativa já marcada como cancelada.
+pub(crate) fn esquecer_tentativa(tentativa: &str) {
     if let Some(map) = PENDING.locked().as_mut() {
         map.retain(|_, p| p.tentativa.as_deref() != Some(tentativa));
     }
-    Ok(valor)
 }
 
 static PENDING: Mutex<Option<HashMap<String, Pending>>> = Mutex::new(None);
@@ -725,13 +715,12 @@ pub(crate) async fn finish(
     if renewal != oauth_refresh::Renewal::Renewed {
         bail!("Não foi possível concluir a conexão. Inicie o login novamente.");
     }
-    let trava = oauth_tentativa::Trava::default();
     let (saved, ()) = match &p.cartao {
         None => binding::change_com(
             store,
             &p.snapshot,
             Some((hub, &p.origin)),
-            || p.viva_travando(&trava),
+            || p.viva(),
             |c| {
                 c.oauth_binding.as_mut().ok_or_else(|| anyhow!("Vínculo ausente"))?.validate_login_scopes(&v)?;
                 store_tokens(c, &v);
@@ -748,7 +737,7 @@ pub(crate) async fn finish(
                     store,
                     &p.snapshot,
                     Some((hub, &p.origin)),
-                    || p.viva_travando(&trava),
+                    || p.viva(),
                     |c| {
                         c.oauth_binding
                             .as_mut()
@@ -769,7 +758,6 @@ pub(crate) async fn finish(
             saved
         }
     };
-    drop(trava);
     binding::check(store, &saved, Some((hub, &p.origin)), || {
         p.ainda_vale()?;
         Ok(saved.clone())
