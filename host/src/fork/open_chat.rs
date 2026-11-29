@@ -1537,8 +1537,10 @@ async fn drive_inner(
                 "thread/tokenUsage/updated"
                     if params["threadId"] == thread && (turn_id.is_empty() || params["turnId"] == turn_id) =>
                 {
-                    uso = uso::Contagem::do_protocolo(&params["tokenUsage"]["total"]);
-                    parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner).uso = uso;
+                    if let Some(medido) = uso::Contagem::do_protocolo(&params["tokenUsage"]["total"]) {
+                        uso = Some(medido);
+                        parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner).uso = uso;
+                    }
                     let usage = &params["tokenUsage"];
                     if let Some(used) = usage["last"]["totalTokens"].as_u64() {
                         on_usage(used, usage["modelContextWindow"].as_u64().unwrap_or(0));
