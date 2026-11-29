@@ -437,6 +437,7 @@ async fn route(
             return crate::fork::propostas_catalogo::login::entrar(hub, caller, &cartao, None, callback, tentativa)
                 .await;
         }
+        crate::fork::propostas_catalogo::login::recusar_sem_marca(&hub.store.db.locked(), id)?;
         return market::oauth::start(hub, intent, callback, tentativa).await;
     }
     if method == "readFile" {

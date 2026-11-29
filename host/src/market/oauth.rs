@@ -751,7 +751,7 @@ pub(crate) async fn finish(
                             .as_mut()
                             .ok_or_else(|| anyhow!("Vínculo ausente"))?
                             .validate_login_scopes(&v)?;
-                        conta_do_cartao::candidatar(c, reserva.tentativa(), &v, crate::store::now_ms())?;
+                        conta_do_cartao::candidatar(c, reserva.tentativa(), &p.origin, &v, crate::store::now_ms())?;
                         Ok(())
                     },
                     |db, saved| {

@@ -4,6 +4,7 @@
 //! cartão nunca grava tokens ativos: grava só uma candidata cifrada, que o dono confirma ou desfaz. A marca do cartão
 //! nasce só na aprovação e não muda depois; os tokens ativos de uma conta de cartão sem login só vêm da candidata
 //! confirmada. `conferir` impõe as duas regras em toda gravação do registro das contas, e recusa o resto.
+use super::oauth_binding::{Origin, resumo_do_alvo};
 use crate::market::Connector;
 use anyhow::{Result, anyhow, ensure};
 use serde::{Deserialize, Serialize};
@@ -17,6 +18,8 @@ const MARCA: &str = "conta_do_cartao: a marca do cartão só nasce na aprovaçã
 const CONFIGURACAO: &str = "conta_do_cartao: a configuração desta conta vem do cartão aprovado e não muda.";
 const SEM_CONFIRMACAO: &str = "conta_do_cartao: o login desta conta só vale depois da confirmação do dono no cartão.";
 pub(crate) const GERACAO: &str = "login_alterado: este login mudou ou venceu; entre de novo pelo cartão.";
+const CONCESSAO: &str = "login_alterado: a conexão desta conta mudou depois do login; entre de novo pelo cartão.";
+const TOKEN_VENCIDO: &str = "login_alterado: o acesso deste login já venceu; entre de novo pelo cartão.";
 
 /// Tokens de um login pelo navegador ainda não confirmado. Nunca entram no ACP, no proxy nem na renovação.
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
@@ -26,6 +29,10 @@ pub(crate) struct Candidata {
     pub(crate) tentativa: String,
     /// Milissegundos desde a época.
     pub(crate) expira: i64,
+    /// A autoridade que iniciou o login, reconferida na confirmação.
+    origem: Origin,
+    /// `resumo_do_alvo` da conta quando o login voltou: outra concessão, app ou endereço recusa a confirmação.
+    alvo: String,
     access_token: String,
     #[serde(default)]
     refresh_token: Option<String>,
@@ -136,43 +143,55 @@ pub(crate) fn conferir(antes: &[Connector], depois: &[Connector]) -> Result<()> 
     Ok(())
 }
 
-/// Guarda o login como candidata, com os tokens ativos vazios.
-pub(crate) fn candidatar(c: &mut Connector, tentativa: &str, resposta: &Value, agora: i64) -> Result<Candidata> {
+/// Guarda o login como candidata, com os tokens ativos vazios, presa à autoridade que o iniciou e à concessão atual.
+pub(crate) fn candidatar(
+    c: &mut Connector,
+    tentativa: &str,
+    origem: &Origin,
+    resposta: &Value,
+    agora: i64,
+) -> Result<Candidata> {
     ensure!(c.cartao.is_some(), MARCA);
     let mut provisoria = Connector { oauth: None, candidata: None, ..c.clone() };
     crate::market::oauth::store_tokens(&mut provisoria, resposta);
     let tokens = provisoria.oauth.take().ok_or_else(|| anyhow!("login sem tokens"))?;
     ensure!(!tokens.access_token.is_empty(), "login sem tokens");
-    let candidata = Candidata {
-        geracao: crate::remote::crypto::b64(&crate::remote::crypto::random::<16>()),
-        tentativa: tentativa.to_owned(),
-        expira: agora + CONFIRMAR_POR_MS,
-        access_token: tokens.access_token,
-        refresh_token: tokens.refresh_token,
-        expires_at: tokens.expires_at,
-    };
     let oauth = c.oauth.as_mut().ok_or_else(|| anyhow!("Conta sem login"))?;
     oauth.access_token.clear();
     oauth.refresh_token = None;
     oauth.expires_at = None;
+    let candidata = Candidata {
+        geracao: crate::remote::crypto::b64(&crate::remote::crypto::random::<16>()),
+        tentativa: tentativa.to_owned(),
+        expira: agora + CONFIRMAR_POR_MS,
+        origem: origem.clone(),
+        alvo: resumo_do_alvo(c)?,
+        access_token: tokens.access_token,
+        refresh_token: tokens.refresh_token,
+        expires_at: tokens.expires_at,
+    };
     c.candidata = Some(candidata.clone());
     Ok(candidata)
 }
 
-/// A candidata desta geração vira os tokens ativos. Outra geração, ou vencida, recusa sem mexer em nada.
-pub(crate) fn promover(c: &mut Connector, geracao: &str, agora: i64) -> Result<()> {
+/// A candidata desta geração vira os tokens ativos e devolve a autoridade que iniciou o login, para a transação
+/// reconferir. Outra geração, candidata vencida, token vencido ou concessão trocada recusa sem mexer em nada.
+pub(crate) fn promover(c: &mut Connector, geracao: &str, agora: i64) -> Result<Origin> {
     let candidata = c
         .candidata
         .as_ref()
         .filter(|cand| cand.geracao == geracao && !cand.vencida(agora))
         .cloned()
         .ok_or_else(|| anyhow!(GERACAO))?;
+    ensure!(resumo_do_alvo(c)? == candidata.alvo, CONCESSAO);
+    let segundos = u64::try_from(agora / 1000).unwrap_or_default();
+    ensure!(candidata.expires_at.is_none_or(|fim| fim > segundos), TOKEN_VENCIDO);
     let oauth = c.oauth.as_mut().ok_or_else(|| anyhow!("Conta sem login"))?;
     oauth.access_token = candidata.access_token;
     oauth.refresh_token = candidata.refresh_token;
     oauth.expires_at = candidata.expires_at;
     c.candidata = None;
-    Ok(())
+    Ok(candidata.origem)
 }
 
 /// Apaga só a candidata desta geração; a de outra tentativa fica.
@@ -246,7 +265,9 @@ mod tests {
         assert!(conferir(std::slice::from_ref(&antes), std::slice::from_ref(&direto)).is_err());
 
         let mut staged = antes.clone();
-        let cand = candidatar(&mut staged, "tentativa-fixture-0001", &json!({"access_token": "fixture-a"}), 0).unwrap();
+        let cand =
+            candidatar(&mut staged, "tentativa-fixture-0001", &Origin::Local, &json!({"access_token": "fixture-a"}), 0)
+                .unwrap();
         assert!(!staged.oauth.as_ref().unwrap().signed_in());
         assert!(conferir(std::slice::from_ref(&antes), std::slice::from_ref(&staged)).is_err());
         com_licenca(Licenca::Candidatar("a".into()), || {
@@ -272,9 +293,32 @@ mod tests {
     }
 
     #[test]
+    fn promover_recusa_concessao_trocada_e_token_vencido() {
+        let mut c = conta("a", Some("cartao-1"));
+        let resposta = json!({"access_token": "fixture-a"});
+        let cand = candidatar(&mut c, "tentativa-fixture-0001", &Origin::Local, &resposta, 0).unwrap();
+        let mut outro_app = c.clone();
+        outro_app.oauth.as_mut().unwrap().client_id = "outro-app".into();
+        assert_eq!(promover(&mut outro_app, &cand.geracao, 1).unwrap_err().to_string(), CONCESSAO);
+        assert!(outro_app.candidata.is_some() && !ativa(&outro_app));
+        let mut outro_endereco = c.clone();
+        outro_endereco.url = Some("https://outro.example.invalid/mcp".into());
+        assert_eq!(promover(&mut outro_endereco, &cand.geracao, 1).unwrap_err().to_string(), CONCESSAO);
+
+        let agora = crate::store::now_ms();
+        let mut curto = conta("b", Some("cartao-2"));
+        let resposta = json!({"access_token": "fixture-b", "expires_in": 60});
+        let cand = candidatar(&mut curto, "tentativa-fixture-0002", &Origin::Local, &resposta, agora).unwrap();
+        assert_eq!(promover(&mut curto.clone(), &cand.geracao, agora + 61_000).unwrap_err().to_string(), TOKEN_VENCIDO);
+        assert_eq!(promover(&mut curto, &cand.geracao, agora).unwrap(), Origin::Local);
+    }
+
+    #[test]
     fn desfazer_so_apaga_a_propria_geracao() {
         let mut c = conta("a", Some("cartao-1"));
-        let cand = candidatar(&mut c, "tentativa-fixture-0001", &json!({"access_token": "fixture-a"}), 0).unwrap();
+        let cand =
+            candidatar(&mut c, "tentativa-fixture-0001", &Origin::Local, &json!({"access_token": "fixture-a"}), 0)
+                .unwrap();
         assert!(descartar(&mut c, "outra").is_err());
         assert!(c.candidata.is_some());
         descartar(&mut c, &cand.geracao).unwrap();

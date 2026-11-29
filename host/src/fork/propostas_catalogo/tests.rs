@@ -4,6 +4,7 @@
 use super::{call_method, tools};
 use crate::LockExt;
 use crate::api::devices::Caller;
+use crate::fork::conectores::oauth_binding::Origin;
 use crate::fork::spaces::PERSONAL;
 use crate::hub::Hub;
 use crate::market::connectors;
@@ -499,7 +500,7 @@ async fn skill_aprovada_instala_texto_e_liga_so_nos_bots_marcados() {
 /// Dois passos do login pelo cartão sem rede: a reserva da tentativa (início) e a candidata (retorno do navegador),
 /// cada um na transação que sela as contas, como fazem o início e o retorno de verdade.
 fn reservar_login(hub: &Hub, entry: &str, tentativa: &str) -> anyhow::Result<()> {
-    let reserva = super::login::Reserva::de_teste(entry, tentativa);
+    let reserva = super::login::Reserva::de_teste(entry, tentativa, None);
     crate::market::update_connectors_com(
         &hub.store,
         |all| {
@@ -514,15 +515,26 @@ fn reservar_login(hub: &Hub, entry: &str, tentativa: &str) -> anyhow::Result<()>
 }
 
 fn candidatar_login(hub: &Hub, entry: &str, tentativa: &str, token: &str, agora: i64) -> anyhow::Result<String> {
+    candidatar_login_de(hub, entry, tentativa, token, agora, &Origin::Local)
+}
+
+fn candidatar_login_de(
+    hub: &Hub,
+    entry: &str,
+    tentativa: &str,
+    token: &str,
+    agora: i64,
+    origem: &Origin,
+) -> anyhow::Result<String> {
     use crate::fork::conectores::conta_do_cartao::{self, Licenca};
-    let reserva = super::login::Reserva::de_teste(entry, tentativa);
+    let reserva = super::login::Reserva::de_teste(entry, tentativa, None);
     let id = connectors(&hub.store)?.into_iter().find(|c| c.cartao.as_deref() == Some(entry)).unwrap().id;
     let (_, cand) = conta_do_cartao::com_licenca(Licenca::Candidatar(id.clone()), || {
         crate::market::update_connectors_com(
             &hub.store,
             |all| {
                 let c = all.iter_mut().find(|c| c.id == id).unwrap();
-                let cand = conta_do_cartao::candidatar(c, tentativa, &json!({"access_token": token}), agora)?;
+                let cand = conta_do_cartao::candidatar(c, tentativa, origem, &json!({"access_token": token}), agora)?;
                 Ok((c.clone(), cand))
             },
             |db, (c, _)| super::login::candidatar(db, &reserva, c).map(|_| ()),
@@ -767,4 +779,91 @@ async fn revogacao_antes_da_gravacao_nao_confirma_o_login() {
     assert_eq!(conta.candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao));
     assert!(!conta.oauth.as_ref().unwrap().signed_in());
     assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar");
+}
+
+#[tokio::test]
+async fn aparelho_que_iniciou_o_login_revogado_depois_do_retorno_nao_confirma() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let (mac, key) = aparelho(&hub);
+    let origem = Origin::capture(&hub, &mac).unwrap();
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    let geracao = candidatar_login_de(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms(), &origem).unwrap();
+    hub.revoke_device(&key).unwrap();
+    let confirmar = confirmacao(&hub, &entry, &geracao, true);
+    assert!(
+        erro(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", confirmar).await).contains("revogada")
+    );
+    let conta = conta_do(&hub, &entry);
+    assert_eq!(conta.candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao));
+    assert!(!conta.oauth.as_ref().unwrap().signed_in());
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar");
+}
+
+#[tokio::test]
+async fn conta_ligada_a_bot_que_o_cartao_nao_mostrou_nao_confirma() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let _outro = bot(&hub, "outro", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).unwrap();
+    let id = conta_do(&hub, &entry).id;
+    let mut cfg = hub.store.bot("outro").unwrap().unwrap().config;
+    cfg.connectors.push(id);
+    hub.store.save_bot(&cfg).unwrap();
+    let confirmar = confirmacao(&hub, &entry, &geracao, true);
+    assert!(
+        erro(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", confirmar).await)
+            .starts_with("conta_do_cartao")
+    );
+    assert!(!conta_do(&hub, &entry).oauth.as_ref().unwrap().signed_in());
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar");
+}
+
+#[tokio::test]
+async fn login_pendente_nao_e_apagado_por_outro_inicio_e_cancelar_depois_do_retorno_derruba_a_confirmacao() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).unwrap();
+    assert!(erro(reservar_login(&hub, &entry, "tentativa-fixture-0002")).starts_with("login_pendente"));
+    assert_eq!(conta_do(&hub, &entry).candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao.clone()));
+
+    super::login::cancelar(&hub, "tentativa-fixture-0009").unwrap();
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar", "outra tentativa não muda nada");
+    super::login::cancelar(&hub, "tentativa-fixture-0001").unwrap();
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "entrar");
+    let confirmar = confirmacao(&hub, &entry, &geracao, true);
+    assert!(
+        erro(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", confirmar).await)
+            .starts_with("login_alterado")
+    );
+    assert!(!conta_do(&hub, &entry).oauth.as_ref().unwrap().signed_in());
+
+    reservar_login(&hub, &entry, "tentativa-fixture-0003").unwrap();
+    super::login::cancelar(&hub, "tentativa-fixture-0003").unwrap();
+    assert!(candidatar_login(&hub, &entry, "tentativa-fixture-0003", "fixture-y", now_ms()).is_err());
+    assert!(conta_do(&hub, &entry).candidata.is_none(), "o retorno depois do cancelamento não vira candidata");
+}
+
+#[tokio::test]
+async fn conta_de_cartao_sem_marca_e_recusada_e_microsoft_por_codigo_fica_fora_da_oferta() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    let id = conta_do(&hub, &entry).id;
+    let db = hub.store.db.locked();
+    assert!(erro(super::login::recusar_sem_marca(&db, &id)).starts_with("conta_de_cartao_antigo"));
+    super::login::recusar_sem_marca(&db, "conta-manual").unwrap();
+    drop(db);
+
+    let hoje = chrono::Utc::now().date_naive();
+    for servico in ["outlook", "microsoft-365"] {
+        if let Some(ficha) = crate::fork::conectores::catalogo_servicos::servico(servico) {
+            assert!(super::tipos_propostos(ficha, hoje).is_empty(), "{servico}");
+        }
+    }
 }

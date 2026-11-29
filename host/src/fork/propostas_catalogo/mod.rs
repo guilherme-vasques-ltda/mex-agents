@@ -113,9 +113,11 @@ pub(crate) fn call(
 
 /// Os jeitos de conectar que um cartão pode oferecer: conectáveis, com a ficha em dia e por login no serviço, porque a
 /// conta criada pelo cartão ainda não tem onde receber uma chave. A edição sem conta não conecta jeito que dependa do
-/// filtro de ações, como `marketConectar`.
+/// filtro de ações, como `marketConectar`. A conta Microsoft por código de aparelho entra só pelo próprio fluxo local, fora
+/// do cartão.
 fn tipos_propostos(ficha: &'static Servico, hoje: chrono::NaiveDate) -> Vec<&'static TipoConexao> {
-    if ficha.em_breve.is_some() || !ficha.conferencia_vigente(hoje) {
+    if ficha.em_breve.is_some() || !ficha.conferencia_vigente(hoje) || crate::market::microsoft_device::ficha(ficha.id)
+    {
         return Vec::new();
     }
     let open = crate::environment::Environment::is_open();

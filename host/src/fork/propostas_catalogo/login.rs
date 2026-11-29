@@ -8,6 +8,7 @@ use crate::api::devices::Caller;
 use crate::fork::autoridade::Autoridade;
 use crate::fork::conectores::catalogo_servicos as catalogo;
 use crate::fork::conectores::conta_do_cartao::{self, GERACAO, Licenca};
+use crate::fork::conectores::oauth_binding::Origin;
 use crate::hub::Hub;
 use crate::market::{Connector, oauth::Callback};
 use crate::store::{Entry, EntryKind, Lane, Store, now_ms};
@@ -21,18 +22,23 @@ pub(crate) const METHODS: &[&str] = &["marketPropostaEntrar", "marketPropostaCon
 const PRAZO_VENCIDO: &str =
     "proposta_vencida: o prazo para entrar por este cartão acabou; peça ao bot uma nova proposta.";
 const SEM_LOGIN: &str = "login_indisponivel: este cartão não está no passo de entrar.";
+const PENDENTE: &str = "login_pendente: um login deste cartão espera a confirmação do dono; confirme ou desfaça antes.";
+const OUTROS_BOTS: &str = "conta_do_cartao: a conta está ligada a um bot que o cartão não mostrou; tire-a desse bot ou peça uma nova proposta.";
+const SEM_MARCA: &str = "conta_de_cartao_antigo: esta conta veio de um cartão antigo; remova-a em Minhas contas e peça ao bot uma nova proposta.";
 
 /// A tentativa reservada no cartão antes da rede. Transitória: só o resumo da tentativa vai para o cartão.
 #[derive(Clone)]
 pub(crate) struct Reserva {
     pub(crate) entry: String,
     tentativa: String,
+    /// A revisão do cartão que o dono viu, quando o início veio do próprio cartão; conferida na transação da reserva.
+    revisao: Option<i64>,
 }
 
 impl Reserva {
     #[cfg(test)]
-    pub(crate) fn de_teste(entry: &str, tentativa: &str) -> Self {
-        Self { entry: entry.to_owned(), tentativa: tentativa.to_owned() }
+    pub(crate) fn de_teste(entry: &str, tentativa: &str, revisao: Option<i64>) -> Self {
+        Self { entry: entry.to_owned(), tentativa: tentativa.to_owned(), revisao }
     }
 
     pub(crate) fn tentativa(&self) -> &str {
@@ -58,7 +64,8 @@ fn conta_id(entry: &Entry) -> Result<&str> {
 }
 
 /// O cartão ainda autoriza entrar nesta conta: aprovado, no passo de entrar e no prazo; a conversa e o bot que propôs no
-/// Space; a conta é a que o cartão criou, com a mesma ficha; e os bots aprovados seguem elegíveis e com a conta.
+/// Space; a conta é a que o cartão criou, com a mesma ficha; e a conta está exatamente nos bots aprovados, todos ainda
+/// elegíveis.
 fn conferir_login(db: &Connection, entry: &Entry, conta: &Connector) -> Result<()> {
     let p = proposta_de(entry)?;
     let r = &p["result"];
@@ -80,11 +87,26 @@ fn conferir_login(db: &Connection, entry: &Entry, conta: &Connector) -> Result<(
         p["digest"] == digest_da_ficha(ficha)?.as_str(),
         "proposta_desatualizada: a ficha mudou; peça ao bot uma nova proposta."
     );
-    let bots = r["bots"].as_array().filter(|b| !b.is_empty()).ok_or_else(|| anyhow!(SEM_LOGIN))?;
-    for bot in bots {
-        let cfg = conferir_bot(db, bot.as_str().ok_or_else(|| anyhow!(SEM_LOGIN))?, space)?;
+    let mut aprovados = r["bots"]
+        .as_array()
+        .filter(|b| !b.is_empty())
+        .ok_or_else(|| anyhow!(SEM_LOGIN))?
+        .iter()
+        .map(|b| b.as_str().map(str::to_owned).ok_or_else(|| anyhow!(SEM_LOGIN)))
+        .collect::<Result<Vec<_>>>()?;
+    for bot in &aprovados {
+        let cfg = conferir_bot(db, bot, space)?;
         ensure!(cfg.connectors.contains(&conta.id), "conta_do_cartao: a conta saiu de um bot aprovado no cartão.");
     }
+    let mut com_a_conta: Vec<String> = Store::bots_on(db)?
+        .into_iter()
+        .filter(|b| !b.deleted && b.config.connectors.contains(&conta.id))
+        .map(|b| b.config.id)
+        .collect();
+    aprovados.sort();
+    aprovados.dedup();
+    com_a_conta.sort();
+    ensure!(com_a_conta == aprovados, OUTROS_BOTS);
     Ok(())
 }
 
@@ -97,10 +119,14 @@ fn gravar_login(db: &Connection, entry: &Entry, login: Value, pronto: bool) -> R
     Store::update_entry_on(db, &entry.id, &data, None)?.ok_or_else(|| anyhow!("falha ao salvar o cartão"))
 }
 
-/// Na transação que limpa a conta no início do login: o cartão reserva esta tentativa e esquece a candidata anterior.
+/// Na transação que limpa a conta no início do login: o cartão reserva esta tentativa. Um login que ainda espera o dono
+/// recusa o início, para nenhum gesto apagar a candidata de outro; só a candidata vencida ou já fora do cartão some.
 pub(crate) fn reservar(db: &Connection, reserva: &Reserva, conta: &Connector) -> Result<Entry> {
     let entry = Store::entry_on(db, &reserva.entry)?.ok_or_else(|| anyhow!("proposta_desconhecida"))?;
+    ensure!(reserva.revisao.is_none_or(|r| r == entry.rev), "{ALTERADA}");
     conferir_login(db, &entry, conta)?;
+    let login = &entry.data["catalogProposal"]["login"];
+    ensure!(!(login["estado"] == "confirmar" && login["expira"].as_i64().is_some_and(|fim| fim > now_ms())), PENDENTE);
     gravar_login(db, &entry, json!({"estado": "entrando", "tentativa": resumo(&reserva.tentativa)}), false)
 }
 
@@ -114,7 +140,8 @@ pub(crate) fn candidatar(db: &Connection, reserva: &Reserva, conta: &Connector) 
     gravar_login(
         db,
         &entry,
-        json!({"estado": "confirmar", "geracao": candidata.geracao, "expira": candidata.expira}),
+        json!({"estado": "confirmar", "geracao": candidata.geracao, "expira": candidata.expira,
+            "tentativa": resumo(&reserva.tentativa)}),
         false,
     )
 }
@@ -131,6 +158,52 @@ pub(crate) fn vencer(db: &Connection, cartao: &str, geracao: &str) -> Result<()>
 
 pub(crate) fn publicar(hub: &Hub, entry: &Entry) {
     emitir(hub, entry);
+}
+
+/// O cancelamento de uma tentativa fica no cartão: o passo de entrar ou a confirmação dela volta a `entrar`, e por isso o
+/// retorno que chega depois não vira candidata e a candidata que já chegou não é mais confirmada.
+pub(crate) fn cancelar(hub: &Hub, tentativa: &str) -> Result<()> {
+    let resumo = resumo(tentativa);
+    let baixados = {
+        let mut db = hub.store.db.locked();
+        let tx = db.transaction()?;
+        let ids = tx
+            .prepare(
+                "SELECT id FROM entries WHERE instr(data, ?1) > 0 \
+                 AND json_extract(data, '$.catalogProposal.login.tentativa') = ?1",
+            )?
+            .query_map([&resumo], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut baixados = Vec::new();
+        for id in ids {
+            let Some(entry) = Store::entry_on(&tx, &id)? else { continue };
+            let login = &entry.data["catalogProposal"]["login"];
+            if matches!(login["estado"].as_str(), Some("entrando" | "confirmar"))
+                && login["tentativa"] == resumo.as_str()
+            {
+                baixados.push(gravar_login(&tx, &entry, json!({"estado": "entrar"}), false)?);
+            }
+        }
+        tx.commit()?;
+        baixados
+    };
+    for entry in &baixados {
+        emitir(hub, entry);
+    }
+    Ok(())
+}
+
+/// Conta sem marca que um cartão criou (antes da marca existir): não entra pelo login manual.
+pub(crate) fn recusar_sem_marca(db: &Connection, conta: &str) -> Result<()> {
+    let do_cartao: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM entries WHERE instr(data, ?1) > 0 \
+         AND json_extract(data, '$.catalogProposal.protocol') = ?2 \
+         AND json_extract(data, '$.catalogProposal.result.contaId') = ?1)",
+        rusqlite::params![conta, PROTOCOLO],
+        |r| r.get(0),
+    )?;
+    ensure!(!do_cartao, SEM_MARCA);
+    Ok(())
 }
 
 /// Início do login de uma conta de cartão, pelo cartão (`revisao` do cartão aberto) ou por Minhas contas (sem revisão).
@@ -152,13 +225,13 @@ pub(crate) async fn entrar(
         .find(|c| c.id == id)
         .ok_or_else(|| anyhow!("conta_do_cartao: a conta do cartão foi removida."))?;
     conferir_login(&hub.store.db.locked(), &entry, &conta)?;
-    let reserva = Reserva { entry: entry.id.clone(), tentativa: tentativa.clone() };
+    let reserva = Reserva { entry: entry.id.clone(), tentativa: tentativa.clone(), revisao };
     let intent = crate::fork::conectores::oauth_binding::StartIntent::capture(hub, caller, &id)?.pelo_cartao(reserva);
     crate::market::oauth::start(hub, intent, callback, Some(tentativa)).await
 }
 
 enum Desfecho {
-    Conectado,
+    Conectado(Origin),
     Desfeito,
     Vencido,
 }
@@ -184,8 +257,7 @@ pub(crate) async fn confirmar(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Res
             conta_do_cartao::descartar(c, &geracao)?;
             Desfecho::Vencido
         } else if confirmar {
-            conta_do_cartao::promover(c, &geracao, agora)?;
-            Desfecho::Conectado
+            Desfecho::Conectado(conta_do_cartao::promover(c, &geracao, agora)?)
         } else {
             conta_do_cartao::descartar(c, &geracao)?;
             Desfecho::Desfeito
@@ -198,7 +270,8 @@ pub(crate) async fn confirmar(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Res
         let login = &atual.data["catalogProposal"]["login"];
         ensure!(login["estado"] == "confirmar" && login["geracao"] == geracao.as_str(), GERACAO);
         let novo = match desfecho {
-            Desfecho::Conectado => {
+            Desfecho::Conectado(origem) => {
+                origem.validate(hub, db)?;
                 conferir_login(db, &atual, conta)?;
                 gravar_login(db, &atual, json!({"estado": "conectado"}), true)?
             }
@@ -219,7 +292,7 @@ pub(crate) async fn confirmar(hub: &Arc<Hub>, caller: &Caller, b: &Value) -> Res
     match desfecho {
         Desfecho::Vencido => bail!(GERACAO),
         Desfecho::Desfeito => avisar(hub, &baixada, &geracao, false),
-        Desfecho::Conectado => avisar(hub, &baixada, &geracao, true),
+        Desfecho::Conectado(_) => avisar(hub, &baixada, &geracao, true),
     }
     Ok(cartao)
 }

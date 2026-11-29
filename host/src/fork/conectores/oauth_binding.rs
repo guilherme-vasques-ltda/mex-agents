@@ -135,7 +135,8 @@ impl Binding {
 }
 
 /// Autoridade capturada pelo Hub antes de filas/unlock. Não deriva de argumentos JSON.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) enum Origin {
     Local,
     Device { key: String, source: DeviceSource, grant: Option<String>, created: i64, epoch: String, lease: Option<i64> },
@@ -178,7 +179,7 @@ impl Origin {
             _ => false,
         }
     }
-    fn validate(&self, hub: &Hub, db: &Connection) -> Result<()> {
+    pub(crate) fn validate(&self, hub: &Hub, db: &Connection) -> Result<()> {
         if let Self::Device { key, source, grant, created, epoch, lease } = self {
             let current = db
                 .query_row(
@@ -229,6 +230,21 @@ impl Origin {
     }
 }
 
+/// Resumo do alvo e da concessão da conta, o que `same_target` compara, sem os tokens.
+pub(crate) fn resumo_do_alvo(c: &Connector) -> Result<String> {
+    let alvo = serde_json::to_vec(&(
+        &c.id,
+        &c.oauth_binding,
+        &c.url,
+        &c.command,
+        &c.args,
+        &c.env,
+        &c.headers,
+        oauth_config(c.oauth.as_ref()),
+    ))?;
+    Ok(crate::remote::crypto::b64(&crate::remote::crypto::sha256(&[&alvo])))
+}
+
 pub(crate) fn same_target(a: &Connector, b: &Connector) -> bool {
     a.id == b.id && a.oauth_binding.is_some() && a.oauth_binding == b.oauth_binding && same_config(a, b)
 }
@@ -245,7 +261,7 @@ fn same_config(a: &Connector, b: &Connector) -> bool {
             == b.oauth_binding.as_ref().and_then(|b| b.grant.as_ref())
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Serialize)]
 struct OAuthConfig<'a> {
     client_id: &'a str,
     client_secret: Option<&'a str>,
