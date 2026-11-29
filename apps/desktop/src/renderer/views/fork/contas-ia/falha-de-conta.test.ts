@@ -7,7 +7,7 @@ import type { AccountUsage } from '../../../../shared/fork-engine-accounts.ts'
 import { ehAvisoDePreparo, fraseDaFalha, lerReason, linhaDaConta, resumoUso, type ContaFalha } from './falha-de-conta.ts'
 import { whenText } from './regras.ts'
 
-const CODIGOS = ['account_unavailable', 'account_disconnected', 'account_not_found', 'account_incompatible', 'cli_unavailable', 'model_unavailable', 'model_option_unavailable', 'setup_in_progress', 'space_account_selection_required', 'engine_unavailable', 'routing_selection_unavailable', 'engine_choice_execution_mismatch', 'engine_not_ready', 'folder_unavailable', 'quota_near_limit', 'quota_exhausted', 'fallback_no_proof', 'setup_failed']
+const CODIGOS = ['account_unavailable', 'account_disconnected', 'account_not_found', 'account_incompatible', 'cli_unavailable', 'model_unavailable', 'model_option_unavailable', 'setup_in_progress', 'space_account_selection_required', 'engine_unavailable', 'routing_selection_unavailable', 'engine_choice_execution_mismatch', 'engine_not_ready', 'folder_unavailable', 'quota_near_limit', 'quota_exhausted', 'fallback_no_proof', 'account_token_expired', 'account_identity_unproven', 'setup_failed']
 // Campos que o tipo da conta nunca tem; entram à força para provar que nada além de rótulo e estado chega à frase.
 const SEGREDOS = { token: 'sk-ant-SEGREDO-123', email: 'dono@exemplo.com', apiKey: 'chave-super-secreta' }
 const conta = (id: string, label: string, state: string, backend = 'claude'): ContaFalha => ({ id, label, state, backend, origin: 'managed', ...SEGREDOS })
@@ -222,4 +222,12 @@ test('F6-B: parada por limite sem outra conta livre dá o botão de uso extra; e
   assert.equal(esgotada.botoes[0]!.acao, 'contas')
   const semProva = fraseDaFalha({ code: 'fallback_no_proof', accountId: 'a1' }, ctx(CONTAS_ON))
   assert.match(semProva.texto, /sem prova de acesso\. Nada foi enviado/)
+})
+
+test('login do Codex deste computador vencido ou trocado: a frase diz o que fazer e não cita outra conta', () => {
+  const vencido = fraseDaFalha({ code: 'account_token_expired', backend: 'codex' }, ctx(CONTAS_ON))
+  assert.match(vencido.texto, /venceu\. Abra o chat principal para renovar/)
+  assert.equal(vencido.botoes[0]!.acao, 'contas')
+  const mudou = fraseDaFalha({ code: 'account_identity_unproven', backend: 'codex' }, ctx(CONTAS_ON))
+  assert.match(mudou.texto, /mudou desde que esta conversa do bot Berga começou/)
 })

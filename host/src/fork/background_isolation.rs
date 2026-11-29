@@ -1,4 +1,4 @@
-//! Isolamento prévio ao spawn para jobs Codex. Não lê nem copia credenciais de arquivo.
+//! Isolamento prévio ao spawn para jobs Codex. Do login em arquivo, só entra a cópia selada (sem token de renovação).
 use anyhow::{Context, Result, bail, ensure};
 use std::path::{Path, PathBuf};
 
@@ -63,8 +63,8 @@ pub(crate) async fn prepare_job(
     let cwd = crate::service::data_dir().join("background");
     tokio::fs::create_dir_all(&cwd).await?;
     let cwd = cwd.to_string_lossy().into_owned();
-    let selected = crate::fork::engine_accounts::managed::resolve_for_bot(&hub.store, cfg)?;
-    crate::fork::engine_accounts::managed::prove_unmanaged(&hub.store, cfg).await?;
+    let mut selected = crate::fork::engine_accounts::managed::resolve_for_bot(&hub.store, cfg)?;
+    let sealed = crate::fork::engine_accounts::managed::prove_unmanaged(&hub.store, cfg, &mut selected).await?;
     if cfg.backend == "codex"
         && let Some(launch) = &selected
     {
@@ -99,7 +99,8 @@ pub(crate) async fn prepare_job(
             env.extend(launch.env);
         }
     }
-    let isolation = Isolation::prepare(&mut env, selected_api_key, cfg.backend == "codex")?;
+    let isolation =
+        Isolation::prepare(&mut env, selected_api_key, cfg.backend == "codex", sealed.as_ref().map(|s| &s.bytes[..]))?;
     if cfg.backend == "claude" {
         env.retain(|(key, _)| key != "CLAUDE_CODE_MAX_OUTPUT_TOKENS");
         env.push(("CLAUDE_CODE_MAX_OUTPUT_TOKENS".into(), "4096".into()));
@@ -113,7 +114,13 @@ pub(crate) struct Isolation {
 }
 
 impl Isolation {
-    pub(crate) fn prepare(env: &mut Vec<(String, String)>, selected_api_key: bool, codex: bool) -> Result<Self> {
+    /// `sealed`: o `auth.json` da cópia selada, que vai para o `CODEX_HOME` do job e é apagado com ele.
+    pub(crate) fn prepare(
+        env: &mut Vec<(String, String)>,
+        selected_api_key: bool,
+        codex: bool,
+        sealed: Option<&[u8]>,
+    ) -> Result<Self> {
         // A configuração global pode adicionar servidores fora da camada do usuário.
         #[cfg(unix)]
         if codex
@@ -146,7 +153,7 @@ impl Isolation {
                 }
             })
             .or_else(|| dirs::home_dir().map(|p| p.join(".codex")));
-        let has_auth = if codex && !selected_api_key {
+        let has_auth = if codex && !selected_api_key && sealed.is_none() {
             if crate::fork::motor_exec::configured() {
                 let profile = original.as_deref().unwrap_or_else(|| Path::new(crate::fork::motor_roots::MOTOR));
                 crate::fork::motor_background::has_auth(profile)?
@@ -184,6 +191,10 @@ impl Isolation {
             isolation
         };
         let codex_dir = isolation.root.join("codex");
+        if let Some(bytes) = sealed {
+            ensure!(codex && !separate, "Cópia selada só vale para o Codex neste usuário.");
+            crate::fork::engine_accounts::copia_selada::write_private(&codex_dir.join("auth.json"), bytes)?;
+        }
         env.retain(|(key, _)| key != "CODEX_HOME");
         env.push(("CODEX_HOME".into(), codex_dir.to_string_lossy().into_owned()));
         if !codex {
@@ -263,9 +274,9 @@ mod tests {
         let auth = original.join("auth.json");
         std::fs::write(&auth, "credencial-ficticia").unwrap();
         let mut env = vec![("CODEX_HOME".into(), original.to_string_lossy().into_owned())];
-        assert!(Isolation::prepare(&mut env, false, true).is_err());
+        assert!(Isolation::prepare(&mut env, false, true, None).is_err());
         assert_eq!(std::fs::read_to_string(&auth).unwrap(), "credencial-ficticia");
-        let isolated = Isolation::prepare(&mut env, true, true).unwrap();
+        let isolated = Isolation::prepare(&mut env, true, true, None).unwrap();
         let root = isolated.root.clone();
         assert_ne!(Path::new(&env.iter().find(|(k, _)| k == "CODEX_HOME").unwrap().1), original);
         assert!(isolated.cwd().is_dir());
@@ -277,6 +288,28 @@ mod tests {
         std::fs::remove_dir(policy).unwrap();
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn copia_selada_vai_so_para_a_pasta_do_job_e_some_ao_sair() {
+        use std::os::unix::fs::PermissionsExt;
+        let policy = tempfile::tempdir().unwrap();
+        let _root = crate::fork::background_policy::test_policy_root(policy.path());
+        let original = tempfile::tempdir().unwrap();
+        let auth = original.path().join("auth.json");
+        std::fs::write(&auth, "login-de-origem-com-renovacao").unwrap();
+        let mut env = vec![("CODEX_HOME".into(), original.path().to_string_lossy().into_owned())];
+        assert!(Isolation::prepare(&mut env.clone(), false, false, Some(b"copia")).is_err(), "só o Codex usa a cópia");
+        let isolated = Isolation::prepare(&mut env, false, true, Some(b"copia-selada")).unwrap();
+        let home = PathBuf::from(&env.iter().find(|(k, _)| k == "CODEX_HOME").unwrap().1);
+        assert!(home.starts_with(&isolated.root));
+        assert_eq!(std::fs::read(home.join("auth.json")).unwrap(), b"copia-selada");
+        assert_eq!(std::fs::metadata(home.join("auth.json")).unwrap().permissions().mode() & 0o777, 0o600);
+        let root = isolated.root.clone();
+        drop(isolated);
+        assert!(!root.exists(), "a pasta do job some mesmo sem a rodada terminar");
+        assert_eq!(std::fs::read_to_string(&auth).unwrap(), "login-de-origem-com-renovacao");
+    }
+
     #[cfg(windows)]
     #[test]
     fn windows_recusa_isolamento_sem_alterar_o_perfil() {
@@ -286,7 +319,7 @@ mod tests {
         let original_env = vec![("CODEX_HOME".into(), original.path().to_string_lossy().into_owned())];
         for selected_api_key in [false, true] {
             let mut env = original_env.clone();
-            let Err(error) = Isolation::prepare(&mut env, selected_api_key, true) else {
+            let Err(error) = Isolation::prepare(&mut env, selected_api_key, true, None) else {
                 panic!("isolamento não qualificado não pode preparar o perfil");
             };
             assert!(error.to_string().contains("ainda não está disponível"));

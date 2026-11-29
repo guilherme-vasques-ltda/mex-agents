@@ -56,6 +56,8 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.falha.frase.quotaPerto": "{conta} is close to its limit and no other account is free. I stopped here; I’ll continue when the limit returns.",
   "conversa.avisos.falha.frase.quotaEsgotada": "{conta} is used up and no other account is free. I stopped here; I’ll continue when the limit returns.",
   "conversa.avisos.falha.frase.semProva": "I didn’t switch to the backup account: no proof of access. Nothing was sent.",
+  "conversa.avisos.falha.frase.loginVencido": "This computer’s {motor} login has expired. Open the main chat to renew it and send again. Nothing was sent with another account.",
+  "conversa.avisos.falha.frase.loginMudou": "This computer’s {motor} login changed since this conversation with the bot {bot} started. Check AI Accounts and send again.",
   "conversa.avisos.falha.acao.usoExtra": "Allow extra use until the limit returns",
   "conversa.avisos.falha.frase.motorSemPreparo": "The Hub’s {motor} needs a login or an installation, and the bot {bot} has no account of its own.",
   "conversa.avisos.falha.frase.motorIndisponivel": "The AI engine chosen for the bot {bot} is not available on this Hub.",

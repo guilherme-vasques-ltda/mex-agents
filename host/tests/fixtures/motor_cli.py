@@ -6,6 +6,7 @@ O cenário vem do arquivo `<pasta>/scenario-<nome>`: logged_in (padrão), logged
 Quando o Hub lança o motor pelo caminho real (`backends::launch_candidates`), este arquivo vira o agente ACP:
 registra quem foi lançado (binário, argumentos, modo) e passa a ser o agente de teste do modo daquele motor.
 """
+import base64
 import json
 import os
 import shutil
@@ -59,12 +60,23 @@ ACP_ADAPTADOR = {"claude-agent-acp": ("cota_acp.py", "claude"), "codex-acp": ("c
 
 def serve_acp(agent, mode):
     """Registra o lançamento e vira o agente ACP (mesma pasta de trabalho do bot)."""
-    launch = {"binario": name, "args": args, "modo": mode, "caminho": os.environ.get("MEXERICA_FALSO_CAMINHO", "")}
+    launch = {"binario": name, "args": args, "modo": mode, "caminho": os.environ.get("MEXERICA_FALSO_CAMINHO", ""),
+              "perfil": os.environ.get("CODEX_HOME", "")}
     with (base / "launches.jsonl").open("a", encoding="utf-8") as log:
         log.write(json.dumps(launch) + "\n")
     Path("lancado-por.json").write_text(json.dumps(launch), encoding="utf-8")
     here = Path(__file__).resolve().parent
     os.execv(sys.executable, [sys.executable, "-X", "utf8", "-u", str(here / agent), mode])
+
+
+def login_do_arquivo(profile):
+    """Como o Codex: com `auth.json`, a conta é a do `id_token` (o `email` do JWT, sem conferir a assinatura)."""
+    try:
+        token = json.loads((profile / "auth.json").read_text())["tokens"]["id_token"]
+        payload = token.split(".")[1]
+        return json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["email"].split("@")[0]
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
 
 
 def parent_name():
@@ -127,7 +139,9 @@ if name == "codex" and args == ["app-server"]:
         if method == "initialize":
             result = {"userAgent": "fixture"}
         elif method == "account/read":
-            dono = (profile / "identidade").read_text().strip() if (profile / "identidade").is_file() else profile.name
+            dono = login_do_arquivo(profile)
+            if dono is None:
+                dono = (profile / "identidade").read_text().strip() if (profile / "identidade").is_file() else profile.name
             account = {"type": "chatgpt", "email": f"{dono}@example.invalid", "planType": "pro"}
             result = {"account": None if (profile / "identidade-negada").exists() else account}
         elif method == "model/list":

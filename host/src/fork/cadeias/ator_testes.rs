@@ -43,6 +43,7 @@ impl Fixture {
             cfg: self.hub.store.bot("bot").unwrap().unwrap().config,
             conn: None,
             account_revision: None,
+            sealed_login: None,
             session_id: None,
             run_sessions: HashMap::new(),
             lane: Lane::main("bot"),

@@ -450,6 +450,42 @@ fn instrucoes(host: &Host, bot: &str) -> String {
     .join("\n")
 }
 
+/// Grava o `auth.json` do Codex deste computador (fictício): o `id_token` diz a conta e o token de acesso vence em
+/// `exp`. O token de renovação nunca pode sair deste arquivo.
+fn login_codex(host: &Host, dono: &str, exp: i64) -> Vec<u8> {
+    use base64::Engine as _;
+    let jwt = |claims: Value| {
+        let payload = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(claims.to_string());
+        format!("e30.{payload}.assinatura")
+    };
+    let conteudo = json!({"OPENAI_API_KEY": null, "tokens": {
+        "id_token": jwt(json!({"email": format!("{dono}@example.invalid"), "exp": exp})),
+        "access_token": jwt(json!({"exp": exp})), "refresh_token": RENOVACAO, "account_id": "conta-ficticia"},
+        "last_refresh": "2026-11-01T00:00:00Z"})
+    .to_string()
+    .into_bytes();
+    std::fs::create_dir_all(host.home.join("codex")).unwrap();
+    std::fs::write(host.home.join("codex").join("auth.json"), &conteudo).unwrap();
+    conteudo
+}
+
+const RENOVACAO: &str = "renovacao-ficticia";
+
+fn agora() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs().cast_signed()
+}
+
+/// Perfis `CODEX_HOME` com que o adaptador do Codex subiu, em ordem.
+fn perfis_do_codex(falsos: &Falsos) -> Vec<String> {
+    std::fs::read_to_string(falsos.pasta.join("launches.jsonl"))
+        .unwrap_or_default()
+        .lines()
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .filter(|l| l["binario"] == "codex-acp")
+        .map(|l| l["perfil"].as_str().unwrap_or_default().to_owned())
+        .collect()
+}
+
 fn respondeu_ok(historico: &Value) -> bool {
     historico["entries"]
         .as_array()
@@ -1106,6 +1142,7 @@ async fn cota_esgotada_para_o_turno_sem_trocar_de_executor() {
 async fn aba_nova_responde_so_com_o_login_do_codex_deste_computador() {
     let amb = ambiente().await;
     let host = &amb.host;
+    let origem = login_codex(host, "codex", agora() + 3600);
     let contas = host.call("donnaEngineAccounts", json!({"refresh": true})).await;
     let login = |contas: &Value| {
         contas["accounts"]
@@ -1140,6 +1177,13 @@ async fn aba_nova_responde_so_com_o_login_do_codex_deste_computador() {
     }
     let depois = login(&host.call("donnaEngineAccounts", json!({})).await);
     assert!(depois["botIds"].as_array().unwrap().contains(&json!(bot)), "o bot sem conta roda neste login: {depois}");
+    assert_eq!(std::fs::read(host.home.join("codex").join("auth.json")).unwrap(), origem, "a origem não é gravada");
+    let perfis = perfis_do_codex(&amb.falsos);
+    let usado = Path::new(perfis.last().expect("o adaptador do Codex subiu"));
+    assert!(usado.ends_with(Path::new("sealed").join(&id).join(".codex")), "o executor usa a cópia selada: {perfis:?}");
+    let copia = std::fs::read_to_string(usado.join("auth.json")).unwrap();
+    assert!(!copia.contains(RENOVACAO), "o token de renovação não sai da origem");
+    assert_eq!(std::fs::read_dir(usado.parent().unwrap()).unwrap().count(), 1, "sem pasta de prova sobrando");
 }
 
 /// A aba antiga, criada antes do Hub conhecer o login deste computador, só passa a usá-lo quando um envio entra: a
@@ -1149,6 +1193,8 @@ async fn aba_nova_responde_so_com_o_login_do_codex_deste_computador() {
 async fn aba_antiga_so_fixa_o_login_quando_o_envio_entra_e_recusa_se_o_login_mudou() {
     let amb = ambiente().await;
     let host = &amb.host;
+    let validade = agora() + 3600;
+    let origem = login_codex(host, "codex", validade);
     let criar = json!({"name":"Fixture","backend":"codex","connectors":[],"notify":false});
     let bot = host.call("createBot", criar).await["bot"]["id"].as_str().unwrap().to_owned();
     let aba = host.call("sessionCreate", json!({"botId": bot})).await;
@@ -1186,27 +1232,42 @@ async fn aba_antiga_so_fixa_o_login_quando_o_envio_entra_e_recusa_se_o_login_mud
         assert!(std::time::Instant::now() < prazo, "a aba não respondeu: {}", historico().await);
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }
-    std::fs::create_dir_all(host.home.join("codex")).unwrap();
-    std::fs::write(host.home.join("codex").join("identidade"), "outra-pessoa").unwrap();
-    host.call("send", envio("Responda de novo", json!({}))).await;
     let respostas =
         |visto: &Value| visto["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "agent").count();
-    let prazo = std::time::Instant::now() + std::time::Duration::from_secs(60);
-    loop {
-        let visto = historico().await;
-        let pedido = visto["entries"].as_array().unwrap().iter().find(|e| e["data"]["text"] == "Responda de novo");
-        if pedido.is_some_and(|e| e["data"]["status"] == "failed") {
-            assert_eq!(respostas(&visto), 1, "nenhuma resposta com o login trocado: {visto}");
-            break;
+    let recusado = |texto: &'static str| async move {
+        let prazo = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        loop {
+            let visto = historico().await;
+            let pedido = visto["entries"].as_array().unwrap().iter().find(|e| e["data"]["text"] == texto);
+            if pedido.is_some_and(|e| e["data"]["status"] == "failed") {
+                return visto;
+            }
+            assert!(std::time::Instant::now() < prazo, "o lançamento não recusou ({texto}): {visto}");
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         }
-        assert!(std::time::Instant::now() < prazo, "o lançamento não recusou o login trocado: {visto}");
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-    }
-    std::fs::remove_file(host.home.join("codex").join("identidade")).unwrap();
+    };
+    let respondeu = |total: usize| async move {
+        let prazo = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while respostas(&historico().await) < total {
+            assert!(std::time::Instant::now() < prazo, "a aba não respondeu: {}", historico().await);
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+    };
+    login_codex(host, "outra-pessoa", validade);
+    host.call("send", envio("Responda de novo", json!({}))).await;
+    assert_eq!(respostas(&recusado("Responda de novo").await), 1, "nenhuma resposta com o login trocado");
+    std::fs::write(host.home.join("codex").join("auth.json"), &origem).unwrap();
     host.call("send", envio("Responda ok", json!({}))).await;
-    let prazo = std::time::Instant::now() + std::time::Duration::from_secs(30);
-    while respostas(&historico().await) < 2 {
-        assert!(std::time::Instant::now() < prazo, "o login de volta não respondeu: {}", historico().await);
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-    }
+    respondeu(2).await;
+    let subidas = perfis_do_codex(&amb.falsos).len();
+    login_codex(host, "codex", validade + 60);
+    host.call("send", envio("Responda ok", json!({}))).await;
+    respondeu(3).await;
+    assert_eq!(perfis_do_codex(&amb.falsos).len(), subidas + 1, "login renovado reinicia o executor reaproveitado");
+    login_codex(host, "codex", agora() - 1);
+    host.call("send", envio("Responda vencido", json!({}))).await;
+    let visto = recusado("Responda vencido").await;
+    assert_eq!(respostas(&visto), 3, "login vencido não responde com outra conta");
+    assert!(visto.to_string().contains("abra o chat principal para renovar"), "o aviso diz como renovar: {visto}");
+    assert!(std::fs::read_to_string(host.home.join("codex").join("auth.json")).unwrap().contains(RENOVACAO));
 }

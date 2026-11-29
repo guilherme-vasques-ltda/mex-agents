@@ -52,6 +52,8 @@ export const textos = {
   "conversa.avisos.falha.frase.quotaPerto": "{conta} está perto do limite e não há outra conta livre. Parei aqui; sigo quando o limite voltar.",
   "conversa.avisos.falha.frase.quotaEsgotada": "{conta} acabou e não há outra conta livre. Parei aqui; sigo quando o limite voltar.",
   "conversa.avisos.falha.frase.semProva": "Não passei para a conta reserva: sem prova de acesso. Nada foi enviado.",
+  "conversa.avisos.falha.frase.loginVencido": "O login do {motor} deste computador venceu. Abra o chat principal para renovar e envie de novo. Nada foi enviado por outra conta.",
+  "conversa.avisos.falha.frase.loginMudou": "O login do {motor} deste computador mudou desde que esta conversa do bot {bot} começou. Confira em Contas de IA e envie de novo.",
   "conversa.avisos.falha.acao.usoExtra": "Permitir uso extra até o limite voltar",
   "conversa.avisos.falha.frase.motorSemPreparo": "O {motor} do Hub precisa de login ou instalação, e o bot {bot} não tem uma conta própria.",
   "conversa.avisos.falha.frase.motorIndisponivel": "O motor de IA escolhido para o bot {bot} não está disponível neste Hub.",

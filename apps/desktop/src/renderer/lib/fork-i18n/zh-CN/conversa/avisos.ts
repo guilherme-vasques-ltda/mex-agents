@@ -56,6 +56,8 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.falha.frase.quotaPerto": "{conta} 接近上限，且没有其他空闲账户。已在此停止；限额恢复后继续。",
   "conversa.avisos.falha.frase.quotaEsgotada": "{conta} 已用完，且没有其他空闲账户。已在此停止；限额恢复后继续。",
   "conversa.avisos.falha.frase.semProva": "未切换到备用账户：没有访问证明。未发送任何内容。",
+  "conversa.avisos.falha.frase.loginVencido": "此电脑的 {motor} 登录已过期。请打开主聊天续期后重新发送。没有使用其他账户发送任何内容。",
+  "conversa.avisos.falha.frase.loginMudou": "自机器人 {bot} 的这段对话开始后，此电脑的 {motor} 登录已更改。请在 AI 账户中确认后重新发送。",
   "conversa.avisos.falha.acao.usoExtra": "允许额外使用，直到限额恢复",
   "conversa.avisos.falha.frase.motorSemPreparo": "Hub 的 {motor} 需要登录或安装，而机器人 {bot} 没有自己的账户。",
   "conversa.avisos.falha.frase.motorIndisponivel": "为机器人 {bot} 选择的 AI 引擎在此 Hub 上不可用。",

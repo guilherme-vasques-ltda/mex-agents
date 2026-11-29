@@ -126,6 +126,8 @@ export function fraseDaFalha(reason: FalhaReason, { t, idioma, bot, contas }: Co
     case 'quota_near_limit': texto = t(`${F}frase.quotaPerto`, p); principal = { acao: 'uso-extra', rotulo: t(`${F}acao.usoExtra`) }; break
     case 'quota_exhausted': texto = t(`${F}frase.quotaEsgotada`, p); principal = abrir; break
     case 'fallback_no_proof': texto = t(`${F}frase.semProva`); principal = abrir; break
+    case 'account_token_expired': texto = t(`${F}frase.loginVencido`, p); principal = abrir; break
+    case 'account_identity_unproven': texto = t(`${F}frase.loginMudou`, p); principal = abrir; break
     case 'folder_unavailable': texto = t(`${F}frase.pasta`, p); principal = { acao: 'bot-pasta', rotulo: t(`${F}acao.escolherPasta`) }; break
     default: texto = t(`${F}frase.generico`, p)
   }

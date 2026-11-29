@@ -460,24 +460,37 @@ pub(crate) fn migrated_legacy(account: &Account) -> bool {
 }
 
 /// Conta fora do Hub (o login deste computador ou outro perfil CLI antigo): o login da pasta pode trocar sem o Hub
-/// saber, então cada lançamento sonda a pasta de novo e só segue se a identidade de agora comprova o mesmo ID escolhido.
-/// Sem essa prova, recusa.
-pub(crate) async fn prove_unmanaged(store: &Store, bot: &BotConfig) -> Result<()> {
-    let Some(id) = bot.fork_editor.engine_account_id.as_deref() else { return Ok(()) };
+/// saber, então cada lançamento comprova de novo que a identidade de agora é a do ID escolhido. No Codex, a prova é
+/// feita na cópia selada que o executor usa (`copia_selada`), e `launch` passa a apontar para ela; nos demais motores,
+/// a pasta é sondada. Sem essa prova, recusa.
+pub(crate) async fn prove_unmanaged(
+    store: &Store,
+    bot: &BotConfig,
+    launch: &mut Option<AccountLaunch>,
+) -> Result<Option<super::copia_selada::Sealed>> {
+    let Some(id) = bot.fork_editor.engine_account_id.as_deref() else { return Ok(None) };
     let registry = Registry::load(store)?;
     let account = registry.account(id)?;
-    let LaunchReference::CliProfile { executable, directory } = &account.launch else { return Ok(()) };
+    let LaunchReference::CliProfile { executable, directory } = &account.launch else { return Ok(None) };
     if account.managed.is_some() || migrated_legacy(account) {
-        return Ok(());
+        return Ok(None);
+    }
+    if super::copia_selada::applies(account) {
+        let sealed = super::copia_selada::seal(&registry, account).await?;
+        let launch = launch.as_mut().ok_or_else(|| anyhow!("account_unavailable: reconecte a conta selecionada."))?;
+        let variable = account.backend.profile_variable();
+        launch.env.retain(|(key, _)| key != variable);
+        launch.env.push((variable.into(), sealed.home.to_string_lossy().into_owned()));
+        return Ok(Some(sealed));
     }
     let observation = probe::inspect(account.backend, executable, directory).await;
     ensure!(
         observation.state == State::Connected
             && observation.identity.is_some()
             && registry.observed_id(&observation) == id,
-        "account_identity_unproven: o login deste computador mudou; confira em Contas de IA."
+        super::copia_selada::UNPROVEN
     );
-    Ok(())
+    Ok(None)
 }
 
 pub(crate) fn resolve_for_bot(store: &Store, bot: &BotConfig) -> Result<Option<AccountLaunch>> {

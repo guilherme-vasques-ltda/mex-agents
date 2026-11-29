@@ -302,6 +302,7 @@ fn new_actor(hub: Arc<Hub>, cfg: BotConfig) -> Actor {
         cfg,
         conn: None,
         account_revision: None,
+        sealed_login: None,
         session_id,
         run_sessions: HashMap::new(),
         lane,
@@ -555,6 +556,8 @@ struct Actor {
     cfg: BotConfig,
     conn: Option<Conn>,
     account_revision: Option<u64>,
+    /// Impressão da cópia selada com que o executor atual foi aberto.
+    sealed_login: Option<String>,
     /// The main session: the bot's own chat and its group turns.
     session_id: Option<String>,
     /// Routine run slot -> the run's session (loaded from kv on first use).

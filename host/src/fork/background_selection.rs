@@ -68,11 +68,11 @@ pub(crate) fn resolve(store: &Store, original: &BotConfig, function: FunctionId)
     } else {
         None
     };
-    if account.backend == Backend::Codex {
+    if account.backend == Backend::Codex && !crate::fork::engine_accounts::copia_selada::applies(account) {
         return Err(Problem::Codex.into());
     }
     if api.is_none() && !account.subscription_verified() {
-        return Err(Problem::NoClaude.into());
+        return Err(if account.backend == Backend::Codex { Problem::Codex } else { Problem::NoClaude }.into());
     }
     let mut cfg = original.clone();
     cfg.backend = account.backend.id().into();
@@ -208,6 +208,16 @@ pub(crate) async fn verify_identity(store: &Store, resolved: &Resolved) -> Resul
     let LaunchReference::CliProfile { executable, directory } = &account.launch else {
         bail!("Conta sem perfil de assinatura verificável.");
     };
+    if account.backend == Backend::Codex {
+        // A prova é a da cópia selada que o job vai usar; login vencido pula a rodada, sem outra conta.
+        use crate::fork::engine_accounts::copia_selada;
+        ensure!(copia_selada::applies(account), Problem::Codex);
+        copia_selada::seal(&registry, account).await.map_err(|error| -> anyhow::Error {
+            if error.to_string() == copia_selada::EXPIRED { Problem::LoginExpired } else { Problem::AccountChanged }
+                .into()
+        })?;
+        return revalidate(store, resolved);
+    }
     crate::fork::background_policy::enforce(false).await.map_err(|_| Problem::Policy)?;
     let observation = probe::inspect(Backend::Claude, executable, directory).await;
     let identity = observation.identity.as_deref().map(|id| registry.fingerprint(Backend::Claude, "quota", id));
@@ -341,13 +351,24 @@ mod tests {
         assert_eq!(store.kv_read("fork.engine-accounts.v1").unwrap().unwrap(), registry.to_string());
     }
 
-    #[test]
-    fn assinatura_codex_nao_e_trocada_por_outra_conta() {
+    #[tokio::test]
+    async fn login_codex_deste_computador_nao_e_trocado_e_vencido_pula_a_rodada() {
+        use base64::Engine as _;
+        let jwt = |exp: i64| {
+            let payload = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(json!({"exp": exp}).to_string());
+            format!("e30.{payload}.assinatura")
+        };
+        let perfil = tempfile::tempdir().unwrap();
+        let vencido = chrono::Utc::now().timestamp() - 1;
+        let origem = json!({"OPENAI_API_KEY": null, "tokens": {"id_token": jwt(vencido), "access_token": jwt(vencido),
+            "refresh_token": "renovacao-ficticia", "account_id": "conta-1"}})
+        .to_string();
+        std::fs::write(perfil.path().join("auth.json"), &origem).unwrap();
         let store = Store::open(Path::new(":memory:")).unwrap();
         let id = format!("ac_{}", "b".repeat(64));
         let registry = json!({"salt":uuid::Uuid::new_v4().to_string(), "accounts":[{
             "id":id, "backend":"codex", "billing":"subscription", "state":"connected",
-            "launch":{"kind":"cli_profile", "executable":"/bin/true", "directory":"/tmp"},
+            "launch":{"kind":"cli_profile", "executable":"/bin/true", "directory":perfil.path()},
             "scope":"owner", "quotaIdentity":id, "verifiedAt":1,
             "subscriptionProof":{"method":"codex_account_read", "plan":"pro"},
             "models":[{"id":"codex-modelo", "options":[]}]
@@ -365,11 +386,20 @@ mod tests {
             revision,
             Some(FunctionId::BotNaming),
             Some(SelectionInput::Custom {
-                binding: Binding { account_id: id, model_id: "codex-modelo".into(), model_options: BTreeMap::new() },
+                binding: Binding {
+                    account_id: id.clone(),
+                    model_id: "codex-modelo".into(),
+                    model_options: BTreeMap::new(),
+                },
             }),
         )
         .unwrap();
         let bot: BotConfig = serde_json::from_value(json!({"id":"bot", "name":"Bot", "backend":"claude"})).unwrap();
-        assert!(resolve(&store, &bot, FunctionId::BotNaming).is_err());
+        let selected = resolve(&store, &bot, FunctionId::BotNaming).unwrap();
+        assert_eq!(selected.config.backend, "codex");
+        assert_eq!(selected.config.fork_editor.engine_account_id.as_deref(), Some(id.as_str()));
+        let error = verify_identity(&store, &selected).await.unwrap_err();
+        assert!(matches!(error.downcast_ref::<Problem>(), Some(Problem::LoginExpired)), "{error:#}");
+        assert_eq!(std::fs::read_to_string(perfil.path().join("auth.json")).unwrap(), origem);
     }
 }

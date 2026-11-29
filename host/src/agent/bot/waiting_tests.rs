@@ -367,6 +367,7 @@ impl Fixture {
         Actor {
             before_permit: None,
             account_revision: None,
+            sealed_login: None,
             hub: self.hub.clone(),
             cfg: self.hub.store.bot("bot").unwrap().unwrap().config,
             conn: None,

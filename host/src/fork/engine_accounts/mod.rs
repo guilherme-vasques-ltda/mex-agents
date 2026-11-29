@@ -1,4 +1,5 @@
 //! AC: um registro do Hub, sem credencial por bot e sem escolher/executar motores.
+pub(crate) mod copia_selada;
 pub(crate) mod managed;
 pub(crate) mod probe;
 pub(crate) static MUTATION: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());

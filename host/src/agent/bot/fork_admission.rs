@@ -34,6 +34,8 @@ const REASON_CODES: &[&str] = &[
     "account_disconnected",
     "account_not_found",
     "account_incompatible",
+    "account_token_expired",
+    "account_identity_unproven",
     "cli_unavailable",
     "model_unavailable",
     "model_option_unavailable",
@@ -234,16 +236,24 @@ impl Actor {
         if record.setup_attempts < 3 && !retirado {
             return Ok(false);
         }
-        let message = if retirado {
-            crate::fork::motores_retirados::msg_lancar(&backend)
-        } else {
-            "Não foi possível preparar o pedido após três tentativas. Confira o erro e reenvie o pedido.".to_owned()
-        };
         // Sem erro guardado (restart do Hub), o motivo é `setup_failed`.
         let reason = self.setup_reason.clone().unwrap_or_else(|| {
             let (account_id, backend) = self.candidate_engine();
             reason_from_error(&anyhow!("setup_failed"), account_id.as_deref(), &backend)
         });
+        let message = match reason.code {
+            _ if retirado => crate::fork::motores_retirados::msg_lancar(&backend),
+            "account_token_expired" => {
+                { "O login do Codex deste computador venceu: abra o chat principal para renovar e reenvie o pedido." }
+                    .to_owned()
+            }
+            "account_identity_unproven" => {
+                "O login do Codex deste computador mudou: confira em Contas de IA e reenvie o pedido.".to_owned()
+            }
+            _ => {
+                "Não foi possível preparar o pedido após três tentativas. Confira o erro e reenvie o pedido.".to_owned()
+            }
+        };
         let reason = reason.json();
         // A cerca permanece até todas as gravações terminarem. Repetição após
         // falha parcial/restart só conclui a publicação; nunca abre outro preparo.
