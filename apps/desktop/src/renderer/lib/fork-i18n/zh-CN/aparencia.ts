@@ -3,8 +3,6 @@ import type { textos as fonte } from '../pt-BR/aparencia.ts'
 
 // DON-903: aparencia (registro.ts). Chaves completas; docs/guides/idiomas.md.
 export const textos: Traducao<typeof fonte> = {
-  'aparencia.toques.titulo': 'Mexerica 点缀',
-  'aparencia.toques.descricao': '柔和的阴影，以及空列表、加载、进度和标志中的小橘子细节。',
   'aparencia.toques.carregando': '正在加载',
   'aparencia.fundo.aurora': '极光',
   'aparencia.fundo.carbono': '碳',
