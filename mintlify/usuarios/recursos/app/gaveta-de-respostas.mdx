@@ -1,0 +1,34 @@
+---
+title: "Gaveta de respostas"
+---
+
+Quando um bot responde numa aba que não está aberta na tela, a resposta aparece
+na **gaveta**, logo acima do compositor da conversa. Cada aba aparece uma vez,
+com o nome dela (ou **Conversa principal**) e o estado da resposta:
+
+- **Respondendo**: o bot ainda trabalha nessa aba;
+- **Feita**: a resposta terminou;
+- **Falhou**: a resposta parou num erro;
+- **Parada**: alguém parou a resposta antes do fim.
+
+As respostas em curso vêm primeiro, depois as que terminaram, das mais novas para as
+mais antigas. A aba aberta fica de fora, porque o andamento dela já aparece na
+própria conversa. A gaveta guarda até cinco respostas por bot.
+
+Clique num item para abrir a aba dele.
+
+## Parar uma resposta
+
+O **x** de uma resposta em curso para só aquela aba. As outras abas e a conversa
+principal continuam. O primeiro clique arma o botão (**Clique de novo para parar**)
+e o segundo clique seguido para a resposta. Se você não clicar de novo em quatro
+segundos, o botão desarma.
+
+Parar também cancela as mensagens dessa aba que ainda esperavam na fila. Se o Hub
+não conseguir gravar o cancelamento, a resposta para do mesmo jeito, e essas
+mensagens saem da fila. O cancelamento não fica salvo, então algumas delas ainda
+podem voltar, por exemplo se o Hub for reiniciado.
+
+Numa resposta que já terminou, o **x** só tira o item da lista.
+
+Num canal, a gaveta mostra a sala, e o **x** para a rodada da sala.

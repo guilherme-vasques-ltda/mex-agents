@@ -169,15 +169,19 @@ impl Rpc {
         self.answer(id).await
     }
 
-    /// `request` com o envio sob `scope`: a autoridade é conferida antes do efeito.
-    pub(crate) async fn request_guarded(
+    /// `request` com o envio sob `scope`: a autoridade é conferida antes do efeito. `started` diz se algum byte do
+    /// pedido chegou a ser escrito: falha com `started` falso prova que o pedido não saiu.
+    pub(crate) async fn request_guarded_progress(
         &mut self,
         id: u64,
         method: &str,
         params: Value,
         scope: impl Fn(&mut dyn FnMut() -> std::task::Poll<Result<()>>) -> std::task::Poll<Result<()>>,
+        started: &mut bool,
     ) -> Result<Result<Value, Value>> {
-        self.reply_guarded(json!({"id":id,"method":method,"params":params}), scope).await?;
+        let input = self.input.as_mut().ok_or_else(|| anyhow!("auth_shutdown_failed"))?;
+        let line = format!("{}\n", json!({"id":id,"method":method,"params":params}));
+        crate::fork::spaces::tool_effects::write_scoped_progress(input, line.as_bytes(), scope, started).await?;
         self.answer(id).await
     }
 

@@ -651,6 +651,11 @@ impl Actor {
         if self.turn.is_none() {
             return;
         }
+        if let Err(error) =
+            crate::fork::aprovacao_escrita::revogar_turno(&self.hub.store.db.locked(), &self.cfg.id, &self.lane.chat)
+        {
+            tracing::error!(%error, "não foi possível fechar as concessões de escrita do turno");
+        }
         self.antigravity_active = None;
         if let Some(conn) = self.conn.as_mut() {
             conn.compaction_usage = super::CompactionUsage::Idle;

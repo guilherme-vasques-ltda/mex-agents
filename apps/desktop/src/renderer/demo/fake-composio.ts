@@ -30,3 +30,8 @@ export function composioSimulado(situacao: Situacao, nome = 'Google'): ConexaoNu
     },
   }
 }
+
+export const substituicoesComposioSimulado = [
+  { gerenciado: 'google-gerenciado', proprios: ['gmail', 'google-agenda', 'google-drive', 'google-docs', 'google-planilhas'] },
+  { gerenciado: 'microsoft-gerenciado', proprios: ['outlook', 'microsoft-365'] },
+]

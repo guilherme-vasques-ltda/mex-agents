@@ -1,4 +1,4 @@
-use super::{PENDING, cancel_pending, finish, submit};
+use super::{PENDING, RETIDAS, cancel_pending, finish, submit};
 use crate::LockExt;
 use crate::fork::open_chat::stop_lane;
 use crate::fork::open_chat::{RUNNING, Running};
@@ -178,13 +178,18 @@ fn parada_sem_gravar_o_cancelamento_nao_se_confirma() {
     assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
     let erro = stop_lane(bot, &aba).unwrap_err();
     assert!(erro.to_string().contains("stop_not_persisted"), "a segunda tentativa ainda acha a mensagem: {erro}");
-    assert_eq!(PENDING.locked().as_ref().unwrap()[bot].len(), 1);
+    assert!(PENDING.locked().as_ref().unwrap()[bot].is_empty(), "a mensagem parada não volta à fila de entrega");
+    assert_eq!(RETIDAS.locked().as_ref().unwrap()[bot].len(), 1);
+    finish(&hub, bot);
+    assert_eq!(status(&hub, &e.id), "queued", "o fim da resposta em curso não entrega a mensagem parada");
+    assert!(!RUNNING.locked().as_ref().unwrap().contains_key(bot), "nenhum turno novo começou");
     hub.store.db.locked().execute("DROP TRIGGER sem_gravar", []).unwrap();
     stop_lane(bot, &aba).unwrap();
     assert_eq!(status(&hub, &e.id), "cancelled");
-    assert!(PENDING.locked().as_ref().unwrap()[bot].is_empty());
+    assert!(RETIDAS.locked().as_ref().unwrap()[bot].is_empty());
     RUNNING.locked().as_mut().unwrap().remove(bot);
     PENDING.locked().as_mut().unwrap().remove(bot);
+    RETIDAS.locked().as_mut().unwrap().remove(bot);
 }
 
 #[test]

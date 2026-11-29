@@ -26,6 +26,7 @@ export const textos = {
   "mercado.selo.oficial": "Oficial",
   "mercado.selo.vencida": "Conferência vencida",
   "mercado.selo.indisponivel": "Indisponível agora",
+  "mercado.nuvem.avancado": "Avançado",
   "mercado.nuvem.titulo": "Conexão de nuvem",
   "mercado.nuvem.privacidade": "Os dados das ações passam pelo Composio, que pode guardá-los por até um ano.",
   "mercado.nuvem.pendente": "Termine no navegador e volte para conferir a conexão.",

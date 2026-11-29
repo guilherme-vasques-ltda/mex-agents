@@ -316,6 +316,19 @@ pub(crate) fn lifecycle(before: &[Connector], after: &mut [Connector]) -> Result
     Ok(())
 }
 
+/// Identidade do vínculo OAuth atual da conta; muda a cada reconexão, troca de perfil ou nova geração. Vazio sem
+/// vínculo OAuth.
+pub(crate) fn geracao(c: &Connector) -> String {
+    c.oauth_binding.as_ref().map_or_else(String::new, |b| {
+        format!("{}:{}:{}:{}", b.instance, b.generation, b.revision, b.profile.as_deref().unwrap_or_default())
+    })
+}
+
+/// `geracao` da conta `id` como está gravada agora.
+pub(crate) fn geracao_atual(store: &Store, id: &str) -> Result<String> {
+    market::connectors(store)?.iter().find(|c| c.id == id).map(geracao).ok_or_else(|| anyhow!("Conector removido"))
+}
+
 fn same_generation(a: &Connector, b: &Connector) -> bool {
     match (&a.oauth_binding, &b.oauth_binding) {
         (Some(a), Some(b)) => {
@@ -334,6 +347,7 @@ fn invalidate_runtime(db: &Connection, before: &[Connector], after: &[Connector]
         if !after.iter().any(|c| c.id == old.id && same_generation(old, c)) {
             db.execute("DELETE FROM donna_guard_contexts WHERE connector=?1", [&old.id])?;
             db.execute("DELETE FROM donna_guard_setup WHERE connector=?1", [&old.id])?;
+            crate::fork::aprovacao_escrita::revogar_conta(db, &old.id)?;
         }
     }
     Ok(())
