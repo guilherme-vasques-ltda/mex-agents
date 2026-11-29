@@ -466,6 +466,7 @@ pub(crate) fn manter_retiradas(
     if cfg.connectors.iter().all(|id| atual.connectors.contains(id)) {
         return Ok(());
     }
+    ensure!(!base.is_null(), "Atualize o app para ligar uma conta neste bot.");
     let base: Option<BTreeSet<String>> = serde_json::from_value(base.clone()).ok();
     ensure!(
         base.is_some_and(|b| b == atual.connectors.into_iter().collect()),

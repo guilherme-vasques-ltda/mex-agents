@@ -1206,19 +1206,46 @@ pub(crate) mod tests {
         for recusado in [
             serde_json::json!({"id":"selected","connectors":["notes","outra","nova"],"expectedConnectors":cache}),
             serde_json::json!({"id":"selected","connectors":["notes","outra"],"expectedConnectors":cache}),
-            serde_json::json!({"id":"selected","connectors":["outra","notes"]}),
             serde_json::json!({"id":"selected","connectors":["outra","notes"],"expectedConnectors":"outra"}),
         ] {
             let erro = app(recusado).unwrap_err().to_string();
             assert!(erro.starts_with("connectors_stale"), "{erro}");
             assert_eq!(contas(), vec!["outra".to_owned()]);
         }
+        let sem_base =
+            app(serde_json::json!({"id":"selected","connectors":["outra","notes"]})).unwrap_err().to_string();
+        assert_eq!(sem_base, "Atualize o app para ligar uma conta neste bot.");
+        assert_eq!(contas(), vec!["outra".to_owned()]);
         assert!(gravou(app(
             serde_json::json!({"id":"selected","connectors":["outra","nova"],"expectedConnectors":["outra"]})
         )));
         assert_eq!(contas(), vec!["outra".to_owned(), "nova".to_owned()]);
         assert!(gravou(app(serde_json::json!({"id":"selected","connectors":["nova"]}))));
         assert_eq!(contas(), vec!["nova".to_owned()]);
+    }
+
+    #[test]
+    fn ordenacao_durante_a_reconexao_nao_devolve_conta_nem_padrao() {
+        let hub = hub();
+        let conta = |id: &str| -> Connector {
+            serde_json::from_value(serde_json::json!({"id":id,"name":id,"url":"https://fixture.invalid","oauth":{"accessToken":"conta-a"}})).unwrap()
+        };
+        market::save_connectors(&hub.store, &[conta("notes"), conta("outra")]).unwrap();
+        let cfg = serde_json::from_value(serde_json::json!({"id":"selected","name":"selected","backend":"fixture","command":"true","cwd":std::env::temp_dir(),"connectors":["notes","outra"],"contaPadrao":{"notes":"notes"},"position":0})).unwrap();
+        hub.store.save_bot(&cfg).unwrap();
+        let h = hub.clone();
+        *hub.store.before_owner_write.locked() = Some(Box::new(move || {
+            let mut db = h.store.db.locked();
+            let tx = db.transaction().unwrap();
+            assert_eq!(soltar_dos_bots(&tx, "notes").unwrap(), vec!["selected".to_owned()]);
+            tx.commit().unwrap();
+        }));
+        hub.reorder_bots(&["fora".into(), "selected".into()]).unwrap();
+        assert!(hub.store.before_owner_write.locked().is_none(), "a reconexão rodou durante a ordenação");
+        let bot = hub.store.bot("selected").unwrap().unwrap().config;
+        assert_eq!(bot.position, 1);
+        assert_eq!(bot.connectors, vec!["outra".to_owned()]);
+        assert_eq!(bot.conta_padrao.get("notes"), None);
     }
 
     #[test]
