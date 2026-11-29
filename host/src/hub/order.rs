@@ -10,16 +10,14 @@ impl Hub {
     /// skipped; bots left out (hidden ones) keep their place.
     pub fn reorder_bots(&self, ids: &[String]) -> Result<()> {
         for (position, id) in (0_i64..).zip(ids) {
-            let Some(mut row) = self.store.bot(id)?.filter(|r| !r.deleted) else { continue };
-            if row.config.position == position {
-                continue;
-            }
-            row.config.position = position;
-            {
+            crate::fork::donna_fixa::pedido::antes_de_gravar(&self.store);
+            let mudou = {
                 let _g = self.emit_lock.locked();
-                self.store.save_bot(&row.config)?;
+                self.store.set_bot_position(id, position)?
+            };
+            if mudou {
+                self.emit_bot(id);
             }
-            self.emit_bot(id);
         }
         Ok(())
     }

@@ -948,8 +948,15 @@ async fn upstream02_explicit_host_new_session_emits_new_context_without_enabling
         .unwrap();
         f.hub.store.save_bot(&cfg).unwrap();
     }
+    let religar = || {
+        let mut cfg = f.hub.store.bot("selected").unwrap().unwrap().config;
+        assert!(cfg.connectors.is_empty(), "entrar de novo tira a conta do bot");
+        cfg.connectors.push("notes".into());
+        f.hub.store.save_bot(&cfg).unwrap();
+    };
     let state = f.start().await;
     f.callback(&state).await;
+    religar();
     f.hub.start().unwrap();
     let mut events = f.hub.events.subscribe();
     api::dispatch(&f.hub, &Caller::Local, "send", json!({"botId":"selected","text":"Primeira intenção explícita"}))
@@ -981,6 +988,7 @@ async fn upstream02_explicit_host_new_session_emits_new_context_without_enabling
     let state = f.start().await;
     f.callback(&state).await;
     assert!(f.hub.store.guard_context(&old).unwrap().is_none());
+    religar();
     api::dispatch(&f.hub, &Caller::Local, "newSession", json!({"botId":"selected"})).await.unwrap();
     api::dispatch(&f.hub, &Caller::Local, "send", json!({"botId":"selected","text":"Nova intenção explícita"}))
         .await
@@ -1185,7 +1193,7 @@ async fn upstream02_legacy_start_migrates_jointly_without_revoking_other_account
                 .get::<_, bool>(0))
             .unwrap()
     );
-    assert_eq!(fixture.hub.store.bot("both").unwrap().unwrap().config.connectors, ["notes", "other"]);
+    assert_eq!(fixture.hub.store.bot("both").unwrap().unwrap().config.connectors, ["other"]);
     assert!(fixture.hub.store.kv_read("connectors").unwrap().as_deref().is_some_and(|v| v.starts_with("vault:v1:")));
 }
 

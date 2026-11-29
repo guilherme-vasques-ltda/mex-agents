@@ -118,7 +118,7 @@ A deduplicação e a conferência da entrega continuam obrigatórias: envio ince
     `sending` vivo num reinício também vira `uncertain` — em todos os casos o dono
     decide pela fila e o transporte é chamado uma única vez.
     O envio é um único `wacli send text --json --to=<JID>
-    --reply-to=<id> --message=… --no-preview` (wacli v0.25.1), só se a conexão ainda é
+    --reply-to=<id> --message=… --no-preview` (wacli v0.26.1), só se a conexão ainda é
     a mesma da reserva. O `sync` do número sobe com `--send-spacing 8s`, o piso do
     próprio wacli, abaixo da fila do Hub.
   - **Limite por dia**: além do por hora, `daily_limit` por bot × número (padrão 100,
@@ -292,7 +292,7 @@ com `--store` apontando para a pasta do bot.
 - **Custo**: ligar "Transcrever áudios recebidos" **gera custo no provedor** (OpenAI ou
   Gemini), cobrado na conta do dono, a cada mensagem de voz recebida. Nenhum modelo novo: o
   mesmo de transcrição do computador.
-- **Tipos e rótulos (conferidos no wacli v0.25.1)**: texto; mídia só como rótulo,
+- **Tipos e rótulos (conferidos no wacli v0.26.1)**: texto; mídia só como rótulo,
   sem conteúdo: "Foto", "Vídeo", "GIF", "Mensagem de voz", "Documento",
   "Figurinha", "Localização" e "Localização em tempo real", os tipos que o wacli marca
   (a voz ganha o texto transcrito, acima).
@@ -390,7 +390,7 @@ com `--store` apontando para a pasta do bot.
   sem `--download-media`), então não há arquivo a apagar.
 - **A cópia do wacli (`wacli.db`)**: o wacli guarda a cópia dele das mensagens na pasta do
   número (o histórico do pareamento é limitado a 1 dia e 20 por conversa). **O Hub nunca
-  escreve no `wacli.db`.** No wacli v0.25.1 há só dois comandos oficiais que apagam lá:
+  escreve no `wacli.db`.** No wacli v0.26.1 há só dois comandos oficiais que apagam lá:
   `chats cleanup --jid <JID>` (uma conversa inteira, com mensagens e chamadas, em cascata;
   `cmd/wacli/chats_cleanup.go`, `internal/store/chats.go:180`) e `chats cleanup --days N`
   (conversas inteiras sem nenhuma atividade há N dias). Não há comando que apague
@@ -465,19 +465,26 @@ O WhatsApp usa o wacli, programa livre baixado do projeto oficial.
 
 - **Quando:** na primeira vez que o plugin fica ligado, e sempre que ele estiver ligado
   e o programa faltar (por exemplo, depois de apagado). O Hub baixa em segundo plano;
-  a tela não trava. **Plugin desligado não baixa.** Nada vem no instalador do app.
+  a tela não trava. Com o plugin desligado, só baixa se você pedir a atualização de
+  uma versão anterior reconhecida. Nada vem no instalador do app.
 - **De onde:** só do GitHub releases do projeto oficial `openclaw/wacli`, versão fixada
-  no código (`v0.25.1`). Para cada computador, o código guarda o SHA256 do pacote
+  no código (`v0.26.1`). Para cada computador, o código guarda o SHA256 do pacote
   (do `checksums.txt` oficial) e o do executável.
 - **Conferência:** o hash do pacote é conferido **antes** de abrir; o do executável,
   antes de pôr no lugar. Diferente = recusa e apaga; nada que falhou é executado.
   Tudo acontece numa pasta temporária dentro de `whatsapp/`, e o executável entra em
   `whatsapp/bin/wacli` (`wacli.exe` no Windows) de uma vez, por troca atômica.
   Pasta `bin` só do Hub (`0700`); o arquivo, `0755`.
-- **Atualizar:** só com uma nova versão fixada no código. Se o executável em `bin/`
-  tiver outro hash, o Hub põe o oficial no lugar ao conferir de novo (ao reiniciar).
+- **Atualizar:** o plugin mostra as versões instalada e disponível. Use **Atualizar**
+  quando a versão instalada for a anterior reconhecida. Se houver sincronização ou
+  pareamento, desligue o plugin temporariamente e tente de novo. A atualização só
+  troca o arquivo depois de conferir os hashes e testar se o novo binário inicia
+  com `--version`, sem abrir sessão. Se falhar, o anterior fica. Um executável de
+  origem desconhecida não é substituído. A próxima versão disponível vem com uma
+  atualização da Mexerica; o Hub não consulta a versão mais recente no GitHub.
 - **Computadores:** Linux amd64/arm64, macOS Apple Silicon e Intel (o wacli exige
-  macOS 15 ou mais novo) e Windows amd64. Em outro computador a tela mostra
+  macOS 15 ou mais novo) e Windows amd64. O pacote oficial Linux amd64 da v0.26.1
+  [exige x86-64-v3](https://github.com/openclaw/wacli/issues/581). Em outro computador a tela mostra
   "Sem wacli oficial para este computador"; o Hub não tenta compilar.
 - **macOS:** o binário oficial já vem assinado (Developer ID da OpenClaw Foundation)
   e notarizado; o Hub não reassina. Arquivo baixado pelo próprio Hub não recebe a

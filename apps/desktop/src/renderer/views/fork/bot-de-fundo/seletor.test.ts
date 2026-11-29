@@ -11,10 +11,10 @@ const catalogo: Provedor[] = [{ id: 'claude', name: 'Claude', models: [{ id: 'ha
 const abrir = () => undefined
 const textos: TextosSeletor = {
   legacy: 'Perfil antigo',
-  estado: { desconectada: 'desconectada', indisponivel: 'indisponível', naoConfirmada: 'login não confirmado', motorRecusado: 'x', apiEmBreve: 'api em breve', semAssinatura: 'sem assinatura', semModelo: 'sem modelo', conectada: 'conectada' },
+  estado: { desconectada: 'desconectada', indisponivel: 'indisponível', naoConfirmada: 'login não confirmado', apiEmBreve: 'api em breve', semAssinatura: 'sem assinatura', semModelo: 'sem modelo', conectada: 'conectada' },
   conectar: 'Conectar', confirmarLogin: 'Confirmar login',
   automatico: { nome: 'Automático · leve', nomeCodex: 'Automático · Codex', etiqueta: 'Recomendado', meta: 'hoje: Haiku' },
-  nota: 'Vale a partir da próxima rodada.', recusadoCurto: 'Só roda no Claude', recusado: (m) => `${m} não serve`, semConta: (m) => `sem ${m}`, trocarDica: (c) => `usar ${c}`, automaticoFora: (c) => `Automático não funciona em ${c}`,
+  nota: 'Vale a partir da próxima rodada.', semConta: (m) => `sem ${m}`, trocarDica: (c) => `usar ${c}`, automaticoFora: (c) => `Automático não funciona em ${c}`,
 }
 const monta = (accounts: Account[], draft: Draft, o: { functionId?: string; desconectada?: boolean } = {}) =>
   seletorDaFuncao({ data: dados(accounts), functionId: o.functionId ?? 'memory_consolidation', draft: { ...draft, functionId: o.functionId ?? draft.functionId }, catalogo, desconectada: o.desconectada ?? false, textos, abrirContas: abrir })
@@ -47,26 +47,38 @@ test('conta desconectada nunca vem escolhida e nunca é marcável; aparece com o
   assert.deepEqual(escolhaDoRascunho(rascunho({ accountId: 'caiu' }), s.contas, contas), SEM_ESCOLHA)
 })
 
-test('login não confirmado oferece Confirmar login; indisponível e sem modelo não têm ação', () => {
+test('contas que não servem: ficam a da escolha salva e as conectadas com impedimento, com o estado e a ação', () => {
   const s = monta([conta('u', { state: 'unverified' }), conta('i', { state: 'unavailable' }), conta('m', { models: [] })], rascunho())
   assert.equal(s.contas.length, 0, 'nenhuma pronta')
-  assert.deepEqual(s.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['u', 'login não confirmado', 'Confirmar login'], ['i', 'indisponível', undefined], ['m', 'sem modelo', undefined]])
+  assert.deepEqual(s.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['m', 'sem modelo', undefined]], 'a conectada sem modelo continua à vista com o motivo; as não conectadas somem')
   assert.deepEqual(s.valor, SEM_ESCOLHA)
+  // A mesma conta como escolha salva: continua à vista, com o estado e a ação que resolve.
+  const salva = monta([conta('u', { state: 'unverified' }), conta('i', { state: 'unavailable' }), conta('m', { models: [] })], rascunho({ accountId: 'u' }))
+  assert.deepEqual(salva.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['u', 'login não confirmado', 'Confirmar login'], ['m', 'sem modelo', undefined]])
+  assert.deepEqual(salva.semEscolha, { chave: 'fundo.seletor.salvaConta', params: { conta: 'Conta u', estado: 'login não confirmado' } })
+  const salvaDesconectada = monta([conta('i', { state: 'unavailable' })], rascunho({ accountId: 'i' }))
+  assert.deepEqual(salvaDesconectada.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['i', 'indisponível', undefined]])
 })
 
-test('função que não aceita motor: Codex fica recusado com o motivo; as contas dele não são marcáveis', () => {
+test('sem recusa fixa de motor — conta Codex conectada serve em toda função; o que o Hub não resolve aparece na resolução', () => {
   const contas = [conta('a'), conta('x', { backend: 'codex', models: [{ id: 'gpt', options: [] }] })]
   const s = monta(contas, rascunho({ accountId: 'x' }))
-  assert.deepEqual(Object.keys(s.funcao.recusados), ['codex'])
-  assert.equal(s.funcao.recusados.codex!.motivo, 'Codex não serve')
-  assert.deepEqual(s.contas.map((c) => c.id), ['a'])
-  assert.deepEqual(s.funcao.inativas.map((c) => [c.id, c.estado, c.acao]), [['x', 'conectada', undefined]])
-  assert.deepEqual(s.valor, SEM_ESCOLHA, 'escolha salva num motor recusado não vem marcada')
-  // Função que aceita Codex (visão): nada recusado e o Automático é do Codex.
+  assert.deepEqual(s.funcao.recusados, {}, 'o app nunca recusa um motor por conta própria')
+  assert.deepEqual(s.contas.map((c) => c.id), ['a', 'x'], 'conectada com assinatura é marcável em qualquer motor')
+  assert.deepEqual(s.funcao.inativas, [], 'nada fica apagado por causa do motor')
+  // Memória, títulos e as demais: a regra é a mesma.
+  for (const fn of ['memory_consolidation', 'bot_naming', 'vision', 'bot_draft']) {
+    const m = monta(contas, rascunho({ accountId: 'x', functionId: fn }), { functionId: fn })
+    assert.deepEqual(m.contas.map((c) => c.id), ['a', 'x'], fn)
+    assert.deepEqual(m.funcao.recusados, {}, fn)
+  }
+  // Escolha salva no Codex com modelo que a conta tem: vem marcada.
+  const manual = monta(contas, rascunho({ mode: 'custom', accountId: 'x', modelId: 'gpt' }))
+  assert.deepEqual(manual.valor, { accountId: 'x', backend: 'codex', model: 'gpt', modelOptions: {}, fastMode: false })
+  // Automático do Codex ainda não tem receita que o Hub resolva: sem linha Automático, nem recomendado.
   const v = monta(contas, rascunho({ accountId: 'x' }), { functionId: 'vision' })
-  assert.deepEqual(v.funcao.recusados, {})
-  assert.equal(v.funcao.automatico, null, 'o Hub não resolve o padrão do Codex: sem Automático, nem recomendado')
-  assert.deepEqual(v.contas.map((c) => c.id), ['a', 'x'])
+  assert.equal(v.funcao.automatico, null)
+  assert.deepEqual(v.valor, SEM_ESCOLHA)
 })
 
 test('memória e títulos oferecem API Anthropic gerenciada, com modelo selecionável', () => {
@@ -157,7 +169,7 @@ test('P3-1: motor com conta mas fora do catálogo do chat (login caído) continu
   const s2 = seletorDaFuncao({ data: dados([conta('a'), caiu]), functionId: 'vision', draft: rascunho({ functionId: 'vision', accountId: 'a' }), catalogo: semCodex, desconectada: false, textos, abrirContas: abrir })
   assert.deepEqual(s2.provedores.map((p) => p.id), ['claude', 'codex'])
   assert.deepEqual(s2.provedores.find((p) => p.id === 'codex')!.models, [{ id: 'gpt', name: 'gpt' }])
-  assert.deepEqual(s2.funcao.inativas.map((c) => [c.id, c.estado, c.acao?.rotulo]), [['x', 'desconectada', 'Conectar']], 'estado e Conectar à vista')
+  assert.deepEqual(s2.funcao.inativas, [], 'a desconectada não é a escolha salva: some de vez, sem Conectar solto')
   assert.deepEqual(s2.contas.map((c) => c.id), ['a'], 'continua sem ser marcável')
   assert.deepEqual(s2.valor, s.valor, 'a elegibilidade e a escolha não mudam')
   // Motor sem conta no Hub não aparece.

@@ -130,7 +130,11 @@ impl Actor {
             if self.cfg.context.is_some() {
                 String::new()
             } else {
-                crate::computers::context::block(&self.hub, &self.cfg, self.active_routine.is_some())
+                format!(
+                    "{}{}",
+                    crate::fork::shell_do_mac::turno(&self.hub),
+                    crate::computers::context::block(&self.hub, &self.cfg, self.active_routine.is_some())
+                )
             }
         );
         Ok(turn_layout(head, &context::turn_context(), &prompt))
@@ -431,6 +435,7 @@ impl Actor {
             r.session = None;
             r.lane = Some(lane.clone());
             r.message = if from_user { entry_ids.last().cloned() } else { None };
+            r.starting = if from_user { entry_ids.to_vec() } else { Vec::new() };
         })?;
         let fresh_dispatch = self.dispatch.is_none();
         if let Err(error) = self.reserve_dispatch() {

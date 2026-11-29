@@ -1,6 +1,7 @@
 """Agente ACP para a fila: o pedido com "segura" nunca termina (deixa o bot ocupado); os outros respondem "ok".
 
-Cada pedido recebido vai, numa linha, para o arquivo do primeiro argumento.
+Cada pedido recebido vai, numa linha, para o arquivo do primeiro argumento. Com "lento" no segundo, a sessão demora
+a abrir, como um motor de verdade subindo.
 """
 
 import json
@@ -9,6 +10,7 @@ import threading
 import time
 
 LOG = sys.argv[1]
+SLOW = sys.argv[2:] == ["lento"]
 SESSION = "fila"
 
 
@@ -30,6 +32,8 @@ for line in sys.stdin:
     if method == "initialize":
         send({"id": message["id"], "result": {"protocolVersion": 1, "agentCapabilities": {"loadSession": False}}})
     elif method == "session/new":
+        if SLOW:
+            time.sleep(1.5)
         send({"id": message["id"], "result": {"sessionId": SESSION}})
     elif method == "session/prompt":
         text = " ".join(part.get("text", "") for part in message["params"]["prompt"])

@@ -640,6 +640,9 @@ fn write_token_file(token: &str) -> Result<()> {
 }
 
 fn main() -> Result<()> {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new(chat::fork_attachments::WORKER)) {
+        return chat::fork_attachments::worker();
+    }
     #[cfg(target_os = "macos")]
     {
         use fork::conectores::catalogo_local::mac;

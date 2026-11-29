@@ -16,6 +16,7 @@ export const textos: Traducao<typeof fonte> = {
   "bots.ajustes.conectoresVazio": "لا توجد موصلات. أضفها من «التطبيقات».",
   "bots.ajustes.loginsVazio": "لا توجد تسجيلات دخول محفوظة. أضفها من التطبيقات ← بيانات الاعتماد.",
   "bots.ajustes.loginsRodape": "لا يحصل البوت إلا على تسجيلات الدخول المفعّلة هنا. إذا وُجد أكثر من واحد للموقع نفسه، يستخدم ما تحدده المهمة أو يسأل.",
+  "bots.ajustes.contasMudaram": "تغيّرت حسابات هذا البوت، مثلًا بعد إعادة ربط حساب. راجع القائمة وفعّله من جديد.",
   "bots.ajustes.skillsVazio": "لا توجد مهارات. أضفها من «المهارات».",
   "bots.ajustes.erro.conectores": "تعذّر تحميل الموصلات: {erro}",
   "bots.ajustes.erro.logins": "تعذّر تحميل تسجيلات الدخول: {erro}",

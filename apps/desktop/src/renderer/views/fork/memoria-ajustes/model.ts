@@ -1,7 +1,7 @@
 // D389: Ajustes → Memória. O modelo da memória é a mesma seleção `memory_consolidation` do Bot de fundo
 // (BackgroundStore, functionModels/saveFunctionModel); aqui só o modo de aprender, sem DOM nem React.
 import { Observable } from '../../../lib/observable.ts'
-import type { BackgroundState, Draft, FunctionRow } from '../bot-de-fundo/model.ts'
+import { automaticoResolvivel, type Account, type BackgroundState, type Draft, type FunctionRow } from '../bot-de-fundo/model.ts'
 
 export type Learning = 'auto' | 'suggest' | 'off'
 export interface LearningState { mode: Learning; pending: number }
@@ -22,6 +22,15 @@ export type ModelFamily = 'haiku' | 'sonnet' | 'opus'
 export function modelFamily(id: string): ModelFamily | null {
   const lower = id.toLowerCase()
   return lower.includes('haiku') ? 'haiku' : lower.includes('sonnet') ? 'sonnet' : lower.includes('opus') ? 'opus' : null
+}
+
+/**
+ * O Automático só é oferecido com prova de que o Hub o resolve: uma conta conectada do motor do Automático com a
+ * receita anunciada. Sem ela a opção some, para nunca prometer um modelo de conta que não existe; uma escolha já salva
+ * em Automático continua à vista.
+ */
+export function automaticoDisponivel(mode: Draft['mode'] | undefined, accounts: readonly Account[]): boolean {
+  return mode === 'automatic' || accounts.some((a) => a.state === 'connected' && automaticoResolvivel(a, 'memory_consolidation'))
 }
 
 /** A troca de modelo no cartão: vazio volta ao automático do Hub (Haiku, esforço baixo). */

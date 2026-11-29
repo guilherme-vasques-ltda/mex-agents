@@ -14,7 +14,7 @@ import { usePref } from '../../../lib/prefs'
 import { seletorPrefs } from './preferencias'
 import { semDesinstalados } from './desinstalados'
 import { carregarModelos, esquecerFalha, esquecerFalhas, provedoresDoHub, useCatalogoMudou } from './catalogo'
-import { corpoTroca, engineDaSessao, erroDaTroca, LeituraContas, precisaConfirmar, rotuloChip, type ContaMotor, type Escolha } from './regras'
+import { corpoTroca, engineDaSessao, erroDaTroca, LeituraContas, precisaConfirmar, provedoresComConta, rotuloChip, type ContaMotor, type Escolha } from './regras'
 import { modeloDe } from '../contexto/BarraContexto'
 import { ConfirmarTroca } from './ConfirmarTroca'
 import { usoDaConversa } from './uso'
@@ -22,6 +22,7 @@ import { SeletorModelo } from './SeletorModelo'
 import { ancoraNoCampo, posicaoLista } from './posicao'
 import { noBody, usePresaAoChip } from './presa'
 import { ChipModeloOpen } from './fork-open-chip'
+import { ConectarInline } from '../contas-ia/ConectarInline'
 
 export function ChipModelo({ bot, sessionId }: { bot: Bot; sessionId: string | null }) {
   return window.codync.appScheme === 'mexerica-open' ? <ChipModeloOpen bot={bot} /> : <ChipModeloSessao bot={bot} sessionId={sessionId} />
@@ -47,6 +48,7 @@ function ChipModeloSessao({ bot, sessionId }: { bot: Bot; sessionId: string | nu
   const [aberto, setAberto] = useState(false)
   const [confirmar, setConfirmar] = useState<Escolha | null>(null)
   const [erro, setErro] = useState<ReturnType<typeof erroDaTroca> | null>(null)
+  const [conectando, setConectando] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
   const painel = useRef<HTMLDivElement>(null)
 
@@ -55,8 +57,8 @@ function ChipModeloSessao({ bot, sessionId }: { bot: Bot; sessionId: string | nu
   const valor: Escolha = engine ?? { accountId: null, backend: bot.backend, model: bot.model ?? null, modelOptions: bot.modelOptions, fastMode: bot.fastMode }
   // R9: a capacidade é a do catálogo de sessões (anúncio do link e da época atuais), sem uma segunda fonte.
   const editavel = !!engine && sessions.can(bot.id, 'engine')
-  const provedores = provedoresDoHub(store)
-  const rotulo = rotuloChip(valor, provedores)
+  const provedoresTodos = provedoresDoHub(store, valor.backend)
+  const rotulo = rotuloChip(valor, provedoresTodos)
   const modelo = rotulo.modelo ?? t('conversa.seletor.chip.padraoDe', { motor: rotulo.motor })
   const nome = rotulo.esforco ? t('conversa.seletor.chip.nomeEsforco', { modelo, esforco: rotulo.esforco }) : t('conversa.seletor.chip.nome', { modelo })
 
@@ -79,6 +81,8 @@ function ChipModeloSessao({ bot, sessionId }: { bot: Bot; sessionId: string | nu
   ))
   useEffect(() => { if (aberto) leitura.abrir(); else leitura.fechar() }, [aberto, store.client, store.principalEpoch]) // eslint-disable-line react-hooks/exhaustive-deps
   const contasAtuais = leitura.estado()
+  // o seletor mostra só o que tem conta pronta; o motor da conversa continua mesmo sem conta.
+  const provedores = provedoresComConta(provedoresTodos, contasAtuais, valor.backend)
   // R5: com a conta da conversa na lista, o aviso diz de qual conta é a falha (sem ela, o texto de sempre).
   const contaLabel = Array.isArray(contasAtuais) && valor.accountId ? contasAtuais.find((c) => c.id === valor.accountId)?.label ?? null : null
 
@@ -126,11 +130,13 @@ function ChipModeloSessao({ bot, sessionId }: { bot: Bot; sessionId: string | nu
       {estilo ? noBody(
         <div ref={painel} className="chip-modelo-painel" style={estilo}>
           <SeletorModelo modo="conversa" provedores={provedores} valor={valor} carregar={(b) => carregarModelos(store, b)} onEscolher={escolher} onFechar={fechar} contas={contasAtuais} tentarDeNovo={(b) => { esquecerFalha(store, b); carregarModelos(store, b) }}
+            conectar={{ rotulo: t('conversa.seletor.conectarOutro'), acao: () => setConectando(true) }}
             acesso={openSettings ? { nivel: bot.permission, mudar: () => { fechar(); openSettings(store, bot.id, 'behaviour') } } : null} aviso={erro ? (erro === 'conversa.seletor.erro.indisponivel' && contaLabel ? t('conversa.seletor.erro.indisponivelConta', { conta: contaLabel }) : t(erro)) : null} />
         </div>,
       ) : null}
       <ConfirmarTroca aberto={confirmar !== null} onCancelar={() => setConfirmar(null)}
         onTrocar={() => { const e = confirmar; setConfirmar(null); if (e) void gravar(e) }} />
+      {conectando ? <ConectarInline host={store} onClose={() => setConectando(false)} /> : null}
     </>
   )
 }

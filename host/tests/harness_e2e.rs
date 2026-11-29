@@ -594,7 +594,7 @@ async fn cartao_0i_membro_apagado_pode_negar_ou_cancelar_sem_permitir() {
 }
 
 #[tokio::test]
-async fn persistencia_conhecida_avisa_no_chat_sem_impedir_outros_bots() {
+async fn persistencia_conhecida_avisa_sem_impedir_outros_bots() {
     let mut host = Host::start().await;
     let codex = host.home.join("codex");
     std::fs::create_dir_all(codex.join("rules")).unwrap();
@@ -626,10 +626,12 @@ async fn persistencia_conhecida_avisa_no_chat_sem_impedir_outros_bots() {
             .filter(|e| e["kind"] == "notice")
             .map(|e| e["data"]["text"].as_str().unwrap())
             .collect();
-        assert!(notices.iter().any(|n| n.contains("CODEX_HOME/config.toml") && n.contains("mcp_servers")));
+        assert!(notices.iter().all(|n| !n.contains("CODEX_HOME/config.toml")));
         assert!(notices.iter().any(|n| n.contains("CODEX_HOME/rules/default.rules") && n.contains("decision=allow")));
         assert!(notices.iter().all(|n| !n.contains("conteudo-privado")));
-        assert_eq!(notices.len(), 2);
+        assert_eq!(notices.len(), 1);
+        let editor = host.call("donnaBotEditor", json!({"botId":bot})).await;
+        assert_eq!(editor["codexSettings"], json!(["mcp_servers"]));
         bots.push(bot);
     }
     let bot = &bots[0];
@@ -637,7 +639,7 @@ async fn persistencia_conhecida_avisa_no_chat_sem_impedir_outros_bots() {
     host.restart(|_| {}).await;
     host.reply(bot, "NOOP").await;
     let history = host.call("history", json!({"botId":bot})).await;
-    assert_eq!(history["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "notice").count(), 2);
+    assert_eq!(history["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "notice").count(), 1);
 
     // Outra regra da mesma classe no mesmo arquivo também volta a avisar.
     host.restart(|home| {
@@ -651,7 +653,7 @@ async fn persistencia_conhecida_avisa_no_chat_sem_impedir_outros_bots() {
     .await;
     host.reply(bot, "NOOP").await;
     let history = host.call("history", json!({"botId":bot})).await;
-    assert_eq!(history["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "notice").count(), 4);
+    assert_eq!(history["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "notice").count(), 2);
 
     host.restart(|home| {
         std::fs::write(
@@ -664,7 +666,7 @@ async fn persistencia_conhecida_avisa_no_chat_sem_impedir_outros_bots() {
     host.reply(bot, "NOOP").await;
     let history = host.call("history", json!({"botId":bot})).await;
     let notices: Vec<_> = history["entries"].as_array().unwrap().iter().filter(|e| e["kind"] == "notice").collect();
-    assert_eq!(notices.len(), 6);
+    assert_eq!(notices.len(), 3);
     assert!(notices.iter().any(|e| e["data"]["text"].as_str().unwrap().contains("decision=forbidden")));
     assert!(notices.iter().all(|e| !e["data"]["text"].as_str().unwrap().contains("conteudo-privado")));
 }

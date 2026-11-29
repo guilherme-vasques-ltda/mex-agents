@@ -16,6 +16,7 @@ export const textos: Traducao<typeof fonte> = {
   "bots.ajustes.conectoresVazio": "没有连接器。请在“应用”中添加。",
   "bots.ajustes.loginsVazio": "没有保存的登录信息。请在“应用 → 凭据”中添加。",
   "bots.ajustes.loginsRodape": "机器人只会获得这里开启的登录信息。同一网站有多个时，它会使用任务指定的那个，或询问你。",
+  "bots.ajustes.contasMudaram": "这个机器人的账户已变更，例如重新连接了某个账户。请检查列表后再次开启。",
   "bots.ajustes.skillsVazio": "没有技能。请在“技能”中添加。",
   "bots.ajustes.erro.conectores": "无法加载连接器：{erro}",
   "bots.ajustes.erro.logins": "无法加载登录信息：{erro}",

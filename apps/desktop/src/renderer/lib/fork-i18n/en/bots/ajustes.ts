@@ -16,6 +16,7 @@ export const textos: Traducao<typeof fonte> = {
   "bots.ajustes.conectoresVazio": "No connectors. Add them in Apps.",
   "bots.ajustes.loginsVazio": "No saved sign-ins. Add them in Apps → Credentials.",
   "bots.ajustes.loginsRodape": "The bot only gets the sign-ins turned on here. With more than one for the same site, it uses the one the task names or asks.",
+  "bots.ajustes.contasMudaram": "This bot's accounts changed, for example after an account was reconnected. Check the list and turn it on again.",
   "bots.ajustes.skillsVazio": "No skills. Add them in Skills.",
   "bots.ajustes.erro.conectores": "Couldn't load the connectors: {erro}",
   "bots.ajustes.erro.logins": "Couldn't load the sign-ins: {erro}",

@@ -53,6 +53,9 @@ test('segurança de audiência: runtime indisponível apaga o código, mesmo com
     assert.deepEqual([bot.status, bot.activity, bot.activityCode], ['unavailable', '', null], String(status))
   }
   assert.equal(unavailableRuntime({ activityCode: { kind: 'typing' } }).activityCode, null)
+  assert.deepEqual(normalizeBot({ id: 'donna', startingEntries: ['e1'] }).startingEntries, [], 'indisponível não revela a mensagem em envio')
+  assert.deepEqual(normalizeBot({ id: 'donna', status: 'waiting', startingEntries: ['e1', 2 as never] }).startingEntries, ['e1'])
+  assert.deepEqual(normalizeBot({ id: 'donna', status: 'idle' }).startingEntries, [], 'Hub antigo: nenhuma')
   const autorizado = normalizeBot({ id: 'a', status: 'needsInput', ...sobras })
   assert.deepEqual(autorizado.activityCode, { kind: 'needs_approval', title: 'Edit segredo.ts' })
 })

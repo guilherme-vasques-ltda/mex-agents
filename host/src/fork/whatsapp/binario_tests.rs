@@ -87,13 +87,27 @@ fn zip_with(entries: &[(&str, bool)]) -> Vec<u8> {
 }
 
 fn target(file: &str, archive: &[u8], exe: &'static str) -> Target {
-    Target { file: leak(file.into()), sha256: leak(sha(archive)), exe, exe_sha256: leak(sha(EXE)) }
+    Target {
+        file: leak(file.into()),
+        sha256: leak(sha(archive)),
+        exe,
+        exe_sha256: leak(sha(EXE)),
+        previous_sha256: leak(sha(b"versao anterior")),
+    }
+}
+
+async fn install(root: &Path, base: &str, target: Target) -> Result<()> {
+    install_with(root, base, target, EXE_LIMIT).await
+}
+
+async fn install_with(root: &Path, base: &str, target: Target, limit: u64) -> Result<()> {
+    stage_and_install(root, base, target, limit, Installed::Missing, replace).await
 }
 
 /// `cut` = anuncia o dobro do tamanho e fecha no meio (download interrompido).
 async fn serve(body: Vec<u8>, cut: bool) -> (String, Arc<AtomicUsize>) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let base = format!("http://{}/v0.25.1", listener.local_addr().unwrap());
+    let base = format!("http://{}/v{VERSION}", listener.local_addr().unwrap());
     let hits = Arc::new(AtomicUsize::new(0));
     let counter = hits.clone();
     tokio::spawn(async move {
@@ -127,8 +141,8 @@ fn leftovers(root: &Path) -> Vec<String> {
 
 async fn settled(this: &Arc<Downloader>) -> Value {
     for _ in 0..200 {
-        let view = Downloader::follow(this, true, false, || {});
-        if view["state"] != "downloading" {
+        let view = Downloader::follow(this, true, false, replace, || {});
+        if !matches!(view["state"].as_str(), Some("downloading" | "checking")) {
             return view;
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
@@ -139,7 +153,7 @@ async fn settled(this: &Arc<Downloader>) -> Value {
 #[test]
 fn tabela_oficial_fixada() {
     if let Some(t) = official() {
-        assert!(t.file.starts_with("wacli_0.25.1_"));
+        assert!(t.file.starts_with("wacli_0.26.1_"));
         assert_eq!((t.sha256.len(), t.exe_sha256.len()), (64, 64));
     }
     assert!(BASE.starts_with("https://github.com/openclaw/wacli/releases/download/v"));
@@ -149,7 +163,7 @@ fn tabela_oficial_fixada() {
 #[tokio::test]
 async fn hash_certo_instala_no_caminho_padrao() {
     for (file, archive, exe) in
-        [("wacli_0.25.1_linux_amd64.tar.gz", tar_gz(), "wacli"), ("wacli_0.25.1_windows_amd64.zip", zip(), "wacli.exe")]
+        [("wacli_0.26.1_linux_amd64.tar.gz", tar_gz(), "wacli"), ("wacli_0.26.1_windows_amd64.zip", zip(), "wacli.exe")]
     {
         let (base, _) = serve(archive.clone(), false).await;
         let root = root();
@@ -189,17 +203,70 @@ async fn hash_errado_ou_download_interrompido_nao_deixam_nada() {
 }
 
 #[tokio::test]
+async fn atualizacao_com_hash_errado_mantem_a_versao_anterior() {
+    let archive = tar_gz();
+    let (base, hits) = serve(archive.clone(), false).await;
+    let root = root();
+    std::fs::create_dir_all(root.join("bin")).unwrap();
+    std::fs::write(installed_path(&root), b"versao anterior").unwrap();
+    let mut bad = target("w.tar.gz", &archive, "wacli");
+    bad.sha256 = leak(sha(b"outro"));
+    let this = Arc::new(Downloader::new(root.clone(), base.clone(), Some(bad)));
+    let previous = settled(&this).await;
+    assert_eq!(previous["state"], "update_available");
+    assert_eq!(previous["installedVersion"], PREVIOUS);
+    assert_eq!(hits.load(Ordering::SeqCst), 0, "ler não atualiza");
+    assert_eq!(
+        Downloader::follow(&this, false, true, |_, _| panic!("hash errado não chega à troca"), || {})["state"],
+        "downloading"
+    );
+    let failed = settled(&this).await;
+    assert_eq!(failed["state"], "failed");
+    assert_eq!(failed["installedVersion"], PREVIOUS);
+    assert!(failed["reason"].as_str().unwrap().starts_with("wacli_integrity"));
+    assert_eq!(std::fs::read(installed_path(&root)).unwrap(), b"versao anterior");
+    assert_eq!(leftovers(&root), Vec::<String>::new());
+
+    let this = Arc::new(Downloader::new(root.clone(), base, Some(target("w.tar.gz", &archive, "wacli"))));
+    assert_eq!(settled(&this).await["state"], "update_available");
+    assert_eq!(Downloader::follow(&this, false, true, replace, || {})["state"], "downloading");
+    assert_eq!(settled(&this).await["installedVersion"], VERSION);
+    assert_eq!(std::fs::read(installed_path(&root)).unwrap(), EXE);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
 async fn desligado_nao_baixa_e_sem_alvo_nao_tenta() {
     let archive = tar_gz();
     let (base, hits) = serve(archive.clone(), false).await;
     let root = root();
     let on = Arc::new(Downloader::new(root.clone(), base.clone(), Some(target("w.tar.gz", &archive, "wacli"))));
-    assert_eq!(Downloader::follow(&on, false, true, || {})["state"], "off");
+    assert_eq!(Downloader::follow(&on, false, true, replace, || {})["state"], "off");
     let none = Arc::new(Downloader::new(root.clone(), base, None));
-    assert_eq!(Downloader::follow(&none, true, true, || {})["state"], "unsupported");
+    assert_eq!(Downloader::follow(&none, true, true, replace, || {})["state"], "unsupported");
     tokio::time::sleep(Duration::from_millis(100)).await;
     assert_eq!(hits.load(Ordering::SeqCst), 0);
     assert!(!root.exists());
+}
+
+#[tokio::test]
+async fn remover_binario_desconhecido_libera_instalacao_sem_reiniciar() {
+    let archive = tar_gz();
+    let (base, hits) = serve(archive.clone(), false).await;
+    let root = root();
+    let path = installed_path(&root);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, b"nao gerenciado").unwrap();
+    let downloader = Arc::new(Downloader::new(root.clone(), base, Some(target("w.tar.gz", &archive, "wacli"))));
+    assert_eq!(settled(&downloader).await["state"], "unmanaged");
+    assert_eq!(Downloader::follow(&downloader, true, true, replace, || {})["state"], "unmanaged");
+    assert_eq!(hits.load(Ordering::SeqCst), 0);
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(Downloader::follow(&downloader, false, true, replace, || {})["state"], "off");
+    assert_eq!(settled(&downloader).await["state"], "ready");
+    assert_eq!(std::fs::read(&path).unwrap(), EXE);
+    assert_eq!(hits.load(Ordering::SeqCst), 1);
+    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[tokio::test]
@@ -209,8 +276,8 @@ async fn estados_na_leitura_e_tentar_de_novo() {
     let root = root();
     let good = target("w.tar.gz", &archive, "wacli");
     let this = Arc::new(Downloader::new(root.clone(), base.clone(), Some(good)));
-    assert_eq!(Downloader::follow(&this, true, false, || {})["state"], "downloading");
-    assert_eq!(settled(&this).await, json!({"state": "ready", "version": VERSION}));
+    assert_eq!(Downloader::follow(&this, true, false, replace, || {})["state"], "downloading");
+    assert_eq!(settled(&this).await, json!({"state": "ready", "version": VERSION, "installedVersion": VERSION}));
     assert_eq!(hits.load(Ordering::SeqCst), 1);
 
     // Apagado com o plugin ligado: baixa de novo.
@@ -218,15 +285,16 @@ async fn estados_na_leitura_e_tentar_de_novo() {
     assert_eq!(settled(&this).await["state"], "ready");
     assert_eq!(hits.load(Ordering::SeqCst), 2);
 
-    // Já certo num processo novo: confere o hash e não baixa. Trocado: volta o oficial.
+    // Já certo num processo novo: confere o hash e não baixa. Desconhecido: nunca sobrescreve.
     let fresh = Arc::new(Downloader::new(root.clone(), base.clone(), Some(good)));
     assert_eq!(settled(&fresh).await["state"], "ready");
     assert_eq!(hits.load(Ordering::SeqCst), 2);
     std::fs::write(installed_path(&root), b"adulterado").unwrap();
     let fresh = Arc::new(Downloader::new(root.clone(), base.clone(), Some(good)));
-    assert_eq!(settled(&fresh).await["state"], "ready");
-    assert_eq!(std::fs::read(installed_path(&root)).unwrap(), EXE);
-    assert_eq!(hits.load(Ordering::SeqCst), 3);
+    assert_eq!(settled(&fresh).await["state"], "unmanaged");
+    assert_eq!(Downloader::follow(&fresh, true, true, replace, || {})["state"], "unmanaged");
+    assert_eq!(std::fs::read(installed_path(&root)).unwrap(), b"adulterado");
+    assert_eq!(hits.load(Ordering::SeqCst), 2);
 
     // Falha fica na tela e só tenta de novo quando o dono pede.
     let mut bad = good;
@@ -236,11 +304,11 @@ async fn estados_na_leitura_e_tentar_de_novo() {
     let failed = settled(&failing).await;
     assert_eq!(failed["state"], "failed");
     assert!(failed["reason"].as_str().unwrap().starts_with("wacli_integrity"));
-    assert_eq!(Downloader::follow(&failing, true, false, || {})["state"], "failed");
-    assert_eq!(hits.load(Ordering::SeqCst), 4);
-    assert_eq!(Downloader::follow(&failing, true, true, || {})["state"], "downloading");
+    assert_eq!(Downloader::follow(&failing, true, false, replace, || {})["state"], "failed");
+    assert_eq!(hits.load(Ordering::SeqCst), 3);
+    assert_eq!(Downloader::follow(&failing, true, true, replace, || {})["state"], "downloading");
     assert_eq!(settled(&failing).await["state"], "failed");
-    assert_eq!(hits.load(Ordering::SeqCst), 5);
+    assert_eq!(hits.load(Ordering::SeqCst), 4);
     assert!(!installed_path(&other).exists());
     std::fs::remove_dir_all(root).unwrap();
 }

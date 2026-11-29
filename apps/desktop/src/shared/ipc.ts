@@ -262,6 +262,10 @@ export interface CodyncBridge {
     onEvent(cb: (e: SpeechEvent) => void): () => void
   }
   ssh: SSHBridge
+  spark?: {
+    version(): Promise<string | null>
+    openDesktop(): Promise<boolean>
+  }
   /** The notch island (shared/island.ts): its setting, the chat window's summary, and the island window's side. */
   island: {
     /** False where a window can't place itself at the top of the screen (Linux on Wayland). */

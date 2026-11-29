@@ -18,7 +18,7 @@ fn directory(root: &Path, id: &str, create: bool) -> Result<Directory> {
     dir.mode(0o2750)?;
     Ok(dir)
 }
-pub(crate) fn append(root: &Path, id: &str, name: &str, offset: u64, bytes: &[u8]) -> Result<u64> {
+pub(crate) fn append(root: &Path, id: &str, name: &str, offset: u64, bytes: &[u8], done: bool) -> Result<u64> {
     let dir = directory(root, id, true)?;
     let mut file = dir.file(name.as_ref(), libc::O_WRONLY | libc::O_CREAT | libc::O_APPEND, 0o600)?;
     fd::own(&file)?;
@@ -31,11 +31,14 @@ pub(crate) fn append(root: &Path, id: &str, name: &str, offset: u64, bytes: &[u8
         ensure!(end == len, "bloco fora de ordem");
     }
     file.set_permissions(std::fs::Permissions::from_mode(0o640))?;
+    if done && let Ok(original) = dir.file(name.as_ref(), libc::O_RDONLY, 0) {
+        crate::chat::fork_attachments::save_in(&dir, original, name);
+    }
     Ok(end)
 }
 fn open(root: &Path, id: &str) -> Result<(PathBuf, File)> {
     let dir = directory(root, id, false)?;
-    if let Some(name) = dir.names()?.into_iter().next() {
+    if let Some(name) = dir.names()?.into_iter().find(|n| !n.to_string_lossy().starts_with('.')) {
         let file = dir.file(&name, libc::O_RDONLY, 0)?;
         fd::own(&file)?;
         return Ok((root.join(id).join(name), file));

@@ -13,6 +13,7 @@ export const textos = {
   "bots.ajustes.conectoresVazio": "Nenhum conector. Adicione em Aplicativos.",
   "bots.ajustes.loginsVazio": "Nenhum login salvo. Adicione em Aplicativos → Credenciais.",
   "bots.ajustes.loginsRodape": "O bot só recebe os logins ligados aqui. Havendo mais de um para o mesmo site, usa o indicado na tarefa ou pergunta.",
+  "bots.ajustes.contasMudaram": "As contas deste bot mudaram, por exemplo depois de reconectar uma conta. Confira a lista e ligue de novo.",
   "bots.ajustes.skillsVazio": "Nenhuma skill. Adicione em Skills.",
   "bots.ajustes.erro.conectores": "Não deu para carregar os conectores: {erro}",
   "bots.ajustes.erro.logins": "Não deu para carregar os logins: {erro}",

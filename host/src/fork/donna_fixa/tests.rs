@@ -479,7 +479,7 @@ async fn revogacao_durante_a_espera_nao_grava() {
         let (_, caller) = crate::fork::autoridade::autenticar(&hub, &device.key).unwrap();
         let guard = hub.store.team_lock.clone().lock_owned().await;
         let worker = hub.clone();
-        let body = json!({"id":"donna","connectors":["c"],"ownerPreferences":"P","permission":"ask","permissionChosenByUser":true});
+        let body = json!({"id":"donna","connectors":["c"],"expectedConnectors":[],"ownerPreferences":"P","permission":"ask","permissionChosenByUser":true});
         let pending = tokio::spawn(async move { dispatch(&worker, &caller, "updateBot", body).await });
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
         if revoke {
@@ -535,7 +535,7 @@ async fn cada_caller_e_caminho_de_api() {
         Caller::Pairing { key: "p".into() },
     ] {
         for (method, body) in [
-            ("updateBot", json!({"id":"donna","connectors":["c"]})),
+            ("updateBot", json!({"id":"donna","connectors":["c"],"expectedConnectors":[]})),
             ("updateBot", json!({"id":"donna","ownerPreferences":"x"})),
             ("donnaBotEditorSave", json!({"botId":"donna","expectedVersion":"v","patch":{"model":"m"}})),
             ("setTeamSettings", json!({"primaryBotId":"dev"})),
@@ -552,10 +552,20 @@ async fn cada_caller_e_caminho_de_api() {
     }
     assert_eq!(profile(&hub.store), before);
     // Device sem a autoridade original do transporte não chega à escrita.
-    assert!(dispatch(&hub, &owner_device, "updateBot", json!({"id":"donna","connectors":["x"]})).await.is_err());
+    assert!(
+        dispatch(&hub, &owner_device, "updateBot", json!({"id":"donna","connectors":["x"],"expectedConnectors":[]}))
+            .await
+            .is_err()
+    );
     assert_eq!(profile(&hub.store), before);
     // O app do dono ajusta ferramentas, Pedir/Liberar e preferências (Device: `revogacao_durante_a_espera_nao_grava`).
-    let _ = dispatch(&hub, &Caller::Local, "updateBot", json!({"id":"donna","connectors":["local"]})).await;
+    let _ = dispatch(
+        &hub,
+        &Caller::Local,
+        "updateBot",
+        json!({"id":"donna","connectors":["local"],"expectedConnectors":[]}),
+    )
+    .await;
     assert_eq!(hub.store.bot("donna").unwrap().unwrap().config.connectors, ["local"]);
     let _ = dispatch(
         &hub,
@@ -657,8 +667,13 @@ async fn app_do_dono_pareado_salva_bot_comum_e_donna() {
         let dev = hub.store.bot("dev").unwrap().unwrap().config;
         assert_eq!((dev.name.as_str(), dev.description.as_str()), ("Dev do Mac", "Novas"), "{source:?}");
         // Donna: campos só do dono, pelo updateBot e pelo editor.
-        let _ =
-            dispatch(&hub, &app, "updateBot", json!({"id":"donna","connectors":["c"],"ownerPreferences":"P"})).await;
+        let _ = dispatch(
+            &hub,
+            &app,
+            "updateBot",
+            json!({"id":"donna","connectors":["c"],"expectedConnectors":[],"ownerPreferences":"P"}),
+        )
+        .await;
         let read = dispatch(&hub, &app, "donnaBotEditor", json!({"botId":"donna"})).await.unwrap();
         dispatch(
             &hub,
