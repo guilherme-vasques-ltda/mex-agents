@@ -86,6 +86,7 @@ pub mod escopo;
 pub(crate) mod extensoes_em_todos;
 pub(crate) mod fallback_contas;
 pub(crate) mod funcao;
+pub(crate) mod gaveta;
 pub(crate) mod genui;
 pub(crate) mod governanca;
 pub(crate) mod grupo_entrega;

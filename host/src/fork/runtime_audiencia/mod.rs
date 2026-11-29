@@ -69,6 +69,12 @@ pub(crate) fn project_in_space(hub: &Hub, cfg: &BotConfig, space: &str, rt: Opti
         return;
     }
     bot["pendingQuestions"] = json!(questions);
+    bot["recentReplies"] = json!(
+        rt.respostas
+            .iter()
+            .filter(|r| audience_in_space(hub, cfg, space, Some(&r.chat), false).unwrap_or(false))
+            .collect::<Vec<_>>()
+    );
     bot["status"] = json!(Status::from(rt.shown_status(!questions.is_empty())));
     bot["activity"] = rt.activity.clone().into();
     // MX-147: código opcional e estável; vai junto do texto e sai junto na redação.
@@ -77,6 +83,7 @@ pub(crate) fn project_in_space(hub: &Hub, cfg: &BotConfig, space: &str, rt: Opti
     bot["startedAt"] = rt.started_at.into();
     bot["resumeAt"] = rt.resume_at.into();
     bot["workingChat"] = rt.lane.as_ref().map(|l| l.chat.clone()).into();
+    bot["workingSession"] = rt.lane.as_ref().and_then(|l| l.session.clone()).into();
     bot["startingEntries"] = if rt.message.is_some() { json!(rt.starting) } else { json!([]) };
 }
 
@@ -114,9 +121,19 @@ pub(crate) fn revalidate_event(hub: &Hub, space: &str, bot: &mut Value) {
         || !row.as_ref().is_some_and(|row| {
             // Vale para individuais e grupos: vínculo antigo aberto não prova estado atual.
             let current = hub.bot_json(row);
-            ["status", "activity", "activityCode", "startedAt", "resumeAt", "workingChat", "startingEntries"]
-                .iter()
-                .all(|key| bot[*key] == current[*key])
+            [
+                "status",
+                "activity",
+                "activityCode",
+                "startedAt",
+                "resumeAt",
+                "workingChat",
+                "workingSession",
+                "startingEntries",
+                "recentReplies",
+            ]
+            .iter()
+            .all(|key| bot[*key] == current[*key])
         })
     {
         redact(bot);
@@ -141,7 +158,9 @@ fn redact(bot: &mut Value) {
     bot["startedAt"] = Value::Null;
     bot["resumeAt"] = Value::Null;
     bot["workingChat"] = Value::Null;
+    bot["workingSession"] = Value::Null;
     bot["startingEntries"] = json!([]);
+    bot["recentReplies"] = json!([]);
 }
 
 fn config(c: &Connection, id: &str) -> Result<Option<BotConfig>> {

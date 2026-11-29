@@ -570,6 +570,17 @@ pub(super) async fn call(
         }
         "stop" => {
             let bot = str_arg(&b, "botId")?;
+            if let Some(chat) = b["chatId"].as_str() {
+                let lane = Lane { chat: chat.to_owned(), session: b["sessionId"].as_str().map(str::to_owned) };
+                crate::fork::gaveta::parar(
+                    hub,
+                    b["spaceId"].as_str().unwrap_or(crate::fork::spaces::PERSONAL),
+                    bot,
+                    &lane,
+                )
+                .await?;
+                return Ok(ControlFlow::Break(json!({})));
+            }
             match hub.store.bot(bot)? {
                 Some(row) if crate::environment::Environment::is_open() && row.config.is_group() => {
                     for member in &row.config.members {

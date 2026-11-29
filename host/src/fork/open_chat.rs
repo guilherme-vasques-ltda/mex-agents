@@ -51,6 +51,8 @@ pub(crate) struct Running {
     cancel: watch::Sender<bool>,
     done: watch::Receiver<()>,
     pub(super) nonce: uuid::Uuid,
+    /// Conversa e aba do turno; `None` na compactação.
+    pub(super) lane: Option<Lane>,
 }
 
 impl Running {
@@ -63,7 +65,14 @@ impl Running {
 
     #[cfg(test)]
     pub(crate) fn for_test(hub: &Arc<Hub>, cancel: watch::Sender<bool>, done: watch::Receiver<()>) -> Self {
-        Running { hub: Arc::downgrade(hub), account: "conta-da-fila".into(), cancel, done, nonce: uuid::Uuid::new_v4() }
+        Running {
+            hub: Arc::downgrade(hub),
+            account: "conta-da-fila".into(),
+            cancel,
+            done,
+            nonce: uuid::Uuid::new_v4(),
+            lane: None,
+        }
     }
 
     pub(crate) fn is_live(&self) -> bool {
@@ -251,6 +260,7 @@ fn admit(
             cancel: cancel_tx,
             done: done_rx,
             nonce: uuid::Uuid::new_v4(),
+            lane: None,
         },
     );
     Ok(Ticket {
@@ -279,6 +289,17 @@ pub(super) fn ticket_cancel(ticket: &Ticket) -> watch::Receiver<bool> {
 pub(crate) fn stop(bot: &str) {
     crate::fork::open_chat_fila::cancel_pending(bot);
     cancel_turn(bot);
+}
+
+/// Para só a resposta desta conversa e aba: as mensagens dela saem da fila e o turno em curso só é interrompido se for
+/// dela; as outras conversas do mesmo bot seguem.
+pub(crate) fn stop_lane(bot: &str, lane: &Lane) {
+    crate::fork::open_chat_fila::cancel_pending_lane(bot, lane);
+    if let Some(r) =
+        RUNNING.locked().as_ref().and_then(|running| running.get(bot)).filter(|r| r.lane.as_ref() == Some(lane))
+    {
+        let _ = r.cancel.send(true);
+    }
 }
 
 /// Interrompe só o turno em curso: as mensagens que esperam na fila seguem quando ele terminar.
@@ -501,6 +522,14 @@ pub(crate) fn run(
                     mark_unsent(&hub, &entry_id, code, &account);
                 }
             }
+            let desfecho = match &outcome {
+                Ok(_) => crate::fork::gaveta::Desfecho::Done,
+                Err(error) if notice(&error.to_string()).0 == "open_chat_cancelled" => {
+                    crate::fork::gaveta::Desfecho::Stopped
+                }
+                Err(_) => crate::fork::gaveta::Desfecho::Failed,
+            };
+            crate::fork::gaveta::registrar(&hub, &bot, &lane, desfecho);
             hub.set_runtime(&bot, |r| {
                 r.status = BotStatus::Idle;
                 r.lane = None;

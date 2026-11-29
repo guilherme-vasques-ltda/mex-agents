@@ -680,6 +680,14 @@ impl Actor {
         }
         self.files.cancel();
         let stopped = self.stop_requested || matches!(&done, Ok(v) if v["stopReason"] == "cancelled");
+        let desfecho = if stopped {
+            crate::fork::gaveta::Desfecho::Stopped
+        } else if done.is_err() || limited {
+            crate::fork::gaveta::Desfecho::Failed
+        } else {
+            crate::fork::gaveta::Desfecho::Done
+        };
+        crate::fork::gaveta::registrar(&self.hub, &self.cfg.id, &self.lane, desfecho);
         // Turno cortado: o trecho aberto vai inteiro para o disco ainda com `streaming`, que só a marca de interrompida
         // tira; se ela falhar, a varredura sem ator marca depois.
         let cut_early = stopped || done.is_err() || limited;

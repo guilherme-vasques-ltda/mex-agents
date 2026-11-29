@@ -80,6 +80,9 @@ fn start_or_queue(guard: &mut Option<HashMap<String, Running>>, queued: Queued) 
     mark_sending(&hub, &entry.0);
     match admit_locked(guard, &hub, &cfg) {
         Ok(ticket) => {
+            if let Some(running) = guard.as_mut().and_then(|running| running.get_mut(&cfg.id)) {
+                running.lane = Some(lane.clone());
+            }
             #[cfg(unix)]
             let ticket = ticket.with_browser(queued.browser);
             run(&hub, ticket, &cfg, lane, turn, entry, text);
@@ -146,6 +149,21 @@ pub(crate) fn recover(store: &crate::store::Store) -> anyhow::Result<()> {
         store.update_entry(&id, &data).with_context(|| format!("mensagem {id} da fila da Open na partida"))?;
     }
     Ok(())
+}
+
+/// Tira da fila só as mensagens desta conversa e aba; as das outras seguem na ordem.
+pub(crate) fn cancel_pending_lane(bot: &str, lane: &Lane) {
+    let _running = RUNNING.locked();
+    let dropped: VecDeque<Queued> = {
+        let mut pending = PENDING.locked();
+        let Some(queue) = pending.as_mut().and_then(|pending| pending.get_mut(bot)) else { return };
+        let (dropped, kept) = std::mem::take(queue).into_iter().partition(|queued| &queued.lane == lane);
+        *queue = kept;
+        dropped
+    };
+    for queued in dropped {
+        mark_unsent(&queued.hub, &queued.entry.0, "open_chat_cancelled", "");
+    }
 }
 
 /// `stop` interrompe a resposta e também as mensagens que esperavam depois dela.

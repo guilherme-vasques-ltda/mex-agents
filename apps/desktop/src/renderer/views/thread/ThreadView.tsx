@@ -26,6 +26,7 @@ import { MarcaCompactando, useCompactacao } from '../fork/contexto/Compactando'
 import { workingBlocks } from './working-blocks'
 import { Composer } from './Composer'
 import { PendingQuestionBar } from '../fork/pergunta-dono/PendingQuestionBar'
+import { Gaveta } from '../fork/gaveta/Gaveta'
 import { DetailsPanel, type DetailsTab } from './DetailsPanel'
 import { TraceView } from './TraceView'
 import { MudancasDaResposta } from '../fork/mudancas/MudancasDaResposta'
@@ -387,6 +388,7 @@ export const ThreadView = memo(function ThreadView({ botId, panelScope }: { botI
           ) : (
             <>
               {failure ? <SessionFailureBanner notice={failure} onDismiss={() => store.sessions.dismiss(botId)} /> : null}
+              <Gaveta bots={bot ? [bot, ...(isGroup(bot) ? store.members(bot) : [])] : []} chatId={botId} openSession={openSession} sessions={sessions} onOpen={openTab} onStop={(session) => void store.stopReply(botId, session)} />
               <PendingQuestionBar askers={bot ? [bot, ...(isGroup(bot) ? store.members(bot) : [])] : []} chatId={botId} sessionId={openSession} onAnswer={() => root.current?.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus({ preventScroll: true })} />
               <Composer
                 botId={botId}

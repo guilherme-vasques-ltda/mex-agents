@@ -1,5 +1,6 @@
 use super::{PENDING, cancel_pending, finish, submit};
 use crate::LockExt;
+use crate::fork::open_chat::stop_lane;
 use crate::fork::open_chat::{RUNNING, Running};
 use crate::store::{EntryKind, Lane};
 use serde_json::json;
@@ -134,4 +135,29 @@ fn stop_cancela_as_mensagens_que_esperavam_a_resposta() {
     cancel_pending(bot);
     assert_eq!(status(&hub, &a), "cancelled");
     RUNNING.locked().as_mut().unwrap().remove(bot);
+}
+
+#[test]
+fn parar_uma_aba_nao_para_as_outras_conversas_do_bot() {
+    let bot = "bot-fila-aba";
+    let hub = hub_de_teste(bot);
+    let (_reserva, cancelado) = reservar(&hub, bot);
+    let aba = |s: &str| Lane { chat: bot.into(), session: Some(s.into()) };
+    RUNNING.locked().as_mut().unwrap().get_mut(bot).unwrap().lane = Some(aba("a"));
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let na = |s: &str, n: i64| {
+        let e = hub.add_entry(&aba(s), EntryKind::User, n, &json!({"text": "x", "status": "queued"})).unwrap();
+        submit(&hub, &cfg, aba(s), n, (e.id.clone(), None), "x".into());
+        e.id
+    };
+    let (a, b) = (na("a", 1), na("b", 2));
+    stop_lane(bot, &aba("b"));
+    assert_eq!(status(&hub, &b), "cancelled", "a mensagem da aba parada sai da fila");
+    assert_eq!(status(&hub, &a), "queued", "a da outra aba segue esperando");
+    assert!(!*cancelado.borrow(), "a resposta em curso é de outra aba e continua");
+    stop_lane(bot, &aba("a"));
+    assert!(*cancelado.borrow(), "parar a aba da resposta em curso interrompe só ela");
+    assert_eq!(status(&hub, &a), "cancelled");
+    RUNNING.locked().as_mut().unwrap().remove(bot);
+    PENDING.locked().as_mut().unwrap().remove(bot);
 }
