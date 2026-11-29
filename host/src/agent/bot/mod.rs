@@ -32,6 +32,7 @@ mod fork_contexto;
 mod fork_custo;
 mod fork_fallback;
 mod fork_fila;
+mod fork_gaveta;
 mod fork_genui;
 mod fork_motor_mudo;
 mod fork_owner_question;
@@ -240,6 +241,12 @@ pub enum Cmd {
         revision: i64,
         entry_id: Option<String>,
         reset: bool,
+        reply: tokio::sync::oneshot::Sender<Result<Value>>,
+    },
+    /// O x da gaveta: para só a resposta e a fila desta conversa e aba, conferidas no ator.
+    StopReply {
+        space: String,
+        lane: Lane,
         reply: tokio::sync::oneshot::Sender<Result<Value>>,
     },
     /// DON-907 (D431): remover, editar, mover ou mandar agora uma mensagem da fila, com a autoridade ORIGINAL.

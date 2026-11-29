@@ -69,3 +69,53 @@ fn bot_sem_audiencia_nao_mostra_a_gaveta() {
     assert_eq!(fora["recentReplies"], json!([]));
     assert_eq!(fora["workingSession"], serde_json::Value::Null);
 }
+
+#[test]
+fn o_limite_vale_depois_do_filtro_de_audiencia() {
+    let bot = "gaveta-limite";
+    let hub = hub_de_teste(bot);
+    registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
+    for n in 0..8 {
+        registrar(&hub, bot, &Lane { chat: format!("conversa-de-fora-{n}"), session: None }, Desfecho::Done);
+    }
+    assert_eq!(gaveta(&hub, bot), vec![(None, "done".into())], "o que fica fora da audiência não empurra a visível");
+}
+
+#[test]
+fn fora_deste_computador_o_estado_do_bot_so_leva_a_principal() {
+    let bot = "gaveta-principal";
+    let hub = hub_de_teste(bot);
+    registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
+    registrar(&hub, bot, &aba(bot, Some("s1")), Desfecho::Failed);
+    let mut resposta =
+        json!({"bots": [hub.bot_json(&hub.store.bot(bot).unwrap().unwrap())], "bot": {"workingSession": "s1"}});
+    assert_eq!(resposta["bots"][0]["recentReplies"].as_array().unwrap().len(), 2);
+    super::so_principal(&mut resposta);
+    let respostas = resposta["bots"][0]["recentReplies"].as_array().unwrap();
+    assert_eq!(respostas.len(), 1);
+    assert_eq!(respostas[0]["session"], serde_json::Value::Null);
+    assert_eq!(resposta["bot"]["workingSession"], serde_json::Value::Null);
+    assert!(super::abas_visiveis(&crate::api::devices::Caller::Local));
+}
+
+#[test]
+fn excluir_a_aba_esquece_o_desfecho_dela() {
+    let bot = "gaveta-esquecer";
+    let hub = hub_de_teste(bot);
+    registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
+    registrar(&hub, bot, &aba(bot, Some("s1")), Desfecho::Done);
+    super::esquecer(&hub, bot, &aba(bot, Some("s1")));
+    assert_eq!(gaveta(&hub, bot), vec![(None, "done".into())]);
+}
+
+#[test]
+fn seletor_de_outro_bot_ou_aba_inexistente_e_recusado() {
+    let bot = "gaveta-seletor";
+    let hub = hub_de_teste(bot);
+    let space = crate::fork::spaces::PERSONAL;
+    super::conferir(&hub, space, bot, &aba(bot, None)).unwrap();
+    for lane in [aba("outro-bot", None), aba(bot, Some("inexistente")), aba(bot, Some(bot))] {
+        let erro = super::conferir(&hub, space, bot, &lane).unwrap_err();
+        assert!(erro.to_string().contains("invalid_reply_selector"), "{lane:?}: {erro}");
+    }
+}

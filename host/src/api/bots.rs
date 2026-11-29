@@ -574,6 +574,7 @@ pub(super) async fn call(
                 let lane = Lane { chat: chat.to_owned(), session: b["sessionId"].as_str().map(str::to_owned) };
                 crate::fork::gaveta::parar(
                     hub,
+                    caller,
                     b["spaceId"].as_str().unwrap_or(crate::fork::spaces::PERSONAL),
                     bot,
                     &lane,

@@ -110,6 +110,8 @@ impl Actor {
             self.close_session(&sid).await;
         }
         self.set_session(Some(&slot), None);
+        crate::fork::gaveta::esquecer(&self.hub, &self.cfg.id, &lane);
+        self.hub.publish_bot(&self.cfg.id);
         stopped
     }
 

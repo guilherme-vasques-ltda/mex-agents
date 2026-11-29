@@ -75,7 +75,7 @@ fn lane_of(entry: &Entry) -> Lane {
 }
 
 /// O slot ACP da `lane`, como no preparo do turno: extra, conversa de Space ou a principal (`None`).
-fn slot_of(bot: &str, lane: &Lane) -> Option<String> {
+pub(super) fn slot_of(bot: &str, lane: &Lane) -> Option<String> {
     lane.session
         .as_ref()
         .map(|s| format!("{EXTRA_SLOT}{s}"))

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { normalizeBot, type Bot } from '../../../../shared/models.ts'
-import { cliqueNoX, itensDaGaveta } from './gaveta.ts'
+import { cliqueNoX, itensDaGaveta } from './itens.ts'
 
 const bot = (extra: Record<string, unknown>): Bot => normalizeBot({ id: 'b1', ...extra } as Parameters<typeof normalizeBot>[0])
 

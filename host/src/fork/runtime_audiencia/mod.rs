@@ -73,6 +73,7 @@ pub(crate) fn project_in_space(hub: &Hub, cfg: &BotConfig, space: &str, rt: Opti
         rt.respostas
             .iter()
             .filter(|r| audience_in_space(hub, cfg, space, Some(&r.chat), false).unwrap_or(false))
+            .take(crate::fork::gaveta::GUARDADAS)
             .collect::<Vec<_>>()
     );
     bot["status"] = json!(Status::from(rt.shown_status(!questions.is_empty())));
