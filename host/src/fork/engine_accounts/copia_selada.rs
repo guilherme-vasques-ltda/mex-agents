@@ -97,16 +97,23 @@ fn root() -> PathBuf {
 /// feita nela mesma comprovar o ID da conta; a mesma cópia, já provada, é reaproveitada sem sondar de novo. Qualquer
 /// recusa (logout, troca, token vencido) apaga a cópia anterior da conta.
 pub(crate) async fn seal(store: &Store, registry: &Registry, account: &Account) -> Result<Sealed> {
+    seal_in(&root(), store, registry, account).await
+}
+
+async fn seal_in(root: &Path, store: &Store, registry: &Registry, account: &Account) -> Result<Sealed> {
     let _publishing = PUBLISH.lock().await;
     let sealed = match Registry::load(store) {
         Ok(current) => {
-            sweep(&current);
-            publish(store, registry, account).await
+            {
+                let _removing = removing();
+                sweep_in(root, &current);
+            }
+            publish(root, store, registry, account).await
         }
         Err(error) => Err(error),
     };
     if sealed.is_err() {
-        remove(&root().join(&account.id));
+        remove(&root.join(&account.id));
     }
     sealed
 }
@@ -184,12 +191,12 @@ fn remove(path: &Path) {
 }
 
 #[cfg(not(unix))]
-async fn publish(_: &Store, _: &Registry, _: &Account) -> Result<Sealed> {
+async fn publish(_: &Path, _: &Store, _: &Registry, _: &Account) -> Result<Sealed> {
     Err(anyhow!(UNREADABLE))
 }
 
 #[cfg(unix)]
-async fn publish(store: &Store, registry: &Registry, account: &Account) -> Result<Sealed> {
+async fn publish(root: &Path, store: &Store, registry: &Registry, account: &Account) -> Result<Sealed> {
     let LaunchReference::CliProfile { executable, directory } = &account.launch else {
         return Err(anyhow!(UNREADABLE));
     };
@@ -197,7 +204,7 @@ async fn publish(store: &Store, registry: &Registry, account: &Account) -> Resul
     let source = zeroize::Zeroizing::new(std::fs::read(directory.join("auth.json")).map_err(|_| anyhow!(UNREADABLE))?);
     let bytes = sealed_bytes(&source, chrono::Utc::now().timestamp())?;
     let fingerprint = registry.fingerprint(Backend::Codex, "sealed", &String::from_utf8_lossy(&bytes));
-    let base = root().join(&account.id);
+    let base = root.join(&account.id);
     let home = base.join(".codex");
     let auth = home.join("auth.json");
     private_dir(&home)?;
@@ -430,10 +437,11 @@ mod tests {
     async fn varredura_da_selagem_usa_o_cadastro_de_agora_e_nao_apaga_a_copia_de_conta_que_acabou_de_conectar() {
         let fora = std::env::temp_dir().join(format!("copia-selada-origem-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(fora.join("sem-login")).unwrap();
-        let ligou = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
-        let outra = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
-        private_dir(&root().join(&ligou).join(".codex")).unwrap();
-        write_private(&root().join(&ligou).join(".codex").join("auth.json"), b"copia-nova").unwrap();
+        let id = || format!("ac_{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple());
+        let (ligou, outra) = (id(), id());
+        let raiz = fora.join("seladas");
+        private_dir(&raiz.join(&ligou).join(".codex")).unwrap();
+        write_private(&raiz.join(&ligou).join(".codex").join("auth.json"), b"copia-nova").unwrap();
         let agora = json!({"salt": uuid::Uuid::new_v4().to_string(), "accounts": [
             conta(&ligou, "connected", &fora.join("sem-login")), conta(&outra, "connected", &fora.join("sem-login"))]});
         let store = Store::open(Path::new(":memory:")).unwrap();
@@ -441,11 +449,10 @@ mod tests {
         let antigo =
             cadastro(&[conta(&ligou, "disconnected", &fora), conta(&outra, "connected", &fora.join("sem-login"))]);
 
-        let erro = seal(&store, &antigo, antigo.account(&outra).unwrap()).await.err().unwrap().to_string();
+        let erro = seal_in(&raiz, &store, &antigo, antigo.account(&outra).unwrap()).await.err().unwrap().to_string();
 
         assert_eq!(erro, UNREADABLE);
-        assert!(root().join(&ligou).join(".codex").join("auth.json").exists(), "o cadastro antigo não apaga a cópia");
-        std::fs::remove_dir_all(root().join(&ligou)).unwrap();
+        assert!(raiz.join(&ligou).join(".codex").join("auth.json").exists(), "o cadastro antigo não apaga a cópia");
         std::fs::remove_dir_all(fora).unwrap();
     }
 
