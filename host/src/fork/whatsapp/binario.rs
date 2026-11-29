@@ -182,8 +182,10 @@ impl Downloader {
         };
         let mut status = this.status.locked();
         let path = installed_path(&this.root);
-        if matches!(*status, Status::Known(Installed::Previous | Installed::Current)) && !path.exists() {
-            *status = Status::Unknown;
+        if matches!(*status, Status::Known(Installed::Previous | Installed::Current | Installed::Unrecognized))
+            && matches!(std::fs::symlink_metadata(&path), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+        {
+            *status = Status::Known(Installed::Missing);
         }
         if *status == Status::Unknown {
             if matches!(std::fs::symlink_metadata(&path), Err(e) if e.kind() == std::io::ErrorKind::NotFound) {

@@ -250,6 +250,26 @@ async fn desligado_nao_baixa_e_sem_alvo_nao_tenta() {
 }
 
 #[tokio::test]
+async fn remover_binario_desconhecido_libera_instalacao_sem_reiniciar() {
+    let archive = tar_gz();
+    let (base, hits) = serve(archive.clone(), false).await;
+    let root = root();
+    let path = installed_path(&root);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, b"nao gerenciado").unwrap();
+    let downloader = Arc::new(Downloader::new(root.clone(), base, Some(target("w.tar.gz", &archive, "wacli"))));
+    assert_eq!(settled(&downloader).await["state"], "unmanaged");
+    assert_eq!(Downloader::follow(&downloader, true, true, replace, || {})["state"], "unmanaged");
+    assert_eq!(hits.load(Ordering::SeqCst), 0);
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(Downloader::follow(&downloader, false, true, replace, || {})["state"], "off");
+    assert_eq!(settled(&downloader).await["state"], "ready");
+    assert_eq!(std::fs::read(&path).unwrap(), EXE);
+    assert_eq!(hits.load(Ordering::SeqCst), 1);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
 async fn estados_na_leitura_e_tentar_de_novo() {
     let archive = tar_gz();
     let (base, hits) = serve(archive.clone(), false).await;

@@ -3,33 +3,20 @@ import { Button, CardSection } from '../../../components/Controls'
 import { HStack } from '../../../components/Stack'
 import { Text } from '../../../components/Text'
 import { useT } from '../../../lib/fork-i18n/estado'
+import { useModel } from '../../../lib/observable'
 import { ltr } from '@shared/bidi'
+import { EstadoSparkCli } from './fork-spark-estado'
 
 export function SparkCliRow() {
-  const [version, setVersion] = useState<string | null>(null)
-  const [opening, setOpening] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [estado] = useState(() => new EstadoSparkCli())
+  useModel(estado)
   useEffect(() => {
-    let active = true
-    void window.codync.spark?.version().then(
-      (found) => { if (active) setVersion(found) },
-      () => { if (active) setVersion(null) },
-    )
-    return () => { active = false }
-  }, [])
-  async function open() {
-    setOpening(true)
-    setFailed(false)
-    try {
-      setFailed(!(await window.codync.spark?.openDesktop()))
-    } catch {
-      setFailed(true)
-    } finally {
-      setOpening(false)
-    }
-  }
+    const controller = new AbortController()
+    void estado.ler(controller.signal)
+    return () => controller.abort()
+  }, [estado])
 
-  return <SparkCliCard version={version} opening={opening} failed={failed} open={open} />
+  return <SparkCliCard version={estado.version} opening={estado.opening} failed={estado.failed} open={() => estado.abrir()} />
 }
 
 export function SparkCliCard({ version, opening, failed, open }: {
