@@ -38,7 +38,7 @@ impl Drop for Server {
     }
 }
 
-fn tools_list(search_schema: Value) -> Value {
+fn tools_list(search_schema: &Value) -> Value {
     json!({"tools":[
         {"name":"search_threads","inputSchema":search_schema},
         {"name":"get_thread","inputSchema":{"type":"object","properties":{
@@ -72,7 +72,7 @@ async fn server(search: Value) -> Server {
                         "notifications/initialized" => {
                             return axum::response::IntoResponse::into_response(axum::http::StatusCode::ACCEPTED);
                         }
-                        "tools/list" => tools_list(search),
+                        "tools/list" => tools_list(&search),
                         "tools/call" => {
                             calls.lock().unwrap().push(frame["params"].clone());
                             match frame["params"]["name"].as_str().unwrap() {
@@ -103,7 +103,7 @@ async fn server(search: Value) -> Server {
     Server { calls, task }
 }
 
-fn account(scope_response: Value) -> Connector {
+fn account(scope_response: &Value) -> Connector {
     let mut account: Connector = serde_json::from_value(json!({
         "id":ACCOUNT,"name":"Gmail","url":"https://gmailmcp.googleapis.com/mcp/v1self","servico":"gmail",
         "tipo":"gmail.oficial_app_self","liberacoes":["ler"],"space":PERSONAL,
@@ -118,7 +118,7 @@ fn account(scope_response: Value) -> Connector {
         "http://127.0.0.1/callback",
         &[READONLY.to_owned()],
     );
-    binding.validate_login_scopes(&scope_response).unwrap();
+    binding.validate_login_scopes(scope_response).unwrap();
     account.oauth_binding = Some(binding);
     account
 }
@@ -135,7 +135,7 @@ fn hub_with(account: Connector) -> (Arc<Hub>, String) {
 }
 
 fn fixture() -> (Arc<Hub>, String) {
-    hub_with(account(json!({"scope":READONLY})))
+    hub_with(account(&json!({"scope":READONLY})))
 }
 
 fn grant_view(hub: &Hub, mailbox: &str) {
@@ -187,8 +187,11 @@ async fn le_lista_e_fio_sem_marcar_como_lida_nem_vazar_token() {
 
     let calls = server.calls.lock().unwrap().clone();
     assert_eq!(calls.len(), 2);
-    assert_eq!(calls[0], json!({"name":"search_threads","arguments":{
-        "query":"in:inbox from:ana","pageSize":20,"includeTrash":false,"view":"THREAD_VIEW_MINIMAL"}}));
+    assert_eq!(
+        calls[0],
+        json!({"name":"search_threads","arguments":{
+        "query":"in:inbox from:ana","pageSize":20,"includeTrash":false,"view":"THREAD_VIEW_MINIMAL"}})
+    );
     assert_eq!(calls[1], json!({"name":"get_thread","arguments":{"threadId":THREAD,"messageFormat":"PLAIN_TEXT"}}));
 }
 
@@ -220,9 +223,11 @@ async fn caixa_sem_conta_e_cursor_alheio_tem_codigos_distintos() {
         .await
         .unwrap_err();
     assert_eq!(code(&error), "cursor_invalid");
-    let error = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox,"query":"a\u{202E}"})).await.unwrap_err();
+    let error =
+        rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox,"query":"a\u{202E}"})).await.unwrap_err();
     assert_eq!(code(&error), "invalid_request");
-    let next = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox,"query":"a","cursor":cursor})).await.unwrap();
+    let next =
+        rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox,"query":"a","cursor":cursor})).await.unwrap();
     assert!(next["threads"].is_array());
     assert_eq!(server.calls.lock().unwrap()[1]["arguments"]["pageToken"], PAGE);
 }
@@ -245,7 +250,8 @@ async fn inbox_e_contas_mostram_so_o_que_o_dono_pode_ler() {
     assert_eq!(accounts["links"], json!([{"mailboxId":mailbox,"connectorId":ACCOUNT,"ok":true}]));
     let send = json!({"mailboxId":mailbox,"participantKind":"owner","participantId":"owner","permission":"send","allowed":true});
     assert!(super::super::api::call(&hub, &Caller::Local, "donnaMailManagerGrant", send).is_err());
-    let other = json!({"mailboxId":mailbox,"participantKind":"owner","participantId":"x","permission":"view","allowed":true});
+    let other =
+        json!({"mailboxId":mailbox,"participantKind":"owner","participantId":"x","permission":"view","allowed":true});
     assert!(super::super::api::call(&hub, &Caller::Local, "donnaMailManagerGrant", other).is_err());
 }
 
@@ -261,7 +267,7 @@ async fn conta_ligada_a_bot_nao_entra_na_custodia() {
 #[tokio::test]
 async fn escopo_nao_declarado_pelo_google_nao_vincula() {
     let _server = server(search_schema()).await;
-    let (hub, mailbox) = hub_with(account(json!({})));
+    let (hub, mailbox) = hub_with(account(&json!({})));
     assert_eq!(code(&link(&hub, &mailbox).await.unwrap_err()), "invalid_request");
 }
 

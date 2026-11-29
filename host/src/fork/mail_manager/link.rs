@@ -19,7 +19,7 @@ pub(crate) struct Link {
 fn handle() -> Result<String> {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes).map_err(|_| super::model::MailError::Storage)?;
-    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+    Ok(hex(&bytes))
 }
 
 fn forget(c: &Connection, generation: &str) -> Result<()> {
@@ -31,7 +31,13 @@ fn forget(c: &Connection, generation: &str) -> Result<()> {
 
 /// Grava (ou troca) o vínculo da caixa com uma geração nova. O vínculo anterior, as referências
 /// e os cursores dele deixam de valer. Quem chama já conferiu a conta e o plugin.
-pub(crate) fn save(c: &Connection, mailbox: &str, connector: &str, instance: &str, binding_generation: &str) -> Result<String> {
+pub(crate) fn save(
+    c: &Connection,
+    mailbox: &str,
+    connector: &str,
+    instance: &str,
+    binding_generation: &str,
+) -> Result<String> {
     if let Some(old) = of_mailbox(c, mailbox)? {
         forget(c, &old.generation)?;
     }
@@ -120,10 +126,17 @@ pub(crate) fn resolve_thread(c: &Connection, generation: &str, handle: &str) -> 
 }
 
 pub(crate) fn query_digest(query: &str) -> String {
-    Sha256::digest(query.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
+    hex(&Sha256::digest(query.as_bytes()))
 }
 
-pub(crate) fn save_cursor(c: &Connection, who: &Participant, generation: &str, query: &str, token: &str, now: i64) -> Result<String> {
+pub(crate) fn save_cursor(
+    c: &Connection,
+    who: &Participant,
+    generation: &str,
+    query: &str,
+    token: &str,
+    now: i64,
+) -> Result<String> {
     c.execute("DELETE FROM mail_manager_cursors WHERE expires<=?1", [now]).map_err(db_error)?;
     let handle = handle()?;
     c.execute(
@@ -136,7 +149,14 @@ pub(crate) fn save_cursor(c: &Connection, who: &Participant, generation: &str, q
 }
 
 /// Page token do cursor, só para o mesmo participante, vínculo e busca, dentro do prazo.
-pub(crate) fn cursor(c: &Connection, handle: &str, who: &Participant, generation: &str, query: &str, now: i64) -> Result<Option<String>> {
+pub(crate) fn cursor(
+    c: &Connection,
+    handle: &str,
+    who: &Participant,
+    generation: &str,
+    query: &str,
+    now: i64,
+) -> Result<Option<String>> {
     c.query_row(
         "SELECT page_token FROM mail_manager_cursors WHERE handle=?1 AND participant_kind=?2 AND participant_id=?3
          AND link_generation=?4 AND query_digest=?5 AND expires>?6",
@@ -145,4 +165,12 @@ pub(crate) fn cursor(c: &Connection, handle: &str, who: &Participant, generation
     )
     .optional()
     .map_err(db_error)
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().fold(String::with_capacity(bytes.len() * 2), |mut out, b| {
+        use std::fmt::Write as _;
+        let _ = write!(out, "{b:02x}");
+        out
+    })
 }

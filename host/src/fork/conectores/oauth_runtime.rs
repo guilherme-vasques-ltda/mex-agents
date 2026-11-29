@@ -26,8 +26,16 @@ pub(crate) struct RuntimeIntent {
 
 enum Original {
     Context(Context),
-    Setup { id: String, connector: String, expires: i64 },
-    Open { turn: LocalTurn, connector: String, vinculo: i64 },
+    Setup {
+        id: String,
+        connector: String,
+        expires: i64,
+    },
+    Open {
+        turn: LocalTurn,
+        connector: String,
+        vinculo: i64,
+    },
     /// Leitura do Mail Manager pela conta vinculada à caixa; só o Hub a captura, pelo vínculo gravado.
     MailManager(crate::fork::mail_manager::link::Link),
 }

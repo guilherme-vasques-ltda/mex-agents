@@ -43,7 +43,7 @@ const ENDPOINTS: &[(&str, &str)] = &[
     ("gmail.oficial_app", "https://gmailmcp.googleapis.com/mcp/v1"),
 ];
 const QUERY_MAX: usize = 200;
-const PAGE_SIZE: u64 = 20;
+const PAGE_SIZE: usize = 20;
 const BODY_MAX: usize = 32 * 1024;
 const SNIPPET_MAX: usize = 300;
 const MESSAGES_MAX: usize = 50;
@@ -108,7 +108,9 @@ pub(crate) fn conferir_conta(saved: &Connector, link: Option<&Link>) -> std::res
         && saved.oauth.as_ref().is_some_and(market::oauth::OAuth::signed_in)
         && !binding.scopes_retained()
         && scopes == [READONLY]
-        && link.is_none_or(|l| l.connector == saved.id && l.instance == binding.instance() && l.binding_generation == binding.generation());
+        && link.is_none_or(|l| {
+            l.connector == saved.id && l.instance == binding.instance() && l.binding_generation == binding.generation()
+        });
     if ok { Ok(()) } else { Err(ReadError::ReconnectRequired) }
 }
 
@@ -166,7 +168,7 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, mut body
             Err(_) => Err(ReadError::InvalidRequest),
         },
         "donnaMailManagerLink" => match serde_json::from_value::<LinkRequest>(body) {
-            Ok(req) => link_account(hub, req),
+            Ok(req) => link_account(hub, &req),
             Err(_) => Err(ReadError::InvalidRequest),
         },
         "donnaMailManagerUnlink" => match serde_json::from_value::<MailboxRequest>(body) {
@@ -250,7 +252,7 @@ fn bot_connectors(db: &rusqlite::Connection) -> std::result::Result<Vec<String>,
 
 /// Vincula a conta à caixa. A conta não pode estar ligada a nenhum bot: a partir daqui ela fica sob
 /// custódia exclusiva do Mail Manager.
-fn link_account(hub: &Hub, req: LinkRequest) -> std::result::Result<Value, ReadError> {
+fn link_account(hub: &Hub, req: &LinkRequest) -> std::result::Result<Value, ReadError> {
     let accounts = market::connectors(&hub.store).map_err(|_| ReadError::Unavailable)?;
     let saved = accounts.iter().find(|c| c.id == req.connector_id).ok_or(ReadError::InvalidRequest)?;
     conferir_conta(saved, None).map_err(|_| ReadError::InvalidRequest)?;
@@ -276,7 +278,12 @@ fn link_account(hub: &Hub, req: LinkRequest) -> std::result::Result<Value, ReadE
 }
 
 /// Vínculo da caixa e a conta atual dele, com a permissão do participante conferida.
-fn prepare(hub: &Hub, mailbox: &str, who: &Participant, permissions: &[Permission]) -> std::result::Result<(Link, Connector), ReadError> {
+fn prepare(
+    hub: &Hub,
+    mailbox: &str,
+    who: &Participant,
+    permissions: &[Permission],
+) -> std::result::Result<(Link, Connector), ReadError> {
     let link = {
         let db = hub.store.db.locked();
         store::require(&db, mailbox, who, permissions).map_err(|_| ReadError::AccessDenied)?;
@@ -313,11 +320,12 @@ async fn threads(hub: &Arc<Hub>, who: &Participant, req: ThreadsRequest) -> std:
     if let Some(token) = page_token {
         arguments["pageToken"] = json!(token);
     }
-    let result = run(hub, &link, saved, who, &[Permission::View], "search_threads", arguments, endpoint_override()).await?;
+    let result =
+        run(hub, &link, saved, who, &[Permission::View], "search_threads", arguments, endpoint_override()).await?;
     let db = hub.store.db.locked();
     store::require(&db, &link.mailbox, who, &[Permission::View]).map_err(|_| ReadError::AccessDenied)?;
     let mut items = Vec::new();
-    for thread in result["threads"].as_array().into_iter().flatten().take(PAGE_SIZE as usize) {
+    for thread in result["threads"].as_array().into_iter().flatten().take(PAGE_SIZE) {
         let id = thread["id"].as_str().filter(|id| !id.is_empty()).ok_or(ReadError::Unavailable)?;
         let messages = thread["messages"].as_array().map(Vec::as_slice).unwrap_or_default();
         let latest = messages.last().unwrap_or(&Value::Null);
@@ -352,7 +360,8 @@ async fn thread(hub: &Arc<Hub>, who: &Participant, req: ThreadRequest) -> std::r
     if result["id"].as_str() != Some(id.as_str()) {
         return Err(ReadError::Unavailable);
     }
-    store::require(&hub.store.db.locked(), &link.mailbox, who, &[Permission::View]).map_err(|_| ReadError::AccessDenied)?;
+    store::require(&hub.store.db.locked(), &link.mailbox, who, &[Permission::View])
+        .map_err(|_| ReadError::AccessDenied)?;
     let all = result["messages"].as_array().map(Vec::as_slice).unwrap_or_default();
     let subject = all.iter().find_map(|m| m["subject"].as_str().filter(|s| !s.trim().is_empty()));
     let messages: Vec<Value> = all
@@ -416,7 +425,9 @@ fn sender(message: &Value) -> (Value, Value) {
     let domain = address
         .rsplit_once('@')
         .map(|(_, d)| d.trim_end_matches('>').to_ascii_lowercase())
-        .filter(|d| !d.is_empty() && d.len() <= 253 && d.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-')))
+        .filter(|d| {
+            !d.is_empty() && d.len() <= 253 && d.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-'))
+        })
         .unwrap_or_default();
     let name = message["addressDisplayNames"]
         .as_array()
@@ -457,7 +468,7 @@ fn endpoint_override() -> Option<Url> {
     tests::ENDPOINT.with(|e| e.borrow().clone())
 }
 
-fn rpc(id: i64, method: &str, params: Value) -> Value {
+fn rpc(id: i64, method: &str, params: &Value) -> Value {
     json!({"jsonrpc":"2.0","id":id,"method":method,"params":params})
 }
 
@@ -524,7 +535,8 @@ async fn run(
     let mut session = Session::new(mediation).map_err(|_| ReadError::Unavailable)?;
     let init = json!({"protocolVersion":mcp_version::PREFERIDA.as_str(),"capabilities":{},
         "clientInfo":{"name":"mexerica-hub","version":"1"}});
-    let initialized = session.exchange(rpc(1, "initialize", init)).await.ok().flatten().ok_or(ReadError::Unavailable)?;
+    let initialized =
+        session.exchange(rpc(1, "initialize", &init)).await.ok().flatten().ok_or(ReadError::Unavailable)?;
     if initialized["result"]["capabilities"].get("tools").is_none() {
         return Err(ReadError::Unavailable);
     }
@@ -532,12 +544,13 @@ async fn run(
         .exchange(json!({"jsonrpc":"2.0","method":"notifications/initialized","params":{}}))
         .await
         .map_err(|_| ReadError::Unavailable)?;
-    let listed = session.exchange(rpc(2, "tools/list", json!({}))).await.ok().flatten().ok_or(ReadError::Unavailable)?;
+    let listed =
+        session.exchange(rpc(2, "tools/list", &json!({}))).await.ok().flatten().ok_or(ReadError::Unavailable)?;
     if !schema_ok(&listed, tool) {
         return Err(ReadError::Unavailable);
     }
     session.mediation_mut().listed = true;
-    let reply = session.exchange(rpc(3, "tools/call", call)).await.ok().flatten().ok_or(ReadError::Unavailable)?;
+    let reply = session.exchange(rpc(3, "tools/call", &call)).await.ok().flatten().ok_or(ReadError::Unavailable)?;
     let result = &reply["result"];
     if result.is_null() || result["isError"] == true {
         return Err(ReadError::Unavailable);
@@ -609,6 +622,7 @@ impl Mediation for MailMediation<'_> {
         Ok(Target { url, headers, streamable_only: true })
     }
 
+    #[allow(clippy::unused_async_trait_impl)]
     async fn admit(&mut self, frame: &Value, method: &str) -> Result<()> {
         self.check(Some(frame), method)
     }
@@ -618,6 +632,7 @@ impl Mediation for MailMediation<'_> {
         self.target.as_ref().ok_or(PolicyDenied)?.validate_delivery()
     }
 
+    #[allow(clippy::unused_async_trait_impl)]
     async fn observe(&mut self, frame: Value, method: &str) -> Result<Option<Value>> {
         if !SESSION_METHODS.contains(&method) {
             return Ok(None);
