@@ -25,7 +25,7 @@ fn is_account(id: &str) -> bool {
 /// Marca de que a migração já rodou; impede apagar fichas novas do catálogo que usem o mesmo prefixo.
 const DONE: &str = "migration.composio-retirado.v1";
 const NOTICE_ID: &str = "composio-retirado-v1";
-const NOTICE: &str = "O Composio agora é um conector comum; conecte de novo pelo catálogo se quiser.";
+const NOTICE: &str = "A integração antiga do Composio foi removida. A conexão pelo catálogo ainda não está disponível.";
 
 /// Roda uma vez por instalação. Segunda chamada não faz nada, mesmo que o estado mude depois.
 ///
