@@ -26,6 +26,8 @@ export interface InstalledConnector {
   keys: string[]
   /** Remote servers: `none`, `signedOut` (waits for sign-in; bots don't get it yet) or `signedIn`. */
   auth?: string | null
+  /** Conta de cartão: o login pelo navegador à espera da confirmação do dono (os tokens ainda não valem). */
+  login?: { estado: string } | null
 }
 
 export const needsSignIn = (c: InstalledConnector) => c.auth === 'signedOut'

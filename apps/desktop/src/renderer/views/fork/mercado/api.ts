@@ -1,6 +1,6 @@
 // As chamadas do Marketplace ao Hub (corpo e tempo de espera). Sem regra: só envia a intenção e devolve a resposta.
 import type { HostClient } from '../../../client/host-client.ts'
-import type { AppGoogle, AppProprio, Catalogo, Conta, FerramentasDaConta, PedidoAprovarProposta, PedidoDefinirVinculo, PedidoLigarFerramenta, PropostaDoCatalogo, ProximoPasso, ResultadoDesconectar, VinculosDoBot } from './tipos.ts'
+import type { AppGoogle, AppProprio, Catalogo, Conta, FerramentasDaConta, PedidoAprovarProposta, PedidoConfirmarLogin, PedidoDefinirVinculo, PedidoLigarFerramenta, PropostaDoCatalogo, ProximoPasso, ResultadoDesconectar, VinculosDoBot } from './tipos.ts'
 
 const s = (n: number) => n * 1000
 
@@ -51,6 +51,8 @@ export const mercadoApi = {
     c.call<{ entryId: string; revisao: number; proposta: PropostaDoCatalogo }>('marketPropostaAprovar', pedido, s(60)),
   recusarProposta: (c: HostClient, pedido: { entryId: string; revisao: number }) =>
     c.call<{ entryId: string; revisao: number; proposta: PropostaDoCatalogo }>('marketPropostaRecusar', pedido, s(30)),
+  confirmarLogin: (c: HostClient, pedido: PedidoConfirmarLogin) =>
+    c.call<{ entryId: string; revisao: number; proposta: PropostaDoCatalogo }>('marketPropostaConfirmarLogin', pedido, s(30)),
   ferramentas: (c: HostClient, botId: string, conta: string) => c.call<FerramentasDaConta>('marketFerramentas', { botId, conta }, s(30)),
   ligarFerramenta: (c: HostClient, pedido: PedidoLigarFerramenta) => c.call<FerramentasDaConta>('marketFerramentaLigar', pedido, s(30)),
   desligarFerramenta: (c: HostClient, botId: string, conta: string, ferramenta: string) => c.call<FerramentasDaConta>('marketFerramentaDesligar', { botId, conta, ferramenta }, s(30)),

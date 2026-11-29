@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  acoesQueAPessoaDecide, agruparContas, agruparPorCategoria, alternarGrupo, alternarVarios, blocosDeBots, botsParaLigar, categoriasDoCatalogo, codigoDaRecusa, contarPorCategoria, cofreTrancado, escolhasDeBots, estadoDoServico, filtrarServicos, gruposVisiveis, jeitoDaConta, jeitoEscolhido, jeitoRecomendado, linhasDoBot, listaDeNomes,
+  acoesQueAPessoaDecide, agruparContas, agruparPorCategoria, alternarGrupo, alternarVarios, blocosDeBots, botsParaLigar, categoriasDoCatalogo, codigoDaRecusa, contarPorCategoria, cofreTrancado, escolhasDeBots, estadoDoServico, filtrarServicos, gruposVisiveis, jeitoDaConta, jeitoEscolhido, jeitoRecomendado, linhasDoBot, listaDeNomes, loginAConfirmar,
   mostraPersonalizar, motivosDoEmBreve, mudancasDeQuemUsa, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, principalBloqueado, recusaPedeNomes, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
 } from './regras.ts'
 import { catalogo, conta, grupo, servico, tipo } from './dados-de-teste.ts'
@@ -370,4 +370,12 @@ test('o cartão pede os nomes só nas recusas de nome', () => {
   assert.equal(recusaPedeNomes(new Error('nome_obrigatorio: dê um nome')), true)
   assert.equal(recusaPedeNomes(new Error('nome_repetido: já existe')), true)
   assert.equal(recusaPedeNomes(new Error('proposta_vencida: peça outra')), false)
+})
+
+test('o login de uma conta de cartão só pede confirmação com o cartão e a geração', () => {
+  assert.deepEqual(loginAConfirmar({ cartao: 'e1', login: { estado: 'confirmar', geracao: 'g1' } }), { cartao: 'e1', geracao: 'g1' })
+  assert.equal(loginAConfirmar({ cartao: null, login: { estado: 'confirmar', geracao: 'g1' } }), null)
+  assert.equal(loginAConfirmar({ cartao: 'e1', login: { estado: 'confirmar' } }), null)
+  assert.equal(loginAConfirmar({ cartao: 'e1', login: null }), null)
+  assert.equal(loginAConfirmar({ cartao: 'e1', login: { estado: 'conectado' } }), null)
 })

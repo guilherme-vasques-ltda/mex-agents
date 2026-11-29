@@ -120,6 +120,22 @@ pub(crate) async fn dispatch_do_hub(hub: &Arc<Hub>, method: &str, b: Value) -> R
 }
 
 /// Runs one API method for `caller` (permissions per spec §6.6).
+/// Para onde volta o login. Hub em outro computador (túnel): o app diz a porta do ouvinte dele; só o chamador local pode
+/// pedir, e só as portas do app valem. Quem não é o app local segue pela página da nuvem, e a porta de um aparelho é
+/// recusa.
+pub(crate) fn oauth_callback(hub: &Hub, caller: &Caller, b: &Value) -> Result<market::oauth::Callback> {
+    let desktop = crate::fork::conectores::oauth_desktop::do_pedido(b)?;
+    Ok(match (caller, desktop) {
+        (Caller::Local, Some(port)) => market::oauth::Callback::Desktop(port),
+        (Caller::Local, None) if hub.desktop_socket.get().is_some() => {
+            anyhow::bail!("O Hub local precisa da porta de retorno do app para iniciar o login.");
+        }
+        (Caller::Local, None) => market::oauth::Callback::Host,
+        (_, None) => market::oauth::Callback::App,
+        (_, Some(_)) => anyhow::bail!(crate::fork::conectores::oauth_desktop::RECUSA),
+    })
+}
+
 pub async fn dispatch(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value) -> Result<Value> {
     // PL1 (PR3): a origem pessoal durável recusa a rota genérica ANTES da captura D368 e de olhar o nome.
     crate::fork::personal_bootstrap::guard_generic(hub, caller)?;
@@ -393,7 +409,13 @@ async fn route(
         || matches!(method, "mexeriquinhaGeradorChave" | "mexeriquinhaGerar")
         || matches!(
             method,
-            "marketConectar" | "marketGoogleAppSalvar" | "marketAppProprioSalvar" | "marketPersonalizado" | "installConnector"
+            "marketConectar"
+                | "marketGoogleAppSalvar"
+                | "marketAppProprioSalvar"
+                | "marketPersonalizado"
+                | "installConnector"
+                | "marketPropostaEntrar"
+                | "marketPropostaConfirmarLogin"
         )
         || (matches!(method, "agentAuth" | "agentAuthenticate" | "setAgentEnv")
             && !b["backend"].as_str().is_some_and(crate::agent::backends::is_antigravity))
@@ -405,19 +427,16 @@ async fn route(
         return crate::screen::computer(hub, str_arg(&b, "botId")?, str_arg(&b, "name")?, args, Some(attempt)).await;
     }
     if let Some(intent) = oauth_intent {
-        // Hub em outro computador (túnel): o app diz a porta do ouvinte dele; só o chamador local pode pedir, e só as
-        // portas do app valem. Quem não é o app local segue pela página da nuvem, e a porta de um aparelho é recusa.
-        let desktop = crate::fork::conectores::oauth_desktop::do_pedido(&b)?;
-        let callback = match (caller, desktop) {
-            (Caller::Local, Some(port)) => market::oauth::Callback::Desktop(port),
-            (Caller::Local, None) if hub.desktop_socket.get().is_some() => {
-                anyhow::bail!("O Hub local precisa da porta de retorno do app para iniciar o login.");
-            }
-            (Caller::Local, None) => market::oauth::Callback::Host,
-            (_, None) => market::oauth::Callback::App,
-            (_, Some(_)) => anyhow::bail!(crate::fork::conectores::oauth_desktop::RECUSA),
-        };
+        let callback = oauth_callback(hub, caller, &b)?;
         let tentativa = crate::fork::conectores::oauth_tentativa::do_pedido(&b)?;
+        // Conta criada por cartão de proposta: o login de Minhas contas passa pelo mesmo início do cartão.
+        let id = str_arg(&b, "id")?;
+        // Só lê: regravar o cofre aqui mudaria o registro que a intenção acabou de capturar.
+        let (contas, _) = market::load_connectors(&hub.store)?;
+        if let Some(cartao) = contas.into_iter().find(|c| c.id == id).and_then(|c| c.cartao) {
+            return crate::fork::propostas_catalogo::login::entrar(hub, caller, &cartao, None, callback, tentativa)
+                .await;
+        }
         return market::oauth::start(hub, intent, callback, tentativa).await;
     }
     if method == "readFile" {

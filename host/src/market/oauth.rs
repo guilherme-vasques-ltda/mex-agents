@@ -22,6 +22,7 @@
 use crate::LockExt;
 use crate::api::devices::Caller;
 use crate::fork::conectores::catalogo_servicos::{AppProprioConfig, Auth, RegistroOauth};
+use crate::fork::conectores::conta_do_cartao;
 use crate::fork::conectores::oauth_binding::{self as binding, Origin, StartIntent};
 use crate::fork::conectores::oauth_iss::Esperado;
 use crate::fork::conectores::oauth_refresh::{self, fresh};
@@ -117,6 +118,8 @@ struct Pending {
     enviar_resource: bool,
     iss: Esperado,
     tentativa: Option<String>,
+    /// Login de conta de cartão: a candidata só entra no cartão que reservou esta tentativa.
+    cartao: Option<crate::fork::propostas_catalogo::login::Reserva>,
     started: Instant,
 }
 
@@ -411,6 +414,7 @@ async fn iniciar(
                 anyhow!("The Mexerica cloud is off on this computer, so sign in from the computer itself.")
             })?,
     };
+    let cartao = intent.cartao();
     let (origin, c) = intent.begin(hub)?;
     let auth = market::contas::auth_da_conta(&c)?;
     #[cfg(test)]
@@ -634,6 +638,7 @@ async fn iniciar(
                 enviar_resource: !google,
                 iss,
                 tentativa,
+                cartao,
                 started: Instant::now(),
             },
         );
@@ -719,17 +724,48 @@ pub(crate) async fn finish(
         bail!("Não foi possível concluir a conexão. Inicie o login novamente.");
     }
     let trava = oauth_tentativa::Trava::default();
-    let (saved, ()) = binding::change(
-        store,
-        &p.snapshot,
-        Some((hub, &p.origin)),
-        || p.viva_travando(&trava),
-        |c| {
-            c.oauth_binding.as_mut().ok_or_else(|| anyhow!("Vínculo ausente"))?.validate_login_scopes(&v)?;
-            store_tokens(c, &v);
-            Ok(())
-        },
-    )?;
+    let (saved, ()) = match &p.cartao {
+        None => binding::change(
+            store,
+            &p.snapshot,
+            Some((hub, &p.origin)),
+            || p.viva_travando(&trava),
+            |c| {
+                c.oauth_binding.as_mut().ok_or_else(|| anyhow!("Vínculo ausente"))?.validate_login_scopes(&v)?;
+                store_tokens(c, &v);
+                Ok(())
+            },
+        )?,
+        // Conta de cartão: o login vira só a candidata, gravada junto com o passo do cartão que reservou a tentativa.
+        Some(reserva) => {
+            let mut cartao = None;
+            let licenca = conta_do_cartao::Licenca::Candidatar(p.snapshot.id.clone());
+            let saved = conta_do_cartao::com_licenca(licenca, || {
+                binding::change_com(
+                    store,
+                    &p.snapshot,
+                    Some((hub, &p.origin)),
+                    || p.viva_travando(&trava),
+                    |c| {
+                        c.oauth_binding
+                            .as_mut()
+                            .ok_or_else(|| anyhow!("Vínculo ausente"))?
+                            .validate_login_scopes(&v)?;
+                        conta_do_cartao::candidatar(c, reserva.tentativa(), &v, crate::store::now_ms())?;
+                        Ok(())
+                    },
+                    |db, saved| {
+                        cartao = Some(crate::fork::propostas_catalogo::login::candidatar(db, reserva, saved)?);
+                        Ok(())
+                    },
+                )
+            })?;
+            if let Some(cartao) = &cartao {
+                crate::fork::propostas_catalogo::login::publicar(hub, cartao);
+            }
+            saved
+        }
+    };
     drop(trava);
     binding::check(store, &saved, Some((hub, &p.origin)), || {
         p.ainda_vale()?;

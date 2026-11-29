@@ -20,6 +20,7 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+pub(crate) mod login;
 #[cfg(test)]
 pub(crate) mod tests;
 
@@ -184,11 +185,20 @@ fn publicar(
 /// autoridade original do pedido: o cartão ainda pendente na revisão que o dono viu, os efeitos e a baixa do cartão
 /// entram juntos ou nada entra, então repetir depois de uma falha recomeça do zero e uma revogação recusa tudo.
 pub(crate) async fn call_method(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Value) -> Result<Option<Value>> {
-    if !METHODS.contains(&method) {
+    if !METHODS.contains(&method) && !login::METHODS.contains(&method) {
         return Ok(None);
     }
     if crate::environment::Environment::is_open() && !matches!(caller, Caller::Local) {
         return Err(crate::api::devices::Forbidden.into());
+    }
+    if method == "marketPropostaEntrar" {
+        let callback = crate::api::oauth_callback(hub, caller, b)?;
+        let tentativa = crate::fork::conectores::oauth_tentativa::do_pedido(b)?;
+        let revisao = b["revisao"].as_i64().ok_or_else(|| anyhow!("{ALTERADA}"))?;
+        return login::entrar(hub, caller, texto(b, "entryId")?, Some(revisao), callback, tentativa).await.map(Some);
+    }
+    if method == "marketPropostaConfirmarLogin" {
+        return login::confirmar(hub, caller, b).await.map(Some);
     }
     Autoridade::capturar(hub, caller)?;
     let _guard = MUTATION.lock().await;
@@ -258,6 +268,11 @@ fn conferir_bot(db: &Connection, id: &str, space: &str) -> Result<BotConfig> {
 /// do bot: ele fica à espera do dono depois que o turno acaba.
 fn conferir_origem(db: &Connection, entry: &Entry) -> Result<()> {
     ensure!(now_ms() - entry.created_at <= PRAZO_MS, "proposta_vencida: peça ao bot uma nova proposta.");
+    conferir_conversa(db, entry)
+}
+
+/// A conversa do cartão continua no Space dele e o bot que propôs ainda existe nele.
+fn conferir_conversa(db: &Connection, entry: &Entry) -> Result<()> {
     let proposta = &entry.data["catalogProposal"];
     let space = texto(proposta, "spaceId")?;
     ensure!(crate::fork::spaces::chat_space_on(db, texto(proposta, "chatId")?)? == space, "proposta_fora_do_space");
@@ -320,13 +335,13 @@ async fn conectar(
     };
     let _equipe = hub.store.team_lock.lock().await;
     let mut baixada = None;
-    contas::conectar_aprovado(&hub.store, &pedido, |db, conta| {
+    contas::conectar_aprovado(&hub.store, &pedido, &entry.id, |db, conta| {
         for bot in bots {
             let mut cfg = conferir_bot(db, bot, space)?;
             cfg.connectors.push(conta.to_owned());
             crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))?;
         }
-        let resultado = json!({"contaId": conta, "tipo": tipo.id, "proximoPasso": auth(tipo), "bots": bots});
+        let resultado = json!({"contaId": conta, "tipo": tipo.id, "proximoPasso": auth(tipo), "bots": bots, "aprovadoEm": now_ms()});
         baixada = Some(baixar(db, entry, "approved", resultado)?);
         Ok(())
     })?;

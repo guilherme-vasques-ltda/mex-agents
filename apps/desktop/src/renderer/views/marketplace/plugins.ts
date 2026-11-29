@@ -139,7 +139,7 @@ export class Plugins extends Observable {
       if (cliente) await cliente()
       if (login && !this.emAndamento.vale(login)) return false
       const c = this.installedConnectors.find((c) => c.id === id)
-      if (c && !needsSignIn(c)) return true
+      if (c && (!needsSignIn(c) || c.login?.estado === 'confirmar')) return true
     }
     return false
   }

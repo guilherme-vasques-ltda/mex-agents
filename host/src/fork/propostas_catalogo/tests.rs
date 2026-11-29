@@ -7,7 +7,7 @@ use crate::api::devices::Caller;
 use crate::fork::spaces::PERSONAL;
 use crate::hub::Hub;
 use crate::market::connectors;
-use crate::store::BotConfig;
+use crate::store::{BotConfig, now_ms};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -214,7 +214,7 @@ fn aparelho(hub: &Arc<Hub>) -> (Caller, String) {
         grant_id: None,
         scopes: vec![Scope::Control],
         lease_until: None,
-        created_at: crate::store::now_ms(),
+        created_at: now_ms(),
         last_seen_at: None,
     };
     hub.store.put_device(&device).unwrap();
@@ -330,7 +330,7 @@ async fn prazo_vencido_entre_a_leitura_e_o_commit_e_recusado_no_commit() {
         let hub2 = hub.clone();
         let id = id.clone();
         antes_da_gravacao(&hub, move || {
-            let antigo = crate::store::now_ms() - super::PRAZO_MS - 1;
+            let antigo = now_ms() - super::PRAZO_MS - 1;
             hub2.store
                 .db
                 .locked()
@@ -378,7 +378,9 @@ fn efeito_que_falha_desfaz_a_conta_aprovada() {
         liberacoes: None,
         aceita_credencial_com_escrita: false,
     };
-    let r = crate::market::contas::conectar_aprovado(&hub.store, &pedido, |_, _| anyhow::bail!("falha sintética"));
+    let r = crate::market::contas::conectar_aprovado(&hub.store, &pedido, "cartao-sintetico", |_, _| {
+        anyhow::bail!("falha sintética")
+    });
     assert_eq!(erro(r), "falha sintética");
     assert_eq!(contas(&hub), 0);
 }
@@ -427,7 +429,7 @@ async fn prazo_space_bots_e_ficha_sao_reconferidos_na_aprovacao() {
 
     let c = propor_linear(&hub, "ajudante");
     let id = c["entryId"].as_str().unwrap();
-    let antigo = crate::store::now_ms() - super::PRAZO_MS - 1;
+    let antigo = now_ms() - super::PRAZO_MS - 1;
     hub.store
         .db
         .locked()
@@ -492,4 +494,277 @@ async fn skill_aprovada_instala_texto_e_liga_so_nos_bots_marcados() {
     assert!(skills("ajudante").contains(&"brainstorming".to_owned()));
     assert!(!skills("outro").contains(&"brainstorming".to_owned()));
     assert!(ligadas(&hub, "ajudante").is_empty(), "skill não dá acesso a conta nenhuma");
+}
+
+/// Dois passos do login pelo cartão sem rede: a reserva da tentativa (início) e a candidata (retorno do navegador),
+/// cada um na transação que sela as contas, como fazem o início e o retorno de verdade.
+fn reservar_login(hub: &Hub, entry: &str, tentativa: &str) -> anyhow::Result<()> {
+    let reserva = super::login::Reserva::de_teste(entry, tentativa);
+    crate::market::update_connectors_com(
+        &hub.store,
+        |all| {
+            let c = all.iter_mut().find(|c| c.cartao.as_deref() == Some(entry)).unwrap();
+            c.candidata = None;
+            c.oauth.get_or_insert_with(Default::default);
+            Ok(c.clone())
+        },
+        |db, c| super::login::reservar(db, &reserva, c).map(|_| ()),
+    )
+    .map(|_| ())
+}
+
+fn candidatar_login(hub: &Hub, entry: &str, tentativa: &str, token: &str, agora: i64) -> anyhow::Result<String> {
+    use crate::fork::conectores::conta_do_cartao::{self, Licenca};
+    let reserva = super::login::Reserva::de_teste(entry, tentativa);
+    let id = connectors(&hub.store)?.into_iter().find(|c| c.cartao.as_deref() == Some(entry)).unwrap().id;
+    let (_, cand) = conta_do_cartao::com_licenca(Licenca::Candidatar(id.clone()), || {
+        crate::market::update_connectors_com(
+            &hub.store,
+            |all| {
+                let c = all.iter_mut().find(|c| c.id == id).unwrap();
+                let cand = conta_do_cartao::candidatar(c, tentativa, &json!({"access_token": token}), agora)?;
+                Ok((c.clone(), cand))
+            },
+            |db, (c, _)| super::login::candidatar(db, &reserva, c).map(|_| ()),
+        )
+    })?;
+    Ok(cand.geracao)
+}
+
+fn conta_do(hub: &Hub, entry: &str) -> crate::market::Connector {
+    connectors(&hub.store).unwrap().into_iter().find(|c| c.cartao.as_deref() == Some(entry)).unwrap()
+}
+
+async fn aprovado(hub: &Arc<Hub>, bot_id: &str) -> String {
+    let c = propor_linear(hub, bot_id);
+    responder(hub, &Caller::Local, "marketPropostaAprovar", aprovacao(&c, &[bot_id])).await.unwrap();
+    c["entryId"].as_str().unwrap().to_owned()
+}
+
+fn confirmacao(hub: &Hub, entry: &str, geracao: &str, confirmar: bool) -> Value {
+    json!({"entryId": entry, "revisao": hub.store.entry(entry).unwrap().rev, "geracao": geracao, "confirmar": confirmar})
+}
+
+fn avisos_de_login(hub: &Hub, bot_id: &str) -> usize {
+    hub.store
+        .entries_since(0, 10_000)
+        .unwrap()
+        .iter()
+        .filter(|e| e.bot_id == bot_id && !e.data["catalogProposalLogin"].is_null())
+        .count()
+}
+
+#[tokio::test]
+async fn login_pelo_cartao_fica_candidata_ate_o_dono_confirmar_e_desfazer_so_apaga_a_propria_geracao() {
+    let hub = hub();
+    let mut comandos = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "entrando");
+    let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-candidata", now_ms()).unwrap();
+
+    let conta = conta_do(&hub, &entry);
+    assert!(!conta.oauth.as_ref().unwrap().signed_in(), "a candidata não vira token ativo");
+    let publica = conta.public().to_string();
+    assert!(!publica.contains("fixture-candidata"), "a tela nunca vê os tokens da candidata");
+    assert_ne!(conta.public()["auth"], "signedIn");
+    assert_eq!(conta.public()["login"]["estado"], "confirmar");
+    let c = cartao(&hub, &entry);
+    assert_eq!(c["proposta"]["login"]["estado"], "confirmar");
+    assert_eq!(c["proposta"]["login"]["geracao"], geracao.as_str());
+    assert!(!c.to_string().contains("fixture-candidata"));
+
+    let outra = confirmacao(&hub, &entry, "geracao-de-outra-tentativa", true);
+    assert!(
+        erro(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", outra).await)
+            .starts_with("login_alterado")
+    );
+    let mut velha = confirmacao(&hub, &entry, &geracao, true);
+    velha["revisao"] = json!(velha["revisao"].as_i64().unwrap() - 1);
+    assert!(
+        erro(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", velha).await)
+            .starts_with("proposta_alterada")
+    );
+    assert_eq!(conta_do(&hub, &entry).candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao.clone()));
+
+    let desfazer = confirmacao(&hub, &entry, &geracao, false);
+    responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", desfazer).await.unwrap();
+    assert!(conta_do(&hub, &entry).candidata.is_none());
+    let c = cartao(&hub, &entry);
+    assert_eq!(c["proposta"]["login"]["estado"], "entrar");
+    assert_eq!(c["proposta"]["result"]["proximoPasso"], "entrar");
+    assert!(!conta_do(&hub, &entry).oauth.as_ref().unwrap().signed_in());
+    assert_eq!(avisos_de_login(&hub, "ajudante"), 1, "o bot fica sabendo que o dono desfez");
+
+    reservar_login(&hub, &entry, "tentativa-fixture-0002").unwrap();
+    let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0002", "fixture-confirmada", now_ms()).unwrap();
+    while comandos.try_recv().is_ok() {}
+    let confirmar = confirmacao(&hub, &entry, &geracao, true);
+    let r = responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", confirmar.clone()).await.unwrap();
+    assert_eq!(r["proposta"]["login"]["estado"], "conectado");
+    assert_eq!(r["proposta"]["result"]["proximoPasso"], "pronto");
+    let conta = conta_do(&hub, &entry);
+    assert!(conta.candidata.is_none());
+    assert_eq!(conta.oauth.as_ref().unwrap().access_token, "fixture-confirmada");
+    assert!(ligadas(&hub, "ajudante").contains(&conta.id));
+    assert!(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", confirmar).await.is_err());
+    assert_eq!(avisos_de_login(&hub, "ajudante"), 2, "um aviso por decisão do dono");
+    while let Ok(cmd) = comandos.try_recv() {
+        let nome = match cmd {
+            crate::agent::bot::Cmd::RefreshTools => continue,
+            crate::agent::bot::Cmd::Send { .. } => "Send",
+            crate::agent::bot::Cmd::Routine(_) => "Routine",
+            crate::agent::bot::Cmd::BotRequest(_) => "BotRequest",
+            _ => "outro",
+        };
+        panic!("o aviso não abre turno: {nome}");
+    }
+}
+
+#[tokio::test]
+async fn retorno_de_outra_tentativa_ou_com_cartao_mudado_nao_grava_candidata() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    assert!(candidatar_login(&hub, &entry, "tentativa-fixture-0002", "fixture-x", now_ms()).is_err());
+    assert!(conta_do(&hub, &entry).candidata.is_none(), "outra tentativa não grava nada");
+
+    let conta = conta_do(&hub, &entry).id;
+    let mut cfg = hub.store.bot("ajudante").unwrap().unwrap().config;
+    cfg.connectors.retain(|c| *c != conta);
+    hub.store.save_bot(&cfg).unwrap();
+    assert!(candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).is_err());
+    assert!(conta_do(&hub, &entry).candidata.is_none(), "conta fora do bot aprovado não grava nada");
+}
+
+#[tokio::test]
+async fn prazo_do_cartao_vencido_recusa_o_retorno() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    let mut data = hub.store.entry(&entry).unwrap().data;
+    data["catalogProposal"]["result"]["aprovadoEm"] = json!(now_ms() - super::PRAZO_MS - 1);
+    hub.set_entry(&entry, &data).unwrap();
+    assert!(
+        erro(candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()))
+            .starts_with("proposta_vencida")
+    );
+    assert!(conta_do(&hub, &entry).candidata.is_none());
+}
+
+#[tokio::test]
+async fn candidata_vencida_nao_e_promovida_e_some_no_desbloqueio() {
+    use crate::fork::conectores::conta_do_cartao::{self, CONFIRMAR_POR_MS};
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    let antiga = now_ms() - CONFIRMAR_POR_MS - 1;
+    let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-vencida", antiga).unwrap();
+    let confirmar = confirmacao(&hub, &entry, &geracao, true);
+    assert!(
+        erro(responder(&hub, &Caller::Local, "marketPropostaConfirmarLogin", confirmar).await)
+            .starts_with("login_alterado")
+    );
+    let conta = conta_do(&hub, &entry);
+    assert!(conta.candidata.is_none() && !conta.oauth.as_ref().unwrap().signed_in(), "vencida não vira token ativo");
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "entrar");
+
+    reservar_login(&hub, &entry, "tentativa-fixture-0002").unwrap();
+    candidatar_login(&hub, &entry, "tentativa-fixture-0002", "fixture-vencida", antiga).unwrap();
+    conta_do_cartao::limpar_vencidas(&hub.store).unwrap();
+    assert!(conta_do(&hub, &entry).candidata.is_none());
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "entrar");
+}
+
+#[tokio::test]
+async fn conta_do_cartao_nao_ganha_tokens_nem_muda_configuracao_por_outro_caminho() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    let id = conta_do(&hub, &entry).id;
+    let direto = crate::market::update_connectors(&hub.store, |all| {
+        let c = all.iter_mut().find(|c| c.id == id).unwrap();
+        crate::market::oauth::store_tokens(c, &json!({"access_token": "fixture-direto"}));
+        Ok(())
+    });
+    assert!(erro(direto).starts_with("conta_do_cartao"));
+    let atual = conta_do(&hub, &entry);
+    let por_vinculo = crate::fork::conectores::oauth_binding::change(
+        &hub.store,
+        &atual,
+        None,
+        || Ok(()),
+        |c| {
+            crate::market::oauth::store_tokens(
+                c,
+                &json!({"access_token": "fixture-vinculo", "refresh_token": "fixture-r"}),
+            );
+            Ok(())
+        },
+    );
+    assert!(
+        erro(por_vinculo).starts_with("conta_do_cartao"),
+        "login Microsoft, renovação e proxy gravam por este caminho"
+    );
+    let campos = crate::api::dispatch(
+        &hub,
+        &Caller::Local,
+        "credentialUpdateConnector",
+        json!({"id": id, "fields": {"Authorization": "fixture"}}),
+    )
+    .await;
+    assert!(campos.is_err(), "a chave ou o cabeçalho não entram por fora do cartão");
+    let conta = conta_do(&hub, &entry);
+    assert!(conta.oauth.as_ref().is_none_or(|o| !o.signed_in()));
+    assert!(conta.headers.is_empty() && conta.env.is_empty());
+}
+
+#[tokio::test]
+async fn entrar_e_confirmar_so_pelo_dono() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).unwrap();
+    let sem_control = Caller::Device { key: "aparelho".into(), scopes: vec![], autoridade: None };
+    let ponte = Caller::Ponte {
+        bot: "ajudante".into(),
+        sessao: "binding".into(),
+        origem: crate::fork::ponte_credencial::Origem::ficticia(),
+    };
+    for caller in [&sem_control, &ponte] {
+        let entrar = json!({"entryId": entry, "revisao": hub.store.entry(&entry).unwrap().rev, "tentativa": "tentativa-fixture-0003"});
+        assert!(crate::api::dispatch(&hub, caller, "marketPropostaEntrar", entrar).await.is_err());
+        let confirmar = confirmacao(&hub, &entry, &geracao, true);
+        assert!(crate::api::dispatch(&hub, caller, "marketPropostaConfirmarLogin", confirmar).await.is_err());
+    }
+    let conta = conta_do(&hub, &entry);
+    assert_eq!(conta.candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao));
+    assert!(!conta.oauth.as_ref().unwrap().signed_in());
+}
+
+#[tokio::test]
+async fn revogacao_antes_da_gravacao_nao_confirma_o_login() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let (mac, key) = aparelho(&hub);
+    let entry = aprovado(&hub, "ajudante").await;
+    reservar_login(&hub, &entry, "tentativa-fixture-0001").unwrap();
+    let geracao = candidatar_login(&hub, &entry, "tentativa-fixture-0001", "fixture-x", now_ms()).unwrap();
+    {
+        let revoker = hub.clone();
+        antes_da_gravacao(&hub, move || {
+            revoker.revoke_device(&key).unwrap();
+        });
+    }
+    let r = crate::api::dispatch(&hub, &mac, "marketPropostaConfirmarLogin", confirmacao(&hub, &entry, &geracao, true))
+        .await;
+    assert!(r.is_err());
+    let conta = conta_do(&hub, &entry);
+    assert_eq!(conta.candidata.as_ref().map(|c| c.geracao.clone()), Some(geracao));
+    assert!(!conta.oauth.as_ref().unwrap().signed_in());
+    assert_eq!(cartao(&hub, &entry)["proposta"]["login"]["estado"], "confirmar");
 }
