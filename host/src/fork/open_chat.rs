@@ -432,7 +432,11 @@ pub(crate) fn run(
         },
         |e| e.data["attachments"].clone(),
     );
-    let uploads_cfg = hub.store.bot(&lane.chat).ok().flatten().map_or_else(|| cfg.clone(), |row| row.config);
+    let uploads_cfg = if lane.chat == cfg.id {
+        Some(cfg.clone())
+    } else {
+        hub.store.bot(&lane.chat).ok().flatten().filter(|r| !r.deleted && r.config.is_group()).map(|r| r.config)
+    };
     let cfg = cfg.clone();
     tokio::spawn(async move {
         let (entry_id, authority) = entry;
@@ -456,8 +460,12 @@ pub(crate) fn run(
             crate::fork::open_chat_fila::finish(&hub, &bot);
             return;
         }
-        let Ok((text, images)) = tokio::task::spawn_blocking(move || {
-            crate::fork::open_chat_anexos::prepare(&uploads_cfg, &attachments, &text)
+        let Ok((text, images)) = tokio::task::spawn_blocking(move || match uploads_cfg {
+            Some(cfg) => crate::fork::open_chat_anexos::prepare(&cfg, &attachments, &text),
+            None if attachments.as_array().is_some_and(|list| !list.is_empty()) => {
+                (format!("{text}\n\n[Não foi possível localizar os anexos da conversa.]"), Vec::new())
+            }
+            None => (text, Vec::new()),
         })
         .await
         else {
@@ -517,7 +525,8 @@ pub(crate) fn run(
 
 /// Instruções do turno só texto, iguais na conversa e na rotina: descrição do bot, regras da conversa, skills selecionadas, manuais e regras de "Nunca fazer" do dono.
 fn instructions(hub: &Hub, cfg: &BotConfig) -> String {
-    let mut instructions = format!("{}\n\n{INSTRUCTIONS}", cfg.description.trim());
+    let guidance = crate::chat::fork_attachments::GUIDANCE;
+    let mut instructions = format!("{}\n\n{INSTRUCTIONS}\n\n{guidance}", cfg.description.trim());
     for extra in [
         crate::fork::skill_catalog::open_texto_para_bot(&hub.store, &cfg.skills),
         crate::fork::open_manuais::texto_para_bot(&hub.store, cfg),

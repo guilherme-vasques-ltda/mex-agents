@@ -73,7 +73,7 @@ fn open_regular(path: &Path) -> Result<File> {
 }
 
 #[cfg(windows)]
-fn open_regular(path: &Path) -> Result<File> {
+pub(super) fn pin_regular_parents(path: &Path) -> Result<Vec<File>> {
     use std::os::windows::fs::{MetadataExt as _, OpenOptionsExt as _};
     use windows_sys::Win32::Storage::FileSystem::{
         FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_READ,
@@ -95,6 +95,15 @@ fn open_regular(path: &Path) -> Result<File> {
         );
         parents.push(dir);
     }
+    Ok(parents)
+}
+
+#[cfg(windows)]
+pub(super) fn open_regular(path: &Path) -> Result<File> {
+    use std::os::windows::fs::{MetadataExt as _, OpenOptionsExt as _};
+    use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_OPEN_REPARSE_POINT};
+
+    let _parents = pin_regular_parents(path)?;
     let file = OpenOptions::new().read(true).custom_flags(FILE_FLAG_OPEN_REPARSE_POINT).open(path)?;
     let metadata = file.metadata()?;
     ensure!(

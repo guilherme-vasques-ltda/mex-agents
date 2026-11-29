@@ -3,6 +3,7 @@
 
 pub mod context;
 pub mod files;
+pub(crate) mod fork_attachments;
 pub mod group;
 pub mod handoff;
 pub mod manage;
