@@ -10,7 +10,7 @@ import { launchPrivateHub } from '../fork-private-hub'
 import { postProvado, streamProvado } from '../fork-proved-loopback'
 import { beforeDeviceLogin, createCodexPreparer, CodexPreparationError } from './fork-codex-provision'
 import { descartarPlano, guardarPlano } from './plano-login'
-import { isLoginPageURL, isMicrosoftLoginPageURL, openApiPath, loginPageDeadline, microsoftLoginDeadline, openStreamPath, readOpenEventData, readOpenResponse } from './hub-transport'
+import { isLoginPageURL, openApiPath, loginPageDeadline, MicrosoftLoginPlans, openStreamPath, readOpenEventData, readOpenResponse } from './hub-transport'
 
 const origin = `http://127.0.0.1:${open.port}`
 const unavailable: CallError = { status: 0, message: traduzir(SOURCE_LANGUAGE, 'navegacao.janela.hub.parado') }
@@ -19,8 +19,7 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
   let snapshot: HostSnapshot = { state: { kind: 'starting' }, local: null, dev: false, logPath: '' }
   let connection: Awaited<ReturnType<typeof launchPrivateHub>['ready']> | null = null
   let loginDeadline = 0
-  let microsoftDeadline = 0
-  let microsoftAttempt = 0
+  const microsoftPlans = new MicrosoftLoginPlans()
   let lifetime: ReturnType<typeof launchPrivateHub> | null = null
   let closing = false
   const streams = new Map<string, AbortController>()
@@ -49,8 +48,7 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
   async function stop(child: NonNullable<typeof lifetime>) {
     connection = null
     loginDeadline = 0
-    microsoftDeadline = 0
-    microsoftAttempt++
+    microsoftPlans.reset()
     try {
       await child.stop()
       if (lifetime === child) lifetime = null
@@ -90,13 +88,9 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
     const now = Date.now()
     if ((now < loginDeadline && isLoginPageURL(url)) || url === 'https://entra.microsoft.com/') {
       void shell.openExternal(url).catch(() => {})
-    } else if (now < microsoftDeadline && isMicrosoftLoginPageURL(url)) {
-      const deadline = microsoftDeadline
-      const attempt = microsoftAttempt
-      microsoftDeadline = 0
-      void shell.openExternal(url).catch(() => {
-        if (attempt === microsoftAttempt && Date.now() < deadline) microsoftDeadline = deadline
-      })
+    } else if (typeof url === 'string') {
+      const restore = microsoftPlans.take(url, now)
+      if (restore) void shell.openExternal(url).catch(restore)
     }
   })
   ipcMain.on('host:restart', (event) => { if (allowed(event) && snapshot.state.kind === 'failed') void start() })
@@ -108,12 +102,10 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
     }
     if (method === 'connectorSignInFinish') descartarPlano(body)
     if (method === 'connectorSignIn') descartarPlano(body)
-    const microsoftAction = method === 'marketMicrosoftLogin' && body !== null && typeof body === 'object' && 'action' in body ? body.action : null
-    if (microsoftAction === 'start' || microsoftAction === 'cancel') {
-      microsoftDeadline = 0
-      microsoftAttempt++
-    }
-    const attempt = microsoftAttempt
+    const microsoft = method === 'marketMicrosoftLogin' && body !== null && typeof body === 'object' ? body : null
+    const microsoftAction = microsoft && 'action' in microsoft ? microsoft.action : null
+    if (microsoftAction === 'cancel' && microsoft && 'ticket' in microsoft) microsoftPlans.cancel(microsoft.ticket)
+    const attempt = microsoftAction === 'start' ? microsoftPlans.reset() : null
     try {
       await beforeDeviceLogin(method, body, target.signal, prepareCodex)
       if (!allowed(event) || connection !== target) return { ok: false, error: unavailable }
@@ -125,8 +117,8 @@ export function registerOpenHub(profile: string, temp: string, chatURL: string, 
       if (!target.signal.aborted && (method === 'donnaEngineSetupStart' || method === 'donnaEngineSetupAction')) {
         loginDeadline = loginPageDeadline(value, Date.now())
       }
-      if (microsoftAction === 'start' && attempt === microsoftAttempt && connection === target && allowed(event)) {
-        microsoftDeadline = microsoftLoginDeadline(value, Date.now())
+      if (attempt !== null && !target.signal.aborted && connection === target && allowed(event)) {
+        microsoftPlans.receive(attempt, value, Date.now())
       }
       if (!target.signal.aborted && method === 'connectorSignIn') guardarPlano(value, body)
       return { ok: true, value }

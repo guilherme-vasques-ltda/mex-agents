@@ -1,5 +1,6 @@
 import { request, type IncomingMessage } from 'node:http'
 import type { Readable } from 'node:stream'
+import { isMicrosoftLoginPageURL } from '../../shared/fork-microsoft-login.ts'
 
 export function isLoginPageURL(url: unknown): url is string {
   return url === 'https://auth.openai.com/codex/device'
@@ -15,18 +16,39 @@ export function loginPageDeadline(result: unknown, now: number): number {
   return kind === 'device_code' && isLoginPageURL(url) ? expiresAt : 0
 }
 
-export function isMicrosoftLoginPageURL(url: unknown): url is string {
-  return url === 'https://microsoft.com/devicelogin'
-}
-
-export function microsoftLoginDeadline(result: unknown, now: number): number {
-  if (!result || typeof result !== 'object') return 0
+function microsoftLoginPlan(result: unknown, now: number) {
+  if (!result || typeof result !== 'object') return null
   const { callback, expiresAt, url, deviceCode, deviceTicket } = result as Record<string, unknown>
   if (callback !== 'device_code' || !isMicrosoftLoginPageURL(url) ||
       typeof deviceCode !== 'string' || !/^[A-Z0-9-]{4,24}$/.test(deviceCode) ||
       typeof deviceTicket !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(deviceTicket) ||
-      typeof expiresAt !== 'number' || !Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + 900_000) return 0
-  return expiresAt
+      typeof expiresAt !== 'number' || !Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + 900_000) return null
+  return { url, ticket: deviceTicket, expiresAt, used: false }
+}
+
+export class MicrosoftLoginPlans {
+  private attempt = 0
+  private plan: ReturnType<typeof microsoftLoginPlan> = null
+
+  reset() {
+    this.plan = null
+    return ++this.attempt
+  }
+
+  receive(attempt: number, result: unknown, now: number) {
+    if (attempt === this.attempt) this.plan = microsoftLoginPlan(result, now)
+  }
+
+  cancel(ticket: unknown) {
+    if (this.plan && this.plan.ticket === ticket) this.reset()
+  }
+
+  take(url: unknown, now: number): (() => void) | null {
+    const plan = this.plan
+    if (!plan || plan.used || now >= plan.expiresAt || url !== plan.url) return null
+    plan.used = true
+    return () => { if (this.plan === plan) plan.used = false }
+  }
 }
 
 export function openApiPath(method: unknown) {

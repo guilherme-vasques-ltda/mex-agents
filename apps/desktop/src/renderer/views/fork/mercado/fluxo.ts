@@ -1,6 +1,7 @@
 // Marketplace (fatia 1b): o fluxo de conectar uma conta pela ficha. Sem React nem DOM: só `.ts` nos imports, para os
 // testes do Node rodarem direto. O Hub decide (nome, liberações, ficha); aqui só se anda de passo em passo.
 import { Observable } from '../../../lib/observable.ts'
+import { isMicrosoftLoginPageURL } from '../../../../shared/fork-microsoft-login.ts'
 import { mercadoApi, type PedidoConectar } from './api.ts'
 import { alternarGrupo, codigoDaRecusa, nomeSugerido, padraoSeguro, planoDeNomes, type CodigoDeRecusa } from './regras.ts'
 import type { AppProprio, Conta, ProximoPasso, Servico, TipoConexao } from './tipos.ts'
@@ -210,7 +211,7 @@ export class FluxoConectar extends Observable {
           await mercadoApi.cancelarLoginDispositivo(cliente, plano.deviceTicket).catch(() => undefined)
           return
         }
-        if (plano.callback !== 'device_code' || plano.url !== 'https://microsoft.com/devicelogin' || !plano.deviceCode || !plano.deviceTicket) {
+        if (plano.callback !== 'device_code' || !isMicrosoftLoginPageURL(plano.url) || !plano.deviceCode || !plano.deviceTicket) {
           throw new Error('microsoft_device_login')
         }
         this.ticketDispositivo = plano.deviceTicket

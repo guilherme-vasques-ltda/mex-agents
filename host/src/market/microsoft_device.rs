@@ -18,7 +18,11 @@ use zeroize::Zeroizing;
 
 const LOGIN: &str = "https://login.microsoftonline.com";
 const VERIFICACAO: &str = "https://microsoft.com/devicelogin";
+const VERIFICACAO_LINK: &str = "https://www.microsoft.com/link";
 const GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
+const MAX_PENDENTES: usize = 16;
+const MAX_TICKETS: usize = 128;
+const RETENCAO_RESULTADO: Duration = Duration::from_secs(60);
 
 #[derive(Clone, Copy)]
 pub(crate) enum Conta {
@@ -137,7 +141,29 @@ impl Logins {
     pub(crate) fn status(&self, caller: &Caller, ticket: &str) -> Result<Value> {
         let logins = self.0.locked();
         let entry = logins.get(ticket).filter(|p| p.origem.matches(caller)).ok_or_else(invalido)?;
-        Ok(json!({"status": if Instant::now() < entry.vence { entry.status } else { "expired" }}))
+        let status = if entry.status == "pending" && Instant::now() >= entry.vence { "expired" } else { entry.status };
+        Ok(json!({"status": status}))
+    }
+
+    fn registrar(&self, ticket: String, entrada: Pendente) -> Result<()> {
+        let agora = Instant::now();
+        let mut logins = self.0.locked();
+        logins.retain(|_, p| p.vence > agora || (p.status == "authorized" && p.vence + RETENCAO_RESULTADO > agora));
+        ensure!(
+            logins.values().filter(|p| p.status == "pending").count() < MAX_PENDENTES,
+            "Muitos logins Microsoft em andamento"
+        );
+        if logins.len() >= MAX_TICKETS {
+            let antigo = logins
+                .iter()
+                .filter(|(_, p)| p.status != "pending")
+                .min_by_key(|(_, p)| p.vence)
+                .map(|(ticket, _)| ticket.clone())
+                .ok_or_else(invalido)?;
+            logins.remove(&antigo);
+        }
+        logins.insert(ticket, entrada);
+        Ok(())
     }
 
     fn cancelar(&self, caller: &Caller, ticket: &str) -> Result<Value> {
@@ -234,15 +260,10 @@ async fn entrar(hub: &Arc<Hub>, origem: Origin, conta: Connector, tipo: Conta) -
     let result = json!({"callback":"device_code","url":login.url,"deviceCode":login.codigo,
         "deviceTicket":ticket,"expiresAt":crate::store::now_ms().saturating_add(validade)});
     let (cancelar, mut cancelado) = tokio::sync::watch::channel(false);
-    {
-        let mut pendentes = hub.microsoft_logins.0.locked();
-        pendentes.retain(|_, p| p.vence > Instant::now());
-        ensure!(pendentes.len() < 16, "Muitos logins Microsoft em andamento");
-        pendentes.insert(
-            ticket.clone(),
-            Pendente { origem: origem.clone(), vence: login.vence, status: "pending", cancelar },
-        );
-    }
+    hub.microsoft_logins.registrar(
+        ticket.clone(),
+        Pendente { origem: origem.clone(), vence: login.vence, status: "pending", cancelar },
+    )?;
     let hub = Arc::downgrade(hub);
     tokio::spawn(async move {
         let result = tokio::select! {
@@ -273,7 +294,11 @@ pub(super) struct Login {
 
 impl Login {
     fn novo(oauth: OAuth, escopos: &[String], mut resposta: Value) -> Result<Self> {
-        ensure!(resposta["verification_uri"].as_str() == Some(VERIFICACAO), "Endereço de login Microsoft inválido");
+        let url = match resposta["verification_uri"].as_str() {
+            Some(VERIFICACAO) => VERIFICACAO,
+            Some(VERIFICACAO_LINK) => VERIFICACAO_LINK,
+            _ => bail!("Endereço de login Microsoft inválido"),
+        };
         let codigo = resposta["user_code"].as_str().ok_or_else(invalido)?;
         ensure!(
             (4..=24).contains(&codigo.len())
@@ -293,7 +318,7 @@ impl Login {
         let intervalo = segundos("interval", 60)?;
         Ok(Self {
             codigo,
-            url: VERIFICACAO,
+            url,
             oauth,
             device_code,
             intervalo,
@@ -440,7 +465,7 @@ mod tests {
         )
         .await
         .expect_err("Login aceitou hash incorreto");
-        assert_eq!(error.to_string(), "Integridade do Softeria inválida");
+        assert_eq!(error.to_string(), "Integridade do runtime Node inválida");
         assert_eq!(hub.store.vault_unlock_attempts.load(Ordering::SeqCst), 0);
         assert!(hub.microsoft_logins.0.locked().is_empty());
         Ok(())
@@ -471,6 +496,29 @@ mod tests {
         assert_eq!(reiniciado.cancelar(&Caller::Local, "fixture").unwrap()["status"], "cancelled");
     }
 
+    #[test]
+    fn microsoft_so_conta_pendentes_e_preserva_autorizacao_concluida() {
+        let logins = Logins::default();
+        let agora = Instant::now();
+        let entrada = |status, vence| Pendente {
+            origem: Origin::Local,
+            vence,
+            status,
+            cancelar: tokio::sync::watch::channel(false).0,
+        };
+        logins.registrar("autorizado".into(), entrada("authorized", agora)).unwrap();
+        let vence = agora + Duration::from_secs(60);
+        for i in 0..MAX_PENDENTES {
+            logins.registrar(format!("cancelado-{i}"), entrada("cancelled", vence)).unwrap();
+        }
+        for i in 0..MAX_PENDENTES {
+            logins.registrar(format!("pendente-{i}"), entrada("pending", vence)).unwrap();
+        }
+        assert!(logins.registrar("excesso".into(), entrada("pending", vence)).is_err());
+        assert_eq!(logins.status(&Caller::Local, "autorizado").unwrap()["status"], "authorized");
+        assert_eq!(logins.status(&Caller::Local, "cancelado-0").unwrap()["status"], "cancelled");
+    }
+
     fn desafio() -> Value {
         json!({"verification_uri": VERIFICACAO, "user_code":"TEST-0123", "device_code":"fixture-device",
             "expires_in":900, "interval":5})
@@ -484,6 +532,9 @@ mod tests {
         let mut resposta = desafio();
         resposta["verification_uri"] = json!("https://login.example.invalid");
         assert!(Login::novo(OAuth::default(), &[], resposta).is_err());
+        let mut resposta = desafio();
+        resposta["verification_uri"] = json!(VERIFICACAO_LINK);
+        assert_eq!(Login::novo(OAuth::default(), &["Mail.Read".into()], resposta).unwrap().url, VERIFICACAO_LINK);
         let mut resposta = desafio();
         resposta["expires_in"] = json!(0);
         assert!(Login::novo(OAuth::default(), &[], resposta).is_err());

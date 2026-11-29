@@ -66,8 +66,9 @@ fn raiz_instalada() -> Result<PathBuf> {
 
 fn verificar_em(raiz: &Path) -> Result<()> {
     let (runtime, pacote, pin, node) = arquivos(raiz)?;
-    verificar(flate2::read::GzDecoder::new(abrir(&runtime)?), &node, io::sink())?;
-    verificar(abrir(&pacote)?, &pin.bundle_sha256, io::sink())
+    verificar(flate2::read::GzDecoder::new(abrir(&runtime)?), &node, io::sink())
+        .context("Integridade do runtime Node inválida")?;
+    verificar(abrir(&pacote)?, &pin.bundle_sha256, io::sink()).context("Integridade do pacote Softeria inválida")
 }
 
 fn preparar_em(raiz: &Path) -> Result<(tempfile::TempDir, tokio::process::Command)> {
