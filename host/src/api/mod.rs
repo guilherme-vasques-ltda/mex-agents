@@ -331,6 +331,22 @@ async fn route(
 ) -> Result<Value> {
     // Retired discovery must not unlock the vault or mutate runtime/configuration.
     market::reject_registry_request(method, &b)?;
+    if method == "marketMicrosoftLogin" {
+        return market::microsoft_device::rpc(hub, caller, &b).await;
+    }
+    if matches!(method, "marketConectar" | "marketAppProprioSalvar" | "marketAppProprioRemover")
+        && b["servico"].as_str().is_some_and(market::microsoft_device::ficha)
+    {
+        if !market::microsoft_device::dono_local(caller) {
+            return Err(Forbidden.into());
+        }
+        if method == "marketConectar" && b["aceitaExecucaoLocal"] != true {
+            anyhow::bail!("Confirme que este conector roda com o acesso do usuário do Hub.");
+        }
+        if method == "marketConectar" || method == "marketAppProprioSalvar" {
+            market::microsoft_device::instalado()?;
+        }
+    }
     if matches!(method, "agentAuthenticate" | "setAgentEnv") {
         crate::agent::backends::require_supported_execution(str_arg(&b, "backend")?)?;
     }

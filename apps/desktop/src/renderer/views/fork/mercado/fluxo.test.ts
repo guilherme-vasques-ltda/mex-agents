@@ -13,6 +13,7 @@ function montar(responder: (c: Chamada) => unknown, extra: Partial<Dependencias>
   const deps: Dependencias = {
     cliente: async () => cliente as never,
     entrar: async (id) => { eventos.push(`entrar:${id}`); return true },
+    abrirNoNavegador: (url) => { eventos.push(`abrir:${url}`) },
     cancelarLogin: async (id) => { eventos.push(`cancelarLogin:${id}`) },
     verificar: async (id) => { eventos.push(`verificar:${id}`); return { status: 'ready' } },
     guardarChave: async (id, campos) => { eventos.push(`chave:${id}:${Object.keys(campos)[0]}`) },
@@ -24,6 +25,98 @@ function montar(responder: (c: Chamada) => unknown, extra: Partial<Dependencias>
 
 const ficha = (contas: { id: string; name: string; identidade: null }[]) =>
   servico('stripe', 'Stripe', { contas, tipos: [tipo([grupo('ler', { padrao: true }), grupo('faturas')])] })
+
+test('Microsoft confirma o código sem iniciar o conector durante a configuração', async () => {
+  const s = servico('outlook', 'Outlook', { tipos: [tipo([grupo('ler', { padrao: true })], { tipo: 'local', id: 'outlook.local' })] })
+  let autorizar!: (status: { status: 'authorized' }) => void
+  const status = new Promise<{ status: 'authorized' }>((resolve) => { autorizar = resolve })
+  let avisarConsulta!: () => void
+  const pediuStatus = new Promise<void>((resolve) => { avisarConsulta = resolve })
+  const { chamadas, eventos, deps } = montar(({ metodo, corpo }) => {
+    if (metodo === 'marketConectar') return { connector: conta('a', 'Outlook', s.id), proximoPasso: 'entrar' }
+    assert.equal(metodo, 'marketMicrosoftLogin')
+    if (corpo.action === 'start') return { callback: 'device_code', url: 'https://microsoft.com/devicelogin', deviceCode: 'TEST-0000', deviceTicket: 'fixture' }
+    avisarConsulta()
+    return status
+  })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  f.abrirLoginDispositivo()
+  assert.deepEqual(eventos, [])
+  await f.confirmar()
+  assert.equal(chamadas.length, 0)
+  f.aceitarExecucaoLocal(true)
+  const concluido = f.confirmar()
+  await pediuStatus
+  assert.equal(chamadas[0].corpo.aceitaExecucaoLocal, true)
+  assert.deepEqual(chamadas[2].corpo, { action: 'status', ticket: 'fixture' })
+  assert.equal(f.codigoDispositivo?.codigo, 'TEST-0000')
+  assert.deepEqual(eventos, ['reler'])
+  f.abrirLoginDispositivo()
+  assert.deepEqual(eventos, ['reler', 'abrir:https://microsoft.com/devicelogin'])
+  autorizar({ status: 'authorized' })
+  await concluido
+  assert.equal(f.codigoDispositivo, null)
+  assert.equal(f.passo, 'pronto')
+  f.abrirLoginDispositivo()
+  assert.deepEqual(eventos, ['reler', 'abrir:https://microsoft.com/devicelogin', 'reler'])
+})
+
+test('Microsoft cancela o desafio anterior antes de tentar novamente após falha na consulta', async () => {
+  const s = servico('outlook', 'Outlook', { tipos: [tipo([grupo('ler', { padrao: true })], { tipo: 'local', id: 'outlook.local' })] })
+  let inicio = 0
+  const { chamadas, deps } = montar(({ metodo, corpo }) => {
+    assert.equal(metodo, 'marketMicrosoftLogin')
+    if (corpo.action === 'start') {
+      inicio++
+      return { callback: 'device_code', url: 'https://microsoft.com/devicelogin', deviceCode: 'TEST-0000', deviceTicket: `fixture-${inicio}` }
+    }
+    if (corpo.action === 'cancel') return { status: 'cancelled' }
+    if (inicio === 1) throw new Error('consulta indisponível')
+    return { status: 'authorized' }
+  })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.reentrar(conta('a', 'Outlook', s.id))
+  assert.notEqual(f.falhaDeEntrada, null)
+  assert.equal(f.codigoDispositivo, null)
+  await f.entrar()
+  assert.deepEqual(chamadas.map(({ corpo }) => [corpo.action, corpo.ticket]), [
+    ['start', undefined], ['status', 'fixture-1'], ['cancel', 'fixture-1'], ['start', undefined], ['status', 'fixture-2'],
+  ])
+  assert.equal(f.passo, 'pronto')
+})
+
+test('Microsoft mantém o ticket se cancelar falhar e preserva a conta existente', async () => {
+  const s = servico('outlook', 'Outlook', { tipos: [tipo([grupo('ler', { padrao: true })], { tipo: 'local', id: 'outlook.local' })] })
+  let avisarConsulta!: () => void
+  const pediuStatus = new Promise<void>((resolve) => { avisarConsulta = resolve })
+  let autorizar!: (status: { status: 'authorized' }) => void
+  const status = new Promise<{ status: 'authorized' }>((resolve) => { autorizar = resolve })
+  let podeCancelar = false
+  const { chamadas, deps, eventos } = montar(({ metodo, corpo }) => {
+    assert.equal(metodo, 'marketMicrosoftLogin')
+    if (corpo.action === 'start') return { callback: 'device_code', url: 'https://microsoft.com/devicelogin', deviceCode: 'TEST-0000', deviceTicket: 'fixture' }
+    if (corpo.action === 'cancel') {
+      if (!podeCancelar) throw new Error('consulta indisponível')
+      return { status: 'cancelled' }
+    }
+    avisarConsulta()
+    return status
+  })
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  const entrou = f.reentrar(conta('a', 'Outlook', s.id))
+  await pediuStatus
+  assert.equal(await f.cancelar(), false)
+  assert.equal(f.codigoDispositivo, null)
+  assert.equal(f.conta?.id, 'a')
+  podeCancelar = true
+  assert.equal(await f.cancelar(), true)
+  autorizar({ status: 'authorized' })
+  await entrou
+  assert.notEqual(f.passo, 'pronto')
+  assert.equal(f.conta, null)
+  assert.deepEqual(chamadas.filter(({ corpo }) => corpo.action === 'cancel').map(({ corpo }) => corpo.ticket), ['fixture', 'fixture'])
+  assert.deepEqual(eventos, ['reler'])
+})
 
 test('app próprio usa o cofre da ficha e não manda a chave no pedido de conexão', async () => {
   const s = ficha([])

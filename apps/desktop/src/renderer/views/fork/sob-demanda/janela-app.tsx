@@ -5,7 +5,6 @@ import { ChatWindow } from '../../ChatWindow'
 import { PairingWindow } from '../../PairingWindow'
 import { AppModel } from '../../../store/app-model'
 import { AppContext } from '../../../store/context'
-import { appearanceReady } from '../../../lib/appearance'
 import { account } from '../../../store/account'
 import { primeiraTelaMontada } from '../../../lib/abertura'
 
@@ -21,5 +20,5 @@ export function abrir(root: Root, page: string) {
   void app.start()
   if (page !== 'pairing') void account.start()
   // aparencia-01: with a picture of their own, the first frame waits for it (at most 300 ms).
-  void appearanceReady().then(() => root.render(<PrimeiraTela><AppContext.Provider value={app}>{page === 'pairing' ? <PairingWindow /> : <ChatWindow />}</AppContext.Provider></PrimeiraTela>))
+  root.render(<PrimeiraTela><AppContext.Provider value={app}>{page === 'pairing' ? <PairingWindow /> : <ChatWindow />}</AppContext.Provider></PrimeiraTela>)
 }

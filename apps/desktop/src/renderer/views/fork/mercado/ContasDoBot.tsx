@@ -13,7 +13,7 @@ import { useModel } from '../../../lib/observable'
 import { useStore } from '../../../store/context'
 import { extensoesScreen } from '../extensoes/lugar-atual'
 import { definirNoBot, lerDoBot, mercadoPara, useMercado } from './estado'
-import { linhasDoBot, nomeCurto, temAcoesPerigosas, type LinhaDoBot } from './regras.ts'
+import { linhasDoBot, nomeCurto, principalBloqueado, temAcoesPerigosas, type LinhaDoBot } from './regras.ts'
 import type { PedidoDefinirVinculo, VinculosDoBot } from './tipos.ts'
 import { AcoesDaConta } from './AcoesDaConta'
 import { Aviso, Carregando, Erro, frasesDaRecusa, LogoServico, Titulo } from './pecas'
@@ -23,7 +23,7 @@ export function ContasDoBot({ bot }: { bot: Pick<Bot, 'id' | 'name'> }) {
   const t = useT()
   const mercado = useMercado(store)
   const principal = useModel(store.principal)
-  const ehPrincipal = principal.id === bot.id
+  const ehPrincipalDeSpace = principalBloqueado(principal.id, store.spaces?.personalSpaceId, store.spaceId) === bot.id
   const [vinculos, setVinculos] = useState<VinculosDoBot | null>(null)
   const [falhou, setFalhou] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -37,7 +37,7 @@ export function ContasDoBot({ bot }: { bot: Pick<Bot, 'id' | 'name'> }) {
     setFalhou(false)
     try { setVinculos(await lerDoBot(store, bot.id)) } catch { setFalhou(true) }
   }, [store, bot.id])
-  useEffect(() => { setVinculos(null); setAberta(null); setEscolher(false); if (online && !ehPrincipal) { void ler(); void mercadoPara(store).ler() } }, [bot.id, hub, online, ehPrincipal, ler, store])
+  useEffect(() => { setVinculos(null); setAberta(null); setEscolher(false); if (online && !ehPrincipalDeSpace) { void ler(); void mercadoPara(store).ler() } }, [bot.id, hub, online, ehPrincipalDeSpace, ler, store])
 
   const definir = async (pedido: Omit<PedidoDefinirVinculo, 'botId'>) => {
     setSalvando(true); setErro(null)
@@ -45,9 +45,10 @@ export function ContasDoBot({ bot }: { bot: Pick<Bot, 'id' | 'name'> }) {
   }
 
   if (!online) return null
-  // O principal do Space nunca recebe conector (regra do Hub): sem tabela nem leitura de contas, só a explicação.
-  if (ehPrincipal) {
-    return <section className="mercado-secao mercado-no-bot"><Titulo titulo={t('mercado.bot.titulo', { bot: bot.name })} sub={t('mercado.bot.sub')} nivel="title3" /><Aviso>{t('mercado.bots.berga')}</Aviso></section>
+  // O principal de um Space tem os conectores fixos (regra do Hub): sem tabela nem leitura de contas, só a explicação.
+  // O Berga do Pessoal recebe contas como os outros bots.
+  if (ehPrincipalDeSpace) {
+    return <section className="mercado-secao mercado-no-bot"><Titulo titulo={t('mercado.bot.titulo', { bot: bot.name })} sub={t('mercado.bot.sub')} nivel="title3" /><Aviso>{t('mercado.bots.principalDoSpace')}</Aviso></section>
   }
   const catalogo = mercado.catalogo
   const titulo = <Titulo titulo={t('mercado.bot.titulo', { bot: bot.name })} sub={t('mercado.bot.sub')} nivel="title3" />

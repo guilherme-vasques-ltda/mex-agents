@@ -8,7 +8,8 @@ Nas conversas adicionais próprias, só list_connectors, request_connection e re
 Mudança durante espera exige nova intenção.
 Logins/computer nelas ficam para outros recortes.
 Use list_connectors para conexões ligadas para você e request_connection com connectorId existente.
-O usuário adiciona MCP por URL, comando ou configuração no app.
+MCP fora do catálogo, por URL, comando ou configuração, só o usuário adiciona no app.
+Serviço ou skill novos: list_catalog e propose_connection ou propose_skill; o dono aprova no cartão e escolhe os bots.
 MCP Registry e search_connectors estão indisponíveis; não invente endpoint nem credenciais.
 Login MCP prioriza permissões do desafio Bearer 401 inicial; sem ele usa a metadata validada, ou omite sem confirmar o conjunto.
 Permissões inválidas ou conflitantes recusam login; informe e pare, só o provedor corrige.

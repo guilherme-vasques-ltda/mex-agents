@@ -31,8 +31,10 @@ pub(crate) fn append(root: &Path, id: &str, name: &str, offset: u64, bytes: &[u8
         ensure!(end == len, "bloco fora de ordem");
     }
     file.set_permissions(std::fs::Permissions::from_mode(0o640))?;
+    let path = root.join(id).join(name);
+    let received = crate::chat::fork_attachments::received_digest(&path, offset, bytes, done.then_some(end));
     if done && let Ok(original) = dir.file(name.as_ref(), libc::O_RDONLY, 0) {
-        crate::chat::fork_attachments::save_in(&dir, original, name);
+        crate::chat::fork_attachments::save_in(&dir, original, &path, received);
     }
     Ok(end)
 }

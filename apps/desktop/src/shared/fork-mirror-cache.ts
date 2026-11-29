@@ -102,7 +102,8 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // tradução; cache anterior não tem o código e o aviso cairia no texto gravado.
 // Schema 78: a lista de skills (`skills`) traz `internas`, as que vêm com o app, só leitura.
 // Schema 86: o app esvazia a conversa ao receber `chatCleared` (/clear da Open).
-export const MIRROR_SCHEMA = 86
+// Schema 87: a entrada da conversa pode trazer `catalogProposal`, o cartão de proposta do catálogo.
+export const MIRROR_SCHEMA = 87
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`

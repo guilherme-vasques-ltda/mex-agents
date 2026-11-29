@@ -92,9 +92,6 @@
   color: var(--on-tile);
   box-shadow: 0 0 0 2px var(--canvas);
 }
-html[data-wallpaper] .chat-header-star {
-  box-shadow: none;
-}
 .chat-header-name {
   display: flex;
   flex-direction: column;
@@ -118,9 +115,7 @@ html[data-wallpaper] .chat-header-star {
   height: 100%;
   overflow-y: auto;
   overflow-anchor: none;
-  /* The conversation fades under the header and the message box by a mask, not a painted band: the
-     same in light, dark and over any wallpaper (D165 fase E). */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) calc(var(--chat-header-height) - 36px), #000 calc(var(--chat-header-height) + 8px), #000 calc(100% - var(--composer-height, 70px) + 4px), transparent calc(100% - var(--composer-height, 70px) + 40px));
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) calc(var(--chat-header-height) - 36px), #000 calc(var(--chat-header-height) + 8px), #000 calc(100% - var(--composer-height, 70px) + 4px), transparent calc(100% - var(--composer-height, 70px) + 40px));
   mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) calc(var(--chat-header-height) - 36px), #000 calc(var(--chat-header-height) + 8px), #000 calc(100% - var(--composer-height, 70px) + 4px), transparent calc(100% - var(--composer-height, 70px) + 40px));
 }
 /* The scrolling body of the trace sheet, under its header. */
@@ -168,8 +163,7 @@ html[data-wallpaper] .chat-header-star {
   padding-top: 40px;
 }
 .intro-card {
-  /* A glass card over the wallpaper; plain canvas without one. */
-  border-radius: var(--radius-xl);
+    border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -224,8 +218,6 @@ html[data-wallpaper] .chat-header-star {
 .chat-notice {
   text-align: center;
 }
-/* Small glass pills for the text between messages (day separators, notices, statuses): nothing
-   reads straight off the wallpaper (D165 fase E, sistema.md "Leitura primeiro"). */
 .chat-pill {
   display: inline-block;
   max-width: 100%;
@@ -266,13 +258,6 @@ html[data-wallpaper] .chat-header-star {
   box-shadow: var(--shadow-glass);
   font-size: var(--text-caption);
   color: var(--context-ink-2, var(--ink-2));
-}
-html[data-wallpaper] .chat-status,
-html[data-wallpaper] .chat-author {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-raised);
-  box-shadow: var(--shadow-glass);
 }
 .message {
   display: flex;
@@ -328,22 +313,6 @@ html[data-wallpaper] .chat-author {
 .bubble.agent {
   background: var(--glass-raised);
 }
-/* D249 E1 (dono, 04/11): the bubbles keep their glass color and the area's transparency (D169), without a blur of
-   their own. Each blurred bubble was a layer redrawn on every scroll frame (60 → 19 fps measured with a
-   wallpaper); the legibility floor already holds for any blur of the picture (lib/legibility.ts). */
-html[data-wallpaper] .chat-pill,
-html[data-wallpaper] .chat-header-name {
-  -webkit-backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-raised)) saturate(1.4);
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-wallpaper] .chat-pill,
-  html[data-wallpaper] .chat-header-name {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-/* Name and time inside the bot's bubble, at the start of its run. */
 .bubble-meta {
   display: flex;
   align-items: baseline;
@@ -423,12 +392,6 @@ html[data-wallpaper] .chat-header-name {
 }
 .reaction-chip {
   padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-raised);
-  box-shadow: var(--shadow-glass);
-}
-html[data-wallpaper] .message-actions {
-  padding: 0 2px;
   border-radius: var(--radius-pill);
   background: var(--glass-raised);
   box-shadow: var(--shadow-glass);
@@ -563,28 +526,4 @@ html[data-wallpaper] .message-actions {
   .row-in {
     animation: fade-in 0.12s both;
   }
-}
-
-/* D165 fase E: over a wallpaper the conversation has no plate: every text is in a bubble, a pill or a card. */
-html[data-wallpaper] .conversation {
-  background: transparent;
-}
-/* `ink-3` is for opaque ground only (personalizacao.md): on the conversation's glass the tertiary
-   text (statuses, the card's computer, times) takes `ink-2`, which the legibility floor covers. */
-html[data-wallpaper] .thread-view {
-  --text-tertiary: var(--ink-2);
-}
-/* aparencia-01 (P1): the conversation is no glass panel either. The `.glass-panel` blur (theme.css, 28px)
-   over the whole area hid Aparência → Desfoque: 0 and 40 px looked the same. The wallpaper shows with
-   its own blur (`--wp-blur`); bubbles, pills and the message box keep their glass. The legibility floor
-   doesn't depend on blur (lib/appearance.ts `floorKey`), so text stays as legible. */
-html[data-wallpaper] .detail:has(> .thread-view) {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-html[data-wallpaper] .intro-card {
-  padding: 24px;
-  background: var(--glass-raised);
-  box-shadow: var(--shadow-glass);
 }

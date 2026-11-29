@@ -91,26 +91,72 @@ pub(crate) fn enable_open<T>(
     reserve: impl FnOnce() -> Result<T>,
     in_transaction: impl FnOnce(&Connection) -> Result<()>,
 ) -> Result<()> {
-    let cell = Cell {
-        protocol: 1,
-        expected_version: version,
-        skill_id: skill.into(),
-        enabled: true,
-        expected_installation_id: installation,
-    };
-    let expected = [(cell.skill_id.clone(), cell.expected_installation_id.clone())];
+    let expected = [(skill.to_owned(), installation)];
+    let bots = [(bot.to_owned(), version)];
     let changed = crate::fork::skill_catalog::with_installations(&hub.store, &expected, true, |vista| {
-        let _reservation = reserve()?;
-        let _boundary = hub.store.memory_boundary.locked();
-        let _emit = hub.emit_lock.locked();
-        crate::fork::donna_fixa::pedido::gravar_com(&hub.store, None, |c| {
-            in_transaction(c)?;
-            vista.conferir(c)?;
-            apply(c, bot, &cell)
-        })
+        gravar_lote(hub, &expected[0], &bots, reserve, None, vista, in_transaction)
     })?;
-    publish(hub, bot, changed)?;
+    avisar(hub, &[(bot.to_owned(), changed[0])]);
     Ok(())
+}
+
+/// Lote do cartão de proposta: o registro da skill (quando ainda não instalada), todos os bots e `in_transaction` numa
+/// transação só, sob a autoridade original do pedido. `bots` são pares (bot, versão da seleção lida antes); uma versão
+/// que mudou, uma revogação ou um cartão alterado recusam o lote inteiro, e nada fica instalado nem ligado. Devolve os
+/// avisos dos bots para o chamador publicar com `avisar` depois do próprio evento.
+pub(crate) fn enable_approved(
+    hub: &Hub,
+    skill: &str,
+    digest: &str,
+    bots: &[(String, String)],
+    in_transaction: impl FnOnce(&Connection) -> Result<()>,
+) -> Result<Vec<(String, bool)>> {
+    let origem = crate::fork::donna_fixa::pedido::origem_efetiva();
+    let conferir = || crate::fork::donna_fixa::pedido::conferir(origem.as_ref());
+    let changed =
+        crate::fork::skill_catalog::with_open_install(&hub.store, skill, digest, conferir, |vista, installation| {
+            gravar_lote(hub, &(skill.to_owned(), installation), bots, || Ok(()), origem.as_ref(), vista, in_transaction)
+        })?;
+    Ok(bots.iter().map(|(bot, _)| bot.clone()).zip(changed).collect())
+}
+
+fn gravar_lote<T>(
+    hub: &Hub,
+    (skill, installation): &(String, String),
+    bots: &[(String, String)],
+    reserve: impl FnOnce() -> Result<T>,
+    origem: Option<&crate::fork::donna_fixa::pedido::Origem>,
+    vista: &crate::fork::skill_catalog::Vista,
+    in_transaction: impl FnOnce(&Connection) -> Result<()>,
+) -> Result<Vec<bool>> {
+    let _reservation = reserve()?;
+    let _boundary = hub.store.memory_boundary.locked();
+    let _emit = hub.emit_lock.locked();
+    crate::fork::donna_fixa::pedido::gravar_com(&hub.store, origem, |c| {
+        in_transaction(c)?;
+        vista.conferir(c)?;
+        bots.iter()
+            .map(|(bot, version)| {
+                let cell = Cell {
+                    protocol: 1,
+                    expected_version: version.clone(),
+                    skill_id: skill.clone(),
+                    enabled: true,
+                    expected_installation_id: installation.clone(),
+                };
+                apply(c, bot, &cell)
+            })
+            .collect()
+    })
+}
+
+/// Avisos depois do commit: um bot que sumiu nesse intervalo não impede os avisos dos outros.
+pub(crate) fn avisar(hub: &Hub, avisos: &[(String, bool)]) {
+    for (bot, changed) in avisos {
+        if let Err(error) = publish(hub, bot, *changed) {
+            tracing::warn!(%error, bot, "seleção de skill gravada; aviso ao app não saiu");
+        }
+    }
 }
 
 fn publish(hub: &Hub, bot: &str, changed: bool) -> Result<Value> {

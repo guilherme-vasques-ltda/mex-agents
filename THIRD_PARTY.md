@@ -17,7 +17,7 @@ Conferido em 22/11/2026 contra a árvore deste repositório e, para cada trecho 
 Não é parecer jurídico.
 
 - Código derivado do Codync v2.20.3 (modificações em `MODIFICACOES.md`) e trechos de commits posteriores do Codync (tabela abaixo).
-- Padrões de redação do ai-memory (MIT) em `host/crates/memory/src/redact.rs` e receitas de fundos do Opensource UI (MIT) em `apps/desktop/src/renderer/lib/fork-wallpapers-code.ts`.
+- Padrões de redação do ai-memory (MIT) em `host/crates/memory/src/redact.rs`.
 - Código do OpenMausBot (Apache-2.0) em `apps/desktop/src/renderer/lib/routine-calendar.ts`.
 - Fixture de teste com o esquema do wacli (MIT) em `host/src/fork/whatsapp/wacli_fixture.sql`.
 - `LICENSE` de Exa e de Supabase (MIT), empacotada pelo Hub com as skills de conector em `host/catalogo/skills/`.
@@ -45,7 +45,6 @@ Registre abaixo cada cópia de código ou de ativo de terceiros, inclusive com a
 | [Codync](https://github.com/leepokai/Codync) | `57537a1e5d52f27c595af7415cc4f69a79dff080`, `bb242a7df4a9479fac622657a70f4007cb690fe3` | `host/src/service/addresses.rs` | `host/src/fork/pairing_addresses.rs` (modificado) | [Apache-2.0](https://github.com/leepokai/Codync/blob/57537a1e5d52f27c595af7415cc4f69a79dff080/LICENSE), [LICENSE do segundo commit](https://github.com/leepokai/Codync/blob/bb242a7df4a9479fac622657a70f4007cb690fe3/LICENSE) | 2026-11-06 |
 | [Codync](https://github.com/leepokai/Codync) | `25202822c17e12d0581cd043e331b11afea3ff8e` | `host/src/market/vault.rs` (desbloqueio do chaveiro) | `host/src/market/vault_unlock.rs` (modificado) | [Apache-2.0](https://github.com/leepokai/Codync/blob/25202822c17e12d0581cd043e331b11afea3ff8e/LICENSE) | 2026-11-06 |
 | [ai-memory](https://github.com/akitaonrails/ai-memory) — Fabio Akita | `a295983828901aa612d37dabd6045500346d457a` | `crates/ai-memory-core/src/sanitize.rs` (padrões de redação) | `host/crates/memory/src/redact.rs` (modificado) | MIT (aviso abaixo) | 2026-10-20 |
-| [Opensource UI](https://github.com/bidyut10/opensourceui) — Bidyut Kundu | `892f486fdf0d46a44b21ddf3fa32a41a3a71173a` | `components/background-gradient/*` | `apps/desktop/src/renderer/lib/fork-wallpapers-code.ts` (receitas dos fundos) | MIT (aviso abaixo) | 2026-11-06 |
 | [OpenMausBot](https://github.com/milind-soni/OpenMausBot) | `615fe65e17f88d99f12d34682750d9ae2fa402bc` | `src/lib/routine-calendar.ts` (datas, encaixe, colunas de sobreposição, rótulo GMT) | `apps/desktop/src/renderer/lib/routine-calendar.ts` (modificado) | Apache-2.0 (aviso abaixo) | 2026-10-21 |
 | [tstack](https://github.com/t3dotgg/tstack) — Theo Browne | `1085050f3baed1ac724caa4a8166145fb2ac88af` | `skills/babysit-pr/scripts/pr-wait` | `.claude/skills/acompanhar-pr/scripts/pr-wait` (cópia sem alteração) | MIT (aviso abaixo) | 2026-11-04 |
 | [tstack](https://github.com/t3dotgg/tstack) — Theo Browne | `1085050f3baed1ac724caa4a8166145fb2ac88af` | `skills/sol-loop`, `babysit-pr`, `file-pr`, `full-send`, `full-stop` e `leaving-pr-comments` (`SKILL.md`, texto adaptado) | `AGENTS.md` (Rodadas de revisão, escopo e PR), `.claude/skills/{abrir-pr,acompanhar-pr,full-stop}/SKILL.md`, `.github/pull_request_template.md` (reescritos em PT-BR para as regras da Mexerica) | MIT (aviso abaixo) | 2026-11-04 |
@@ -55,6 +54,12 @@ Registre abaixo cada cópia de código ou de ativo de terceiros, inclusive com a
 | [@anthropic-ai/sdk](https://www.npmjs.com/package/@anthropic-ai/sdk) — Anthropic | `0.129.0` (versão fixa no `motor/package-lock.json`) | SDK oficial da Anthropic, dependência do pi-ai vendorizado | `motor/node_modules` (instalação; declaração fixa em `motor/vendor/pi-mono/packages/ai/package.json` e `motor/package-lock.json`) | MIT | 2026-11-16 |
 | [openai](https://www.npmjs.com/package/openai) — OpenAI | `7.19.0` (versão fixa no `motor/package-lock.json`) | SDK oficial da OpenAI, dependência do pi-ai vendorizado | `motor/node_modules` (instalação; declaração fixa em `motor/vendor/pi-mono/packages/ai/package.json` e `motor/package-lock.json`) | Apache-2.0 | 2026-11-16 |
 | [@google/genai](https://www.npmjs.com/package/@google/genai) — Google | `2.32.0` (versão fixa no `motor/package-lock.json`) | SDK oficial do Google, dependência do pi-ai vendorizado | `motor/node_modules` (instalação; declaração fixa em `motor/vendor/pi-mono/packages/ai/package.json` e `motor/package-lock.json`) | Apache-2.0 | 2026-11-16 |
+| [image](https://github.com/image-rs/image) | `76e57184f22772dad1138e96954e57945406b15e` | crate `image` 0.25.10 | Hub (decodificação e normalização de imagens) | [MIT](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [Hayro](https://github.com/LaurenzV/hayro) | `916f0d69d4dbb16e62b82754a42fa8b9de837f55`; CCITT: `6c843cf5c20516a7ee9829e4b8202db392f8bd55` | crates `hayro` e componentes no lockfile | Hub (renderização de páginas do PDF, sem os recursos padrão de fontes incorporadas) | [MIT](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [mp4](https://github.com/alfg/mp4-rust) | `18f1718b70955e2982f81b9827aa396b533c4fbc` | crate `mp4` 0.14.0 | Hub (leitura do contêiner de vídeo) | [MIT](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [rusty_h264](https://github.com/remade-with-rust/rusty_h264) | `5064349037b29a4a45cba162ab81745e681ecfb4`; common: `d4b6c952d30fef0838c3d28355f58bf419eef7ed` | crates `rusty_h264-decoder` 0.17.3 e `rusty_h264-common` 0.17.4 | Hub (quadros de vídeo, sem código nativo externo) | [BSD-2-Clause](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [foldhash](https://github.com/orlp/foldhash) | `42461756c3760f9165c90d9626a49e36980a1e47` | crate `foldhash` 0.1.5 | Hub (transitiva do renderizador) | [Zlib](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
+| [wide](https://github.com/Lokathor/wide) | `7a18c367fbfbf7980f75d89f1854818022b5d0d9` | crate `wide` 0.7.33 | Hub (transitiva do renderizador) | [Zlib](packaging/avisos/host-anexos-LICENSES.txt) | 2026-11-29 |
 
 Antes de distribuir ou entrar em uso de empresa, revise as licenças registradas.
 
@@ -66,32 +71,6 @@ Antes de distribuir ou entrar em uso de empresa, revise as licenças registradas
 MIT License
 
 Copyright (c) 2026 Fabio Akita
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### Opensource UI
-
-```text
-MIT License
-
-Copyright (c) 2026 Bidyut Kundu
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -490,6 +469,7 @@ conferir a política do titular. Ver também [TRADEMARK.md](TRADEMARK.md).
 | Google Drive | `google-drive.png` | https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/web-64dp/logo_drive_2020q4_color_2x_web_64dp.png (logo de produto publicado pelo Google) | `11d3364e146a17cedd74c6a76d70f0b33b1d74a9136525e042d86d53acc56918` |
 | Google Agenda | `google-agenda.png` | https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v13/web-64dp/logo_calendar_2020q4_color_2x_web_64dp.png (logo de produto publicado pelo Google) | `3834801ccb9e2fccaf81912e3fb46772b94673ff60624f340ba30ede23805f2c` |
 | Outlook | `outlook.png` | https://res.cdn.office.net/assets/mail/pwa/v1/pngs/apple-touch-icon.png (ícone do Outlook na web, servido pela Microsoft) | `2344bf99eba344e5340c3a4ffca47a65ca036e7d5764e4f1fbcb8179d0fc11d4` |
+| Microsoft 365 | `microsoft-365.png` | https://www.microsoft.com/favicon.ico?v2 (marca da página oficial, extraída do ICO para PNG) | `1c23ade6432a13866957ed9d0184039a8201963cdbbc7536bb4de7f1abe895b7` |
 | Instagram | `instagram.webp` | https://static.cdninstagram.com/rsrc.php/yr/r/rzWiSjZRxk5.webp (ícone do site oficial, declarado no <link rel="icon"> de https://www.instagram.com/) | `5ea73220ab5bda046e21d3f0cba26eafadeb3cc2bbd07a91978774048c84b6ee` |
 | Context7 | `context7.svg` | https://context7.com/brand (kit de marca/imprensa do fornecedor). Regra de uso: Página Brand Assets do Context7; sem regra escrita além dos arquivos. | `e057ac467afe0d9177a0ca6393226368dea8fdea427e52a82f20286070a2b84a` |
 | Exa | `exa.svg` | https://exa.ai/brand (kit de marca/imprensa do fornecedor). Regra de uso: Brand Guidelines da Exa; usar o logo azul sem alterações. | `a59e80ffefefffe15172857ac631b4e5b710c1946045fa4b5ddbf2d42d3d2bcf` |
@@ -594,6 +574,10 @@ real, antes de distribuir. Licenças permissivas (MIT, Apache-2.0,
 BSD, ISC, Zlib, Unicode) são a grande maioria. Pontos de atenção: o crate `option-ext` (MPL-2.0, licença de arquivo: os arquivos do
 crate são usados sem modificação e seu código-fonte está público em crates.io) e o pacote `argparse` 2.0.1 (Python-2.0, licença permissiva da Python Software Foundation,
 dependência de produção do app Electron). Os crates `r-efi` oferecem MIT ou Apache-2.0 além de LGPL; vale a opção permissiva.
+
+### MCP Microsoft 365 (Softeria)
+
+O [ms-365-mcp-server](https://github.com/Softeria/ms-365-mcp-server) v0.191.1 (commit `0b67243ca95d49cc699c625f8b7eda508bcd89a9`, MIT, conferido em 27/11/2026) e a árvore npm de produção sem opcionais são empacotados sem alteração pelo script em `packaging/softeria/`. A árvore inclui dependências sob MIT, Apache-2.0, BSD, ISC e Python-2.0; os textos de licença seguem no pacote com os módulos. O [Node.js](https://nodejs.org/dist/v24.22.3/) v24.22.3, MIT com avisos de terceiros, acompanha o pacote como executável oficial verificado; o arquivo `LICENSE` da distribuição segue ao lado do executável.
 
 ### Preparo de anexos no Hub
 

@@ -9,20 +9,33 @@ import type { BotDaConta, Catalogo, PassoDoGuia, Conta, ContaResumo, FerramentaD
 export const CODIGOS_DE_RECUSA = [
   'nome_obrigatorio', 'nome_primeira_obrigatorio', 'nome_repetido', 'nome_invalido', 'ficha_vencida',
   'servico_desconhecido', 'tipo_desconhecido', 'tipo_indisponivel', 'liberacao_desconhecida', 'liberacao_indisponivel',
-  'liberacao_obrigatoria', 'conta_de_outro_space', 'conta_padrao_invalida', 'ficha_indisponivel', 'ligar_e_desligar', 'principal_sem_contas',
+  'liberacao_obrigatoria', 'conta_de_outro_space', 'conta_padrao_invalida', 'ficha_indisponivel', 'ligar_e_desligar', 'space_principal_fixed',
   'confirmacao_obrigatoria', 'ferramenta_mudou', 'vinculo_mudou', 'vinculo_obrigatorio', 'ferramenta_desconhecida', 'ferramenta_fora_da_ficha', 'conta_sem_ficha', 'conta_desligada_no_bot', 'descricao_invalida', 'descricao_desconhecida', 'app_desatualizado',
   'app_proprio_ausente', 'app_google_invalido', 'cofre_trancado', 'credencial_com_escrita',
+  'proposta_alterada', 'proposta_vencida', 'proposta_desatualizada', 'proposta_concluida', 'proposta_fora_do_space',
+  'proposta_desconhecida', 'bots_obrigatorio', 'bot_removido',
 ] as const
 export type CodigoDeRecusa = (typeof CODIGOS_DE_RECUSA)[number]
 
 /** O código estável no começo (ou dentro) do texto de uma recusa do Hub; `null` se não houver nenhum conhecido. */
 export function codigoDaRecusa(erro: unknown): CodigoDeRecusa | null {
   const texto = erro instanceof Error ? erro.message : String(erro ?? '')
-  for (const codigo of CODIGOS_DE_RECUSA) if (new RegExp(`(^|[^a-z_])${codigo}\\s*:`).test(texto)) return codigo
+  for (const codigo of CODIGOS_DE_RECUSA) if (new RegExp(`(^|[^a-z_])${codigo}(\\s*:|$)`).test(texto)) return codigo
   return null
 }
 
 /** Minúsculas, sem acento nem pontuação, espaços únicos: a mesma régua da busca e do "nome parecido". */
+/** A recusa do Hub pede o nome da conta (ou da primeira conta) no cartão. */
+export function recusaPedeNomes(erro: unknown): boolean {
+  const codigo = codigoDaRecusa(erro)
+  return codigo === 'nome_obrigatorio' || codigo === 'nome_primeira_obrigatorio' || codigo === 'nome_repetido'
+}
+
+/** O principal que não recebe conta: no Pessoal ninguém (o Berga recebe como os outros); fora dele, o principal do Space. */
+export function principalBloqueado(principal: string | null, pessoal: string | undefined, spaceAtual: string | null | undefined): string | null {
+  return pessoal !== undefined && (spaceAtual ?? pessoal) === pessoal ? null : principal
+}
+
 export function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
@@ -373,7 +386,7 @@ export interface EscolhaDeBot {
   funcao: string
   /** O caminho da equipe ("Marketing › Social"); `null` fora de equipe ou sem dados de equipes. */
   equipe: string | null
-  /** O principal do Space nunca usa contas (o Hub recusa): aparece desabilitado, com o motivo na linha. */
+  /** O principal de um Space (fora do Pessoal) tem os conectores fixos (o Hub recusa): aparece desabilitado, com o motivo na linha. */
   principal: boolean
 }
 
@@ -462,3 +475,14 @@ export function alternarVarios(marcados: ReadonlySet<string>, ids: readonly stri
 /** O que sai para o Hub: nunca o principal, mesmo que algo o tenha marcado (o Hub recusa de qualquer jeito). */
 export const botsParaLigar = (marcados: ReadonlySet<string>, escolhas: readonly EscolhaDeBot[]): string[] =>
   escolhas.filter((b) => marcados.has(b.id) && !b.principal).map((b) => b.id)
+
+/**
+ * "Quem usa" de uma conta: os bots da lista em que ela passa a ligar e os em que passa a desligar. Equipe não é
+ * guardada: marcar uma equipe só marcou os bots dela naquele momento. O principal bloqueado nunca muda.
+ */
+export function mudancasDeQuemUsa(antes: ReadonlySet<string>, marcados: ReadonlySet<string>, escolhas: readonly EscolhaDeBot[]) {
+  return {
+    ligar: botsParaLigar(marcados, escolhas).filter((id) => !antes.has(id)),
+    desligar: escolhas.filter((b) => !b.principal && antes.has(b.id) && !marcados.has(b.id)).map((b) => b.id),
+  }
+}

@@ -138,6 +138,7 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "marketGoogleAppRemover"
         | "marketAppProprioSalvar"
         | "marketAppProprioRemover"
+        | "marketMicrosoftLogin"
         | "connectors"
         | "connectorSignIn"
         | "connectorSignInFinish"
@@ -148,6 +149,8 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "marketFerramentas"
         | "marketFerramentaLigar"
         | "marketFerramentaDesligar"
+        | "marketPropostaAprovar"
+        | "marketPropostaRecusar"
         | "credentialStatus"
         | "credentialLogins"
         | "credentialSaveLogin"
@@ -503,7 +506,7 @@ mod tests {
         }
     }
 
-    const CONECTORES: [&str; 25] = [
+    const CONECTORES: [&str; 26] = [
         "marketPersonalizado",
         "marketServico",
         "marketContas",
@@ -515,6 +518,7 @@ mod tests {
         "marketGoogleAppRemover",
         "marketAppProprioSalvar",
         "marketAppProprioRemover",
+        "marketMicrosoftLogin",
         "connectors",
         "connectorSignIn",
         "connectorSignInFinish",

@@ -218,3 +218,33 @@ test("Google conclui resposta no transporte simulado", async () => {
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+
+test("somente o turno visual e o modelo compatível recebem o JPEG", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "motor-imagens-"));
+	const log = join(dir, "fetch.jsonl");
+	const proc = startEngine({ MEXERICA_TEST_SUCCESS: "1" }, { serveKey: SECRET, fetchLog: log });
+	const data = "/9j/2Q==";
+	const images = [{ type: "image", mimeType: "image/jpeg", data }];
+	try {
+		proc.send({ id: "m1", type: "set_model", provider: "google", modelId: "gemini-2.5-flash" });
+		await proc.waitFor((v) => v.id === "m1" && v.success === true);
+		proc.send({ id: "p1", type: "prompt", message: "com imagem", images });
+		await proc.waitFor((v) => v.type === "agent_end");
+		assert.match(chamadasFetch(log)[0]!.body ?? "", /image\/jpeg/);
+		assert.ok(chamadasFetch(log)[0]!.body?.includes(data));
+		assert.ok(!JSON.stringify(proc.lines).includes(data));
+		proc.send({ id: "p2", type: "prompt", message: "novo turno sem imagem" });
+		await proc.waitFor((v) => v.type === "agent_end" && proc.lines.filter((e) => e.type === "agent_end").length === 2);
+		assert.ok(!chamadasFetch(log)[1]!.body?.includes(data));
+		proc.send({ id: "m2", type: "set_model", provider: "google", modelId: "modelo-sem-visao" });
+		await proc.waitFor((v) => v.id === "m2" && v.success === true);
+		proc.send({ id: "p3", type: "prompt", message: "modelo sem visão", images });
+		await proc.waitFor((v) => v.type === "agent_end" && proc.lines.filter((e) => e.type === "agent_end").length === 3);
+		const body = chamadasFetch(log)[2]!.body ?? "";
+		assert.ok(!body.includes(data));
+		assert.match(body, /não informou suporte a imagens/);
+	} finally {
+		await encerrar(proc);
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
