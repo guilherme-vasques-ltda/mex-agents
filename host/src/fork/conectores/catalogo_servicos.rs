@@ -198,10 +198,19 @@ pub(crate) struct SkillRef {
     pub resumo: &'static str,
 }
 
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Fonte {
+    #[default]
+    Mexerica,
+    Composio,
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Servico {
     pub id: &'static str,
+    pub fonte: Fonte,
     /// A chave da logo do serviço no app (arquivo local em `assets/marcas/`); o app cai no globo se não tiver arquivo.
     pub marca: &'static str,
     pub nome: &'static str,

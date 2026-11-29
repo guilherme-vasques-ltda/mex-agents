@@ -2,7 +2,7 @@
 //! O arquivo tem o mesmo formato do que o catálogo entrega ao app. Ficha malformada nunca entra no catálogo: o
 //! erro é registrado e o serviço fica de fora (fail-closed); o teste do catálogo reprova esse caso.
 use super::catalogo_servicos::{
-    AppProprioConfig, Auth, CATEGORIAS, Curada, Grupo, Imposicao, Links, Perigosa, RegistroOauth, Servico,
+    AppProprioConfig, Auth, CATEGORIAS, Curada, Fonte, Grupo, Imposicao, Links, Perigosa, RegistroOauth, Servico,
     SkillOficial, SkillRef, Tipo, TipoConexao,
 };
 use serde::Deserialize;
@@ -98,6 +98,8 @@ fn lista<T>(v: Vec<T>) -> &'static [T] {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ServicoJson {
     id: String,
+    #[serde(default)]
+    fonte: Fonte,
     nome: String,
     categoria: String,
     descricao: String,
@@ -299,6 +301,7 @@ impl ServicoJson {
         let id = fixa(self.id);
         Servico {
             id,
+            fonte: self.fonte,
             marca: id,
             nome: fixa(self.nome),
             categoria: fixa(self.categoria),
