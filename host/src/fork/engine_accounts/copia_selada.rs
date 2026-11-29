@@ -35,9 +35,12 @@ pub(crate) struct Sealed {
     pub(crate) bytes: zeroize::Zeroizing<Vec<u8>>,
 }
 
-/// A conta usa cópia selada: login do Codex fora do Hub, num perfil CLI que não é cópia do próprio Hub.
+/// A conta usa cópia selada: login do Codex fora do Hub, num perfil CLI que não é cópia do próprio Hub. Só em Unix,
+/// onde a pasta da cópia tem dono, modo e ausência de link conferidos; nos demais sistemas o login deste computador
+/// não é copiado, e nem a aba nova nem a tarefa de fundo o usam sem escolha do dono.
 pub(crate) fn applies(account: &Account) -> bool {
-    account.backend == Backend::Codex
+    cfg!(unix)
+        && account.backend == Backend::Codex
         && account.managed.is_none()
         && matches!(account.launch, LaunchReference::CliProfile { .. })
         && !super::managed::migrated_legacy(account)
@@ -147,6 +150,12 @@ fn remove(path: &Path) {
     }
 }
 
+#[cfg(not(unix))]
+async fn publish(_: &Registry, _: &Account) -> Result<Sealed> {
+    Err(anyhow!(UNREADABLE))
+}
+
+#[cfg(unix)]
 async fn publish(registry: &Registry, account: &Account) -> Result<Sealed> {
     let LaunchReference::CliProfile { executable, directory } = &account.launch else {
         return Err(anyhow!(UNREADABLE));
@@ -184,8 +193,10 @@ async fn publish(registry: &Registry, account: &Account) -> Result<Sealed> {
 }
 
 /// Pasta da sondagem, apagada ao sair, com ou sem prova.
+#[cfg(unix)]
 struct Trial(PathBuf);
 
+#[cfg(unix)]
 impl Drop for Trial {
     fn drop(&mut self) {
         if let Err(error) = std::fs::remove_dir_all(&self.0) {
@@ -195,11 +206,18 @@ impl Drop for Trial {
 }
 
 /// Cria ou confere a pasta: cada ancestral sem link e sem escrita de terceiros, a pasta do usuário do Hub em 0700.
+#[cfg(unix)]
 fn private_dir(path: &Path) -> Result<()> {
     crate::fork::private_fs::Directory::open(path, true).map(drop)
 }
 
+#[cfg(not(unix))]
+pub(crate) fn write_private(_: &Path, _: &[u8]) -> Result<()> {
+    Err(anyhow!(UNREADABLE))
+}
+
 /// Grava um arquivo novo 0600 numa pasta conferida como `private_dir`, sem seguir link nem sobrescrever.
+#[cfg(unix)]
 pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
     let parent = path.parent().ok_or_else(|| anyhow!("pasta ausente"))?;
@@ -296,6 +314,7 @@ mod tests {
         std::fs::remove_dir_all(raiz).unwrap();
     }
 
+    #[cfg(unix)]
     #[tokio::test]
     async fn recusa_apaga_a_copia_anterior_e_pasta_com_link_nao_recebe_a_copia() {
         let fora = std::env::temp_dir().join(format!("copia-selada-origem-{}", uuid::Uuid::new_v4()));

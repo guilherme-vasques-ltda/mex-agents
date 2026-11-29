@@ -47,8 +47,12 @@ impl PreparedJob {
     }
 }
 
+#[cfg(not(unix))]
+pub(crate) fn sweep_stale() {}
+
 /// Apaga as pastas de job do usuário do Hub que uma queda deixou em `temp_dir`, com a cópia selada dentro; a pasta
 /// de um job vivo é mais nova que `copia_selada::STALE`.
+#[cfg(unix)]
 pub(crate) fn sweep_stale() {
     use std::os::unix::fs::MetadataExt;
     let Ok(base) = std::fs::canonicalize(std::env::temp_dir()) else { return };
