@@ -90,12 +90,13 @@ struct Live {
 
 impl Live {
     fn idle(&self) -> bool {
-        self.sync.is_none() && self.pairing.as_ref().is_none_or(|p| p.stop.is_none())
+        self.sync.is_none() && self.pairing.as_ref().is_none_or(|p| !p.running)
     }
 }
 
 struct Pairing {
     run: u64,
+    running: bool,
     method: Method,
     /// Código de 8 letras ou texto do QR. Só sai para o dono, pela leitura.
     secret: Option<String>,
@@ -158,6 +159,15 @@ impl State {
 
     pub(super) fn binary(&self) -> Option<PathBuf> {
         wacli::binary(&self.root(), self.0.binary.locked().as_deref())
+    }
+
+    pub(super) fn with_idle_wacli(&self, operation: impl FnOnce() -> Result<()>) -> Result<()> {
+        let bots = self.0.bots.locked();
+        ensure!(
+            !self.closing() && bots.values().all(|live| live.idle() && !live.hold),
+            "wacli_busy: desligue o plugin WhatsApp e tente atualizar de novo."
+        );
+        operation()
     }
 
     #[cfg(test)]
@@ -405,14 +415,19 @@ pub(super) async fn pair(hub: &Arc<Hub>, bot: &str, method: Method, phone: Optio
     state.stop(bot);
     state.wait_idle(bot).await;
     wacli::ensure_dir(&dir)?;
-    let mut child = wacli::auth(&binary, &dir, method, phone.as_deref())
-        .and_then(|mut command| command.spawn())
-        .map_err(|_| anyhow::anyhow!("wacli_failed: não deu para abrir o wacli."))?;
-    let stderr = child.stderr.take();
     let run = state.0.runs.fetch_add(1, Ordering::SeqCst);
     let (stop_tx, stop_rx) = oneshot::channel();
-    state.0.bots.locked().entry(bot.to_owned()).or_default().pairing =
-        Some(Pairing { run, method, secret: None, outcome: None, stop: Some(stop_tx) });
+    let mut child = {
+        let mut bots = state.0.bots.locked();
+        let live = bots.entry(bot.to_owned()).or_default();
+        ensure!(live.idle(), "wacli_busy: aguarde a sessão anterior terminar e tente de novo.");
+        let child = wacli::auth(&binary, &dir, method, phone.as_deref())
+            .and_then(|mut command| command.spawn())
+            .map_err(|_| anyhow::anyhow!("wacli_failed: não deu para abrir o wacli."))?;
+        live.pairing = Some(Pairing { run, running: true, method, secret: None, outcome: None, stop: Some(stop_tx) });
+        child
+    };
+    let stderr = child.stderr.take();
     state.notify(&hub.events, bot);
     // D368: o vínculo é gravado depois, quando o celular confirma; vale a origem deste pedido.
     let origem = crate::fork::donna_fixa::pedido::atual();
@@ -506,6 +521,7 @@ async fn drive_pairing(
         p.outcome = Some(outcome);
         p.secret = None;
         p.stop = None;
+        p.running = false;
     });
     reconcile(&hub);
 }

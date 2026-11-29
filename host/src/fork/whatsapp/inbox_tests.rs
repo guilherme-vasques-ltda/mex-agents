@@ -878,7 +878,7 @@ async fn shortening_clears_on_the_next_sweep_and_lengthening_never_brings_back()
     pass(&f);
     assert_eq!(stored(&f, DONNA), 1, "alongar não ressuscita");
     assert_eq!(kept_days(&f, "NEW"), 90);
-    assert_eq!(wacli_rows(&f), before, "nada no wacli.db: o v0.25.1 não tem comando de apagar por idade");
+    assert_eq!(wacli_rows(&f), before, "nada no wacli.db: o v0.26.1 não tem comando de apagar por idade");
     f.done().await;
 }
 

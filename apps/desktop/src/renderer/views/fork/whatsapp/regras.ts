@@ -308,21 +308,25 @@ export const LOGOUT_FALHOU: Mensagem = { chave: 'whatsapp.estados.logoutFalhou' 
 /** `plugin.wacli`: `installed` desde o R2; `state` e o resto desde o R7 (`binario.rs::follow`). */
 export interface Wacli {
   installed: boolean
-  state?: 'off' | 'downloading' | 'ready' | 'failed' | 'unsupported' | (string & {})
+  state?: 'off' | 'checking' | 'downloading' | 'ready' | 'update_available' | 'failed' | 'unmanaged' | 'unsupported' | (string & {})
   version?: string
+  installedVersion?: string | null
   /** Só em `failed`: "wacli_download: não foi possível baixar do GitHub." */
   reason?: string
 }
 
-export interface AvisoWacli { titulo: string; detalhe: string; tom: 'ok' | 'atencao' | 'neutro'; tentar: boolean }
+export interface AvisoWacli { titulo: string; detalhe: string; tom: 'ok' | 'atencao' | 'neutro'; tentar: boolean; atualizar?: boolean }
 
 /** O que a tela diz do wacli, no idioma de `t`; `null` com o plugin desligado ou num Hub sem nada a dizer. */
 export function avisoWacli(t: Tradutor, w: Wacli | undefined): AvisoWacli | null {
   if (!w) return null
   switch (w.state) {
+    case 'checking': return { titulo: t('whatsapp.estados.wacli.conferindo'), detalhe: '', tom: 'neutro', tentar: false }
     case 'downloading': return { titulo: t('whatsapp.estados.wacli.baixando.titulo'), detalhe: t('whatsapp.estados.wacli.baixando.detalhe'), tom: 'neutro', tentar: false }
-    case 'ready': return { titulo: t('whatsapp.estados.wacli.pronto.titulo'), detalhe: w.version ? t('whatsapp.estados.wacli.pronto.detalheVersao', { versao: w.version }) : t('whatsapp.estados.wacli.pronto.detalhe'), tom: 'ok', tentar: false }
-    case 'failed': return { titulo: t('whatsapp.estados.wacli.falhou.titulo'), detalhe: motivo(t, w.reason), tom: 'atencao', tentar: true }
+    case 'ready': return { titulo: t('whatsapp.estados.wacli.pronto.titulo'), detalhe: w.installedVersion ? '' : w.version ? t('whatsapp.estados.wacli.pronto.detalheVersao', { versao: w.version }) : t('whatsapp.estados.wacli.pronto.detalhe'), tom: 'ok', tentar: false }
+    case 'update_available': return { titulo: t('whatsapp.estados.wacli.novaVersao'), detalhe: '', tom: 'ok', tentar: true, atualizar: true }
+    case 'failed': return { titulo: t(w.installedVersion ? 'whatsapp.estados.wacli.atualizacaoFalhou' : 'whatsapp.estados.wacli.falhou.titulo'), detalhe: motivo(t, w.reason), tom: 'atencao', tentar: true }
+    case 'unmanaged': return { titulo: t('whatsapp.estados.wacli.versaoDesconhecida'), detalhe: '', tom: 'atencao', tentar: false }
     case 'unsupported': return { titulo: t('whatsapp.estados.wacli.semSuporte.titulo'), detalhe: t('whatsapp.estados.wacli.semSuporte.detalhe'), tom: 'atencao', tentar: false }
     case 'off': return null
     default: return w.installed ? null : { titulo: t('whatsapp.estados.wacli.naoInstalado.titulo'), detalhe: t('whatsapp.estados.wacli.naoInstalado.detalhe'), tom: 'atencao', tentar: false }
@@ -331,12 +335,20 @@ export function avisoWacli(t: Tradutor, w: Wacli | undefined): AvisoWacli | null
 
 /** "wacli_download: não foi possível baixar do GitHub." → "Não foi possível baixar do GitHub." (a frase do Hub, como veio). */
 function motivo(t: Tradutor, reason?: string) {
+  if (reason?.startsWith('wacli_busy:')) return t('whatsapp.estados.wacli.emUso')
+  if (reason?.startsWith('wacli_incompatible:')) return t('whatsapp.estados.wacli.incompativel')
+  if (reason?.startsWith('wacli_integrity:')) return t('whatsapp.estados.wacli.integridade')
+  if (reason?.startsWith('wacli_download:')) return t('whatsapp.estados.wacli.downloadFalhou')
+  if (reason?.startsWith('wacli_install:')) return t('whatsapp.estados.wacli.instalacaoFalhou')
   const frase = reason?.replace(/^[a-z_]+: /, '').trim()
   return frase ? frase.charAt(0).toUpperCase() + frase.slice(1) : t('whatsapp.estados.wacli.motivoDesconhecido')
 }
 
 /** Enquanto baixa, a tela relê de tempos em tempos: o Hub não avisa quando o download termina. */
-export const relerEmMs = (l: LeituraWhatsapp | null) => (l?.plugin.enabled && l.plugin.wacli?.state === 'downloading' ? 3000 : null)
+export const relerEmMs = (l: LeituraWhatsapp | null) => {
+  const w = l?.plugin.wacli
+  return w?.state === 'checking' || (w?.state === 'downloading' && (l?.plugin.enabled || w.installedVersion)) ? 3000 : null
+}
 
 /** Mac ou PC desligam e dormem; um Hub Linux costuma ser servidor. Só com o que o Hub já diz (`hello.os`). */
 export const computadorPessoal = (os: string | undefined) => os === 'macos' || os === 'windows'
