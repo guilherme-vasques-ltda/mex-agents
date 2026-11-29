@@ -10,6 +10,7 @@ export const textos = {
   'conversa.seletor.semResultado': "Nenhum modelo com esse nome.",
   'conversa.seletor.semFavoritos': "Marque a estrela de um modelo para ele aparecer aqui. Os três primeiros ganham atalho.",
   'conversa.seletor.semModelos': "Este motor não lista modelos.",
+  'conversa.seletor.conectarOutro': "Conectar outro motor",
   'conversa.seletor.contexto': "{tamanho} de contexto",
   'conversa.seletor.favoritar': "Favoritar {modelo}",
   'conversa.seletor.desfavoritar': "Tirar {modelo} dos favoritos",

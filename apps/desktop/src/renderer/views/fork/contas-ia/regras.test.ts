@@ -98,7 +98,9 @@ test('estado e ação de cada conta: conectar, reconectar, chave, atualizar; per
   assert.equal(connected.primary, null)
   assert.equal(connected.billing, 'Assinatura confirmada')
   const legacy = accountView(account({ origin: 'legacy', label: 'Codex — perfil do Hub' }), 'cli', 'pt-BR')
-  assert.equal(legacy.title, 'Perfil antigo do Hub · Codex')
+  assert.equal(legacy.title, 'Codex — perfil do Hub', 'o rótulo humano que o Hub manda, nunca Perfil antigo')
+  // Só cai no "Perfil antigo do Hub" quando o Hub antigo não mandou rótulo nenhum.
+  assert.equal(accountView(account({ origin: 'legacy', label: '' }), 'cli', 'pt-BR').title, 'Perfil antigo do Hub · Codex')
   assert.equal(legacy.primary, null)
   assert.equal(legacy.managed, false)
   // Sem tipo conhecido, só API paga indica chave; o tipo criado nesta sessão prevalece.

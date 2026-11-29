@@ -195,8 +195,6 @@ export const textos: Traducao<typeof fonte> = {
   "fundo.seletor.recomendado": "推荐",
   "fundo.seletor.hojeHaiku": "目前：Haiku",
   "fundo.seletor.nota": "从下一轮开始生效。对话不受影响。",
-  "fundo.seletor.motorRecusadoCurto": "仅支持 Claude",
-  "fundo.seletor.motorRecusado": "{motor} 不适用于此功能。出于安全考虑，它目前只在 Claude 上运行：Mexerica 能在那里阻止工具的使用。",
   "fundo.seletor.semConta": "没有可用于此功能的 {motor} 账户。请在“AI 账户”中连接一个。",
   "fundo.seletor.trocarDica": "请选择一个模型，以便在此功能中使用账户 {conta}。",
   "fundo.seletor.salvaConta": "已保存的账户（{conta}）目前无法用于此功能：{estado}。请选择其他账户；没有任何内容被自动更改。",

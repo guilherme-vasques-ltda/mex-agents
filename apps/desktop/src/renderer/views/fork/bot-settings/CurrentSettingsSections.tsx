@@ -7,6 +7,7 @@ import { Icon } from '../../../components/Icon'
 import { Dialog, Sheet } from '../../../components/Overlay'
 import { Text } from '../../../components/Text'
 import { useStore } from '../../../store/context'
+import { useModel } from '../../../lib/observable'
 import { engineSettingsIntent, type BotSettingsIntent } from '../../../store/fork-bot-settings-intents'
 import { lastPathComponent, type InstalledSkill } from '../../bots/drafts'
 import { SwitchRow } from '../../bots/parts'
@@ -18,7 +19,10 @@ import { FerramentasEmAbas } from '../bot-ferramentas/FerramentasEmAbas'
 import { AvisoDoMotor } from '../aviso-motor/AvisoDoMotor'
 import { avisoDoMotor } from '../aviso-motor/aviso-motor'
 import { UsarNaPrincipal } from '../motor-principal/UsarNaPrincipal'
-import { accountsEditable, applyEnginePatch, selectedAccount } from './engine-account'
+import { accountsEditable, applyEnginePatch, CONECTAR_MOTOR, motoresProntos, selectedAccount } from './engine-account'
+import { contasFor } from '../contas-ia/contas-store'
+import { engineSetup } from '../../../store/fork-engine-setup'
+import { ConectarInline } from '../contas-ia/ConectarInline'
 import { chaveDoSeletor, gravacoesDaEscolha, provedoresDoEditor } from './seletor-editor'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { textoDaMensagem, type Mensagem } from './mensagem'
@@ -62,12 +66,20 @@ export function CurrentEngineSettings({ bot, save, feedback, accounts }: { bot: 
   const [command, setCommand] = useState(bot.command ?? '')
   const [pendingMotor, setPendingMotor] = useState<string | null>(null)
   const [changingMotor, setChangingMotor] = useState(false)
+  const [conectando, setConectando] = useState(false)
   useEffect(() => setCommand(bot.command ?? ''), [bot.id, bot.command])
   useEffect(() => { feedback.draftChanged?.('command', command !== (bot.command ?? '')) }, [command, bot.command, feedback.draftChanged])
   const editor = accounts && accountsEditable(accounts.editor) ? accounts.editor : null
   const savedBackend = editor?.profile.backend ?? bot.backend
   useEffect(() => setBackend(savedBackend), [bot.id, savedBackend])
   const withAccount = !!editor && selectedAccount(accounts?.draft ?? editor.profile) !== null
+  const contasDoHub = useModel(contasFor(store, () => store.ready(), engineSetup))
+  useEffect(() => {
+    if (editor) return
+    const vivo = contasFor(store, () => store.ready(), engineSetup)
+    if (!vivo.accounts && !vivo.loading && !vivo.error) void vivo.load()
+  }, [store, editor, contasDoHub.accounts, contasDoHub.error])
+  const prontas = editor ? editor.engineAccounts : contasDoHub.accounts
   // O seletor da C9 no modo padrão do bot: só o motor salvo; com conta, os modelos que ela comprovou.
   const t = useT()
   const idioma = useIdioma()
@@ -108,9 +120,14 @@ export function CurrentEngineSettings({ bot, save, feedback, accounts }: { bot: 
   return <><CardSection>
     <ValueRow label={t('botSettings.motor.rotulo')}>
       <ChoicePicker language={superficieIdioma(idioma)} selection={backend} disabled={changingMotor || accounts?.disabled} options={[
-        ...(store.hello?.backends ?? []).map((b) => ({ id: b.id, label: b.available ? b.name : t('botSettings.motor.naoInstalado', { nome: b.name }) })),
+        ...motoresProntos(store.hello?.backends ?? [], prontas, backend).map((b) => {
+          const pronta = prontas?.some((c) => c.backend === b.id && c.state === 'connected') ?? false
+          return { id: b.id, label: !b.available ? t('botSettings.motor.naoInstalado', { nome: b.name }) : b.id === backend && !pronta ? t('botSettings.motor.semConta', { nome: b.name }) : b.name }
+        }),
         { id: 'custom', label: t('botSettings.motor.comando') },
+        { id: CONECTAR_MOTOR, label: t('botSettings.motor.conectarOutro') },
       ]} onChange={(backend) => {
+        if (backend === CONECTAR_MOTOR) { setConectando(true); return }
         if (withAccount && backend !== savedBackend) { setPendingMotor(backend); return }
         if (editor && accounts && !bot.command && backend !== 'custom' && backend !== savedBackend) { void changeMotor(backend); return }
         feedback.clearError('backend')
@@ -151,6 +168,7 @@ export function CurrentEngineSettings({ bot, save, feedback, accounts }: { bot: 
   <MotorIndisponiveis />
   <Dialog open={pendingMotor !== null} title={t('botSettings.motor.trocarTitulo')} message={t('botSettings.motor.trocarAjuda', { nome: bot.name })}
     cancel={t('botSettings.motor.cancelar')} language={superficieIdioma(idioma)} onClose={() => setPendingMotor(null)} actions={[{ title: t('botSettings.motor.trocar'), action: () => { if (pendingMotor) changeMotor(pendingMotor) } }]} />
+  {conectando ? <ConectarInline host={store} onClose={() => { setConectando(false); void accounts?.model.refresh() }} /> : null}
   </>
 }
 

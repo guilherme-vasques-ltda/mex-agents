@@ -297,9 +297,11 @@ export interface AccountView {
   managed: boolean
 }
 
-/** Nome da conta como Contas de IA mostra; os seletores do Bot de fundo e da Memória usam o mesmo (com o prefixo traduzido). */
+/** Nome da conta como Contas de IA mostra; os seletores do Bot de fundo e da Memória usam o mesmo. O Hub manda o rótulo
+ * legível de todo perfil, inclusive o login direto (ex.: "Codex — login deste computador"); sem rótulo (Hub antigo),
+ * o perfil legado cai no nome traduzido com o motor. */
 export function accountTitle(account: { origin?: string; label: string; backend: string }, legacy: string): string {
-  return account.origin === 'legacy' ? `${legacy} · ${engineName(account.backend as Engine)}` : account.label
+  return account.origin === 'legacy' && !account.label.trim() ? `${legacy} · ${engineName(account.backend as Engine)}` : account.label
 }
 
 export function accountView(account: ManagedAccount, kind: AccountKind, idioma: AppLanguage): AccountView {

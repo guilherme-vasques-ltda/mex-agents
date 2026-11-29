@@ -595,6 +595,24 @@ BSD, ISC, Zlib, Unicode) são a grande maioria. Pontos de atenção: o crate `op
 crate são usados sem modificação e seu código-fonte está público em crates.io) e o pacote `argparse` 2.0.1 (Python-2.0, licença permissiva da Python Software Foundation,
 dependência de produção do app Electron). Os crates `r-efi` oferecem MIT ou Apache-2.0 além de LGPL; vale a opção permissiva.
 
+### Preparo de anexos no Hub
+
+Bibliotecas baixadas pelo Cargo na compilação; o código-fonte não foi copiado para este repositório.
+As versões e os hashes estão fixados em `host/Cargo.lock`.
+
+| Crate e origem | Versão | Licença |
+| --- | --- | --- |
+| [calamine](https://crates.io/crates/calamine/0.38.0) | 0.38.0 | MIT |
+| [chardetng](https://crates.io/crates/chardetng/1.0.0) | 1.0.0 | Apache-2.0 OR MIT |
+| [csv](https://crates.io/crates/csv/1.4.0) | 1.4.0 | MIT (opção oferecida pelo pacote) |
+| [encoding_rs](https://crates.io/crates/encoding_rs/0.8.44) | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+| [lopdf](https://crates.io/crates/lopdf/0.47.0) | 0.47.0 | MIT |
+| [quick-xml](https://crates.io/crates/quick-xml/0.42.0) | 0.42.0 | MIT |
+
+`csv-core` também oferece a opção MIT. Os dados Unicode usados por
+[`unicode-properties`](https://crates.io/crates/unicode-properties) têm o
+[aviso Unicode-3.0](https://www.unicode.org/license.txt), junto à opção MIT ou Apache-2.0 para o código do crate.
+
 ### Helper de tela do Linux (apps/screen-linux)
 
 Dependências diretas declaradas em `apps/screen-linux/Cargo.toml`, com as versões fixadas em `apps/screen-linux/Cargo.lock` e as licenças conferidas nos metadados do crates.io em 22/11/2026 (não copiadas no repositório; baixadas pelo Cargo na compilação). O grafo transitivo completo de `apps/screen-linux/Cargo.lock` e os textos integrais de aviso ainda precisam ser consolidados em `packaging/avisos/` antes de distribuir um pacote Linux com o binário compilado.
