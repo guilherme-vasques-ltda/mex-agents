@@ -5,16 +5,27 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { test } from 'node:test'
-import { isLoginPageURL, isMicrosoftLoginPageURL, openApiPath, loginPageDeadline, microsoftLoginDeadline, openStreamPath, readOpenEventData, requestOpenHub } from '../src/main/fork-open/hub-transport.ts'
+import { isLoginPageURL, MicrosoftLoginPlans, openApiPath, loginPageDeadline, openStreamPath, readOpenEventData, requestOpenHub } from '../src/main/fork-open/hub-transport.ts'
 
 test('login Microsoft abre só a página exata, durante um desafio válido do Hub', () => {
   const desafio = { callback: 'device_code', url: 'https://microsoft.com/devicelogin', expiresAt: 2000, deviceCode: 'TEST-0000', deviceTicket: '00000000-0000-4000-8000-000000000001' }
-  assert.equal(microsoftLoginDeadline(desafio, 1500), 2000)
-  assert.equal(microsoftLoginDeadline(desafio, 2000), 0)
-  assert.equal(microsoftLoginDeadline({ ...desafio, expiresAt: 901_501 }, 1500), 0)
-  assert.equal(microsoftLoginDeadline({ ...desafio, deviceTicket: '' }, 1500), 0)
-  assert.equal(microsoftLoginDeadline({ ...desafio, url: desafio.url + '?next=example.invalid' }, 1500), 0)
-  assert.equal(isMicrosoftLoginPageURL('https://example.invalid/devicelogin'), false)
+  const planos = new MicrosoftLoginPlans()
+  const preparar = (resposta, agora = 1500) => planos.receive(planos.reset(), resposta, agora)
+  preparar(desafio)
+  assert.equal(planos.take('https://example.invalid/devicelogin', 1500), null)
+  assert.equal(planos.take(desafio.url, 2000), null)
+  assert.equal(typeof planos.take(desafio.url, 1999), 'function')
+  preparar(desafio, 2000)
+  assert.equal(planos.take(desafio.url, 2000), null)
+  for (const resposta of [
+    { ...desafio, expiresAt: 901_501 },
+    { ...desafio, deviceTicket: '' },
+    { ...desafio, url: desafio.url + '?next=example.invalid' },
+    { ...desafio, url: 'https://example.invalid/devicelogin' },
+  ]) {
+    preparar(resposta)
+    assert.equal(planos.take(resposta.url, 1500), null)
+  }
   assert.equal(isLoginPageURL(desafio.url), false)
 })
 
