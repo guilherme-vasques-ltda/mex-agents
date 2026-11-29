@@ -10,7 +10,7 @@ try {
   await server.listen(0)
   const url = new URL('qa-composio.html', server.resolvedUrls.local[0])
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
-  for (const search of ['', '?conversa', '?conversa&pendente', '?desligado', '?em-breve', '?catalogo', '?catalogo&desligado', '?catalogo&vencida']) {
+  for (const search of ['', '?conversa', '?conversa&pendente', '?desligado', '?em-breve', '?catalogo', '?catalogo&desligado', '?catalogo&nuvem-indisponivel', '?catalogo&vencida']) {
     const page = await browser.newPage()
     const falhas = []
     page.on('pageerror', (error) => falhas.push(error))
@@ -24,7 +24,7 @@ try {
     if (search.includes('catalogo')) {
       const ficha = (nome) => page.getByRole('button', { name: `Abrir ${nome}`, exact: true })
       for (const nome of ['Google', 'Microsoft', 'Canva']) await expect(ficha(nome)).toBeVisible()
-      if (search.includes('desligado')) await expect(ficha('Outlook')).toBeVisible()
+      if (search.includes('desligado') || search.includes('nuvem-indisponivel')) await expect(ficha('Outlook')).toBeVisible()
       else await expect(ficha('Outlook')).toBeHidden()
       const grupoGoogle = page.getByRole('region', { name: 'Google', exact: true })
       if (search === '?catalogo') {

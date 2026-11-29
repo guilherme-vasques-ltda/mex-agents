@@ -106,9 +106,9 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 88: o cartão de proposta traz `login` (`estado` e a geração opaca do login à espera da confirmação do dono).
 // Schema 89: o bot traz o desfecho das últimas respostas (`recentReplies`) e a aba da resposta em curso.
 // Schema 91: o cartão de permissão traz `escrita` (conta, ação e campos da escrita de uso único).
-// Schema 92: a falha de preparo ganha os códigos `account_token_expired` e `account_identity_unproven` em `reason` (login
+// Schema 93: a falha de preparo ganha os códigos `account_token_expired` e `account_identity_unproven` em `reason` (login
 // do Codex deste computador vencido ou trocado); cache anterior não sabe a frase desses códigos e cairia no texto genérico.
-export const MIRROR_SCHEMA = 92
+export const MIRROR_SCHEMA = 93
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`
