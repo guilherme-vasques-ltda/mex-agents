@@ -66,6 +66,7 @@ createRoot(document.getElementById('root')!).render(
     <TorrePage
       session={{ snapshot, phase: { kind: 'ready' }, link: offline ? 'offline' : 'live', events: 'live', stale: offline, notice: null, offlineSince: offline ? agora - 5 * min : null } as never}
       spaceName="Pessoal" computerName="MacBook" personalSpaceId="pessoal" initialView={(params.get('vista') ?? 'all') as CentralView}
-      onNavigate={() => {}} onRetry={() => {}} onTimes={() => {}} onUsage={() => {}} onOpenTask={() => {}} onProjects={() => {}} />
+      onNavigate={() => {}} onRetry={() => {}} onTimes={() => {}} onUsage={() => {}} onOpenTask={() => {}} onProjects={() => {}}
+      responder={{ entry: () => null, respond() {}, answering: () => null, hostName: 'MacBook', answer: () => 'qa', sendState: () => null, subscribe: () => () => {} }} />
   </div>,
 )

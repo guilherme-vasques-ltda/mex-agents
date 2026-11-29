@@ -290,9 +290,11 @@ Prova visual feita com componente real e dados sintéticos; não é o app instal
 ## Central: tarefas, threads e subagentes
 
 A tela tem uma barra à esquerda, no formato do Linear: **Tudo**, **Precisa de você**,
-**Tarefas**, **Threads** e **Subagentes**, cada uma com a contagem. Precisa de você mostra os
-contadores, os blocos por estado e a coluna da direita (O que aconteceu e detalhe do bot). Tudo
-mostra os blocos por estado e, abaixo, as tarefas, threads e subagentes.
+**Tarefas**, **Threads** e **Subagentes**, cada uma com a contagem. Precisa de você mostra só o que espera o dono (perguntas e permissões,
+com resposta ali mesmo no Pessoal), os bots com erro, os pedidos entre bots que falharam e a
+coluna da direita (O que aconteceu e detalhe do bot). Tudo mostra, nesta ordem, o que espera o
+dono, quem está trabalhando, quem aguarda ou falhou e as tarefas por estado. Seção sem dado não
+aparece; não há cartões de contagem nem notas explicativas na tela.
 
 - **Hub.** Campo aditivo `central` do snapshot (`version` continua 1), em
   `host/src/fork/control_tower/central.rs`, lido na mesma transação e com a mesma autoridade

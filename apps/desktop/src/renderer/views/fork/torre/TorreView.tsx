@@ -5,8 +5,8 @@
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { avatarDoBot, normalizarAvatarDoBot } from '@shared/fork-avatar-config'
 import {
-  countByTone, groupBots, listedBots, openTarget, canOpenToStop, pendingOf, questionsOf, queueOf, statusOf,
-  uninformedCount, usageOf, type Observation, type OpenTarget, type TowerBot, type TowerQuestion, type TowerTone,
+  groupBots, listedBots, openTarget, canOpenToStop, pendingOf, questionsOf, queueOf, statusOf,
+  usageOf, type Observation, type OpenTarget, type TowerBot, type TowerQuestion, type TowerTone,
 } from '@shared/fork-torre'
 import { isolado } from '@shared/bidi'
 import { hora } from './formato'
@@ -239,7 +239,6 @@ export function TorrePage(p: TorrePageProps) {
   // Sem conexão, as seções por estado seriam as de agora: os listados ficam numa lista só, como estavam.
   const listed = useMemo(() => listedBots(bots), [bots])
   const groups = useMemo(() => (stale ? (listed.length ? [{ group: 'stale' as const, bots: listed }] : []) : groupBots(bots)), [bots, listed, stale])
-  const uninformed = uninformedCount(bots)
   const current = listed.find((b) => b.botId === selected) ?? groups[0]?.bots[0] ?? null
   const at = snapshot ? hm(snapshot.collectedAt, idioma) : null
   const space = isolado(p.spaceName)
@@ -281,23 +280,16 @@ export function TorrePage(p: TorrePageProps) {
             <Icon name="shield" size={15} />
             <p><b>{session.offlineSince
               ? t('torre.offline.tituloDesde', { computador: isolado(p.computerName), hora: hm(session.offlineSince, idioma) })
-              : t('torre.offline.titulo', { computador: isolado(p.computerName) })}</b> {t('torre.offline.texto')}</p>
+              : t('torre.offline.titulo', { computador: isolado(p.computerName) })}</b></p>
             <button className="torre-button" onClick={p.onRetry}>{t('torre.tentarDeNovo')}</button>
           </div>
-        ) : (
-          <div className="torre-banner">
-            <Icon name="checkmark.shield" size={15} />
-            <p><b>{t('torre.filtro.titulo', { space })}</b> {t('torre.filtro.texto')}</p>
-          </div>
-        )}
+        ) : null}
         {session.notice ? <p className="torre-notice" role="status">{t('torre.aviso.reler')}</p> : null}
-        {uninformed ? <p className="torre-notice" role="status">{t.plural('torre.semEstado', uninformed)}</p> : null}
         {p.doctor ? <SaudeHubCard state={p.doctor} onRetry={p.onRetry} onReread={p.onReread} /> : null}
         {withNeed ? <>
-        <Counts bots={listed} at={stale ? at : null} />
         <div className={`torre-main${view === 'need' ? '' : ' is-single'}`}>
           <div className="torre-list">
-            <EsperandoVoceList queue={queue}
+            {queue && (queue.items.length || !groups.length) ? <EsperandoVoceList queue={queue}
               items={queue?.items.map((attention): AttentionQueueItem => {
                 const bot = bots.find((candidate) => candidate.botId === attention.target.botId)
                 const pending = bot && pendingOf(bot)?.find((candidate) => candidate.entryId === attention.target.entryId)
@@ -310,7 +302,7 @@ export function TorrePage(p: TorrePageProps) {
                   : routine ? <RoutineCard key={routine.entryRev} item={routine} hubId={snapshot.hubId} spaceId={snapshot.spaceId} live={routinesLive} onReview={p.onReviewRoutine} /> : undefined
                 return { id: attention.id, title: question || routine ? null : attention.summary, kind: attention.kind, action,
                   project: !!attention.target.projectId, onOpen: !action ? targetOpen ?? (attention.target.projectId && p.onProjects ? p.onProjects : undefined) : undefined }
-              }) ?? []} />
+              }) ?? []} /> : null}
             {!queue && recent.length && responder ? (
               <section className="torre-group" aria-label={t('torre.respondido.titulo')}>
                 <h2 className="torre-group-title">{t('torre.respondido.titulo')} <span>{recent.length.toLocaleString(localeDe(idioma))} · {t('torre.respondido.nota')}</span></h2>
@@ -321,7 +313,7 @@ export function TorrePage(p: TorrePageProps) {
                 })}
               </section>
             ) : null}
-            {groups.map(({ group, bots: list }) => (
+            {groups.filter(({ group }) => view !== 'need' || group !== 'working').map(({ group, bots: list }) => (
               <section key={group} className="torre-group" aria-label={group === 'stale' ? t('torre.grupo.stale', { space }) : t(`torre.grupo.${group}`)}>
                 <h2 className="torre-group-title">{group === 'stale' ? t('torre.grupo.stale', { space }) : t(`torre.grupo.${group}`)} <span>{list.length.toLocaleString(localeDe(idioma))} · {group === 'stale' ? t('torre.grupo.staleNota', { hora: at! }) : t(`torre.grupo.${group}Nota`)}</span></h2>
                 {list.map((bot) => {
@@ -350,16 +342,15 @@ export function TorrePage(p: TorrePageProps) {
                 })}
               </section>
             ))}
-            <RotinasCriadas key={JSON.stringify([snapshot.hubId, snapshot.spaceId])} snapshot={snapshot}
+            {snapshot.routineCreations.availability === 'available' ? <RotinasCriadas key={JSON.stringify([snapshot.hubId, snapshot.spaceId])} snapshot={snapshot}
               live={routinesLive} canonicalIds={canonicalIds}
-              onReview={p.onReviewRoutine} />
+              onReview={p.onReviewRoutine} /> : null}
             {!queue ? <PermissoesDelegadas snapshot={snapshot} live={!stale} goTo={goTo} /> : null}
-            <TrocasDeConta snapshot={snapshot} />
-            <PedidosEntreBots snapshot={snapshot} personal={snapshot.spaceId === p.personalSpaceId} goTo={goTo} />
-            <p className="torre-foot"><Icon name="info.circle" size={13} /> {t('torre.rodape')}</p>
+            {snapshot.accountSwitches.availability === 'available' && snapshot.accountSwitches.value.items.length ? <TrocasDeConta snapshot={snapshot} /> : null}
+            {snapshot.interBotRequests.availability === 'available' && snapshot.interBotRequests.value.items.length ? <PedidosEntreBots snapshot={snapshot} personal={snapshot.spaceId === p.personalSpaceId} goTo={goTo} /> : null}
           </div>
           {view === 'need' ? <div className="oqa-side">
-            <OQueAconteceu snapshot={snapshot} personal={snapshot.spaceId === p.personalSpaceId} onSave={stale ? null : p.onSaveSummary} />
+            {snapshot.whatHappened.availability === 'available' ? <OQueAconteceu snapshot={snapshot} personal={snapshot.spaceId === p.personalSpaceId} onSave={stale ? null : p.onSaveSummary} /> : null}
             {current ? (
               <Detail bot={current} stale={stale} at={at!}
                 onOpen={current.open ? goTo(current.open.conversation.conversationId, current.botId) : null}
@@ -382,27 +373,6 @@ export function TorrePage(p: TorrePageProps) {
 /** A falha do Board na frase do catálogo; as que citam o Board recebem o nome dele (`torre.nome`). */
 function erroTorre(t: Tradutor, c: TowerError) {
   return c === 'invalido' || c === 'semConexao' ? t(`torre.erro.${c}`) : t(`torre.erro.${c}`, { nome: isolado(t('torre.nome')) })
-}
-
-const TONES: TowerTone[] = ['working', 'needsInput', 'waiting', 'error']
-
-function Counts({ bots, at }: { bots: readonly TowerBot[]; at: string | null }) {
-  const t = useT()
-  const idioma = useIdioma()
-  const counts = countByTone(bots)
-  const shown = TONES.filter((tone) => counts[tone] > 0)
-  if (!shown.length) return null
-  return (
-    <div className="torre-counts" role="group" aria-label={t('torre.contagens')}>
-      {shown.map((tone) => (
-        <div key={tone} className="torre-count">
-          <Pill tone={tone}>{t(`torre.estado.${tone}`)}</Pill>
-          <b>{counts[tone].toLocaleString(localeDe(idioma))}</b>
-          {at ? <small>{t('torre.contagemAs', { hora: at })}</small> : null}
-        </div>
-      ))}
-    </div>
-  )
 }
 
 function Pill({ tone, faded, children }: { tone: TowerTone | 'offline' | 'plain'; faded?: boolean; children: ReactNode }) {
@@ -467,8 +437,8 @@ export function QuestionItem({ question, botId, name, view, responder, drafts, o
   return (
     <div className="torre-question" data-question={id}>
       <div className="torre-pending-head">
-        <span className="torre-question-mark"><Icon name="text.bubble" size={13} /> {t('torre.perguntaDe', { nome: isolado(name) })}</span>
-        <span className="torre-pending-note" role={step.nota ? 'status' : undefined}>{t(step.nota ?? view.nota)}</span>
+        <span className="torre-question-mark" title={t(view.nota)}><Icon name="text.bubble" size={13} /> {t('torre.perguntaDe', { nome: isolado(name) })}</span>
+        {step.nota ? <span className="torre-pending-note" role="status">{t(step.nota)}</span> : null}
         {open}
       </div>
       <p className="torre-question-text" dir="auto">{question.text}</p>
@@ -564,23 +534,20 @@ function Detail({ bot, stale, at, onOpen, onUsage }: { bot: TowerBot; stale: boo
         <Row k={t('torre.linhaPendencias')}>{pending === null ? t('torre.estado.unknown') : pending.length ? t.plural('torre.permissoes', pending.length) : t('torre.nenhumaPermissao')}</Row>
         <Row k={t('torre.fila')}>{queue === null ? t('torre.fila.indisponivel') : `${t.plural('torre.fila.esperando', queue)} · ${t('torre.fila.medida', { hora: at })}`}</Row>
       </div>
-      <div className="torre-box">
+      {[bot.usage.subscriptionLimit, bot.usage.contextTokens, bot.usage.dailyBotTokens].some((o) => usageOf(o) !== null) ? <div className="torre-box">
         <h3>{t('torre.uso.titulo')}</h3>
         <Row k={t('torre.uso.limite')}><UsageValue v={uso(bot.usage.subscriptionLimit)} /></Row>
         <Row k={t('torre.uso.contexto')}><UsageValue v={uso(bot.usage.contextTokens)} /></Row>
         <Row k={t('torre.uso.tokensHoje')}><UsageValue v={uso(bot.usage.dailyBotTokens)} /></Row>
         <p className="torre-small">{t('torre.uso.nota')}</p>
         <button className="torre-link" onClick={onUsage}>{t('torre.uso.abrir')}</button>
-      </div>
+      </div> : null}
       <button className="torre-button is-primary is-wide" disabled={!onOpen} onClick={() => onOpen?.()}>{t('torre.abrirConversaBot')}</button>
       {canOpenToStop(bot) ? (
         <button className="torre-button is-wide" disabled={stale || !onOpen} title={stale ? t('torre.esperaConexao') : undefined} onClick={() => onOpen?.()}>
           <Icon name="stop.fill" size={10} /> {t('torre.abrirParaParar')}
         </button>
       ) : null}
-      <p className="torre-small torre-note">
-        <Icon name="info.circle" size={13} /> <b>{t('torre.nota.abrir')}</b> {t('torre.nota.texto')}
-      </p>
     </aside>
   )
 }

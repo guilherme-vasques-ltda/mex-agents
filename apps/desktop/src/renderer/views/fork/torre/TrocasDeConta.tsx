@@ -49,7 +49,6 @@ export function TrocasDeConta({ snapshot }: { snapshot: TowerSnapshot }) {
           {omitted ? <p className="trocas-more">{t.plural('torre.trocas.maisAntigas', omitted)}</p> : null}
         </div>
       )}
-      <p className="torre-foot"><Icon name="info.circle" size={13} /> {t('torre.trocas.rodape')}</p>
     </section>
   )
 }

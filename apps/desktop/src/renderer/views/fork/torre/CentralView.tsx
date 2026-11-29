@@ -84,7 +84,7 @@ export function CentralBlocks(p: CentralBlocksProps) {
   const t = useT()
   if (p.central.availability !== 'available') return <p className="central-note" role="status"><Icon name="info.circle" size={13} /> {t('torre.central.indisponivel')}</p>
   const c = p.central.value
-  const show = (v: CentralView) => p.view === 'all' || p.view === v
+  const show = (v: CentralView) => (p.view === 'all' ? v === 'tasks' : p.view === v)
   return (
     <>
       {show('tasks') ? <Tasks {...p} central={c} /> : null}
