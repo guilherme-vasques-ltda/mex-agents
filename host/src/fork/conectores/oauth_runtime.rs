@@ -368,6 +368,7 @@ impl RuntimeIntent {
             }
             // Loader interno: abre a chave fora de DB e não reentra connector_lock.
             let (mut all, plaintext) = market::load_connectors(store)?;
+            let antes = all.clone();
             let migrated = oauth_binding::initialize(&mut all) || plaintext;
             let saved = all
                 .iter()
@@ -393,6 +394,7 @@ impl RuntimeIntent {
             }
             let saved = saved.clone();
             if migrated {
+                super::conta_do_cartao::conferir(&antes, &all)?;
                 let sealed = market::vault::seal(store, "connectors", &serde_json::to_string(&all)?)?;
                 let mut db = store.db.locked();
                 let tx = db.transaction()?;

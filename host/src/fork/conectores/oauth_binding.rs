@@ -142,7 +142,8 @@ impl Binding {
 }
 
 /// Autoridade capturada pelo Hub antes de filas/unlock. Não deriva de argumentos JSON.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) enum Origin {
     Local,
     Device { key: String, source: DeviceSource, grant: Option<String>, created: i64, epoch: String, lease: Option<i64> },
@@ -185,7 +186,7 @@ impl Origin {
             _ => false,
         }
     }
-    fn validate(&self, hub: &Hub, db: &Connection) -> Result<()> {
+    pub(crate) fn validate(&self, hub: &Hub, db: &Connection) -> Result<()> {
         if let Self::Device { key, source, grant, created, epoch, lease } = self {
             let current = db
                 .query_row(
@@ -236,6 +237,21 @@ impl Origin {
     }
 }
 
+/// Resumo do alvo e da concessão da conta, o que `same_target` compara, sem os tokens.
+pub(crate) fn resumo_do_alvo(c: &Connector) -> Result<String> {
+    let alvo = serde_json::to_vec(&(
+        &c.id,
+        &c.oauth_binding,
+        &c.url,
+        &c.command,
+        &c.args,
+        &c.env,
+        &c.headers,
+        oauth_config(c.oauth.as_ref()),
+    ))?;
+    Ok(crate::remote::crypto::b64(&crate::remote::crypto::sha256(&[&alvo])))
+}
+
 pub(crate) fn same_target(a: &Connector, b: &Connector) -> bool {
     a.id == b.id && a.oauth_binding.is_some() && a.oauth_binding == b.oauth_binding && same_config(a, b)
 }
@@ -252,7 +268,7 @@ fn same_config(a: &Connector, b: &Connector) -> bool {
             == b.oauth_binding.as_ref().and_then(|b| b.grant.as_ref())
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Serialize)]
 struct OAuthConfig<'a> {
     client_id: &'a str,
     client_secret: Option<&'a str>,
@@ -332,6 +348,7 @@ pub(crate) fn persist_locked(
     after: &[Connector],
     extra: impl FnOnce(&Connection) -> Result<()>,
 ) -> Result<()> {
+    super::conta_do_cartao::conferir(before, after)?;
     let sealed = market::vault::seal(store, "connectors", &serde_json::to_string(after)?)?;
     // D368: num pedido do app pareado, grava sob a autoridade original reconferida na transação.
     crate::fork::donna_fixa::pedido::gravar(store, |tx| {
@@ -380,7 +397,10 @@ pub(crate) struct StartIntent {
     connector: String,
     origin: Origin,
     raw: Option<Zeroizing<String>>,
+    cartao: Option<crate::fork::propostas_catalogo::login::Reserva>,
 }
+
+const PELO_CARTAO: &str = "conta_do_cartao: entre nesta conta pelo cartão da conversa que a criou.";
 
 fn changed_start() -> anyhow::Error {
     anyhow!("A configuração mudou. Inicie uma nova intenção de conexão.")
@@ -399,7 +419,17 @@ impl StartIntent {
         let _guard = hub.store.connector_lock.locked();
         // A guarda valida `Origin` antes de ler o raw, e novamente antes de terminar.
         let raw = origin.with_db(hub, read_start_raw)?;
-        Ok(Self { connector: id.into(), origin, raw })
+        Ok(Self { connector: id.into(), origin, raw, cartao: None })
+    }
+
+    pub(crate) fn cartao(&self) -> Option<crate::fork::propostas_catalogo::login::Reserva> {
+        self.cartao.clone()
+    }
+
+    /// Login de conta de cartão: a reserva da tentativa entra no cartão na mesma transação que limpa a conta.
+    pub(crate) fn pelo_cartao(mut self, reserva: crate::fork::propostas_catalogo::login::Reserva) -> Self {
+        self.cartao = Some(reserva);
+        self
     }
 
     fn require_raw(&self, db: &Connection) -> Result<()> {
@@ -444,6 +474,7 @@ impl StartIntent {
         let before = all.clone();
         let c = all.iter_mut().find(|c| c.id == self.connector).ok_or_else(changed_start)?;
         verificar(c)?;
+        ensure!(c.cartao.as_ref() == self.cartao.as_ref().map(|r| &r.entry), PELO_CARTAO);
         let original = c.clone();
         let binding = c.oauth_binding.as_mut().ok_or_else(changed_start)?;
         binding.reconnect();
@@ -452,24 +483,37 @@ impl StartIntent {
             oauth.refresh_token = None;
             oauth.expires_at = None;
         }
+        c.candidata = None;
         if !same_config(c, &original) {
             let binding = c.oauth_binding.as_mut().ok_or_else(changed_start)?;
             binding.revision = binding.revision.checked_add(1).ok_or_else(|| anyhow!("Revisão esgotada"))?;
         }
         let saved = c.clone();
+        super::conta_do_cartao::conferir(&before, &all)?;
         let plain = Zeroizing::new(serde_json::to_string(&all)?);
         let sealed = Zeroizing::new(market::vault::seal(store, "connectors", &plain)?);
         #[cfg(test)]
         tests::before_start_write(hub);
-        let soltos = self.origin.with_db(hub, |db| {
+        let (soltos, cartao) = self.origin.with_db(hub, |db| {
             // CAS do raw e `Origin` revalidados na MESMA tx que grava/limpa/invalida.
             self.require_raw(db)?;
             market::vault::write_sealed(db, "connectors", &sealed)?;
             invalidate_runtime(db, &before, &all)?;
-            soltar_dos_bots(db, &self.connector)
+            match &self.cartao {
+                // A conta de cartão continua nos bots que o dono aprovou, sem tokens até ele confirmar o login.
+                Some(reserva) => {
+                    market::ferramentas::esquecer_conta(db, &self.connector)?;
+                    let cartao = crate::fork::propostas_catalogo::login::reservar(db, reserva, &saved)?;
+                    Ok((Vec::new(), Some(cartao)))
+                }
+                None => Ok((soltar_dos_bots(db, &self.connector)?, None)),
+            }
         })?;
         if saved.oauth_binding != original.oauth_binding {
             market::oauth::invalidate(&original);
+        }
+        if let Some(cartao) = &cartao {
+            crate::fork::propostas_catalogo::login::publicar(hub, cartao);
         }
         for bot in &soltos {
             hub.emit_bot(bot);
@@ -509,7 +553,19 @@ pub(crate) fn change<T>(
     valid: impl Fn() -> Result<()>,
     f: impl FnOnce(&mut Connector) -> Result<T>,
 ) -> Result<(Connector, T)> {
-    change_guarded(store, expected, authority, None, valid, f)
+    change_guarded(store, expected, authority, None, valid, f, |_, _| Ok(()))
+}
+
+/// Como `change`, e `extra` (com a conta gravada) roda na MESMA transação que sela o cofre.
+pub(crate) fn change_com<T>(
+    store: &Store,
+    expected: &Connector,
+    authority: Option<(&Hub, &Origin)>,
+    valid: impl Fn() -> Result<()>,
+    f: impl FnOnce(&mut Connector) -> Result<T>,
+    extra: impl FnOnce(&Connection, &Connector) -> Result<()>,
+) -> Result<(Connector, T)> {
+    change_guarded(store, expected, authority, None, valid, f, extra)
 }
 
 /// Proxy conserva sua própria autoridade Context/Setup, sem Origin de login fabricada.
@@ -521,7 +577,7 @@ pub(crate) fn change_runtime<T>(
 ) -> Result<(Connector, T)> {
     intent.validate_connector(expected)?;
     intent.validate_live(hub)?;
-    let saved = change_guarded(&hub.store, expected, None, Some(intent), || Ok(()), f)?;
+    let saved = change_guarded(&hub.store, expected, None, Some(intent), || Ok(()), f, |_, _| Ok(()))?;
     intent.validate_live(hub)?;
     Ok(saved)
 }
@@ -533,6 +589,7 @@ fn change_guarded<T>(
     runtime: Option<&RuntimeIntent>,
     valid: impl Fn() -> Result<()>,
     f: impl FnOnce(&mut Connector) -> Result<T>,
+    extra: impl FnOnce(&Connection, &Connector) -> Result<()>,
 ) -> Result<(Connector, T)> {
     let _guard = store.connector_lock.locked();
     if let Some(intent) = runtime {
@@ -548,7 +605,9 @@ fn change_guarded<T>(
         })
         .ok_or_else(|| anyhow!("Login antigo: o vínculo do conector mudou"))?;
     valid()?;
+    let anterior = c.clone();
     let value = f(c)?;
+    super::conta_do_cartao::conferir(std::slice::from_ref(&anterior), std::slice::from_ref(c))?;
     if !same_config(c, expected) {
         let binding = c.oauth_binding.as_mut().ok_or_else(|| anyhow!("Vínculo ausente"))?;
         binding.revision = binding.revision.checked_add(1).ok_or_else(|| anyhow!("Revisão esgotada"))?;
@@ -565,6 +624,7 @@ fn change_guarded<T>(
         if let Some(deadline) = deadline {
             ensure!(deadline > crate::store::now_ms(), "Contexto de setup indisponível");
         }
+        extra(db, &saved)?;
         valid()
     };
     if let Some((hub, origin)) = authority {

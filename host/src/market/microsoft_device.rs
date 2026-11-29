@@ -231,6 +231,7 @@ async fn rpc_com_verificador(
         Some("cancel") => hub.microsoft_logins.cancelar(caller, texto("ticket")?),
         Some("start") => {
             verificar.await?;
+            crate::fork::propostas_catalogo::login::recusar_sem_marca(&hub.store.db.locked(), texto("id")?)?;
             let intent = StartIntent::capture(hub, caller, texto("id")?)?;
             super::vault::unlock_para(hub.clone(), caller).await?;
             let (origem, conta) = intent.begin_checked(hub, |c| {
@@ -379,7 +380,7 @@ pub(super) struct Autorizacao {
 
 impl Autorizacao {
     pub(super) fn guardar(self, hub: &Hub, origem: &Origin, conta: &Connector) -> Result<Connector> {
-        let (salva, ()) = oauth_binding::change(
+        let (salva, ()) = oauth_binding::change_com(
             &hub.store,
             conta,
             Some((hub, origem)),
@@ -391,6 +392,7 @@ impl Autorizacao {
                 conta.oauth = Some(self.oauth);
                 Ok(())
             },
+            |db, salva| crate::fork::propostas_catalogo::login::recusar_sem_marca(db, &salva.id),
         )?;
         Ok(salva)
     }

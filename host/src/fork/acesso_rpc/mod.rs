@@ -481,6 +481,8 @@ pub(crate) const CONTROLE: &[&str] = &[
     "marketFerramentas",
     "marketPropostaAprovar",
     "marketPropostaRecusar",
+    "marketPropostaEntrar",
+    "marketPropostaConfirmarLogin",
     "marketGoogleApp",
     "marketGoogleAppRemover",
     "marketGoogleAppSalvar",
