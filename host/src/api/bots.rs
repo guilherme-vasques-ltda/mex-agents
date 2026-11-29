@@ -261,7 +261,7 @@ pub(super) async fn call(
             }
             let authority = engine_authority.cloned();
             let hub = hub.clone();
-            json!({"bot": tokio::task::spawn_blocking(move || { let _guard = guard; hub.update_bot_by_user_authorized(&b, authority.as_ref(), Some(&owner)) }).await??})
+            json!({"bot": tokio::task::spawn_blocking(move || { let _guard = guard; hub.update_bot_desde(&b, authority.as_ref(), Some(&owner), crate::hub::BaseDasContas::App) }).await??})
         }
         // The roster as the user dragged it, top first.
         "reorderBots" => {

@@ -2,6 +2,8 @@
 import { spaceBotLabel } from '../lib/fork-spaces-rail'
 import { useEffect, useRef, useState } from 'react'
 import { superficieIdioma, useIdioma, useT } from '../lib/fork-i18n/estado'
+import type { Tradutor } from '../lib/fork-i18n'
+import { descricaoDoBot } from './fork/descricao-bot/descricao'
 import { isGroup, type Bot } from '@shared/models'
 import { AvatarWithStatus } from '../components/Avatar'
 import { Icon } from '../components/Icon'
@@ -84,7 +86,7 @@ function PaletteBody({ items, onPick, onClose }: { items: RosterItem[]; onPick: 
             <AvatarWithStatus bot={item.bot} members={isGroup(item.bot) ? item.store.members(item.bot) : []} size={32} />
             <VStack as="span" gap={2} grow>
               <Text size="body" tone="text" truncate>{spaceBotLabel(item.bot, item.store.spaces)}</Text>
-              {subtitle(item) ? <Text size="subheadline" tone="secondary" truncate>{subtitle(item)}</Text> : null}
+              {subtitle(item, t) ? <Text size="subheadline" tone="secondary" truncate>{subtitle(item, t)}</Text> : null}
             </VStack>
             {i < 9 ? <span className="key-cap palette-key">{`${modifier}${i + 1}`}</span> : null}
           </button>
@@ -96,8 +98,9 @@ function PaletteBody({ items, onPick, onClose }: { items: RosterItem[]; onPick: 
 }
 
 /** What the bot is for; a group lists its members. */
-function subtitle({ bot, store }: { bot: Bot; store: RosterItem['store'] }) {
-  if (!isGroup(bot) || bot.description) return bot.description
+function subtitle({ bot, store }: { bot: Bot; store: RosterItem['store'] }, t: Tradutor) {
+  if (!isGroup(bot)) return descricaoDoBot(bot, store.principal.id, t)
+  if (bot.description) return bot.description
   const names = store.members(bot).map((m) => m.name).join(', ')
   return names === bot.name ? '' : names
 }

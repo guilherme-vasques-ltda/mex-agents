@@ -118,6 +118,21 @@ impl Store {
         Ok(rev)
     }
 
+    /// Grava só a posição, relendo o bot na mesma transação: o resto do perfil fica como está no banco.
+    pub fn set_bot_position(&self, id: &str, position: i64) -> Result<bool> {
+        let mut c = self.db.locked();
+        let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let Some(mut row) = read_on(&tx, id)?.filter(|r| !r.deleted && r.config.position != position) else {
+            return Ok(false);
+        };
+        row.config.position = position;
+        save_bot(&tx, &row.config)?;
+        tx.commit()?;
+        drop(c);
+        self.guard_cleanup()?;
+        Ok(true)
+    }
+
     pub fn touch_bot(&self, id: &str) -> Result<i64> {
         let c = self.db.locked();
         let rev = next_rev(&c)?;

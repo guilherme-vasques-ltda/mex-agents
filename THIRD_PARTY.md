@@ -466,7 +466,8 @@ conectores seguem na seção seguinte.
 Cada serviço do catálogo de conectores (Marketplace) aparece com a logo do próprio fornecedor, em vez do globo genérico.
 Os arquivos ficam no app, em `apps/desktop/src/renderer/assets/marcas/`, e são mapeados por `views/marketplace/marcas.ts`
 (id da ficha do Hub → arquivo). **Nada é baixado em execução**: cada arquivo foi baixado uma vez, em 17/11/2026, da fonte
-oficial do próprio fornecedor listada abaixo, sem alteração (nem recorte nem recolorização). Sem arquivo para o serviço, o
+oficial do próprio fornecedor listada abaixo, sem alteração (nem recorte nem recolorização). Os serviços do Google sem arquivo próprio (Docs, Planilhas, Contatos,
+Slides, Analytics e Tarefas) e o grupo Google do catálogo usam `assets/google.svg`. Sem arquivo para o serviço, o
 app mostra o globo.
 
 **Uso e titularidade.** Todas são marcas e logos de seus titulares (os fornecedores da tabela abaixo, como Linear, Composio, Slack/Salesforce, Google,

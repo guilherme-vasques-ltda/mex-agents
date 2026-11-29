@@ -62,6 +62,7 @@ export const textos = {
   "conversa.mensagens.intro.espacoPessoal": "{motor} · Espaço pessoal",
   "conversa.mensagens.intro.pasta": "{motor} em {pasta}",
   "conversa.mensagens.intro.bot": "Diga o que você precisa. Você recebe um aviso quando ele terminar ou precisar de você.",
+  "conversa.mensagens.intro.principal": "Seu assistente principal: organiza o que você pedir e coordena os outros bots.",
   "conversa.mensagens.trilha.titulo": "Conversa completa",
   "conversa.mensagens.trilha.vazio": "Nada ainda.",
   "conversa.mensagens.trilha.rodada": "Rodada {rodada}",

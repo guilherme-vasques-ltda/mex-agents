@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isWorking, isWorkingIn, needsInput, normalizeBot } from './models.ts'
 import { cachedBots, isCurrentMirrorSchema, MIRROR_SCHEMA, mirrorCacheStamp } from './fork-mirror-cache.ts'
-import { onlyQuestionsPending, ownerQuestionOf, readPendingQuestions } from './fork-owner-question.ts'
+import { onlyQuestionsPending, ownerQuestionOf, pendingQuestionsFor, readPendingQuestions } from './fork-owner-question.ts'
 
 const question = (n: number) => ({ entryId: `e${n}`, chatId: 'bot', text: `Pergunta ${n}?`, askedAt: n })
 
@@ -62,4 +62,14 @@ test('MIRROR_SCHEMA 16+: cache do schema 15 (sem pendingQuestions) não é atual
   assert.equal(isCurrentMirrorSchema('donnabot-mirror-v15/1/1'), false)
   const [old] = cachedBots('donnabot-mirror-v15/1/1', [normalizeBot({ id: 'bot', status: 'idle' })])
   assert.deepEqual(old.pendingQuestions, [])
+})
+
+test('a faixa só vê perguntas da conversa e da sessão abertas, inclusive as dos membros do grupo', () => {
+  const extra = { ...question(2), sessionId: 's1' }
+  const outra = { ...question(3), chatId: 'outro' }
+  const dono = { id: 'bot', pendingQuestions: [question(1), extra, outra] }
+  const membro = { id: 'membro', pendingQuestions: [question(4)] }
+  assert.deepEqual(pendingQuestionsFor([dono, membro], 'bot', null), [{ asker: dono, question: question(1) }, { asker: membro, question: question(4) }])
+  assert.deepEqual(pendingQuestionsFor([dono, membro], 'bot', 's1'), [{ asker: dono, question: extra }])
+  assert.deepEqual(pendingQuestionsFor([], 'bot', null), [])
 })
