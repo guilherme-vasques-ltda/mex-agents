@@ -13,7 +13,8 @@ mod report;
 mod tests;
 
 pub(crate) use ledger::{
-    BACKGROUND_SESSION_PREFIX, Pending, UsoFundo, begin_background_on, complete_background, migrate, turn_usage,
+    BACKGROUND_SESSION_PREFIX, Pending, UsoFundo, begin_background_on, complete_background, linha_aberta, migrate,
+    parcial_background, turn_usage,
 };
 pub(crate) use ledger::{Cost, Tokens};
 #[cfg(test)]

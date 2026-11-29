@@ -2344,3 +2344,67 @@ fn teto_mesmo_dia_civil_em_fusos_diferentes() {
     );
     assert!(day_window(&store).label.ends_with("@America/Sao_Paulo"), "fuso trocado = janela efetiva nova");
 }
+
+fn linha_de_conta(store: &Store, id: &str, source: &str, tokens: Option<(i64, i64)>) {
+    store
+        .db
+        .locked()
+        .execute(
+            "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,account_id,at,input_tokens,output_tokens,source)
+             VALUES(?1,'b','b','s','conta',?2,?3,?4,?5)",
+            params![id, now_in_month(store), tokens.map(|t| t.0), tokens.map(|t| t.1), source],
+        )
+        .unwrap();
+}
+
+#[test]
+fn a_marca_parcial_sobrevive_a_remocao_da_conta_e_barra_um_teto_so_de_tokens() {
+    let (hub, dir) = hub_tmp();
+    config(&hub, &json!({"enabled": true, "tokens": 100_000}));
+    linha_de_conta(&hub.store, "ok", "motor", Some((10, 5)));
+    teto::preservar_uso_e_remover_historico(&hub.store.db.locked(), "conta").unwrap();
+    assert!(gate(&hub.store).blocked.is_none(), "linha concluída e conferida segue passando");
+
+    linha_de_conta(&hub.store, "parcial", "parcial", Some((10, 5)));
+    assert!(gate(&hub.store).blocked.is_some());
+    teto::preservar_uso_e_remover_historico(&hub.store.db.locked(), "conta").unwrap();
+    let blocked = gate(&hub.store).blocked.unwrap();
+    assert_eq!(blocked.metrics, vec!["tokens".to_string()]);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn o_piso_de_delegacao_ja_destacada_fica_parcial_e_barra() {
+    let (hub, dir) = hub_tmp();
+    config(&hub, &json!({"enabled": true, "tokens": 100_000}));
+    hub.store
+        .db
+        .locked()
+        .execute(
+            "INSERT INTO donna_ceiling_detached_usage(receipt,at,input_tokens,output_tokens,amount,currency)
+             VALUES('linha',?1,1,1,NULL,NULL)",
+            [now_in_month(&hub.store)],
+        )
+        .unwrap();
+    assert!(gate(&hub.store).blocked.is_none());
+    crate::fork::custo::parcial_background(
+        &hub.store,
+        "linha",
+        None,
+        &crate::fork::custo::UsoFundo { input: 60, output: 50, ..Default::default() },
+    )
+    .unwrap();
+    let row: (i64, i64, i64) = hub
+        .store
+        .db
+        .locked()
+        .query_row(
+            "SELECT input_tokens,output_tokens,parcial FROM donna_ceiling_detached_usage WHERE receipt='linha'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(row, (60, 50, 1));
+    assert!(gate(&hub.store).blocked.is_some());
+    std::fs::remove_dir_all(dir).unwrap();
+}

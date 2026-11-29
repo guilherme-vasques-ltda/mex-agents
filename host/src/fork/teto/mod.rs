@@ -79,22 +79,25 @@ pub(crate) fn migrate(c: &Connection) -> Result<()> {
           BEGIN UPDATE donna_ceiling_ledger_gen SET n=n+1 WHERE id=1; END;
          CREATE TABLE IF NOT EXISTS donna_ceiling_detached_usage(
           receipt TEXT UNIQUE, at INTEGER NOT NULL, input_tokens INTEGER, output_tokens INTEGER,
-          amount REAL, currency TEXT);
+          amount REAL, currency TEXT, parcial INTEGER NOT NULL DEFAULT 0);
          CREATE INDEX IF NOT EXISTS donna_ceiling_detached_usage_at ON donna_ceiling_detached_usage(at);
          CREATE TRIGGER IF NOT EXISTS donna_ceiling_detached_usage_ins AFTER INSERT ON donna_ceiling_detached_usage
           BEGIN UPDATE donna_ceiling_ledger_gen SET n=n+1 WHERE id=1; END;
          CREATE TRIGGER IF NOT EXISTS donna_ceiling_detached_usage_upd AFTER UPDATE ON donna_ceiling_detached_usage
           BEGIN UPDATE donna_ceiling_ledger_gen SET n=n+1 WHERE id=1; END;"
     ))?;
+    if !c.prepare("SELECT 1 FROM pragma_table_info('donna_ceiling_detached_usage') WHERE name='parcial'")?.exists([])? {
+        c.execute("ALTER TABLE donna_ceiling_detached_usage ADD COLUMN parcial INTEGER NOT NULL DEFAULT 0", [])?;
+    }
     migrate_kv_holds(c)?;
     migrate_legacy_d72(c)
 }
 
 pub(crate) fn preservar_uso_e_remover_historico(c: &Connection, account: &str) -> Result<()> {
     c.execute(
-        "INSERT INTO donna_ceiling_detached_usage(receipt,at,input_tokens,output_tokens,amount,currency)
+        "INSERT INTO donna_ceiling_detached_usage(receipt,at,input_tokens,output_tokens,amount,currency,parcial)
          SELECT CASE WHEN source='fundo' AND input_tokens IS NULL AND output_tokens IS NULL THEN id END,
-                at,input_tokens,output_tokens,amount,currency
+                at,input_tokens,output_tokens,amount,currency,source='parcial'
          FROM donna_turn_usage WHERE account_id=?1",
         [account],
     )?;
@@ -560,7 +563,13 @@ fn invalidate_state(c: &Connection, settings: &Settings) -> Result<()> {
 /// Avalia configuração + ledger do mês civil UTC e COMPROMETE a geração do
 /// estado observado. Falha de leitura invalida a decisão: quem chama usa
 /// [`evaluate_on`], que dá identidade liberável a esse estado (`failure_gate`).
+#[cfg(test)]
 pub(crate) fn gate_on(c: &Connection, settings: &Settings) -> Result<Gate> {
+    gate_exceto(c, settings, None)
+}
+
+/// `gate_on` sem contar a linha `exceto`: a delegação não é barrada pela linha aberta do turno que a originou.
+pub(crate) fn gate_exceto(c: &Connection, settings: &Settings, exceto: Option<&str>) -> Result<Gate> {
     let window = window_on(c, settings, crate::store::now_ms())?;
     let month = window.label;
     let (start, end) = (window.start, window.end);
@@ -585,26 +594,29 @@ pub(crate) fn gate_on(c: &Connection, settings: &Settings) -> Result<Gate> {
     let releases = releases_on(c, &month)?;
     let (unpriced, tokens_null, tokens_used): (i64, i64, i64) = c.query_row(
         "SELECT COALESCE(SUM(CASE WHEN amount IS NULL OR currency IS NULL THEN 1 ELSE 0 END),0),
-                COALESCE(SUM(CASE WHEN input_tokens IS NULL OR output_tokens IS NULL THEN 1 ELSE 0 END),0),
+                COALESCE(SUM(CASE WHEN input_tokens IS NULL OR output_tokens IS NULL OR source='parcial' THEN 1 ELSE 0 END),0),
                 COALESCE(SUM(COALESCE(input_tokens,0)+COALESCE(output_tokens,0)),0)
          FROM (
-           SELECT input_tokens,output_tokens,amount,currency FROM donna_turn_usage WHERE at>=?1 AND at<?2
+           SELECT input_tokens,output_tokens,amount,currency,source FROM donna_turn_usage
+             WHERE at>=?1 AND at<?2 AND id IS NOT ?3
            UNION ALL
-           SELECT input_tokens,output_tokens,amount,currency FROM donna_ceiling_detached_usage WHERE at>=?1 AND at<?2
+           SELECT input_tokens,output_tokens,amount,currency,CASE WHEN parcial=1 THEN 'parcial' END
+             FROM donna_ceiling_detached_usage
+             WHERE at>=?1 AND at<?2
          )",
-        params![start, end],
+        params![start, end, exceto],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
     let mut money_used = std::collections::HashMap::<String, f64>::new();
     let mut stmt = c.prepare(
         "SELECT currency, SUM(amount) FROM (
-          SELECT currency,amount FROM donna_turn_usage WHERE at>=?1 AND at<?2 AND amount IS NOT NULL
+          SELECT currency,amount FROM donna_turn_usage WHERE at>=?1 AND at<?2 AND amount IS NOT NULL AND id IS NOT ?3
           UNION ALL
           SELECT currency,amount FROM donna_ceiling_detached_usage WHERE at>=?1 AND at<?2 AND amount IS NOT NULL
         ) GROUP BY currency",
     )?;
     let sums = stmt
-        .query_map(params![start, end], |r| Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?)))?
+        .query_map(params![start, end, exceto], |r| Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for (currency, used) in sums {
         money_used.insert(currency, used);
@@ -638,7 +650,13 @@ pub(crate) fn gate_on(c: &Connection, settings: &Settings) -> Result<Gate> {
     let observed_reached: Vec<String> = metrics.iter().filter(|m| m.reached).map(|m| m.id.clone()).collect();
     let unverified: Vec<String> = metrics.iter().filter(|m| !m.verified).map(|m| m.id.clone()).collect();
     gate.fingerprint = fingerprint(&month, &observed_reached, &unverified);
-    gate.signature = format!("{}#{}", gate.fingerprint, observe_state(c, &month, &gate.fingerprint)?);
+    let generation = if exceto.is_some() {
+        let (stored, generation) = stored_state(c, &month)?;
+        if stored == gate.fingerprint { generation.max(1) } else { generation + 1 }
+    } else {
+        observe_state(c, &month, &gate.fingerprint)?
+    };
+    gate.signature = format!("{}#{generation}", gate.fingerprint);
     let blocking: Vec<String> = metrics.iter().filter(|m| m.reached).map(|m| m.id.clone()).collect();
     // checkFailure vale só para a geração do estado que existia quando foi gravada.
     let check_failure_applies =
@@ -738,7 +756,11 @@ pub(crate) struct Eval {
 /// esperas de fundo quando o teto não trava mais (elas são só evidência: o job de
 /// fundo tenta de novo no próprio ciclo).
 pub(crate) fn evaluate_on(c: &Connection, settings: Settings) -> Result<Eval> {
-    let gate = match gate_on(c, &settings) {
+    evaluate_exceto(c, settings, None)
+}
+
+pub(crate) fn evaluate_exceto(c: &Connection, settings: Settings, exceto: Option<&str>) -> Result<Eval> {
+    let gate = match gate_exceto(c, &settings, exceto) {
         Ok(gate) => gate,
         Err(error) => failure_gate(c, &settings, &error)?,
     };
@@ -1076,6 +1098,39 @@ pub(crate) fn decide_on(c: &Connection, bot: &str, origin: &Origin, hold_body: &
 /// quando a espera/aviso mudou de fato.
 pub(crate) fn background_gate(hub: &Hub, bot: &str, job: &str) -> Result<()> {
     background_boundary(hub, bot, job, |_| Ok(()))
+}
+
+/// Fronteira da conversa do dono na Open: sem fila de despacho, o turno confere o teto aqui, antes de abrir o Codex.
+/// Só vale com `applyToConversations`; teto atingido ou não conferido (`Err`) recusa o turno, e nada fica estacionado.
+pub(crate) fn conversation_gate(hub: &Hub) -> Result<()> {
+    open_gate(hub, "human")
+}
+
+/// A mesma fronteira para uma origem da Open (`human`, `routine`, `ask`), com a política de `covers`: o trabalho
+/// autônomo sempre é conferido. Como no despacho comum, a decisão compara o gasto já registrado com o limite no
+/// momento da admissão; não há reserva de saldo para turnos concorrentes.
+pub(crate) fn open_gate(hub: &Hub, origin: &str) -> Result<()> {
+    open_gate_exceto(hub, origin, None)
+}
+
+/// `open_gate` para a delegação: ignora só a linha `exceto`, a do turno que a originou.
+pub(crate) fn open_gate_exceto(hub: &Hub, origin: &str, exceto: Option<&str>) -> Result<()> {
+    let (changed, blocked) = {
+        let db = hub.store.db.locked();
+        let tx = db.unchecked_transaction()?;
+        let settings = settings_on(&tx)?;
+        if !covers(origin, &settings) {
+            return Ok(());
+        }
+        let eval = evaluate_exceto(&tx, settings, exceto)?;
+        tx.commit()?;
+        (eval.changed, eval.gate.blocked.is_some())
+    };
+    if changed {
+        emit(hub);
+    }
+    ensure!(!blocked, "open_chat_ceiling");
+    Ok(())
 }
 
 pub(crate) fn background_boundary<T>(
