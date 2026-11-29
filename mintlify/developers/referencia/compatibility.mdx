@@ -131,7 +131,7 @@ the host's `minApp`.
 |---|---|
 | Nothing on the wire | Passes |
 | New field | Fails until recorded: `CODYNC_UPDATE_WIRE_SHAPE=1 cargo test --test e2e wire_shape`, no decision needed |
-| Field removed, renamed or retyped | Fails, and recording is refused, until `MIN_APP` differs from the recorded one; then record |
+| Field removed, renamed or retyped | Fails, and recording is refused, until `MIN_APP` differs from the recorded one; then record. The test only detects a change against the sample: the review must confirm that the new floor is the first compatible client |
 
 So a breaking change can't land by accident: it either keeps the old field or raises the
 floor. `null` fields match any type. Not covered: subtrees that depend on the machine rather

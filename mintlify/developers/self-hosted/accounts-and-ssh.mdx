@@ -64,7 +64,7 @@ References:
 
 ## Desktop: computers, approvals and SSH
 
-The desktop app attaches this computer's host and its SSH computers over loopback; they
+The desktop app attaches its SSH computers over loopback, and this computer's own host only in a build that enables the local host (the current Mac client keeps `forkFeatures.localHost` off and does not start it); they
 follow into whichever account is active. The account's other computers are not reached
 directly (the encrypted channel wasn't ported to the desktop app), so their
 "Ask for access" rows show status only. An older copy of a computer the app uses shows
@@ -90,9 +90,8 @@ resolve the target, `ssh-keygen -F` against `~/.ssh/known_hosts` and
 `ssh -N -L localhost:<free port>:localhost:<remote port>` with keepalive and backoff.
 A changed host key or a different computer ID blocks the connection. Sign-in is key or
 ssh-agent only (`BatchMode`: nothing prompts for a password or passphrase); a refused key
-stops with a message instead of retrying. The remote command searches Homebrew,
-`~/.local/bin` and the Mac app bundle for `donnabot-host` too, since `sh -l` doesn't read
-`~/.zprofile`. At launch the app kills tunnels a crashed or force-quit copy left behind
+stops with a message instead of retrying. The remote command searches only
+`~/.local/bin` and the Mac app bundle for `donnabot-host`; Homebrew and the remote `PATH` are not searched, so a server that has `donnabot-host` only there is not found. At launch the app kills tunnels a crashed or force-quit copy left behind
 (`pkill` on the `.codync/ssh_known_hosts` argument only Codync's tunnels carry).
 
 ## Verification boundaries

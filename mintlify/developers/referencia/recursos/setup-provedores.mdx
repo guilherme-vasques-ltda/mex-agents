@@ -128,14 +128,13 @@ Consultas de uso e de catálogo revalidam o vínculo capturado antes de entregar
 
 A operação fica vinculada ao principal, grant, geração e recibo originais. Cada leitura/ação revalida o vínculo; um monitor cancela quando a autorização deixa de valer, mesmo com o painel fechado. O resultado só é promovido após nova validação. Trocar lease/ativação conservando a mesma posse permite continuar. Pedido idêntico retorna a operação existente; corpo/revisão divergentes conflitam. Outro vínculo não pode ler ou reaproveitar seu ID. Cancelamento remove desafio e perfil provisório sem substituir o perfil anterior.
 
-O cadastro de API associado a uma conta (`setAgentEnv` com `engineAccountId`) continua Local; a capacidade desta etapa só oferece login oficial pela nuvem. Rotas legadas de `setAgentEnv` sem conta e `credential*` também são acessíveis ao Control existente, inclusive no iOS; isso não concede `engine.accounts`. A lacuna legada permanece registrada para tratamento posterior, sem fechar ACS4/iOS incidentalmente. Cerimônias legadas de instalação/login Claude/Codex e aliases continuam Local, sem desvio pelo terminal antigo. Entrada, redimensionamento, fechamento e saída do terminal legado verificam a mesma autoridade. Nos demais provedores, o aparelho com Control conserva somente os terminais que criou. Isso não ativa serviço comercial nem autoriza custo ou dados adicionais.
+O cadastro de API associado a uma conta (`setAgentEnv` com `engineAccountId`) continua Local; a capacidade desta etapa só oferece login oficial pela nuvem. As rotas legadas de `credential*` também são acessíveis ao Control existente, inclusive no iOS; isso não concede `engine.accounts`. A rota legada de `setAgentEnv` sem conta grava só no computador do Hub: um aparelho com Control é recusado (`remote_setup_unavailable`) antes de qualquer escrita. A lacuna legada permanece registrada para tratamento posterior, sem fechar ACS4/iOS incidentalmente. Cerimônias legadas de instalação/login Claude/Codex e aliases continuam Local, sem desvio pelo terminal antigo. Entrada, redimensionamento, fechamento e saída do terminal legado verificam a mesma autoridade. Nos demais provedores, o aparelho com Control conserva somente os terminais que criou. Isso não ativa serviço comercial nem autoriza custo ou dados adicionais.
 
 As futuras APIs próprias de contas/chaves precisam conservar a Authority
 original e suas guardas; a origem antiga não herdará o acesso genérico ao
 cofre/env. Chaves e contas hoje gravadas pelo SSH como Caller::Local permanecem
 nesse caminho até prova de paridade. Nenhum segredo passa por chat/log/telemetria
-ou permanece no aparelho. A configuração real continua fechada; não há nova ação
-de setup disponível ao usuário nem RPC de gestão oferecido ao bot nesta etapa.
+ou permanece no aparelho. A configuração real continua fechada; o setup guiado em **Contas de IA** já está disponível ao dono; não há nova API de setup nem RPC de gestão oferecido ao bot nesta etapa.
 
 URL/código de autorização e apresentação do terminal existem somente na leitura protegida da operação, em memória transitória. Não entram no mirror, SSE geral, chat, analytics ou logs. Os DTOs de conta excluem e-mail, identidade de cota, caminhos, comandos e referências de cofre.
 
@@ -202,10 +201,10 @@ entrega posterior, sem botão ou chamada nesta etapa.
 
 **Sessões extras.** Na primeira mensagem de uma extra, o Hub fixa nela a conta e
 o modelo do Fixo vigentes, com recibo do Roteamento e carimbo da própria sessão. Depois,
-trocar a conta ou o modelo do bot vale para a principal e para sessões ainda sem
-mensagem, não para as já fixadas; se a conta fixada deixar de valer, a sessão falha
+trocar a conta ou o modelo padrão do bot vale para sessões ainda sem
+mensagem, não para as já fixadas nem para uma principal já aberta (ela só muda por `sessionEngineSet`, no próximo turno humano); se a conta fixada deixar de valer, a sessão falha
 fechado, sem cair em outra conta. A extra precisa de conta gerenciada com modelo
-explícito; sem isso, o envio para ela é recusado antes de gravar; a principal segue o Fixo atual, e a conversa de Space, a própria escolha. Isso não amplia `engine.accounts` nem cria controle para bots.
+explícito; sem isso, o envio para ela é recusado antes de gravar; a principal usa a seleção registrada por `sessionEngineSet`, e a conversa de Space, a própria escolha. Isso não amplia `engine.accounts` nem cria controle para bots.
 
 ## Migração administrativa Linux
 

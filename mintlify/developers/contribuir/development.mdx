@@ -59,6 +59,7 @@ pgrep -fl donnabot-host
 | Host | `cd host && cargo build` | rustup; `rust-toolchain.toml` pins the version CI uses (a Homebrew `rust` ahead of rustup on PATH ignores it) |
 | Host checks | `cd host && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` | Local agent credentials are unnecessary for unit tests |
 | Desktop | `cd apps/desktop && npm ci && npm run typecheck && npm test` | Node and npm; CI uses Node 24 |
+| iOS package | `cd apps/mobile/ios/Kit && swift test` | macOS with Xcode or the Swift toolchain |
 | Idiomas | dentro do `npm test` do desktop; à parte: `cd apps/desktop && node --experimental-strip-types tools/textos-gate.ts` | Catálogos pt-BR/en e texto visível novo fora deles; ver `docs/guides/idiomas.md` |
 
 Platform validation covers the Linux screen helper and the macOS `Screen` target with WebRTC.

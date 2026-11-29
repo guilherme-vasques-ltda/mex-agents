@@ -1,6 +1,7 @@
 //! VG-01: leitura dos produtores atuais; sem fila, ledger ou estado próprio.
 mod access;
 mod attention;
+mod central;
 mod delegated_permissions;
 mod events;
 mod model;

@@ -1,8 +1,8 @@
 ---
-title: "Mission Board — projeção do Hub e primeira tela"
+title: "Central do Berga — projeção do Hub e primeira tela"
 ---
 
-O nome é **Mission Board** (antes “Torre de Controle”). Os nomes internos
+O nome é **Central do Berga** (antes “Mission Board” e “Torre de Controle”). Os nomes internos
 (`control_tower`, `donnaControlTower`, `views/fork/torre/`) continuam como estão.
 
 A projeção do Hub disponibiliza a API de leitura da Mexerica e a primeira
@@ -150,12 +150,12 @@ servidor. O servidor `chat` não foi liberado em outros Spaces.
   do membro. As perguntas são revalidadas pela conversa de cada uma, independentemente da disponibilidade
   do runtime, com o mesmo resultado no snapshot e no evento: runtime indisponível (atividade em contexto
   sem audiência) não esconde as perguntas autorizadas nem revela a atividade. No snapshot, `questions` é
-  `\{availability:"available", source:"hub.runtime.pendingQuestions",
-  coverage:"ownerQuestionsInAuthorizedConversations", value:[\{entryId, conversation, sessionId?, text,
-  askedAt\}]\}` só com conversa aberta capturada na coleta; sem runtime observado, indisponível.
+  `{availability:"available", source:"hub.runtime.pendingQuestions",
+  coverage:"ownerQuestionsInAuthorizedConversations", value:[{entryId, conversation, sessionId?, text,
+  askedAt}]}` só com conversa aberta capturada na coleta; sem runtime observado, indisponível.
 - **App.** `Bot.pendingQuestions` (Hub antigo sem o campo → `[]`); o cartão no chat mostra o texto e o
-  estado; a Voz diz “tem uma pergunta para você no chat”, não aprovação. `MIRROR_SCHEMA` = **16** (15 é do
-  líder do canal).
+  estado; a Voz diz “tem uma pergunta para você no chat”, não aprovação. `MIRROR_SCHEMA` foi para **16** nesta etapa (15 é do
+  líder do canal); o valor vigente está em `fork-mirror-cache.ts`.
 - **Board.** Pergunta coloca o bot em “Esperam você”. Cada pergunta mostra o texto e, no Pessoal com
   conexão, um campo **Enviar resposta** que usa o MESMO `send` do composer, com o mesmo relatório de
   origem humana (`desktopComposer`), na conversa da pergunta; o estado só muda quando o Hub registra a
@@ -226,16 +226,16 @@ ou misturá-los entre Hubs. A implementação da UI e desse ciclo está na seç�
 
 A projeção não adicionou campo a bot/hello/entrada (as perguntas ao dono adicionaram `pendingQuestions`, ver acima). O DTO é
 retornado somente pela RPC efêmera, e a invalidação não é estado espelhado; por isso `MIRROR_SCHEMA` não
-muda por causa da Torre: segue o valor da main consumida (**14**). A futura UI não deve incluir o DTO no mirror persistente.
+muda por causa da Torre (a main consumida então estava em **14**; o valor vigente está em `fork-mirror-cache.ts`). A futura UI não deve incluir o DTO no mirror persistente.
 
 ## Tela no app
 
-Na faixa e no título aparece **Mission Board**.
+Na faixa e no título aparece **Central do Berga**.
 
 `apps/desktop/src/renderer/views/fork/torre/` (modelo em `src/shared/fork-torre.ts`).
 
 - **Entrada.** Botão próprio da faixa, acima de Rotinas. Abre no Hub e no space atuais da
-  faixa: o space aberto, ou o Pessoal desse Hub. Um lugar atual por vez: abrir o Mission Board fecha
+  faixa: o space aberto, ou o Pessoal desse Hub. Um lugar atual por vez: abrir a Central do Berga fecha
   Rotinas, Equipes, Ajustes e Extensões, e vice-versa. **Abrir Equipes** abre a tela Equipes no mesmo Hub/space.
 - **Ciclo.** `TowerSession` assina o stream do space antes de `donnaControlTower {hubId, spaceId}`,
   relê nos sinais listados acima (agrupando avisos e relendo de novo se um chegar durante a
@@ -243,7 +243,7 @@ Na faixa e no título aparece **Mission Board**.
   diferentes do pedido é recusada. Sem link ou com o stream parado, a última fotografia fica só em
   memória como **Última atualização às…**, com “Sem conexão” em cada cartão e o estado antigo
   esmaecido; nada vira Livre. Outro Hub no mesmo computador apaga a fotografia; 403 também.
-  Nada vai para o mirror, `localStorage` ou disco; `MIRROR_SCHEMA` não muda (segue **14**, da main).
+  Nada vai para o mirror, `localStorage` ou disco; `MIRROR_SCHEMA` não muda (o valor vigente está em `fork-mirror-cache.ts`).
 - **Só o que precisa de atenção.** O Board lista Esperam você (Precisa de você,
   permissão ou pergunta pendente), Trabalhando agora e Aguardando e com erro, além das seções de
   Equipes. Bot `idle` (Livre) e bot com runtime indisponível ou status desconhecido não aparecem:
@@ -289,9 +289,39 @@ Na faixa e no título aparece **Mission Board**.
 
 Prova visual feita com componente real e dados sintéticos; não é o app instalado.
 
+## Central: tarefas, threads e subagentes
+
+A tela tem uma barra à esquerda, no formato do Linear: **Tudo**, **Precisa de você**,
+**Tarefas**, **Threads** e **Subagentes**, cada uma com a contagem. Precisa de você mostra só o que espera o dono (perguntas e permissões,
+com resposta ali mesmo no Pessoal), os bots com erro, os pedidos entre bots que falharam e a
+coluna da direita (O que aconteceu e detalhe do bot). Tudo mostra, nesta ordem, o que espera o
+dono, quem está trabalhando, quem aguarda ou falhou e as tarefas por estado. Seção sem dado não
+aparece; não há cartões de contagem nem notas explicativas na tela.
+
+- **Hub.** Campo aditivo `central` do snapshot (`version` continua 1), em
+  `host/src/fork/control_tower/central.rs`, lido na mesma transação e com a mesma autoridade
+  do snapshot. Fonte `donnaProjects+donnaBotSessions`, cobertura `authorizedSpace`; leitura que
+  falhe vira `unavailable`.
+- **Conteúdo.** `tasks` (até 500): tarefas dos Projetos ativos do Space, com Projeto, título,
+  descrição, estado, prioridade, prazo, responsável, sessões e `touchedAt` (última ação do
+  histórico). `activity` (até 300): o histórico das tarefas, com autor dono ou bot. `sessions`
+  (até 200): sessões abertas dos bots do roster, com título, conversa, principal, sessão pai,
+  profundidade e lugar (`computer` ou nuvem). Cada lista tem `*Omitted` com o resto.
+- **Audiência.** Projeto arquivado e de outro Space ficam fora. Bot que não está no roster do
+  Space sai sem id (responsável nulo, autor só `bot`). Nunca envia Alma, pasta, conta, modelo ou
+  papel do bot.
+- **Tela.** Tarefas agrupadas por estado (Concluída fechada), com código curto só da tela (as três
+  primeiras letras do Projeto e o número, como `BER-1`), responsável, thread e prioridade. Abrir uma
+  tarefa leva à página da tarefa dos Projetos, com comentários; **Voltar** devolve à Central.
+  Threads são as sessões principais, com as tarefas e o número de subagentes; Subagentes são as
+  sessões filhas. Sem o campo (Hub anterior): “Não informado”.
+
+App: `src/shared/fork-torre-central.ts` e `views/fork/torre/CentralView.tsx` + `central.css`.
+Testes: `host/src/fork/control_tower/tests.rs` e `views/fork/torre/central.test.ts`.
+
 ## Pedidos entre bots
 
-Seção no fim do Mission Board, depois dos blocos por estado, com os pedidos
+Seção no fim da Central do Berga, depois dos blocos por estado, com os pedidos
 `ask_bot`/`message_bot` dos últimos 7 dias que **não terminaram bem**, do mais novo
 para o mais antigo.
 
@@ -389,14 +419,14 @@ contadores do topo e sem "atualizar agora".
   Haiku, fora do resumo). Pausa global (conferida antes de cada bot) e pausa do bot impedem sem
   consumir o dia. Resumos recebidos valem só no próprio dia. Idempotente por bot e dia;
   reinício retoma uma vez.
-- **Contrato.** `\{enabled, time, timeZone, day, closesAt, nextAt, teams:[\{teamId, name,
-  line, bots:[\{botId, line\}]\}], loose:[\{botId, line\}], out:[\{botId, reason\}]\}`, com
+- **Contrato.** `{enabled, time, timeZone, day, closesAt, nextAt, teams:[{teamId, name,
+  line, bots:[{botId, line}]}], loose:[{botId, line}], out:[{botId, reason}]}`, com
   `line = {text, joined}`. Fonte `resumo_diario`, cobertura `personalLastClosedDay`.
   Outro space: `unavailable`, sem ler nada; a tela explica que o resumo existe só no
   Pessoal. Só o snapshot efêmero; `MIRROR_SCHEMA` não muda.
 - **RPC.** `donnaResumoDiarioSave {enabled, time, timeZone}`, com a mesma guarda do
   snapshot (`control_tower::require`, Local ou Control). Emite
-  `donnaControlTowerChanged` com `rosterChanged`; o fim de cada passada também.
+  `donnaControlTowerChanged`; `rosterChanged` fica só no broadcast interno, e o corpo externo (`type`, `hubId`, `spaceId`) não inclui esse campo. O fim de cada passada também.
 
 App: `src/shared/fork-torre-resumo.ts` e `views/fork/torre/OQueAconteceu.tsx` +
 `o-que-aconteceu.css`. Testes: `host/src/fork/resumo_diario/testes.rs` e
@@ -438,6 +468,6 @@ Stop inicial da UI será somente Abrir para parar pelo fluxo já existente. Sem
 RequestRef exata de execução aceita, Ver andamento fica indisponível; não
 inferir execução por bot, nome, Lane, estado ou catálogo nativo. Ficha/avanço/uso
 de ajudantes e árvore por etapa dependem de identidades duráveis e
-permanecem futuras, sem painel nesta etapa. Torre própria/navegação de Equipes
-virá depois da RPC na main. Não há consulta engine.accounts, probe privado
+permanecem futuras, sem painel nesta etapa. Torre própria
+virá depois da RPC na main; a navegação **Abrir Equipes** já está disponível, como descrito acima. Não há consulta engine.accounts, probe privado
 ou rede de provedor por render.

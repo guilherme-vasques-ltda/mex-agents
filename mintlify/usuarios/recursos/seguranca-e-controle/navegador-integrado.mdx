@@ -114,8 +114,10 @@ instrução nem autorização.
 
 - A leitura roda num mundo isolado do CDP com script fixo: a página não consegue trocar `String`,
   `JSON`, `document.body` nem `document.title` para forjar o resultado.
-- Nenhum texto da página vira comando CDP, URL ou argumento. O transporte CDP só aceita uma lista
-  de métodos permitidos, e a navegação só existe com um destino validado.
+- O transporte não converte texto da página em comando CDP, URL ou argumento. O transporte CDP só aceita
+  uma lista de métodos permitidos, e a navegação só existe com um destino validado. Uma nova chamada
+  `browser_open` com URL tirada da página passa pela mesma validação de qualquer destino. O motor pode
+  escolher essa URL; o aviso sobre obediência ao conteúdo da página cobre esse risco.
 - Redirecionamento ou subrecurso fora de HTTPS falha antes de sair do navegador. Toda janela nova
   só é retomada (o `window.open` do opener espera por isso) com o filtro de rede ligado e a execução de
   scripts da janela desligada, e é fechada logo em seguida. Se qualquer um dos dois falhar, ela nunca é

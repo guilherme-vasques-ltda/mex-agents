@@ -16,8 +16,8 @@ consulta só leitura `bot_request_status` do estado do próprio pedido na mesma
 conversa do Pessoal e o `requestId` no erro de `ask_bot` depois da
 admissão, descritos em [colaboração entre bots](bot-collaboration.md).
 O registro e a consulta não entregam nem devolvem resultados após reinício. O quadro não cria cadeia, orçamento ou retorno próprio.
-O Mission Board mostra ao dono, no Pessoal, os pedidos entre bots
-dos últimos 7 dias que não terminaram bem, só com Abrir ([Mission Board](mission-board.md#pedidos-entre-bots)).
+A Central do Berga mostra ao dono, no Pessoal, os pedidos entre bots
+dos últimos 7 dias que não terminaram bem, só com Abrir ([Central do Berga](mission-board.md#pedidos-entre-bots)).
 
 Esta etapa não executa encaminhamento, chat de equipe, Andamento, pasta compartilhada
 ou política de acesso privado. Zoom, trava e disposição local não são permissões
@@ -251,8 +251,8 @@ escopo pessoal positivo e o ponto interno de leitura Agenda →
 visão privada que a Agenda e o Foco vão consumir. Não há Agenda conectada,
 escrita, RPC nem tela nesta etapa.
 
-O Mission Board usa o quadro para o
-**resumo do dia** no Mission Board ("O que aconteceu"). Ele só lê: o quadro não muda,
+A Central do Berga usa o quadro para o
+**resumo do dia** na Central do Berga ("O que aconteceu"). Ele só lê: o quadro não muda,
 nem permissões, nem rotas. Cada bot do Pessoal que trabalhou no dia escreve uma linha,
 de baixo para cima pelo Reporta a: quem reporta a Você 15 min antes do horário
 escolhido (padrão 19:00), cada nível abaixo mais 15 min antes. O gerente da área
