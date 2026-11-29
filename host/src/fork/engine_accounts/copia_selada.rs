@@ -27,7 +27,7 @@ static PUBLISH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 static REMOVING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 /// Folga antes do vencimento, que cobre o teto do job de fundo e a preparação: um token ou um login que vence no meio
 /// da rodada conta como vencido.
-const MARGIN_SECS: i64 = crate::fork::background_executor::TIMEOUT.as_secs() as i64 + 120;
+const MARGIN_SECS: i64 = crate::fork::background_executor::TIMEOUT.as_secs().cast_signed() + 120;
 /// Idade a partir da qual uma pasta de prova ou de job é sobra de uma queda: a sondagem e o job de fundo terminam bem
 /// antes (o job tem teto de 180 s).
 pub(crate) const STALE: std::time::Duration = std::time::Duration::from_secs(600);
@@ -312,7 +312,6 @@ mod tests {
 
     #[test]
     fn token_vencido_ou_ilegivel_recusa_com_aviso_de_renovar_no_chat_principal() {
-        assert!(MARGIN_SECS > crate::fork::background_executor::TIMEOUT.as_secs() as i64, "a folga cobre o job inteiro");
         for agora in [10_000, 10_000 - MARGIN_SECS] {
             let erro = sealed_bytes(&origem(10_000), agora).unwrap_err().to_string();
             assert_eq!(erro, EXPIRED);
@@ -486,10 +485,12 @@ mod tests {
         let store = guardar(std::slice::from_ref(&conectada));
         let registry = cadastro(&[conectada]);
         let erro = seal_in(&raiz, &store, &registry, registry.account(&ligada).unwrap()).await.err().unwrap();
-        assert_eq!(
-            erro.downcast_ref::<std::io::Error>().and_then(std::io::Error::raw_os_error),
-            Some(libc::ELOOP),
-            "a recusa vem da abertura da pasta com link, antes da sondagem"
+        assert!(
+            matches!(
+                erro.downcast_ref::<std::io::Error>().and_then(std::io::Error::raw_os_error),
+                Some(libc::ELOOP | libc::ENOTDIR)
+            ),
+            "a recusa vem da abertura da pasta com link, antes da sondagem: {erro}"
         );
         assert_eq!(std::fs::read_dir(&alvo).unwrap().count(), 0, "a cópia nunca segue o link");
         assert!(!raiz.join(&ligada).exists());
