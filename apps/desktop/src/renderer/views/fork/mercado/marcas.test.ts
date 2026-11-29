@@ -21,7 +21,7 @@ const chaves = readdirSync(pastaFichas).filter((f) => f.endsWith('.json')).map((
 })
 
 test('toda ficha do Hub tem a logo do fornecedor ou usa deliberadamente o ícone genérico', () => {
-  const semRedistribuicaoComprovada = new Set(['planetscale'])
+  const semRedistribuicaoComprovada = new Set(['microsoft-365', 'planetscale'])
   for (const chave of chaves) {
     const arquivo = arquivos.find((a) => stem(a) === chave)
     if (semRedistribuicaoComprovada.delete(chave)) {

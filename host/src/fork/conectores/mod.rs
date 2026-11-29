@@ -14,6 +14,8 @@ mod catalogo_tests;
 mod contexto;
 mod lifecycle;
 pub(crate) mod mcp_version;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) mod microsoft_artifact;
 pub(crate) mod whatsapp_human;
 pub(crate) use lifecycle::{Definitions, Pool};
 pub(crate) mod oauth_binding;

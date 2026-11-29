@@ -73,7 +73,11 @@ pub(crate) fn projetar(v: &mut Value, abas: bool) {
                 respostas.truncate(GUARDADAS);
             }
             if !abas && let Some(sessao) = o.get_mut("workingSession") {
+                let de_aba = !sessao.is_null();
                 *sessao = Value::Null;
+                if de_aba && let Some(chat) = o.get_mut("workingChat") {
+                    *chat = Value::Null;
+                }
             }
             o.values_mut().for_each(|v| projetar(v, abas));
         }

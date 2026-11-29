@@ -949,6 +949,12 @@ fn estado_do_dono(hub: &Hub) -> Value {
             "SELECT id,data,rev FROM entries WHERE json_extract(data,'$.routineCreation') IS NOT NULL ORDER BY id"
         )),
     );
+    out.insert(
+        "catalogProposals".into(),
+        json!(dump(
+            "SELECT id,data,rev FROM entries WHERE json_extract(data,'$.catalogProposal') IS NOT NULL ORDER BY id"
+        )),
+    );
     for table in [
         "donna_whatsapp_hub",
         "donna_whatsapp_bots",
@@ -1065,6 +1071,8 @@ async fn revogacao_antes_da_gravacao_em_todo_metodo_do_dono() {
             false,
         ),
         ("marketFerramentaDesligar", json!({"botId":"donna","conta":"$conector","ferramenta":"x"}), true),
+        ("marketPropostaAprovar", json!({"bots":["donna"],"tipo":"linear.oficial_oauth"}), true),
+        ("marketPropostaRecusar", json!({}), true),
         ("importConnectors", json!({"config":"{\"mcpServers\":{\"Importado\":{\"command\":\"imp-mcp\"}}}"}), true),
         ("credentialSaveLogin", json!({"site":"exemplo.com","username":"novo","password":"segredo"}), true),
         ("credentialLabelLogin", json!({"id":"$login","label":"Rótulo"}), true),
@@ -1227,6 +1235,11 @@ async fn revogacao_antes_da_gravacao_em_todo_metodo_do_dono() {
             let created = local_call("donnaProjectCreate", json!({"hubId":HUB_PORTA,"spaceId":crate::fork::spaces::PERSONAL,"clientRequestId":uuid::Uuid::new_v4().to_string(),"name":"Projeto fictício","objective":"Manual","coordinatorBotId":null})).await.unwrap();
             let p = &created["snapshot"]["project"];
             body = json!({"hubId":HUB_PORTA,"spaceId":crate::fork::spaces::PERSONAL,"projectId":p["id"],"clientRequestId":uuid::Uuid::new_v4().to_string(),"expectedRevision":p["revision"],"name":"Alterado","objective":p["objective"],"coordinatorBotId":null,"state":"active","tasks":[]});
+        }
+        if method.starts_with("marketProposta") {
+            let cartao = crate::fork::propostas_catalogo::tests::cartao_de_conexao(&hub, "donna");
+            body["entryId"] = cartao["entryId"].clone();
+            body["revisao"] = cartao["revisao"].clone();
         }
         if method == "donnaRoutineCreationReview" {
             let (_, entry, _) = hub

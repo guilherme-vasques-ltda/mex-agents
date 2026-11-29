@@ -86,6 +86,15 @@ export function PaginaConectores({ ativa = true, pedidoAdicionar = 0 }: { ativa?
       {aba === 'contas' ? <MinhasContas mercado={mercado} aoVerCatalogo={() => mudarAba('catalogo')} aoAdicionar={(s) => {
         const tipo = jeitoRecomendado(s)
         if (tipo) conectar(s, tipo)
+      }} aoReconectarLocal={(conta) => {
+        if (conta.tipo !== 'outlook.local' && conta.tipo !== 'microsoft-365.local') return false
+        const servico = conta.servico ? mercado.servico(conta.servico) : null
+        const tipo = servico?.tipos.find((t) => t.id === conta.tipo)
+        if (!servico || !tipo) return false
+        const fluxo = mercado.fluxo(servico, tipo)
+        setVista({ tipo: 'conectar', fluxo })
+        void fluxo.reentrar(conta)
+        return true
       }} /> : (
         mercado.estado === 'semConexao' ? <Aviso>{t('mercado.catalogo.semConexao')}</Aviso>
         : mercado.estado === 'erro' ? (

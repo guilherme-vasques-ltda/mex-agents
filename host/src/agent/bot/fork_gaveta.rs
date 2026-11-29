@@ -22,19 +22,24 @@ impl Actor {
                 ids.push(e.id);
             }
         }
-        self.queue.retain(
-            |q| !matches!(q, Queued::User { entry_id, .. } | Queued::RestoreUser { entry_id, .. } if ids.contains(entry_id)),
-        );
+        let mut falhas = Vec::new();
         for id in &ids {
             if let Some(mut e) = self.hub.store.entry(id)
                 && e.data["status"] == "queued"
             {
                 e.data["status"] = "cancelled".into();
-                self.hub.set_entry(id, &e.data);
+                if self.hub.set_entry(id, &e.data).is_none() {
+                    falhas.push(id.clone());
+                }
             }
         }
+        ids.retain(|id| !falhas.contains(id));
+        self.queue.retain(
+            |q| !matches!(q, Queued::User { entry_id, .. } | Queued::RestoreUser { entry_id, .. } if ids.contains(entry_id)),
+        );
         let slot = slot_of(&self.cfg.id, lane);
         let stopped = self.stop_lane(lane, slot.as_deref()).await;
+        anyhow::ensure!(falhas.is_empty(), "stop_not_persisted");
         Ok(json!({"stopRequested": stopped, "entryIds": ids}))
     }
 }

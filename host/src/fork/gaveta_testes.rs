@@ -105,14 +105,18 @@ fn fora_deste_computador_o_estado_do_bot_so_leva_a_principal() {
     let s1 = sessao(&hub, bot);
     registrar(&hub, bot, &aba(bot, None), Desfecho::Done);
     registrar(&hub, bot, &aba(bot, Some(&s1)), Desfecho::Failed);
-    let mut resposta =
-        json!({"bots": [hub.bot_json(&hub.store.bot(bot).unwrap().unwrap())], "bot": {"workingSession": s1}});
+    let mut resposta = json!({"bots": [hub.bot_json(&hub.store.bot(bot).unwrap().unwrap())], "bot": {"workingSession": s1, "workingChat": bot}});
     assert_eq!(resposta["bots"][0]["recentReplies"].as_array().unwrap().len(), 2);
     super::projetar(&mut resposta, false);
     let respostas = resposta["bots"][0]["recentReplies"].as_array().unwrap();
     assert_eq!(respostas.len(), 1);
     assert_eq!(respostas[0]["session"], serde_json::Value::Null);
     assert_eq!(resposta["bot"]["workingSession"], serde_json::Value::Null);
+    assert_eq!(
+        resposta["bot"]["workingChat"],
+        serde_json::Value::Null,
+        "trabalho de aba não vira trabalho da principal"
+    );
     assert!(super::abas_visiveis(&crate::api::devices::Caller::Local));
 }
 

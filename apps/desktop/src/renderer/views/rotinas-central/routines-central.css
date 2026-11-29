@@ -1222,18 +1222,6 @@
   right: 0;
   animation: fade-in var(--fade) both;
 }
-html[data-wallpaper] .rc-layer .rc-page {
-  --rc-panel-edge: var(--shadow-glass);
-  background: var(--glass-plate);
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-  backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-wallpaper] .rc-layer .rc-page {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 /* The grid and the side panel are opaque cards (`raised`): text-heavy, never glass over glass (D169 R5). */
 .rc-main,
 .rc-sidebar,
@@ -1264,7 +1252,7 @@ html[data-wallpaper] .rc-layer .rc-page {
   margin-right: 2px;
 }
 /* What stays mounted behind Rotinas is hidden, not only inert: the glass never shows text under text. */
-.rc-host[data-coberto] .split > :not(.space-rail, .janela-header, .app-wallpaper, .app-veil) {
+.rc-host[data-coberto] .split > :not(.space-rail, .janela-header) {
   visibility: hidden;
 }
 /* Half an hour is 22px: every card, including a running one, uses one title line. Time, bot and
@@ -1278,10 +1266,6 @@ html[data-wallpaper] .rc-layer .rc-page {
   white-space: nowrap;
   -webkit-line-clamp: none;
   line-height: 1.15;
-}
-/* `ink-3` is for opaque ground only: on the page's glass (with a wallpaper) Rotinas' quiet text uses `ink-2`. */
-html[data-wallpaper] .rc-layer .rc-page {
-  --text-tertiary: var(--ink-2);
 }
 
 .rc-global-pause {

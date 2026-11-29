@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { hexOpaco, logoComNome } from '@shared/janela-faixa'
 import logoClaro from '../../../../resources/brand/mexerica/mexerica-logo-claro.svg'
 import logoEscuro from '../../../../resources/brand/mexerica/mexerica-logo-escuro.svg'
@@ -63,7 +62,7 @@ export function JanelaHeader({ children }: { children?: ReactNode }) {
     }
     pintar()
     const mo = new MutationObserver(() => requestAnimationFrame(pintar))
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-wallpaper', 'data-accent', 'style'] })
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent', 'style'] })
     return () => mo.disconnect()
   }, [])
 
@@ -80,16 +79,6 @@ export function JanelaHeader({ children }: { children?: ReactNode }) {
         ) : <img src={simbolo} alt="" draggable={false} />}
       </span>
     </header>
-    {/* MX-1287 (D2): linha fina de destaque no pé da faixa e halo só abaixo dela, fora da área de arrastar. Vai para o
-        <body> porque as telas (Ajustes, Rotinas, Extensões, Times, Torre) são camadas z-40 fora do `.split` isolado e
-        escondem o que fica dentro dele; no body o glow aparece sobre elas, sem clique. */}
-    {createPortal(
-      <div className="janela-glow" aria-hidden="true">
-        <span className="janela-glow-linha" />
-        <span className="janela-glow-halo" />
-      </div>,
-      document.body,
-    )}
     </>
   )
 }

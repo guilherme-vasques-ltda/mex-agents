@@ -1,6 +1,3 @@
-/* D165, fase B: the space rail (components/SpaceRail). Glass over the wallpaper, `rail` without one.
-   Barra05 (dono, 05/11/2026): mais compacta, 52px (`rail-width`; 42px desde o MX-122 v3); tiles de 32px com raio 9; "+" redondo de 28px em
-   `field`; no rodapé, separador de 18px e alvos de 32×28 com ícones de 16px; pendência é um ponto âmbar de 6px. */
 .space-rail {
   --tile-size: 32px;
   position: relative;
@@ -13,9 +10,6 @@
   gap: var(--sp-8);
   padding: 0 0 10px;
   background: var(--rail);
-}
-html[data-wallpaper] .space-rail {
-  background: var(--glass-rail);
 }
 /* The strip on top moves the window. MX-122 v3: the traffic lights moved to the window's top strip
    (JanelaHeader), so this is only a margin now, the same on every platform. */
@@ -48,22 +42,6 @@ html[data-wallpaper] .space-rail {
 }
 .space-rail-button:disabled {
   opacity: var(--opacity-disabled);
-}
-/* Over a wallpaper the rail's glass (0.7 of the sidebar's) lets `ink-2` icons fall under 3:1 on an
-   extreme picture, and the icon is the control: enabled ones take `ink`. Without a wallpaper or with
-   reduced transparency the rail is opaque and they stay `ink-2`. The current place is the bar. */
-@media (prefers-reduced-transparency: no-preference) {
-  html[data-wallpaper] .space-rail-button:not(:disabled),
-  html[data-wallpaper] .space-rail-add {
-    color: var(--ink);
-  }
-  /* The keyboard ring stays the app's (2px, inside, or outside on Pessoal and the update), but the accent
-     on that glass falls under 3:1 too: the rail's own controls draw it in `ink`. */
-  html[data-wallpaper] .space-rail-button:focus-visible,
-  html[data-wallpaper] .space-rail-personal:focus-visible,
-  html[data-wallpaper] .space-rail .update-badge:focus-visible {
-    outline-color: var(--ink);
-  }
 }
 /* Barra05: o rodapé começa num separador de 18px; os quatro botões ficam colados (gap da faixa). */
 .space-rail-sep {
@@ -103,9 +81,6 @@ html[data-wallpaper] .space-rail {
   border-radius: 50%;
   background: var(--warning);
   box-shadow: 0 0 0 2px var(--rail);
-}
-html[data-wallpaper] .space-rail-dot {
-  box-shadow: none;
 }
 /* Tiles: 32px, raio 9, com a borda interna `tile-edge` (SpaceTile); crescem de leve com o ponteiro. */
 .space-rail .space-tile {
@@ -227,11 +202,6 @@ html[data-wallpaper] .space-rail-dot {
 }
 .space-rail-space:focus-visible {
   outline-offset: 0;
-}
-@media (prefers-reduced-transparency: no-preference) {
-  html[data-wallpaper] .space-rail-space:focus-visible {
-    outline-color: var(--ink);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .space-rail-space:active { transform: none; }

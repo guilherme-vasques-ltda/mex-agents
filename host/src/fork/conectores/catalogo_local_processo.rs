@@ -1,4 +1,3 @@
-use super::Artefato;
 use crate::market::Connector;
 use anyhow::{Context, Result};
 #[cfg(target_os = "linux")]
@@ -22,6 +21,36 @@ pub(crate) struct Preparado {
 }
 
 impl Preparado {
+    pub(crate) fn microsoft(
+        mut self,
+        conta: &Connector,
+        tipo: crate::market::microsoft_device::Conta,
+        bridge_url: &str,
+        bridge_key: &str,
+    ) -> Result<Self> {
+        use crate::market::{contas, microsoft_device};
+        use anyhow::ensure;
+
+        microsoft_device::conferir_prazo(conta)?;
+        let nomes = contas::ferramentas_da_conta(conta)?.context("Ficha Microsoft ausente")?;
+        ensure!(!nomes.is_empty(), "A conta Microsoft não tem ferramentas autorizadas");
+        ensure!(
+            nomes.iter().all(|n| n.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')),
+            "Nome de ferramenta Microsoft inválido"
+        );
+        let nomes = nomes.into_iter().collect::<Vec<_>>().join("|");
+        self.command
+            .env("MS365_MCP_OAUTH_TOKEN", bridge_key)
+            .env("MS365_MCP_GRAPH_BASE_URL", bridge_url)
+            .env("MS365_MCP_ALLOW_PAGINATION", "false")
+            .arg("--enabled-tools")
+            .arg(format!("^({nomes})$"));
+        if matches!(tipo, microsoft_device::Conta::Trabalho) {
+            self.command.arg("--org-mode");
+        }
+        Ok(self)
+    }
+
     pub(crate) fn spawn(self, revalidar: impl FnOnce() -> Result<()>) -> Result<Processo> {
         let Self { dir, mut command } = self;
         command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
@@ -64,6 +93,40 @@ impl Preparado {
     }
 }
 
+#[cfg(test)]
+#[tokio::test]
+async fn microsoft_child_tem_so_a_chave_local_nos_parametros_e_na_saida() -> Result<()> {
+    use crate::market::microsoft_device::Conta;
+    use serde_json::json;
+
+    let account: Connector = serde_json::from_value(json!({
+        "id":"fixture-microsoft", "name":"Fixture", "servico":"outlook", "tipo":"outlook.local",
+        "liberacoes":["email"],
+        "oauth":{"clientId":"fixture","tokenEndpoint":"https://fixture.example.invalid/token",
+            "accessToken":"fixture-oauth-upstream","refreshToken":"fixture-refresh-upstream",
+            "expiresAt":crate::market::oauth::now()+3600}
+    }))?;
+    let dir = tempfile::tempdir()?;
+    let mut command = Command::new("/bin/sh");
+    command.env_clear().env("HOME", dir.path()).args(["-c",
+        "test \"$MS365_MCP_OAUTH_TOKEN\" = fixture-bridge && test \"$MS365_MCP_GRAPH_BASE_URL\" = http://localhost && printf fixture-only"
+    ]);
+    let mut prepared =
+        Preparado { dir, command }.microsoft(&account, Conta::Pessoal, "http://localhost", "fixture-bridge")?;
+    for secret in ["fixture-oauth-upstream", "fixture-refresh-upstream"] {
+        assert!(!prepared.command.as_std().get_args().any(|arg| arg.to_string_lossy().contains(secret)));
+        assert!(!prepared.command.as_std().get_envs().any(|(key, value)| {
+            key.to_string_lossy().contains(secret) || value.is_some_and(|v| v.to_string_lossy().contains(secret))
+        }));
+    }
+    assert_eq!(prepared.command.as_std().get_envs().count(), 4);
+    let output = prepared.command.output().await?;
+    assert!(output.status.success());
+    assert_eq!(output.stdout, b"fixture-only");
+    anyhow::ensure!(output.stderr.is_empty(), "O processo fictício gerou saída de diagnóstico");
+    Ok(())
+}
+
 impl Processo {
     pub(crate) async fn iniciar(
         conta: &Connector,
@@ -77,10 +140,10 @@ impl Processo {
             if let Some(raiz) = raiz {
                 artefato.preparar_em(raiz).await?
             } else {
-                Artefato::preparar(artefato.id()).await?
+                artefato.preparar_chat().await?
             }
             #[cfg(not(test))]
-            Artefato::preparar(artefato.id()).await?
+            artefato.preparar_chat().await?
         };
         Self::lancar(dir, command, spawn).await
     }

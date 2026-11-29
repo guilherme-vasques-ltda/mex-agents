@@ -287,6 +287,8 @@ impl Store {
             #[cfg(test)]
             espera_equipe: tokio::sync::Notify::new(),
             connector_lock: Mutex::new(()),
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            microsoft_graph: crate::fork::microsoft_graph::Sessions::default(),
             memory_boundary: Mutex::new(()),
             #[cfg(test)]
             before_team_settings_write: Mutex::default(),

@@ -52,12 +52,12 @@ test('variante: B (D436) num ponto só; B marca todas, A só as suas com a respo
   assert.ok(VIEW_SCALE > 1 && VIEW_SCALE < hoverScale(1))
 })
 
-// Pedido do dono (16/11): a régua não tem fundo borrado/véu; o contorno nítido das marcas sobre wallpaper e a área de
+// Pedido do dono (16/11): a régua não tem fundo borrado/véu; a área de
 // clique invisível seguem; o accent das não lidas vem adaptado (`--accent-marca`).
-test('régua sem fundo: sem véu, blur nem painel; marcas com contorno nítido e hit area mantida', () => {
+test('régua sem fundo: sem véu, blur nem painel; marcas sem contorno e hit area mantida', () => {
   const css = readFileSync(new URL('./chat-timeline.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   assert.doesNotMatch(css, /chat-timeline-track::before|backdrop-filter|blur\(|glass-raised\);\s*\n\s*--veu|mask-image/)
-  assert.match(css, /html\[data-wallpaper\] \.chat-tick,\s*html\[data-wallpaper\] \.chat-tick:focus-visible::after \{\s*box-shadow: 0 0 0 1px var\(--glass-raised\);\s*\}/)
+  assert.doesNotMatch(css, /data-wallpaper/)
   assert.match(css, /\.chat-tick:focus-visible::after \{[^}]*background: var\(--accent-marca, var\(--accent\)\);/)
   assert.match(css, /\.chat-tick::before \{[^}]*left: -6px;[^}]*right: -8px;/)
   assert.match(css, /\.chat-tick\.is-unread \{\s*background: var\(--accent-marca, var\(--accent\)\);/)
