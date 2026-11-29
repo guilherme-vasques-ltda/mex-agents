@@ -98,8 +98,13 @@ fn root() -> PathBuf {
 /// recusa (logout, troca, token vencido) apaga a cópia anterior da conta.
 pub(crate) async fn seal(store: &Store, registry: &Registry, account: &Account) -> Result<Sealed> {
     let _publishing = PUBLISH.lock().await;
-    sweep(registry);
-    let sealed = publish(store, registry, account).await;
+    let sealed = match Registry::load(store) {
+        Ok(current) => {
+            sweep(&current);
+            publish(store, registry, account).await
+        }
+        Err(error) => Err(error),
+    };
     if sealed.is_err() {
         remove(&root().join(&account.id));
     }
@@ -302,21 +307,25 @@ mod tests {
         assert_eq!(erro, EXPIRED);
     }
 
+    #[cfg(unix)]
     fn conta(id: &str, state: &str, directory: &Path) -> Value {
         json!({"id":id,"backend":"codex","billing":"subscription","state":state,
             "launch":{"kind":"cli_profile","executable":"/bin/false","directory":directory},
             "scope":"owner","quotaIdentity":null,"verifiedAt":1,"subscriptionProof":null,"models":[]})
     }
 
+    #[cfg(unix)]
     fn cadastro(contas: &[Value]) -> Registry {
         serde_json::from_value(json!({"salt":"sal-ficticio","accounts":contas})).unwrap()
     }
 
+    #[cfg(unix)]
     fn envelhecer(path: &Path) {
         let antes = std::time::SystemTime::now() - STALE - std::time::Duration::from_secs(60);
         std::fs::File::open(path).unwrap().set_modified(antes).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn varredura_apaga_copia_de_conta_desconectada_ou_removida_e_sobras_de_queda() {
         let raiz = std::env::temp_dir().join(format!("copia-selada-{}", uuid::Uuid::new_v4()));
@@ -413,6 +422,30 @@ mod tests {
         assert!(seal(&store, &registry, registry.account(&ligada).unwrap()).await.is_err());
         assert_eq!(std::fs::read_dir(&alvo).unwrap().count(), 0, "a cópia nunca segue o link");
         assert!(!root().join(&ligada).exists());
+        std::fs::remove_dir_all(fora).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn varredura_da_selagem_usa_o_cadastro_de_agora_e_nao_apaga_a_copia_de_conta_que_acabou_de_conectar() {
+        let fora = std::env::temp_dir().join(format!("copia-selada-origem-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(fora.join("sem-login")).unwrap();
+        let ligou = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
+        let outra = format!("ac_teste_{}", uuid::Uuid::new_v4().simple());
+        private_dir(&root().join(&ligou).join(".codex")).unwrap();
+        write_private(&root().join(&ligou).join(".codex").join("auth.json"), b"copia-nova").unwrap();
+        let agora = json!({"salt": uuid::Uuid::new_v4().to_string(), "accounts": [
+            conta(&ligou, "connected", &fora.join("sem-login")), conta(&outra, "connected", &fora.join("sem-login"))]});
+        let store = Store::open(Path::new(":memory:")).unwrap();
+        store.kv_set(super::super::SLOT, &agora.to_string()).unwrap();
+        let antigo =
+            cadastro(&[conta(&ligou, "disconnected", &fora), conta(&outra, "connected", &fora.join("sem-login"))]);
+
+        let erro = seal(&store, &antigo, antigo.account(&outra).unwrap()).await.err().unwrap().to_string();
+
+        assert_eq!(erro, UNREADABLE);
+        assert!(root().join(&ligou).join(".codex").join("auth.json").exists(), "o cadastro antigo não apaga a cópia");
+        std::fs::remove_dir_all(root().join(&ligou)).unwrap();
         std::fs::remove_dir_all(fora).unwrap();
     }
 
