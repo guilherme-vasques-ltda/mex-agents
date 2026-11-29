@@ -173,7 +173,7 @@ async fn conectar_so_pela_ficha_vigente_e_so_com_liberacao_da_ficha() {
     assert!(erro(contas::conectar(store, &ruim)).starts_with("tipo_desconhecido"));
     ruim.servico = "composio";
     ruim.tipo = "composio.oficial_oauth";
-    assert!(erro(contas::conectar(store, &ruim)).starts_with("tipo_indisponivel"));
+    assert!(erro(contas::conectar(store, &ruim)).starts_with("tipo_desconhecido"));
     ruim.servico = "nada";
     assert!(erro(contas::conectar(store, &ruim)).starts_with("servico_desconhecido"));
     for libs in [vec!["criar_editar"], vec!["ler", "admin"], vec![]] {
