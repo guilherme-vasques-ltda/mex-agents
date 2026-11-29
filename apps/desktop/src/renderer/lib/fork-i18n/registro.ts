@@ -42,6 +42,7 @@ export const MODULOS: readonly { readonly modulo: string; readonly prefixo: stri
   { modulo: 'conversa/arquivar', prefixo: 'conversa.arquivar.' },
   { modulo: 'conversa/custo', prefixo: 'conversa.custo.' },
   { modulo: 'conversa/fila', prefixo: 'conversa.fila.' },
+  { modulo: 'conversa/pdfSenha', prefixo: 'conversa.pdfSenha.' },
   { modulo: 'conversa/limites', prefixo: 'conversa.limites.' },
   { modulo: 'conversa/navegacao', prefixo: 'conversa.navegacao.' },
   { modulo: 'conversa/ladoALado', prefixo: 'conversa.ladoALado.' },

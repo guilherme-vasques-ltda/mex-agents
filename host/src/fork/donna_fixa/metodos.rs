@@ -107,6 +107,7 @@ pub(crate) const METODOS: &[(&str, Classe)] = &[
     ("undoDream", Comum),
     ("undoMemory", Comum),
     ("undoTeamChange", Comum),
+    ("unlockUpload", Comum),
     ("updateBot", Dono),
     ("upload", Comum),
     // api/host.rs

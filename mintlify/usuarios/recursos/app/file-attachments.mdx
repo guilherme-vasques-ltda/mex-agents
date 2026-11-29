@@ -58,7 +58,8 @@ Quando o preparo não funciona, o bot recebe um destes motivos e o explica para 
 
 | Motivo | O que significa |
 |---|---|
-| `protegido_por_senha` | O PDF pede senha para abrir. |
+| `protegido_por_senha` | O arquivo pede senha para abrir. No PDF, o app pede a senha (veja abaixo). |
+| `senha_incorreta` | A senha digitada não abriu o PDF. |
 | `corrompido` | O arquivo está danificado ou não é o que diz ser. |
 | `grande_demais` | O arquivo passa do limite de tamanho do preparo. |
 | `tempo_esgotado` | A leitura demorou mais que o limite de tempo. |
@@ -71,6 +72,16 @@ Quando o preparo não funciona, o bot recebe um destes motivos e o explica para 
 | `sem_previa` | Não há prévia para este anexo, por exemplo uma imagem sem prévia visual. Envie o arquivo de novo. |
 
 Quando a leitura dá certo, os códigos são `lido` (tudo lido), `parcial` (só uma parte coube na prévia), `paginas_nao_lidas` (algumas páginas do PDF ficaram de fora) ou `sem_texto` (o arquivo não tem texto, como um PDF só de imagens).
+
+### PDF com senha
+
+Quando você anexa um PDF protegido por senha, o app abre um campo para digitar a senha antes de enviar a mensagem:
+
+- Com a senha certa, o Hub lê o PDF e o bot recebe o texto na mesma mensagem.
+- Com a senha errada, o campo avisa e você pode tentar de novo. São no máximo 5 tentativas a cada 10 minutos por anexo.
+- Em **Enviar sem a senha**, a mensagem segue e o bot recebe o motivo `protegido_por_senha`.
+
+A senha não fica guardada: ela só serve para abrir o PDF e não vai para o bot nem para o modelo. O texto extraído fica guardado junto do anexo, sem a proteção do PDF, e vai para o motor e para o modelo quando o anexo for usado. Ele é apagado junto com o anexo.
 
 ### Recibo
 

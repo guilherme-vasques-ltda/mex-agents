@@ -303,6 +303,7 @@ pub(crate) const MATRIZ: &[(&str, Minimo)] = &[
     ("stop", SemCerca),
     ("newSession", SemCerca),
     ("upload", SemCerca),
+    ("unlockUpload", SemCerca),
     ("donnaConversationUpload", SemCerca),
     ("reorderBots", SemCerca),
     ("donnaConversationRead", SemCerca),

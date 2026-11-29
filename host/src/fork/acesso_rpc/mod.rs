@@ -567,6 +567,7 @@ pub(crate) const CONTROLE: &[&str] = &[
     "undoDream",
     "undoMemory",
     "undoTeamChange",
+    "unlockUpload",
     "unregisterActivity",
     "unregisterDevice",
     "updateBot",

@@ -2,6 +2,7 @@
 import { useSpaceShortcuts } from './fork/spaces/use-space-shortcuts'
 import { useAtalhoBerga } from './fork/atalho-berga/use-atalho'
 import { AvisoAtualizacao } from './fork/atualizacao/AvisoAtualizacao'
+import { PdfSenhaSheet } from './fork/conversa/PdfSenhaSheet'
 import { useSincronizarAtalhoVoz } from './fork/voz/entrada-voz'
 import { focoBerga } from './fork/atalho-berga/foco'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -1019,6 +1020,7 @@ function ChatSplitView() {
       </main>
       {/* Nível 1 de atualizações: a pílula discreta da nova versão, no canto, fora das faixas de arrastar. */}
       <AvisoAtualizacao />
+      <PdfSenhaSheet />
 
       {/* ajustes-tela-01: fora da `.split` (que isola as camadas), o menu da conta abre também sobre Ajustes e Rotinas. */}
       {showAccount ? createPortal(
