@@ -41,7 +41,16 @@ pub(crate) fn check_request(caller: &Caller, method: &str, body: &Value) -> Resu
     if !Environment::is_open() || open_allows(caller, method, body) {
         return Ok(());
     }
-    Err(crate::api::devices::Forbidden.into())
+    Err(recusa(method))
+}
+
+/// A conferência de conta precisa do executor isolado que a Open não tem: o código estável deixa o app distinguir essa
+/// recusa de uma permissão negada num Hub completo.
+fn recusa(method: &str) -> anyhow::Error {
+    if method == "connectorVerify" {
+        return anyhow::anyhow!("open_executor_unavailable: a Open não tem o executor isolado que confere a conta.");
+    }
+    crate::api::devices::Forbidden.into()
 }
 
 /// Métodos das páginas de Ajustes religadas na Open (memória, Nunca fazer, Instruções, Delegação, Bot de fundo,
@@ -273,9 +282,18 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::open_allows;
-    use crate::{api::devices::Caller, store::Scope};
+    use super::{open_allows, recusa};
+    use crate::{
+        api::devices::{Caller, Forbidden},
+        store::Scope,
+    };
     use serde_json::json;
+
+    #[test]
+    fn a_conferencia_de_conta_recusa_com_codigo_proprio_e_o_resto_segue_403() {
+        assert!(recusa("connectorVerify").to_string().starts_with("open_executor_unavailable:"));
+        assert!(recusa("connectorCall").is::<Forbidden>());
+    }
 
     #[test]
     fn open_libera_criar_space_com_principal_so_ao_dono_local() {

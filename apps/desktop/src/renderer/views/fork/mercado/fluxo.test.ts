@@ -427,3 +427,42 @@ test('o login venceu e o cancelamento chegou tarde: se apagar a conta falha, a f
   assert.equal(f.conta, null)
   assert.equal(apagadas, 1)
 })
+
+test('chave salva sem verificação já está em "salva" enquanto o Hub é relido: cancelar nessa hora não apaga nem cancela nada', async () => {
+  const s = ficha([])
+  let soltar: () => void = () => {}
+  const relendo = new Promise<void>((r) => { soltar = r })
+  let relidas = 0
+  const { chamadas, eventos, deps } = montar(
+    (c) => (c.metodo === 'marketConectar' ? { connector: conta('stripe-6', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'chave' } : { removed: true, bots: [], revogadoNoFornecedor: false }),
+    { guardarChave: async () => ({ verified: false }), reler: async () => { if (++relidas > 1) await relendo } },
+  )
+  const tipo = { ...s.tipos[0], auth: { modo: 'chave', nome: 'Authorization', prefixo: 'Bearer ' } } as unknown as typeof s.tipos[0]
+  const f = new FluxoConectar(s, tipo, deps)
+  await f.confirmar()
+  const envio = f.enviarChave('segredo-de-teste')
+  await new Promise((r) => setImmediate(r))
+  assert.equal(f.passo, 'salva')
+  assert.equal(await f.cancelar(), true)
+  assert.equal(chamadas.some((c) => c.metodo === 'marketContaDesconectar'), false)
+  assert.equal(eventos.some((e) => e.startsWith('cancelarLogin')), false)
+  soltar()
+  await envio
+  assert.equal(f.passo, 'salva')
+})
+
+test('entrar que devolve false deixa a falha visível, e tentar de novo refaz a entrada até ficar pronta', async () => {
+  const s = ficha([])
+  let entradas = 0
+  const { deps } = montar(
+    (c) => (c.metodo === 'marketConectar' ? { connector: conta('stripe-7', 'Stripe', 'stripe', { auth: 'signedOut' }), proximoPasso: 'entrar' } : { removed: true, bots: [], revogadoNoFornecedor: false }),
+    { entrar: async () => ++entradas > 1 },
+  )
+  const f = new FluxoConectar(s, s.tipos[0], deps)
+  await f.confirmar()
+  assert.equal(f.passo, 'entrando')
+  assert.notEqual(f.falhaDeEntrada, null)
+  await f.entrar()
+  assert.equal(f.falhaDeEntrada, null)
+  assert.equal(f.passo, 'pronto')
+})
