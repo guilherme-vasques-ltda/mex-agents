@@ -690,11 +690,48 @@ pub(crate) async fn adapter_commands(backend: &str) -> Result<Vec<crate::agent::
         .collect())
 }
 
+/// Os bots de cada conta e se ela é o login deste computador. Os bots sem conta escolhida rodam com esse login
+/// (`Registry::computer_login`), então aparecem nele.
 pub(crate) fn attach_bots(store: &Store, value: &mut Value) -> Result<()> {
+    let c = store.db.locked();
+    let registry = Registry::load_db(&c)?;
     for item in value["accounts"].as_array_mut().into_iter().flatten() {
-        item["botIds"] = json!(bot_ids(store, item["id"].as_str().unwrap_or_default())?);
+        let id = item["id"].as_str().unwrap_or_default().to_owned();
+        let mut bots = bot_ids_in(&c, &id)?;
+        let computer = registry
+            .accounts
+            .iter()
+            .find(|a| a.id == id)
+            .and_then(|a| registry.computer_login(a.backend.id()))
+            .filter(|a| a.id == id);
+        if let Some(account) = computer {
+            bots.extend(bots_without_account(&c, account.backend.id())?);
+            bots.sort();
+            bots.dedup();
+        }
+        item["botIds"] = json!(bots);
+        item["computerLogin"] = json!(computer.is_some());
     }
     Ok(())
+}
+
+fn bots_without_account(c: &rusqlite::Connection, backend: &str) -> Result<Vec<String>> {
+    let alive: Vec<String> = c
+        .prepare("SELECT id FROM bots WHERE deleted=0")?
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut bots = Vec::new();
+    for bot in alive {
+        if Store::bot_on(c, &bot)?.is_some_and(|b| {
+            !b.deleted
+                && b.config.fork_editor.engine_account_id.is_none()
+                && b.config.backend == backend
+                && b.config.command.is_none()
+        }) {
+            bots.push(bot);
+        }
+    }
+    Ok(bots)
 }
 
 pub(crate) fn remove_profile_home(home: &Path) -> Result<()> {

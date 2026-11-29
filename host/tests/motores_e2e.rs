@@ -1098,3 +1098,46 @@ async fn cota_esgotada_para_o_turno_sem_trocar_de_executor() {
         assert!(lancamentos.iter().all(|l| l["binario"] != outro), "outro motor subiu ({outro}): {lancamentos:?}");
     }
 }
+
+/// Só o login do Codex deste computador, que o Hub acha sozinho, e um bot sem conta escolhida: a aba nova
+/// (`sessionCreate`, o mesmo do `+` e do `/nova-aba`) fixa esse login, envia e recebe a resposta; a lista de contas
+/// mostra o bot nesse login.
+#[tokio::test]
+async fn aba_nova_responde_so_com_o_login_do_codex_deste_computador() {
+    let amb = ambiente().await;
+    let host = &amb.host;
+    let contas = host.call("donnaEngineAccounts", json!({"refresh": true})).await;
+    let login = |contas: &Value| {
+        contas["accounts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["backend"] == "codex" && a["computerLogin"] == true)
+            .unwrap_or_else(|| panic!("sem o login do Codex deste computador: {contas}"))
+            .clone()
+    };
+    let id = login(&contas)["id"].as_str().unwrap().to_owned();
+    assert_eq!(login(&contas)["origin"], "legacy");
+    let criar = json!({"name":"Fixture","backend":"codex","connectors":[],"notify":false});
+    let bot = host.call("createBot", criar).await["bot"]["id"].as_str().unwrap().to_owned();
+    let aba = host.call("sessionCreate", json!({"botId": bot})).await;
+    assert_eq!(aba["session"]["engine"]["accountId"], id.as_str(), "a aba nova usa o login do computador: {aba}");
+    let sessao = aba["session"]["id"].as_str().unwrap().to_owned();
+    host.call(
+        "send",
+        json!({"botId":bot,"sessionId":sessao,"text":"Responda ok","clientNonce":uuid::Uuid::new_v4().to_string(),
+            "contentOrigin":common::host::typed_origin("Responda ok")}),
+    )
+    .await;
+    let prazo = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        let historico = host.call("history", json!({"botId":bot,"sessionId":sessao})).await;
+        if respondeu_ok(&historico) {
+            break;
+        }
+        assert!(std::time::Instant::now() < prazo, "a aba nova não respondeu: {historico}");
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    let depois = login(&host.call("donnaEngineAccounts", json!({})).await);
+    assert!(depois["botIds"].as_array().unwrap().contains(&json!(bot)), "o bot sem conta roda neste login: {depois}");
+}
