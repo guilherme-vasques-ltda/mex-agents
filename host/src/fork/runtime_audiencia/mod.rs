@@ -136,12 +136,15 @@ pub(crate) fn revalidate_event(hub: &Hub, space: &str, bot: &mut Value) {
         let (antes, agora) = (campos(bot), campos(&hub.bot_json(row)));
         if antes == agora { Some(false) } else { crate::fork::gaveta::so_abas(&antes, &agora).then_some(true) }
     });
-    bot["pendingQuestions"] = questions;
+    bot["pendingQuestions"] = questions.clone();
     match diferenca {
         Some(false) => {}
         // Diferença só em aba extra: tira as abas em vez de apagar a conversa principal, que continua atual.
         Some(true) => crate::fork::gaveta::projetar(bot, false),
-        None => redact(bot),
+        None => {
+            redact(bot);
+            bot["pendingQuestions"] = questions;
+        }
     }
 }
 
