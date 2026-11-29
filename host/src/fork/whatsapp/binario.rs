@@ -3,7 +3,7 @@
 //! Versão e hashes fixados abaixo, tirados do `checksums.txt` oficial da release. Só
 //! HTTPS do GitHub releases do `openclaw/wacli`; o SHA256 do pacote é conferido antes
 //! de extrair, e o do executável antes de pôr no lugar. Nada que falhe no hash fica no
-//! disco nem é executado. Atualizar = trocar a tabela (novo PR). O wacli roda como
+//! disco nem é executado. O app só instala a versão fixada. O wacli roda como
 //! processo separado (libsignal é GPL-3.0); nunca é linkado ao Hub.
 //!
 //! Destino: `<dados do Hub>/whatsapp/bin/wacli` (`wacli.exe` no Windows), o caminho
@@ -21,8 +21,9 @@ use std::{
     time::Duration,
 };
 
-pub(super) const VERSION: &str = "0.25.1";
-const BASE: &str = "https://github.com/openclaw/wacli/releases/download/v0.25.1";
+pub(super) const VERSION: &str = "0.26.1";
+const PREVIOUS: &str = "0.25.1";
+const BASE: &str = "https://github.com/openclaw/wacli/releases/download/v0.26.1";
 /// Pacote e executável têm ~10 MB e ~30 MB; o limite só barra resposta absurda.
 const LIMIT: u64 = 200 * 1024 * 1024;
 /// Executável descompactado (~30 MB hoje). Acima disto, recusa; nunca corta em silêncio.
@@ -37,46 +38,52 @@ pub(super) struct Target {
     pub sha256: &'static str,
     pub exe: &'static str,
     pub exe_sha256: &'static str,
+    previous_sha256: &'static str,
 }
 
-/// `checksums.txt` de <https://github.com/openclaw/wacli/releases/tag/v0.25.1>, baixado em
-/// 05/11/2026; hash do executável calculado no mesmo dia, de pacotes que bateram com ele.
+/// `checksums.txt` de <https://github.com/openclaw/wacli/releases/tag/v0.26.1>, baixado em
+/// 29/11/2026; hash do executável calculado de pacotes que bateram com ele.
 /// Windows só tem amd64; Linux/Windows arm64 de 32 bits e outros sistemas não têm binário.
 fn official() -> Option<Target> {
-    let (file, sha256, exe, exe_sha256) = match (std::env::consts::OS, std::env::consts::ARCH) {
+    let (file, sha256, exe, exe_sha256, previous_sha256) = match (std::env::consts::OS, std::env::consts::ARCH) {
         ("linux", "x86_64") => (
-            "wacli_0.25.1_linux_amd64.tar.gz",
-            "53bbb450f0a47e3b080173d61fd6cec72241d8065bee17e592275983b7abd281",
+            "wacli_0.26.1_linux_amd64.tar.gz",
+            "515405c5a33c7f651a368484740db662736f50c275be5a0504fb0a84dce47013",
             "wacli",
+            "a23e099c90e91d88d811a52ba580703ff3138eed4a02f4b84d7cc83289879f41",
             "a211b0da0258858874ddd759a5357b21c581005d39bec64b326a4de7f7fef5cb",
         ),
         ("linux", "aarch64") => (
-            "wacli_0.25.1_linux_arm64.tar.gz",
-            "798ea62226c5017fe2d7c7642d614afae7ea1b30376081b529910bf8f9ab2ce2",
+            "wacli_0.26.1_linux_arm64.tar.gz",
+            "9efe789b01e12462140089749d8b5ce0ad292521893f4166e13eca81f0acac4c",
             "wacli",
+            "ccea89d3059b281f5f711784b6ea68d9da36867b45124aa0e86cb5f573e4243d",
             "c81300a31b615434ad0c6b1737c0458cc683ca9d99c056a535c28b7cbf3fd7c0",
         ),
         ("macos", "aarch64") => (
-            "wacli_0.25.1_darwin_arm64.tar.gz",
-            "fcb25052e2a4c6db6fb50eee5ee8c13ddf524111e47130dd22e101e879995e67",
+            "wacli_0.26.1_darwin_arm64.tar.gz",
+            "20898523a70fb3ad992f8a20d786f70484bb53221df017cdafdcb7f7fc882d8f",
             "wacli",
+            "f0edd0872019cdb3c76017778b47d2e124cb3a6dcc1fb49a47bdf2450e74d2ca",
             "202689202a0537f0705fdab8406f004f2571204cfe95295f848374b1bf3a6334",
         ),
         ("macos", "x86_64") => (
-            "wacli_0.25.1_darwin_amd64.tar.gz",
-            "2ab332120c0e5fd7356c8f1bd9e536f67dbd620584cb39e88d45df79b3267cea",
+            "wacli_0.26.1_darwin_amd64.tar.gz",
+            "d5561a41534ec83be8bca611d1fcef12bbfb9967a3661dcc7d0328b929224a7d",
             "wacli",
+            "d388ef636fe138990ccf95049f844739535223d7f75174cbc43520884fdee377",
             "cb8dbe988df8125f057e903422626794228a6e0313087bf839d8984827adcb15",
         ),
         ("windows", "x86_64") => (
-            "wacli_0.25.1_windows_amd64.zip",
-            "bcb0238e4ad38b5795ceeac77bbdf50d40d63b82c75dd1ee9a441735089b3302",
+            "wacli_0.26.1_windows_amd64.zip",
+            "7b7f760db4ab6f25233e24316348fa6ddaeea9122e6fdf4335ba779f710a981e",
             "wacli.exe",
+            "862c419b35be11b2ac87d68bb544feb587b2d693efa8976f4dd35704259b57b1",
             "5f4441812619fe0ca3e9ca1efa8fef3a5d83bf5745160fc9cfae7a13b8e58c42",
         ),
         _ => return None,
     };
-    Some(Target { file, sha256, exe, exe_sha256 })
+    Some(Target { file, sha256, exe, exe_sha256, previous_sha256 })
 }
 
 /// Mesmo nome que o R2 procura em `whatsapp/bin/`.
@@ -86,11 +93,41 @@ pub(super) fn installed_path(root: &Path) -> PathBuf {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Status {
-    /// Ainda não conferido neste processo.
     Unknown,
-    Downloading,
-    Ready,
-    Failed(String),
+    Checking,
+    Known(Installed),
+    Downloading(Installed),
+    Failed(Installed, String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Installed {
+    Missing,
+    Previous,
+    Current,
+    Unrecognized,
+}
+
+impl Installed {
+    fn detect(path: &Path, target: Target) -> Self {
+        match std::fs::symlink_metadata(path) {
+            Ok(metadata) if metadata.is_file() => match file_sha256(path).as_deref() {
+                Ok(hash) if hash == target.exe_sha256 => Self::Current,
+                Ok(hash) if hash == target.previous_sha256 => Self::Previous,
+                _ => Self::Unrecognized,
+            },
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Self::Missing,
+            _ => Self::Unrecognized,
+        }
+    }
+
+    fn version(self) -> Option<&'static str> {
+        match self {
+            Self::Current => Some(VERSION),
+            Self::Previous => Some(PREVIOUS),
+            _ => None,
+        }
+    }
 }
 
 pub(super) struct Downloader {
@@ -112,8 +149,18 @@ pub(super) fn follow(hub: &Arc<Hub>, enabled: bool, retry: bool) -> Value {
     if crate::open_hub::require_executor().is_err() {
         return json!({"state": "unsupported", "message": "A Open não tem executor isolado para o wacli."});
     }
+    if hub.whatsapp.binary().is_some_and(|path| path != installed_path(&OFFICIAL.root)) {
+        return json!({"state": "unmanaged", "version": VERSION, "installedVersion": null});
+    }
+    let state = hub.whatsapp.clone();
     let hub = hub.clone();
-    Downloader::follow(&OFFICIAL, enabled, retry, move || super::number::reconcile(&hub))
+    Downloader::follow(
+        &OFFICIAL,
+        enabled,
+        retry,
+        move |exe, dest| state.with_idle_wacli(|| replace(exe, dest)),
+        move || super::number::reconcile(&hub),
+    )
 }
 
 impl Downloader {
@@ -127,56 +174,71 @@ impl Downloader {
         this: &Arc<Self>,
         enabled: bool,
         retry: bool,
+        commit: impl FnOnce(&Path, &Path) -> Result<()> + Send + 'static,
         on_ready: impl FnOnce() + Send + 'static,
     ) -> Value {
         let Some(target) = this.target else {
             return json!({"state": "unsupported", "message": "Sem wacli oficial para este computador."});
         };
         let mut status = this.status.locked();
-        if *status == Status::Ready && !installed_path(&this.root).is_file() {
-            // Apagado depois de pronto: conferir de novo.
+        let path = installed_path(&this.root);
+        if matches!(*status, Status::Known(Installed::Previous | Installed::Current)) && !path.exists() {
             *status = Status::Unknown;
         }
-        let start = enabled
-            && match &*status {
-                Status::Unknown => true,
-                Status::Failed(_) => retry,
-                Status::Downloading | Status::Ready => false,
-            };
-        if start && let Ok(runtime) = tokio::runtime::Handle::try_current() {
-            *status = Status::Downloading;
+        if *status == Status::Unknown {
+            if matches!(std::fs::symlink_metadata(&path), Err(e) if e.kind() == std::io::ErrorKind::NotFound) {
+                *status = Status::Known(Installed::Missing);
+            } else if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+                *status = Status::Checking;
+                let me = this.clone();
+                let check = runtime.spawn_blocking(move || Installed::detect(&path, target));
+                runtime.spawn(async move {
+                    *me.status.locked() = Status::Known(check.await.unwrap_or(Installed::Unrecognized));
+                });
+            }
+        }
+        let start = match *status {
+            Status::Known(Installed::Missing) if enabled => Some(Installed::Missing),
+            Status::Known(Installed::Previous) | Status::Failed(Installed::Previous, _) if retry => {
+                Some(Installed::Previous)
+            }
+            Status::Failed(Installed::Missing, _) if enabled && retry => Some(Installed::Missing),
+            _ => None,
+        };
+        if let Some(before) = start
+            && let Ok(runtime) = tokio::runtime::Handle::try_current()
+        {
+            *status = Status::Downloading(before);
             let me = this.clone();
             runtime.spawn(async move {
-                let next = match me.ensure(target).await {
+                let next = match stage_and_install(&me.root, &me.base, target, EXE_LIMIT, before, commit).await {
                     Ok(()) => {
-                        *me.status.locked() = Status::Ready;
+                        *me.status.locked() = Status::Known(Installed::Current);
                         on_ready();
                         return;
                     }
                     Err(error) => {
                         tracing::warn!(error = %format!("{error:#}"), "whatsapp: wacli oficial não foi instalado");
-                        Status::Failed(reason(&error))
+                        Status::Failed(before, reason(&error))
                     }
                 };
                 *me.status.locked() = next;
             });
         }
-        match &*status {
-            Status::Downloading => json!({"state": "downloading", "version": VERSION}),
-            Status::Ready => json!({"state": "ready", "version": VERSION}),
-            Status::Failed(reason) => json!({"state": "failed", "version": VERSION, "reason": reason}),
-            Status::Unknown => json!({"state": "off", "version": VERSION}),
+        let (state, installed, reason) = match &*status {
+            Status::Checking => ("checking", Installed::Missing, None),
+            Status::Downloading(before) => ("downloading", *before, None),
+            Status::Known(Installed::Current) => ("ready", Installed::Current, None),
+            Status::Known(Installed::Previous) => ("update_available", Installed::Previous, None),
+            Status::Known(Installed::Unrecognized) => ("unmanaged", Installed::Unrecognized, None),
+            Status::Failed(before, reason) => ("failed", *before, Some(reason)),
+            _ => ("off", Installed::Missing, None),
+        };
+        let mut view = json!({"state": state, "version": VERSION, "installedVersion": installed.version()});
+        if let Some(reason) = reason {
+            view["reason"] = json!(reason);
         }
-    }
-
-    /// Binário já certo fica; faltando ou com outro hash, baixa o oficial por cima.
-    async fn ensure(&self, target: Target) -> Result<()> {
-        let current = installed_path(&self.root);
-        let same = tokio::task::spawn_blocking(move || file_sha256(&current).ok()).await?;
-        if same.as_deref() == Some(target.exe_sha256) {
-            return Ok(());
-        }
-        install(&self.root, &self.base, target).await
+        view
     }
 }
 
@@ -231,12 +293,18 @@ impl Drop for Staging {
     }
 }
 
-pub(super) async fn install(root: &Path, base: &str, target: Target) -> Result<()> {
-    install_with(root, base, target, EXE_LIMIT).await
+fn replace(exe: &Path, dest: &Path) -> Result<()> {
+    std::fs::rename(exe, dest).context("wacli_install: não foi possível pôr no lugar.")
 }
 
-/// `exe_limit` só muda nos testes, para provar a recusa sem arquivo gigante.
-pub(super) async fn install_with(root: &Path, base: &str, target: Target, exe_limit: u64) -> Result<()> {
+async fn stage_and_install(
+    root: &Path,
+    base: &str,
+    target: Target,
+    exe_limit: u64,
+    before: Installed,
+    commit: impl FnOnce(&Path, &Path) -> Result<()>,
+) -> Result<()> {
     private_dir(root)?;
     let staging = Staging(root.join(format!(".wacli-{}", uuid::Uuid::new_v4())));
     private_dir(&staging.0)?;
@@ -258,7 +326,7 @@ pub(super) async fn install_with(root: &Path, base: &str, target: Target, exe_li
     ensure!(hex(&digest.finalize()) == target.sha256, "wacli_integrity: o arquivo baixado não é o oficial.");
     let dir = staging.0.clone();
     let exe = tokio::task::spawn_blocking(move || -> Result<PathBuf> {
-        let exe = dir.join("exe");
+        let exe = dir.join(target.exe);
         extract(&archive, &exe, target.exe, exe_limit)?;
         ensure!(file_sha256(&exe)? == target.exe_sha256, "wacli_integrity: o executável não é o oficial.");
         #[cfg(unix)]
@@ -269,11 +337,21 @@ pub(super) async fn install_with(root: &Path, base: &str, target: Target, exe_li
         Ok(exe)
     })
     .await??;
+    if !cfg!(test) {
+        ensure!(
+            super::wacli::verifies_version(&exe, &staging.0, VERSION).await,
+            "wacli_incompatible: a versão nova não roda neste computador."
+        );
+    }
     let bin = root.join("bin");
     private_dir(&bin)?;
-    // Troca atômica: quem lê `bin/wacli` vê o antigo inteiro ou o novo inteiro.
-    std::fs::rename(&exe, installed_path(root)).context("wacli_install: não foi possível pôr no lugar.")?;
-    Ok(())
+    let dest = installed_path(root);
+    let check = dest.clone();
+    ensure!(
+        tokio::task::spawn_blocking(move || Installed::detect(&check, target)).await? == before,
+        "wacli_install: a instalação mudou durante o download."
+    );
+    commit(&exe, &dest)
 }
 
 /// Copia só o executável `name` da raiz do pacote (tar.gz ou zip). O pacote já passou no hash.

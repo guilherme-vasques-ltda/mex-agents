@@ -33,14 +33,14 @@ echo "$store $1" >> "$here/calls"
 mode=$(cat "$here/mode" 2>/dev/null)
 ev() { printf '{"event":"%s","data":%s}\n' "$1" "$2" >&2; }
 if [ "$1" = auth ] && [ "$2" = status ]; then
-  # Formato do wacli v0.25.1 (internal/out/out.go:9-25; cmd/wacli/auth.go:301-311).
+  # Formato do wacli v0.26.1 (internal/out/out.go:9-25; cmd/wacli/auth.go:301-311).
   if [ -f "$store/session.db" ]; then
     echo '{"success":true,"data":{"authenticated":true,"linked_jid":"5511900000000@s.whatsapp.net","phone":"5511900000000"},"error":null}'
   else echo '{"success":true,"data":{"authenticated":false},"error":null}'; fi
   exit 0
 fi
 if [ "$1" = media ] && [ "$2" = download ]; then
-  # Formato do wacli v0.25.1 (cmd/wacli/media_download.go:18-30; internal/out/out.go:9-25).
+  # Formato do wacli v0.26.1 (cmd/wacli/media_download.go:18-30; internal/out/out.go:9-25).
   out=""; while [ $# -gt 0 ]; do [ "$1" = --output ] && out=$2; shift; done
   echo media >> "$here/media"
   [ -f "$here/media-fails" ] && exit 1
@@ -78,7 +78,7 @@ if [ "$1" = auth ]; then
   sleep 0.3; : > "$store/session.db"; ev connected '{}'; exit 0
 fi
 if [ "$1" = send ]; then
-  # R4c: `send text --json` do wacli v0.25.1 (cmd/wacli/send.go:146-151, internal/out/out.go).
+  # R4c: `send text --json` do wacli v0.26.1 (cmd/wacli/send.go:146-151, internal/out/out.go).
   printf '%s\n' "$*" >> "$here/sends"
   case "$(cat "$here/send-mode" 2>/dev/null)" in
     fail) echo '{"success":false,"data":null,"error":"boom"}'; exit 1 ;;
@@ -222,9 +222,20 @@ async fn code_pairing_connects_starts_the_supervisor_and_stops_with_the_plugin_o
 
     // Desligar o plugin para o processo; religar sobe de novo (o número continua conectado).
     let sync = f.pid(DONNA, "fake-sync.pid");
+    let busy = f.hub.whatsapp.with_idle_wacli(|| panic!("não troca com sync ativo")).unwrap_err();
+    assert!(busy.to_string().starts_with("wacli_busy:"));
     f.call("donnaWhatsappSave", json!({"enabled":false})).await.unwrap();
     f.until(DONNA, |n| n["state"] == "stopped").await;
     gone(&sync).await;
+    let mut replaced = false;
+    f.hub
+        .whatsapp
+        .with_idle_wacli(|| {
+            replaced = true;
+            Ok(())
+        })
+        .unwrap();
+    assert!(replaced);
     f.call("donnaWhatsappSave", json!({"enabled":true})).await.unwrap();
     f.until(DONNA, |n| n["state"] == "connected").await;
 

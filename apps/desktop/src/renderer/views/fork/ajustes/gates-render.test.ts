@@ -38,6 +38,9 @@ const bundle = await build({
       export { BotSettingsPage } from './views/fork/bot-settings/BotSettingsPage';
       export { Catalogo } from './views/fork/mercado/Catalogo';
       export { Ficha } from './views/fork/mercado/Ficha';
+      export { LinhaWacli } from './views/fork/whatsapp/PluginsPage';
+      export { SparkCliCard } from './views/fork/mail-manager/fork-spark-cli';
+      export { EstadoWhatsapp } from './views/fork/whatsapp/estado';
       export { idiomaAtual, idiomaPref } from './lib/fork-i18n/estado';
       export { AppContext, StoreContext } from './store/context';
       export { account } from './store/account';
@@ -79,6 +82,9 @@ const m = module.exports as {
   BotSettingsPage: typeof import('../bot-settings/BotSettingsPage').BotSettingsPage
   Catalogo: typeof import('../mercado/Catalogo').Catalogo
   Ficha: typeof import('../mercado/Ficha').Ficha
+  LinhaWacli: typeof import('../whatsapp/PluginsPage').LinhaWacli
+  SparkCliCard: typeof import('../mail-manager/fork-spark-cli').SparkCliCard
+  EstadoWhatsapp: typeof import('../whatsapp/estado').EstadoWhatsapp
   idiomaAtual: typeof import('../../../lib/fork-i18n/estado').idiomaAtual
   idiomaPref: typeof import('../../../lib/fork-i18n/estado').idiomaPref
   AppContext: typeof import('../../../store/context').AppContext
@@ -216,6 +222,31 @@ test('Open: Dock, início de sessão e ícone não aparecem nem consultam a pont
     assert.ok(!direto.includes(pt['aparencia.icone.pagina']!))
     assert.match(direto, /<h2[^>]*>Geral<\/h2>/)
   } finally { efeitos = undefined }
+})
+
+test('a linha do wacli mostra as duas versões e só oferece atualizar quando são diferentes', () => {
+  const estado = new m.EstadoWhatsapp(() => null)
+  estado.leitura = {
+    plugin: { enabled: false, mode: 'donna_only', wacli: { installed: true, version: '0.26.1', installedVersion: '0.25.1', state: 'update_available' } },
+    transcription: { provider: null, model: null, source: 'none', keyOnHub: false },
+    bots: [],
+  }
+  const render = () => m.renderToStaticMarkup(m.createElement(m.LinhaWacli, { estado }))
+  const antiga = render()
+  assert.match(antiga, /0\.25\.1/)
+  assert.match(antiga, /0\.26\.1/)
+  assert.match(antiga, /<button[^>]*>Atualizar<\/button>/)
+  Object.assign(estado.leitura.plugin.wacli!, { state: 'ready', installedVersion: '0.26.1' })
+  assert.doesNotMatch(render(), /<button/)
+})
+
+test('Spark CLI ausente não deixa linha nem botão nos ajustes', () => {
+  const render = (version: string | null) => m.renderToStaticMarkup(m.createElement(m.SparkCliCard, {
+    version, opening: false, failed: false, open: async () => {},
+  }))
+  assert.equal(render(null), '')
+  assert.match(render('1.4.3'), /Spark CLI.*1\.4\.3/)
+  assert.match(render('1.4.3'), /<button[^>]*>Atualizar<\/button>/)
 })
 
 test('Open: Ajustes mostra as páginas locais e esconde só Voz e Acesso ao computador', () => {

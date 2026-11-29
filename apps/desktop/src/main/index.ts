@@ -2,6 +2,7 @@
 import { buildConfig, identity, isRc, officialLoginConfig } from './environment'
 import { keychainFailure, prepareKeychain } from './fork-keychain/generation'
 import { registerVozIPC } from './fork-voz/registrar'
+import { openSparkDesktop, sparkVersion } from './fork-spark'
 import { execFileSync } from 'node:child_process'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
@@ -257,6 +258,8 @@ function registerIPC(tray: Tray) {
   registerMexeriquinhaProtocol(host)
   if (appIcon) registerAppIconIPC(appIcon, () => chat, rendererURL('chat'))
   registerVozIPC(() => chat, rendererURL('chat'), (comando) => send(comando))
+  ipcMain.handle('spark:version', (event) => desktopSessionAllows() && pedidoDoChat(event) ? sparkVersion() : null)
+  ipcMain.handle('spark:openDesktop', (event) => desktopSessionAllows() && pedidoDoChat(event) ? openSparkDesktop() : false)
   ipcMain.on('app:hostPort', (e) => (e.returnValue = identity.port))
   ipcMain.on('app:name', (e) => (e.returnValue = app.getName()))
   ipcMain.on('app:scheme', (e) => (e.returnValue = identity.scheme))
