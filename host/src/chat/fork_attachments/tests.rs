@@ -155,7 +155,7 @@ fn tamanho_corrompido_e_formato_desconhecido_falham_sem_perder_o_original() {
 }
 
 #[test]
-fn preserva_texto_anterior_e_caminho_nativo_de_imagem_em_raiz_externa() {
+fn preserva_texto_anterior_sem_expor_caminho_local_de_imagem() {
     let (home, legacy, _) = upload("legado.txt", b"Texto anterior");
     let root = home.path().canonicalize().unwrap();
     let path = super::super::uploads::path_of(&root, &legacy).unwrap();
@@ -167,10 +167,10 @@ fn preserva_texto_anterior_e_caminho_nativo_de_imagem_em_raiz_externa() {
 
     let (home, image, _) = upload("imagem.png", b"fixture de caminho");
     let root = home.path().canonicalize().unwrap();
-    let path = super::super::uploads::path_of(&root, &image).unwrap();
     let prompt = append_prompt(&root, "Leia", &[image]);
     let record: Value = serde_json::from_str(prompt.lines().nth(3).unwrap()).unwrap();
-    assert_eq!(record["caminho_local_de_imagem"].as_str(), path.to_str());
+    assert!(record["estado"].as_str().unwrap().contains("Formato ainda não preparado"));
+    assert!(!prompt.contains(root.to_str().unwrap()));
 }
 
 #[cfg(unix)]

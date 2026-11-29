@@ -293,7 +293,7 @@ mod tests {
 
     /// Tamanho do texto fixo montado (sem o caminho do manual, que muda de máquina para máquina). Quem inflar o prompt
     /// vê este teste falhar: confira se o aumento é intencional e atualize o número no mesmo PR, com o motivo.
-    const TEXTO_FIXO_BYTES: usize = 28_231;
+    const TEXTO_FIXO_BYTES: usize = 28_136;
 
     #[test]
     fn tamanho_do_texto_fixo_esta_fixado() {
