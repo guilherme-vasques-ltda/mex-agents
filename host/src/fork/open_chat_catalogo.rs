@@ -115,10 +115,10 @@ impl<'a> Catalog<'a> {
         Ok(())
     }
 
-    /// Registra a thread que aceitou a reinjeção nas entradas reinjetadas: mensagem da pessoa em `deliveredThread`,
-    /// resposta do agente em `thread`.
-    pub(super) fn mark_injected(&self, items: &[(String, Value)], thread: &str) -> Result<()> {
-        for (id, item) in items {
+    /// Registra a thread que aceitou a reinjeção nas entradas reinjetadas por inteiro (a truncada fica de fora):
+    /// mensagem da pessoa em `deliveredThread`, resposta do agente em `thread`.
+    pub(super) fn mark_injected(&self, items: &[(Option<String>, Value)], thread: &str) -> Result<()> {
+        for (id, item) in items.iter().filter_map(|(id, item)| Some((id.as_ref()?, item))) {
             let field = if item["role"] == "user" { "deliveredThread" } else { "thread" };
             if let Some(entry) = self.store.entry(id) {
                 let mut data = entry.data;
@@ -129,7 +129,7 @@ impl<'a> Catalog<'a> {
         Ok(())
     }
 
-    pub(super) fn history(&self) -> Result<Vec<(String, Value)>> {
+    pub(super) fn history(&self) -> Result<Vec<(Option<String>, Value)>> {
         let db = self.store.db.locked();
         self.validate(&db)?;
         let entries =
@@ -169,6 +169,7 @@ impl<'a> Catalog<'a> {
             if same_account != Some(true) {
                 continue;
             }
+            let complete = text.chars().count() <= 8192;
             let text = text.chars().take(8192).collect::<String>();
             let item = json!({"type":"message","role":role,"content":[{"type":content,"text":text}]});
             let size = serde_json::to_vec(&item)?.len() + 1;
@@ -176,7 +177,7 @@ impl<'a> Catalog<'a> {
                 break;
             }
             remaining -= size;
-            items.push((entry.id.clone(), item));
+            items.push((complete.then(|| entry.id.clone()), item));
         }
         items.reverse();
         Ok(items)

@@ -348,14 +348,16 @@ fn read_source(hub: &Hub, chat: &Chat) -> Result<(i64, Option<Source>)> {
 
 /// Só o que foi entregue à própria thread resumida entra no resumo: mensagem da pessoa aceita por ela, sem anexo, e
 /// resposta do agente gravada com ela. Estado ausente, desconhecido, outra thread ou resposta de fora (retorno de
-/// outro bot) não prova isso: apagar a perderia.
+/// outro bot) não prova isso: apagar a perderia. Só `thought` e `tool` (raciocínio e rastro de ferramenta, sem texto
+/// da conversa) ficam fora; qualquer outro tipo recusa.
 fn unproven(db: &Connection, chat: &str, cutoff: i64, thread: &str) -> Result<bool> {
     Ok(db.query_row(
         "SELECT EXISTS(SELECT 1 FROM entries WHERE bot_id = ?1 AND session IS NULL AND seq <= ?2 AND (
            (kind = 'user' AND (json_extract(data, '$.status') IS NOT 'sent'
               OR json_extract(data, '$.deliveredThread') IS NOT ?3
               OR COALESCE(json_extract(data, '$.attachments'), '[]') NOT IN ('[]', 'null')))
-           OR (kind = 'agent' AND json_extract(data, '$.thread') IS NOT ?3)))",
+           OR (kind = 'agent' AND json_extract(data, '$.thread') IS NOT ?3)
+           OR kind NOT IN ('user', 'agent', 'thought', 'tool')))",
         rusqlite::params![chat, cutoff, thread],
         |row| row.get(0),
     )?)

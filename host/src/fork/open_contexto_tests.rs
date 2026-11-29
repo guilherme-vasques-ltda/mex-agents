@@ -252,6 +252,31 @@ fn clear_so_apaga_resposta_gravada_com_a_thread_resumida() {
 }
 
 #[test]
+fn clear_recusa_tipo_sem_regra_de_prova_e_ignora_thought_e_tool() {
+    for (kind, apaga) in [
+        (EntryKind::Thought, true),
+        (EntryKind::Tool, true),
+        (EntryKind::Plan, false),
+        (EntryKind::Permission, false),
+        (EntryKind::Notice, false),
+    ] {
+        let (hub, dir) = hub_de_teste();
+        v4(&hub, "conta-a", "t-a", "p");
+        entries(&hub, None);
+        hub.add_entry(&Lane::main("bot-a"), kind, 1, &json!({"text": "x"})).unwrap();
+        let resultado = clear_as(&hub, "conta-a");
+        if apaga {
+            resultado.unwrap();
+            assert_eq!(count(&hub, None), 0);
+        } else {
+            assert_eq!(resultado.unwrap_err().to_string(), "clear_unproven_messages");
+            assert_eq!(count(&hub, None), 2, "nada foi apagado");
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[test]
 fn clear_recusa_mensagem_com_anexo() {
     let (hub, dir) = hub_de_teste();
     v4(&hub, "conta-a", "t-a", "p");
