@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   acoesQueAPessoaDecide, agruparContas, agruparPorCategoria, alternarGrupo, alternarVarios, blocosDeBots, botsParaLigar, categoriasDoCatalogo, codigoDaRecusa, contarPorCategoria, cofreTrancado, escolhasDeBots, estadoDoServico, filtrarServicos, gruposVisiveis, jeitoDaConta, jeitoEscolhido, jeitoRecomendado, linhasDoBot, listaDeNomes,
-  mostraPersonalizar, motivosDoEmBreve, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
+  mostraPersonalizar, motivosDoEmBreve, mudancasDeQuemUsa, nomeCurto, nomeSugerido, padraoSeguro, podeLigar, principalBloqueado, recusaPedeNomes, temCaracteresOcultos, textoNaoLido, perigosasDoTipo, planoDeNomes, seOPedidoNaoDiz, skillsDaFicha, temAcoesPerigosas, visaoDoCatalogo,
 } from './regras.ts'
 import { catalogo, conta, grupo, servico, tipo } from './dados-de-teste.ts'
 
@@ -245,8 +245,20 @@ test('o que vai ao Hub nunca leva o principal, mesmo marcado por engano', () => 
   assert.deepEqual(botsParaLigar(new Set(['ber', 'vit', 'zzz']), escolhas()), ['vit'])
 })
 
-test('a recusa do principal vem do código estável do Hub', () => {
-  assert.equal(codigoDaRecusa(new Error('principal_sem_contas: o bot principal do Space não usa contas.')), 'principal_sem_contas')
+test('quem usa: liga os recém-marcados, desliga os desmarcados, só entre os bots da lista e nunca mexe no principal bloqueado', () => {
+  const antes = new Set(['vit', 'ber', 'str'])
+  assert.deepEqual(mudancasDeQuemUsa(antes, new Set(['joi', 'str', 'zzz']), escolhas()), { ligar: ['joi'], desligar: ['vit'] })
+  assert.deepEqual(mudancasDeQuemUsa(antes, new Set(antes), escolhas()), { ligar: [], desligar: [] })
+  // No Pessoal o Berga não vem bloqueado: marcar e desmarcar valem para ele como para os outros.
+  const pessoal = escolhasDeBots(botsDaConta, (id) => funcoes[id], times, null)
+  assert.deepEqual(mudancasDeQuemUsa(new Set(['vit']), new Set(['ber']), pessoal), { ligar: ['ber'], desligar: ['vit'] })
+  // Marcar a equipe só marca os bots dela naquele momento: o que sai são ids de bots, nunca a equipe.
+  const marketing = blocosDeBots(escolhas(), '').find((b) => b.titulo === 'Marketing › Social')!.marcaveis
+  assert.deepEqual(mudancasDeQuemUsa(new Set(), alternarVarios(new Set(), marketing), escolhas()).ligar, marketing)
+})
+
+test('a recusa do principal de um Space vem do código estável do Hub', () => {
+  assert.equal(codigoDaRecusa(new Error('space_principal_fixed')), 'space_principal_fixed')
 })
 
 test('as ações que a pessoa decide: tudo menos o permitido, em ordem de rótulo; a recusa do Hub tem código estável', () => {
@@ -345,4 +357,17 @@ test('skills sugeridas: Hub antigo sem a lista (ou com ela vazia) não mostra se
   const uma = { id: 'x-fazer-y', titulo: 'Fazer Y', resumo: 'Faz Y só por leitura.' }
   assert.deepEqual(skillsDaFicha({ skills: [uma] }), [uma])
   assert.deepEqual(skillsDaFicha(servico('s', 'S', { skills: [uma], emBreve: 'depois' })), [uma], 'a ficha em breve também sugere')
+})
+
+test('no Pessoal nenhum principal fica bloqueado; fora dele, o principal do Space', () => {
+  assert.equal(principalBloqueado('berga', 'pessoal', 'pessoal'), null)
+  assert.equal(principalBloqueado('berga', 'pessoal', null), null)
+  assert.equal(principalBloqueado('chefe', 'pessoal', 'trabalho'), 'chefe')
+  assert.equal(principalBloqueado('chefe', undefined, 'trabalho'), 'chefe')
+})
+
+test('o cartão pede os nomes só nas recusas de nome', () => {
+  assert.equal(recusaPedeNomes(new Error('nome_obrigatorio: dê um nome')), true)
+  assert.equal(recusaPedeNomes(new Error('nome_repetido: já existe')), true)
+  assert.equal(recusaPedeNomes(new Error('proposta_vencida: peça outra')), false)
 })

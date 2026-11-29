@@ -144,6 +144,8 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
         | "marketFerramentas"
         | "marketFerramentaLigar"
         | "marketFerramentaDesligar"
+        | "marketPropostaAprovar"
+        | "marketPropostaRecusar"
         | "credentialStatus"
         | "credentialLogins"
         | "credentialSaveLogin"
