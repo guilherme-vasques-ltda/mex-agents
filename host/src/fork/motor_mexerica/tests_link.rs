@@ -1380,6 +1380,29 @@ async fn servidor_de_terceiro_chamado_memory_nunca_e_negociado_nem_relistado() {
     assert!(mcp.classify("mcp__memory__browser_open").is_none());
 }
 
+/// O Hub entrega ao Motor Mexerica a mesma lista `mcpServers` dos outros motores: o `routines` dele abre como
+/// servidor interno e o motor recebe `save_routine` com o catálogo real do Hub.
+#[tokio::test]
+async fn servidor_routines_do_hub_entrega_save_routine_ao_motor() {
+    let case = caso!("servidor_routines_do_hub_entrega_save_routine_ao_motor");
+    let script = case.dir.join("routines.mjs");
+    let servidor = SERVIDOR_LER_GRAVAR.replacen(
+        "const tools = [",
+        &format!("const tools = {};\nconst _antigas = [", crate::routines::tools_for(None)),
+        1,
+    );
+    std::fs::write(&script, servidor).unwrap();
+    let hub = exe_do_hub_falso(&case.dir, &script);
+    let definicoes = json!([{"name": "routines", "command": hub, "args": ["mcp", "routines", "--bot", "berga", "--port", "1"], "env": []}]);
+    let mcp = McpHost::start_as(&definicoes, &case.dir, Some(&hub)).await.unwrap();
+    let nomes: Vec<String> = mcp.specs().into_iter().map(|spec| spec.name).collect();
+    for nome in ["save_routine", "list_routines", "set_routine_enabled", "delete_routine", "run_routine"] {
+        assert!(nomes.contains(&format!("mcp__routines__{nome}")), "{nome} ausente: {nomes:?}");
+    }
+    let classe = mcp.classify("mcp__routines__save_routine").expect("save_routine precisa de rota");
+    assert!(classe.hub && classe.server == "routines" && classe.tool == "save_routine");
+}
+
 /// Servidor `memory` de mentira cujo `browser_status` nunca responde (a negociação v3 fica pendurada).
 #[cfg(target_os = "linux")]
 const SERVIDOR_MEMORY_PENDURADO: &str = r"
