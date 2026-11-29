@@ -111,6 +111,10 @@ for line in sys.stdin:
                 item["id"] = "call-other"
             send({"method": "item/completed", "params": {**params, "item": item}})
             complete()
+        elif mode == "usage-then-tool":
+            total = {"inputTokens": 95, "cachedInputTokens": 0, "cacheWriteInputTokens": 0, "outputTokens": 10, "reasoningOutputTokens": 0, "totalTokens": 105}
+            send({"method": "thread/tokenUsage/updated", "params": {"threadId": "thread-1", "turnId": "turn-1", "tokenUsage": {"total": total}}})
+            send({"method": "item/started", "params": {"item": {"type": "commandExecution", "id": "i1"}}})
         elif mode == "tool":
             send({"method": "item/started", "params": {"item": {"type": "commandExecution", "id": "i1"}}})
         elif mode == "image":
@@ -238,6 +242,7 @@ async fn fixture_turn(
             }
             Ok(())
         },
+        || Ok(()),
         |_| Ok(()),
         |delta| {
             text.push_str(delta);
@@ -248,6 +253,7 @@ async fn fixture_turn(
         None,
         None,
         bridge.is_some(),
+        &std::sync::Mutex::default(),
     )
     .await;
     // Fecha a entrada e espera o fictício gravar o último pedido antes de ler o registro.
@@ -304,16 +310,14 @@ fn custo_local_separa_turnos_contas_e_lacunas() {
     let conta_b = format!("{}.usage", thread_key(&lane, &id_b));
     let mut gravar = |chave: &str, conta: &str, turno, nova, entrada, saida| {
         cfg.fork_editor.engine_account_id = Some(conta.into());
-        Cursor::iniciar(&hub.store, bot, chave, "thread-1", nova)
+        let cursor = Cursor::iniciar(&hub.store, bot, chave, "thread-1", nova).unwrap();
+        let mut linha = crate::fork::custo::Pending::begin(&hub.store, &cfg, &lane, "thread-1", false, None)
             .unwrap()
-            .gravar(
-                &hub.store,
-                &cfg,
-                &lane,
-                turno,
-                "thread-1".into(),
-                Some(Contagem { entrada, saida, ..Contagem::default() }),
-            )
+            .with_turn(Some(turno));
+        linha.open(&hub.store).unwrap();
+        linha.dispatched(&hub.store).unwrap();
+        cursor
+            .gravar(&hub.store, bot, linha, "thread-1".into(), Some(Contagem { entrada, saida, ..Contagem::default() }))
             .unwrap();
     };
     gravar(&conta_a, &id_a, 1, true, 100, 20);
@@ -645,6 +649,7 @@ fn notices_carry_only_known_codes() {
     assert_eq!(notice("open_chat_cancelled").0, "open_chat_cancelled");
     assert_eq!(notice("open_chat_too_long").0, "open_chat_too_long");
     assert_eq!(notice("open_chat_policy").0, "open_chat_policy");
+    assert_eq!(notice("open_chat_ceiling").0, "open_chat_ceiling");
     let (code, text) = notice("auth_protocol_invalid: detalhe interno");
     assert_eq!(code, "open_chat_failed");
     assert!(!text.contains("auth_protocol_invalid"));
@@ -1107,6 +1112,7 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
             Duration::from_secs(15),
             &mut ticket_cancel(&ticket),
             |_| Ok(()),
+            || Ok(()),
             |thread| catalog.save(bot, thread),
             |_| true,
             |_, _| {},
@@ -1114,6 +1120,7 @@ async fn conversa_antiga_recebe_catalogo_atual_respeitando_pessoa_e_conta() {
             Some(&tools),
             Some(&catalog),
             !resume,
+            &std::sync::Mutex::default(),
         )
         .await
         .unwrap();
@@ -1792,4 +1799,344 @@ fn um_delta_alem_do_limite_e_recusado_sem_crescer_o_acumulado() {
     assert!(!outra.push(&"y".repeat(MAX_REPLY + 1)));
     assert_eq!(outra.text.len(), 0, "nada foi anexado além do limite");
     let _ = std::fs::remove_dir_all(&dados);
+}
+
+#[tokio::test]
+async fn o_teto_salvo_barra_o_chat_local_antes_de_abrir_o_codex() {
+    use crate::store::{EntryKind, Lane};
+    use serde_json::json;
+    let bot = "open-fixture-teto";
+    let (hub, root) = hub_de_teste(bot);
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let lane = Lane::main(bot);
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &json!({"enabled": true, "tokens": 100, "applyToConversations": true}).to_string(),
+        )
+        .unwrap();
+    hub.store
+        .db
+        .locked()
+        .execute(
+            "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,at,input_tokens,output_tokens,source)
+             VALUES('u1',?1,?1,'s',?2,200,0,'motor')",
+            rusqlite::params![bot, crate::fork::custo::month(None).unwrap().1 + 1],
+        )
+        .unwrap();
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    let e = hub.store.insert_entry(&lane, EntryKind::User, 0, &json!({"text":"Fixture","status":"queued"})).unwrap();
+    let ticket = admit_for_test(&hub, bot, "fixture").unwrap();
+    let mut done = ticket.done.subscribe();
+    super::run(&hub, ticket, &cfg, lane.clone(), e.turn, (e.id.clone(), None), "Fixture".into());
+    assert!(tokio::time::timeout(Duration::from_secs(5), done.changed()).await.unwrap().is_err());
+    let data = hub.store.entry(&e.id).unwrap().data;
+    assert_eq!(data["status"], "failed");
+    assert_eq!(data["reason"]["code"], "open_chat_ceiling");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn o_teto_so_vale_para_a_conversa_com_aplicar_as_conversas_ligado() {
+    use serde_json::json;
+    let (hub, root) = hub_de_teste("open-fixture-teto-livre");
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &json!({"enabled": true, "tokens": 100, "applyToConversations": false}).to_string(),
+        )
+        .unwrap();
+    hub.store
+        .db
+        .locked()
+        .execute(
+            "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,at,input_tokens,output_tokens,source)
+             VALUES('u1','b','b','s',?1,200,0,'motor')",
+            rusqlite::params![crate::fork::custo::month(None).unwrap().1 + 1],
+        )
+        .unwrap();
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn o_uso_de_um_turno_interrompido_fica_como_piso_e_barra_o_proximo_ate_haver_total() {
+    use crate::store::Lane;
+    use serde_json::json;
+    let bot = "open-fixture-parcial";
+    let (hub, root) = hub_de_teste(bot);
+    let mut cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    cfg.model = Some("gpt-5.4".into());
+    let lane = Lane::main(bot);
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &json!({"enabled": true, "tokens": 100_000, "applyToConversations": true}).to_string(),
+        )
+        .unwrap();
+    hub.store
+        .db
+        .locked()
+        .execute(
+            "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,at,input_tokens,output_tokens,source)
+             VALUES('u1',?1,?1,'s',?2,90,0,'motor')",
+            rusqlite::params![bot, crate::fork::custo::month(None).unwrap().1 + 1],
+        )
+        .unwrap();
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
+
+    let dir = std::env::temp_dir().join(format!("open-chat-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let child = tokio::process::Command::new("python3")
+        .args(["-I", "-c", FAKE])
+        .env("FAKE_MODE", "usage-then-tool")
+        .env("FAKE_LOG", dir.join("log"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let mut rpc = Rpc::from_child(crate::fork::motor_exec::fixture(child)).unwrap();
+    let (_cancel_tx, mut cancel) = watch::channel(false);
+    let parcial = std::sync::Mutex::<super::Parcial>::default();
+    let mut cursor = None;
+    let key = format!("{}.usage", thread_key(&lane, "fixture"));
+    let result = drive_usage(
+        &mut rpc,
+        None,
+        ("Fixture instructions", None),
+        &BTreeMap::new(),
+        (Input::Text("Oi"), &[]),
+        Duration::from_secs(600),
+        &mut cancel,
+        |id| {
+            cursor = Some(super::uso::Cursor::iniciar(&hub.store, bot, &key, id, true)?);
+            let mut efetivo = cfg.clone();
+            efetivo.fork_editor.engine_account_id = Some("fixture".into());
+            let linha =
+                crate::fork::custo::Pending::begin(&hub.store, &efetivo, &lane, id, false, None)?.with_turn(Some(1));
+            parcial.lock().unwrap().linha = Some(linha);
+            Ok(())
+        },
+        || {
+            let mut parcial = parcial.lock().unwrap();
+            let linha = parcial.linha.as_mut().unwrap();
+            linha.open(&hub.store)?;
+            linha.dispatched(&hub.store)
+        },
+        |_| Ok(()),
+        |_| true,
+        |_, _| {},
+        None,
+        None,
+        None,
+        false,
+        &parcial,
+    )
+    .await;
+    assert!(result.unwrap_err().to_string().starts_with("open_chat_tool_refused"));
+    super::gravar_parcial(&hub, bot, cursor.unwrap(), &parcial);
+    let (entrada, saida, origem): (Option<i64>, Option<i64>, String) = hub
+        .store
+        .db
+        .locked()
+        .query_row("SELECT input_tokens,output_tokens,source FROM donna_turn_usage WHERE id!='u1'", [], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })
+        .unwrap();
+    assert_eq!((entrada, saida, origem.as_str()), (Some(95), Some(10), "parcial"));
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err(), "o total do turno interrompido segue não conferido");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn o_teto_atingido_barra_rotina_e_delegacao_mesmo_sem_aplicar_as_conversas() {
+    use crate::store::Lane;
+    use serde_json::json;
+    let bot = "open-fixture-teto-autonomo";
+    let (hub, root) = hub_de_teste(bot);
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &json!({"enabled": true, "tokens": 100, "applyToConversations": false}).to_string(),
+        )
+        .unwrap();
+    hub.store
+        .db
+        .locked()
+        .execute(
+            "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,at,input_tokens,output_tokens,source)
+             VALUES('u1',?1,?1,'s',?2,200,0,'motor')",
+            rusqlite::params![bot, crate::fork::custo::month(None).unwrap().1 + 1],
+        )
+        .unwrap();
+    assert!(crate::fork::teto::open_gate(&hub, "human").is_ok());
+    for origin in ["routine", "ask"] {
+        let error = crate::fork::teto::open_gate(&hub, origin).unwrap_err();
+        assert_eq!(error.to_string(), "open_chat_ceiling");
+    }
+    let ticket = admit_for_test(&hub, bot, "fixture").unwrap();
+    let error = super::routine_turn(&hub, ticket, &cfg, Lane::main(bot), "Fixture".into(), Duration::from_secs(5))
+        .await
+        .unwrap_err();
+    assert_eq!(error.to_string(), "open_chat_ceiling");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[cfg(unix)]
+fn teto_de_tokens(hub: &crate::hub::Hub) {
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &serde_json::json!({"enabled": true, "tokens": 100, "applyToConversations": true}).to_string(),
+        )
+        .unwrap();
+}
+
+#[cfg(unix)]
+fn linha_do_turno(hub: &crate::hub::Hub, bot: &str, enviar: bool) -> std::sync::Mutex<super::Parcial> {
+    let cfg = hub.store.bot(bot).unwrap().unwrap().config;
+    let linha = crate::fork::custo::Pending::begin(&hub.store, &cfg, &crate::store::Lane::main(bot), "t", false, None)
+        .unwrap()
+        .with_turn(Some(1));
+    let mut parcial = super::Parcial { linha: Some(linha), ..Default::default() };
+    if enviar {
+        let linha = parcial.linha.as_mut().unwrap();
+        linha.open(&hub.store).unwrap();
+        linha.dispatched(&hub.store).unwrap();
+    }
+    std::sync::Mutex::new(parcial)
+}
+
+#[cfg(unix)]
+fn linhas_de_uso(hub: &crate::hub::Hub) -> i64 {
+    hub.store.db.locked().query_row("SELECT COUNT(*) FROM donna_turn_usage", [], |r| r.get(0)).unwrap()
+}
+
+#[test]
+fn a_delegacao_ignora_so_a_linha_aberta_do_turno_pai() {
+    let bot = "open-fixture-delegacao-pai";
+    let (hub, root) = hub_de_teste(bot);
+    hub.store
+        .kv_set(
+            "donna.spend-ceiling.v1",
+            &serde_json::json!({"enabled": true, "tokens": 100_000, "applyToConversations": false}).to_string(),
+        )
+        .unwrap();
+    let abrir = |id: &str| {
+        hub.store
+            .db
+            .locked()
+            .execute(
+                "INSERT INTO donna_turn_usage(id,bot_id,chat_id,session_id,at,source,turn)
+                 VALUES(?1,?2,?2,'s',?3,'sem preço',1)",
+                rusqlite::params![id, bot, crate::fork::custo::month(None).unwrap().1 + 1],
+            )
+            .unwrap();
+    };
+    abrir("pai");
+    assert_eq!(crate::fork::teto::open_gate(&hub, "ask").unwrap_err().to_string(), "open_chat_ceiling");
+    assert!(crate::fork::teto::open_gate_exceto(&hub, "ask", Some("pai")).is_ok());
+    abrir("outra");
+    assert_eq!(
+        crate::fork::teto::open_gate_exceto(&hub, "ask", Some("pai")).unwrap_err().to_string(),
+        "open_chat_ceiling"
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_linha_indeterminada_existe_antes_do_envio_e_barra_o_proximo_turno() {
+    let bot = "open-fixture-linha-aberta";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
+    let _parcial = linha_do_turno(&hub, bot, true);
+    let (tokens, fonte): (Option<i64>, String) = hub
+        .store
+        .db
+        .locked()
+        .query_row("SELECT input_tokens,source FROM donna_turn_usage", [], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap();
+    assert_eq!((tokens, fonte.as_str()), (None, "sem preço"));
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn cancelar_antes_da_primeira_amostra_deixa_a_linha_indeterminada_e_barra() {
+    let bot = "open-fixture-cancelado";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    let parcial = linha_do_turno(&hub, bot, true);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", true).unwrap();
+    super::gravar_parcial(&hub, bot, cursor, &parcial);
+    assert_eq!(linhas_de_uso(&hub), 1);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn falha_antes_do_envio_nao_deixa_linha_e_nao_barra() {
+    let bot = "open-fixture-sem-envio";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    let parcial = linha_do_turno(&hub, bot, false);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", true).unwrap();
+    super::gravar_parcial(&hub, bot, cursor, &parcial);
+    assert_eq!(linhas_de_uso(&hub), 0);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn sem_linha_de_custo_a_amostra_anterior_volta_ao_cursor() {
+    let bot = "open-fixture-sem-linha";
+    let (hub, root) = hub_de_teste(bot);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    hub.store.kv_set(&key, "anterior").unwrap();
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", true).unwrap();
+    assert_eq!(hub.store.kv_read(&key).unwrap().as_deref(), Some("null"));
+    super::gravar_parcial(&hub, bot, cursor, &std::sync::Mutex::new(super::Parcial::default()));
+    assert_eq!(hub.store.kv_read(&key).unwrap().as_deref(), Some("anterior"));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_linha_indeterminada_continua_barrando_depois_de_reiniciar_o_hub() {
+    let bot = "open-fixture-reinicio";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    drop(linha_do_turno(&hub, bot, true));
+    drop(hub);
+    let store = crate::store::Store::open(&root.join("hub.db")).unwrap();
+    let identidade = crate::remote::identity::Identity::load_or_create(&root).unwrap();
+    let hub = crate::hub::Hub::new(store, "fixture".into(), identidade, "fixture".into(), 0);
+    assert_eq!(linhas_de_uso(&hub), 1);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn pedido_que_nao_saiu_apaga_a_linha_e_devolve_a_amostra_anterior() {
+    let bot = "open-fixture-nao-saiu";
+    let (hub, root) = hub_de_teste(bot);
+    teto_de_tokens(&hub);
+    let key = format!("{}.usage", thread_key(&crate::store::Lane::main(bot), "fixture"));
+    let amostra = serde_json::json!({"thread": "t", "total": {"inputTokens": 5, "cachedInputTokens": 0, "outputTokens": 1, "reasoningOutputTokens": 0}});
+    hub.store.kv_set(&key, &amostra.to_string()).unwrap();
+    let antes = hub.store.kv_read(&key).unwrap();
+    let parcial = linha_do_turno(&hub, bot, true);
+    let cursor = super::uso::Cursor::iniciar(&hub.store, bot, &key, "t", false).unwrap();
+    assert_eq!(linhas_de_uso(&hub), 1);
+    parcial.lock().unwrap().linha.as_mut().unwrap().unsent();
+    super::gravar_parcial(&hub, bot, cursor, &parcial);
+    assert_eq!(linhas_de_uso(&hub), 0);
+    assert_eq!(hub.store.kv_read(&key).unwrap(), antes);
+    assert!(crate::fork::teto::conversation_gate(&hub).is_ok());
+    std::fs::remove_dir_all(root).unwrap();
 }

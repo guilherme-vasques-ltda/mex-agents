@@ -16,11 +16,7 @@ struct Upload {
 pub(crate) fn received_digest(path: &Path, offset: u64, bytes: &[u8], completed_size: Option<u64>) -> Option<[u8; 32]> {
     static UPLOADS: OnceLock<Mutex<HashMap<PathBuf, Upload>>> = OnceLock::new();
     let end = offset.checked_add(bytes.len() as u64)?;
-    let format = super::format(path.file_name()?.to_str()?);
-    if end > super::MAX_INPUT
-        || completed_size.is_some_and(|size| size > super::MAX_INPUT)
-        || (super::media::image_format(&format).is_none() && !matches!(format.as_str(), "pdf" | "mp4" | "mov" | "m4v"))
-    {
+    if end > super::MAX_INPUT || completed_size.is_some_and(|size| size > super::MAX_INPUT) {
         return None;
     }
     let path = std::path::absolute(path).ok()?;
