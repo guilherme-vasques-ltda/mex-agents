@@ -1197,6 +1197,26 @@ fn gravar_parcial(hub: &Hub, bot: &str, cursor: uso::Cursor<'_>, parcial: &Mutex
     }
 }
 
+/// Marca a linha de custo como não enviada se o envio terminar (erro, cancelamento ou timeout, inclusive com o future
+/// descartado) antes de o escritor aceitar qualquer byte.
+struct EnvioNaoIniciado<'a> {
+    parcial: &'a Mutex<Parcial>,
+    started: bool,
+    armed: bool,
+}
+
+impl Drop for EnvioNaoIniciado<'_> {
+    fn drop(&mut self) {
+        if !self.armed || self.started {
+            return;
+        }
+        let mut parcial = self.parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(linha) = parcial.linha.as_mut() {
+            linha.unsent();
+        }
+    }
+}
+
 #[derive(Debug)]
 struct TurnoConcluido {
     thread: String,
@@ -1540,19 +1560,9 @@ async fn drive_inner(
             }
         }
         before_send()?;
-        let mut started = false;
-        let answer = match send(rpc, delivery, 4, method, params, &mut started).await {
-            Ok(answer) => answer,
-            Err(error) => {
-                if !started {
-                    let mut parcial = parcial.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-                    if let Some(linha) = parcial.linha.as_mut() {
-                        linha.unsent();
-                    }
-                }
-                return Err(error);
-            }
-        };
+        let mut envio = EnvioNaoIniciado { parcial, started: false, armed: true };
+        let answer = send(rpc, delivery, 4, method, params, &mut envio.started).await?;
+        envio.armed = false;
         let turn_id = if matches!(input, Input::Compact) {
             match answer {
                 Ok(_) => String::new(),
