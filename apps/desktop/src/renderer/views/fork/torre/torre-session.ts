@@ -43,12 +43,15 @@ const LOST_ACCESS: TowerError = 'semAcesso'
 
 interface Origin { source: TowerSource; hostId: string; client: TowerLink; epoch: number; gen: number }
 
-/** O código da falha, pelo status do Hub (`api::error_status`): 404 método ausente, 403 sem acesso. */
+/**
+ * O código da falha, pelo status do Hub (`api::error_status`): 404 método ausente, 401/403 sem acesso. Space excluído
+ * chega como 400 `space_not_found`: é recusa definitiva, não falha passageira, e também apaga a fotografia.
+ */
 export function towerErrorText(e: unknown): TowerError {
   const status = typeof e === 'object' && e && 'status' in e ? Number((e as { status: unknown }).status) : null
   const message = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e)
   if (status === 404 || /unknown method/i.test(message)) return 'semMetodo'
-  if (status === 403 || status === 401) return LOST_ACCESS
+  if (status === 403 || status === 401 || /\bspace_not_found\b/.test(message)) return LOST_ACCESS
   if (/torre_invalid_answer/.test(message)) return 'invalido'
   return 'leitura'
 }
@@ -69,7 +72,7 @@ export class TowerSession extends Observable {
   private spaceId: string | null = null
   private gen = 0
   private reads = 0
-  private reading = false
+  private reading: Origin | null = null
   private dirty = false
   private unwatch: (() => void) | null = null
   private stopEvents: (() => void) | null = null
@@ -230,12 +233,13 @@ export class TowerSession extends Observable {
   }
 
   private async read(origin: Origin) {
-    // Uma invalidação durante a leitura pede outra leitura depois desta.
-    if (this.reading) {
+    // Uma invalidação durante a leitura pede outra leitura depois desta. Origem nova não espera a antiga: a resposta
+    // antiga é descartada pelo contador e não pode segurar uma recusa nem repintar depois dela.
+    if (this.reading === origin) {
       this.dirty = true
       return
     }
-    this.reading = true
+    this.reading = origin
     this.dirty = false
     const read = ++this.reads
     const spaceId = this.spaceId!
@@ -263,7 +267,7 @@ export class TowerSession extends Observable {
         this.notice = 'reread'
       }
     } finally {
-      this.reading = false
+      if (this.reading === origin) this.reading = null
       if (this.current(origin)) this.changed()
       // A leitura pedida durante esta (mesmo de um link novo) acontece agora, na origem atual.
       const latest = this.origin

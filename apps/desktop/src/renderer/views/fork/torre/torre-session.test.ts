@@ -113,3 +113,59 @@ test('assina antes de ler, relê no aviso, fica antiga sem link e esquece outro 
   assert.equal(s.phase.kind, 'moved')
   s.close()
 })
+
+test('Space excluído (400 space_not_found) apaga a fotografia; falha passageira mantém a antiga com aviso', async () => {
+  const src = new Source()
+  let fail: { status: number; message: string } | null = null
+  let pending: ((v: unknown) => void) | null = null
+  src.connectedClient = {
+    call: async () => {
+      if (fail) throw Object.assign(new Error(fail.message), { status: fail.status })
+      if (src.reads >= 2) return new Promise((r) => { pending = r })
+      return snap('h1', ++src.reads)
+    },
+    inSpace: () => ({ events: (_s, _c, onEvent) => { src.emit = onEvent; return () => {} } }),
+  }
+  const s = new TowerSession(() => 42)
+  s.open(src, 'p')
+  await tick()
+  assert.equal(s.snapshot?.snapshotId, 's1')
+  fail = { status: 500, message: 'database is locked' }
+  s.reread()
+  await tick()
+  assert.equal(s.snapshot?.snapshotId, 's1', 'falha passageira não apaga')
+  assert.equal(s.notice, 'reread')
+  fail = { status: 400, message: 'space_not_found' }
+  s.reread()
+  await tick()
+  assert.equal(s.snapshot, null, 'Space excluído não deixa tarefas, histórico nem títulos na tela')
+  assert.deepEqual(s.phase, { kind: 'error', codigo: 'semAcesso' })
+  s.close()
+})
+
+test('resposta atrasada de uma origem antiga não restaura a fotografia apagada', async () => {
+  const src = new Source()
+  let release: ((v: unknown) => void) | null = null
+  let calls = 0
+  const slow: TowerLink = {
+    call: async () => { calls++; return calls === 1 ? snap('h1', 1) : new Promise((r) => { release = r }) },
+    inSpace: () => ({ events: () => () => {} }),
+  }
+  src.connectedClient = slow
+  const s = new TowerSession(() => 42)
+  s.open(src, 'p')
+  await tick()
+  s.reread()
+  await tick()
+  const denied: TowerLink = { call: async () => { throw Object.assign(new Error('space_not_found'), { status: 400 }) }, inSpace: () => ({ events: () => () => {} }) }
+  src.connectedClient = denied
+  src.principalEpoch = 2
+  src.notify()
+  await tick()
+  assert.equal(s.snapshot, null)
+  release!(snap('h1', 9))
+  await tick()
+  assert.equal(s.snapshot, null, 'a leitura antiga chegou depois e foi descartada')
+  assert.equal(s.phase.kind, 'error')
+  s.close()
+})
