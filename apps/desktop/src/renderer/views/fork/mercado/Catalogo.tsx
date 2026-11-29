@@ -57,7 +57,7 @@ export function Catalogo({ catalogo, contas, cofreTrancado, contasFalharam, appG
         : <div className="mercado-grade">{visao.google.map((s) => <CartaoDoServico key={s.id} servico={s} contas={contas} aoAbrir={aoAbrir} soLeitura />)}</div>
         : null}
 
-      {visao.lista.length > 0 ? (
+      {visao.lista.length > 0 || visao.emBreve.length > 0 ? (
         <section className="mercado-secao" aria-label={t('mercado.lista.titulo')}>
           <div className="mercado-secao-topo">
             <Text as="h3" size="headline" weight="semibold" tone="text">{categoria ?? t('mercado.lista.titulo')}</Text>
