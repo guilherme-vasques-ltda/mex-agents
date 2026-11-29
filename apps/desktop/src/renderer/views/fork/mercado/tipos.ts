@@ -103,7 +103,10 @@ export interface PropostaDoCatalogo {
   title: string
   description?: string | null
   aviso?: string | null
-  tipos?: { id: string; rotulo: string; recomendado: boolean; auth: 'chave' | 'entrar'; escrita: boolean }[]
+  tipos?: { id: string; rotulo: string; recomendado: boolean; auth: 'chave' | 'entrar'; escrita: boolean; mantidoPor?: string; permissoes?: string[] }[]
+  origem?: string | null
+  licenca?: string | null
+  requisitos?: string[] | null
   result?: { proximoPasso?: 'chave' | 'entrar' } | null
 }
 

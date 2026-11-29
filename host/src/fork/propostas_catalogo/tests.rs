@@ -53,7 +53,7 @@ fn ferramenta(hub: &Arc<Hub>, bot: &str, name: &str, args: &Value) -> anyhow::Re
 
 fn cartao(hub: &Hub, id: &str) -> Value {
     let entry = hub.store.entry(id).unwrap();
-    json!({"entryId": entry.id, "revisao": entry.updated_at, "proposta": entry.data["catalogProposal"]})
+    json!({"entryId": entry.id, "revisao": entry.rev, "proposta": entry.data["catalogProposal"]})
 }
 
 async fn responder(hub: &Arc<Hub>, caller: &Caller, metodo: &str, corpo: Value) -> anyhow::Result<Value> {
@@ -95,7 +95,7 @@ pub(crate) fn cartao_de_conexao(hub: &Hub, bot: &str) -> Value {
             &json!({"text": "Motivo sintético", "catalogProposal": proposta}),
         )
         .unwrap();
-    json!({"entryId": entry.id, "revisao": entry.updated_at})
+    json!({"entryId": entry.id, "revisao": entry.rev})
 }
 
 fn erro<T: std::fmt::Debug>(r: anyhow::Result<T>) -> String {
@@ -203,13 +203,83 @@ async fn so_o_dono_aprova_com_o_cartao_atual_e_repetir_nao_cria_outra_conta() {
     assert!(erro(recusa.await).starts_with("proposta_concluida"));
 }
 
+/// O app do dono pareado, com Control, autenticado pelo canal.
+fn aparelho(hub: &Arc<Hub>) -> (Caller, String) {
+    use crate::store::{Device, DeviceSource, Scope};
+    let device = Device {
+        key: "mac-proposta".into(),
+        name: "Mac".into(),
+        platform: "macos".into(),
+        source: DeviceSource::Local,
+        grant_id: None,
+        scopes: vec![Scope::Control],
+        lease_until: None,
+        created_at: crate::store::now_ms(),
+        last_seen_at: None,
+    };
+    hub.store.put_device(&device).unwrap();
+    let (_, mac) = crate::fork::autoridade::autenticar(hub, &device.key).unwrap();
+    (mac, device.key)
+}
+
+fn antes_da_gravacao(hub: &Arc<Hub>, f: impl FnOnce() + Send + 'static) {
+    *hub.store.before_owner_write.lock().unwrap() = Some(Box::new(f));
+}
+
 #[tokio::test]
-async fn a_marca_do_cartao_impede_a_segunda_conta_mesmo_se_o_cartao_nao_foi_baixado() {
+async fn cartao_mudado_antes_da_gravacao_desfaz_conta_e_vinculos() {
     let hub = hub();
     let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let (mac, _) = aparelho(&hub);
     let c = propor_linear(&hub, "ajudante");
-    let id = c["entryId"].as_str().unwrap();
-    let marca = format!("{}{id}", super::MARCA);
+    let id = c["entryId"].as_str().unwrap().to_owned();
+    {
+        let hub2 = hub.clone();
+        let id = id.clone();
+        antes_da_gravacao(&hub, move || {
+            let data = hub2.store.entry(&id).unwrap().data;
+            hub2.set_entry(&id, &data).unwrap();
+        });
+    }
+    let r = crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", aprovacao(&c, &["ajudante"])).await;
+    assert!(erro(r).starts_with("proposta_alterada"));
+    assert_eq!(contas(&hub), 0, "nenhuma conta sobra de uma aprovação desfeita");
+    assert!(ligadas(&hub, "ajudante").is_empty(), "nenhum vínculo sobra");
+    assert_eq!(cartao(&hub, &id)["proposta"]["status"], "pending");
+    let atual = cartao(&hub, &id);
+    let r = crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", aprovacao(&atual, &["ajudante"])).await.unwrap();
+    assert_eq!(r["proposta"]["status"], "approved");
+    assert_eq!(contas(&hub), 1);
+    assert_eq!(ligadas(&hub, "ajudante"), vec![r["proposta"]["result"]["contaId"].as_str().unwrap().to_owned()]);
+}
+
+#[tokio::test]
+async fn revogacao_antes_da_gravacao_nao_liga_skill_nem_baixa_o_cartao() {
+    let hub = hub();
+    let _ajudante = bot(&hub, "ajudante", PERSONAL);
+    let _outro = bot(&hub, "outro", PERSONAL);
+    let (mac, chave) = aparelho(&hub);
+    let r = ferramenta(&hub, "ajudante", "propose_skill", &json!({"catalogId": "brainstorming", "reason": "Ideias"}))
+        .unwrap();
+    let id = r["proposalId"].as_str().unwrap().to_owned();
+    let c = cartao(&hub, &id);
+    let skills = |bot: &str| hub.store.bot(bot).unwrap().unwrap().config.skills;
+    let antes = (skills("ajudante"), skills("outro"));
+    {
+        let hub2 = hub.clone();
+        antes_da_gravacao(&hub, move || {
+            hub2.revoke_device(&chave).unwrap();
+        });
+    }
+    let corpo = json!({"entryId": c["entryId"], "revisao": c["revisao"], "bots": ["ajudante", "outro"]});
+    assert!(crate::api::dispatch(&hub, &mac, "marketPropostaAprovar", corpo).await.is_err());
+    assert_eq!((skills("ajudante"), skills("outro")), antes, "aparelho revogado não liga a skill em bot nenhum");
+    assert_eq!(cartao(&hub, &id)["proposta"]["status"], "pending");
+}
+
+#[test]
+fn efeito_que_falha_desfaz_a_conta_aprovada() {
+    let hub = hub();
     let pedido = crate::market::contas::Pedido {
         servico: "linear",
         tipo: "linear.oficial_oauth",
@@ -219,12 +289,9 @@ async fn a_marca_do_cartao_impede_a_segunda_conta_mesmo_se_o_cartao_nao_foi_baix
         liberacoes: None,
         aceita_credencial_com_escrita: false,
     };
-    crate::market::contas::conectar_marcado(&hub.store, &pedido, &marca).unwrap();
-    assert!(crate::market::contas::conectar_marcado(&hub.store, &pedido, &marca).is_err());
-    assert_eq!(contas(&hub), 1);
-    let r = responder(&hub, &Caller::Local, "marketPropostaAprovar", aprovacao(&c, &["ajudante"])).await.unwrap();
-    assert_eq!(r["proposta"]["status"], "approved");
-    assert_eq!(contas(&hub), 1, "a aprovação retomada reaproveita a conta da marca");
+    let r = crate::market::contas::conectar_aprovado(&hub.store, &pedido, |_, _| anyhow::bail!("falha sintética"));
+    assert_eq!(erro(r), "falha sintética");
+    assert_eq!(contas(&hub), 0);
 }
 
 #[tokio::test]

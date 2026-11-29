@@ -929,6 +929,7 @@ pub(crate) fn open_catalog(store: &Store, check: impl FnOnce() -> Result<()>) ->
         for item in items {
             *item = json!({
                 "id": item["id"], "name": item["name"], "description": item["description"],
+                "source": item["source"], "license": item["license"], "requirements": item["requirements"],
                 "digest": item["digest"], "installed": item["installed"],
             });
         }

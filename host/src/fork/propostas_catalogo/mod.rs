@@ -4,6 +4,7 @@
 //! digest exato da ficha ou do pacote na hora do efeito.
 //! Contrato para a tela: `docs/features/marketplace.md`, seção "Propostas do catálogo".
 use crate::LockExt;
+use crate::agent::bot::Cmd;
 use crate::api::devices::Caller;
 use crate::fork::autoridade::Autoridade;
 use crate::fork::conectores::catalogo_servicos::{self as catalogo, Auth, Imposicao, Servico, TipoConexao};
@@ -11,8 +12,9 @@ use crate::fork::sessoes::ExecutionRef;
 use crate::fork::{skill_catalog, skill_selection};
 use crate::hub::Hub;
 use crate::market::contas::{self, Pedido};
-use crate::store::{BotRow, Entry, EntryKind, Lane, now_ms};
+use crate::store::{BotConfig, BotRow, Entry, EntryKind, Lane, Store, now_ms};
 use anyhow::{Context, Result, anyhow, bail, ensure};
+use rusqlite::Connection;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -25,7 +27,6 @@ pub(crate) const METHODS: &[&str] = &["marketPropostaAprovar", "marketPropostaRe
 const PROTOCOLO: i64 = 1;
 const PRAZO_MS: i64 = 24 * 60 * 60 * 1000;
 const MAX_BOTS: usize = 50;
-const MARCA: &str = "proposta_catalogo:";
 /// Uma aprovação ou recusa por vez: a leitura do cartão, o efeito e a baixa do cartão não se intercalam.
 static MUTATION: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
@@ -78,8 +79,11 @@ pub(crate) fn call(
             let tipos: Vec<Value> = tipos_propostos(ficha, hoje)
                 .into_iter()
                 .map(|t| {
+                    let liberacoes = t.liberacoes_validas(None).unwrap_or_default();
+                    let permissoes: Vec<&str> =
+                        t.grupos.iter().filter(|g| liberacoes.iter().any(|l| l == g.id)).map(|g| g.rotulo).collect();
                     json!({"id": t.id, "rotulo": t.rotulo, "recomendado": t.recomendado, "auth": auth(t),
-                        "escrita": t.liberacoes_validas(None).is_ok_and(|l| t.exige_filtro(&l))})
+                        "mantidoPor": t.mantido_por, "permissoes": permissoes, "escrita": t.exige_filtro(&liberacoes)})
                 })
                 .collect();
             let proposta = json!({"protocol": PROTOCOLO, "kind": "connection", "status": "pending", "botId": row.config.id,
@@ -93,6 +97,7 @@ pub(crate) fn call(
             let item = skill_do_catalogo(hub, id, None)?;
             let proposta = json!({"protocol": PROTOCOLO, "kind": "skill", "status": "pending", "botId": row.config.id,
                 "spaceId": space, "catalogId": id, "title": item["name"], "description": item["description"],
+                "origem": item["source"], "licenca": item["license"], "requisitos": item["requirements"],
                 "digest": item["digest"]});
             publicar(hub, lane, turn, args, proposta, execution)
         }
@@ -169,7 +174,9 @@ fn publicar(
     Ok(json!({"proposalId": entry.id, "status": "waitingForOwner"}))
 }
 
-/// Intenções do dono pelo cartão. `None` quando o método não é daqui.
+/// Intenções do dono pelo cartão. `None` quando o método não é daqui. Cada resposta é uma transação só, sob a
+/// autoridade original do pedido: o cartão ainda pendente na revisão que o dono viu, os efeitos e a baixa do cartão
+/// entram juntos ou nada entra, então repetir depois de uma falha recomeça do zero e uma revogação recusa tudo.
 pub(crate) async fn call_method(hub: &Arc<Hub>, caller: &Caller, method: &str, b: &Value) -> Result<Option<Value>> {
     if !METHODS.contains(&method) {
         return Ok(None);
@@ -192,12 +199,11 @@ pub(crate) async fn call_method(hub: &Arc<Hub>, caller: &Caller, method: &str, b
         (Some("pending"), _) => {}
         _ => bail!("proposta_concluida: este cartão já foi respondido."),
     }
-    ensure!(
-        b["revisao"].as_i64() == Some(entry.updated_at),
-        "proposta_alterada: o cartão mudou desde que você o abriu; confira de novo."
-    );
+    ensure!(b["revisao"].as_i64() == Some(entry.rev), "{ALTERADA}");
     if !aprovar {
-        return concluir(hub, &entry, "declined", Value::Null).map(Some);
+        let baixada =
+            crate::fork::donna_fixa::pedido::gravar(&hub.store, |db| baixar(db, &entry, "declined", Value::Null))?;
+        return Ok(Some(emitir(hub, &baixada)));
     }
     ensure!(now_ms() - entry.created_at <= PRAZO_MS, "proposta_vencida: peça ao bot uma nova proposta.");
     let space = crate::fork::spaces::chat_space(hub, texto(&proposta, "chatId")?)?;
@@ -207,15 +213,17 @@ pub(crate) async fn call_method(hub: &Arc<Hub>, caller: &Caller, method: &str, b
         .filter(|r| !r.deleted)
         .ok_or_else(|| anyhow!("bot_removido: o bot que propôs foi removido."))?;
     let bots = bots_escolhidos(hub, b, &space)?;
-    let resultado = match proposta["kind"].as_str() {
-        Some("connection") => conectar(hub, caller, &entry, &proposta, &space, &bots, b).await?,
-        Some("skill") => ligar_skill(hub, &proposta, &bots)?,
+    let baixada = match proposta["kind"].as_str() {
+        Some("connection") => conectar(hub, &entry, &proposta, &space, &bots, b).await?,
+        Some("skill") => ligar_skill(hub, &entry, &proposta, &space, &bots)?,
         _ => bail!("proposta_desconhecida"),
     };
-    concluir(hub, &entry, "approved", resultado).map(Some)
+    Ok(Some(emitir(hub, &baixada)))
 }
 
-/// Os bots que o dono marcou: existem, não são grupo, estão no Space da conversa e não são principal de Space.
+const ALTERADA: &str = "proposta_alterada: o cartão mudou desde que você o abriu; confira de novo.";
+
+/// Os bots que o dono marcou, conferidos antes de qualquer efeito; a transação do efeito confere de novo.
 fn bots_escolhidos(hub: &Hub, b: &Value, space: &str) -> Result<Vec<String>> {
     let itens = b["bots"].as_array().ok_or_else(|| anyhow!("bots_obrigatorio: escolha ao menos um bot."))?;
     ensure!(!itens.is_empty() && itens.len() <= MAX_BOTS, "bots_obrigatorio: escolha ao menos um bot.");
@@ -223,23 +231,47 @@ fn bots_escolhidos(hub: &Hub, b: &Value, space: &str) -> Result<Vec<String>> {
     for item in itens {
         let id = item.as_str().filter(|s| !s.is_empty()).ok_or_else(|| anyhow!("`bots` must be text"))?;
         ensure!(vistos.insert(id.to_owned()), "bots_repetidos");
-        let row = hub.store.bot(id)?.filter(|r| !r.deleted).ok_or_else(|| anyhow!("unknown bot"))?;
-        ensure!(!row.config.is_group(), "grupo não usa contas de serviço nem skills");
-        ensure!(row.config.space_id == space, "conta_de_outro_space: o bot {id} é de outro Space.");
-        ensure!(!crate::fork::spaces::is_space_principal(&hub.store.db.locked(), id)?, "space_principal_fixed");
+        conferir_bot(&hub.store.db.locked(), id, space)?;
     }
     Ok(vistos.into_iter().collect())
 }
 
+/// Bot que pode receber o efeito: existe, não é grupo, está no Space da conversa e não é principal de Space.
+fn conferir_bot(db: &Connection, id: &str, space: &str) -> Result<BotConfig> {
+    let row = Store::bot_on(db, id)?.filter(|r| !r.deleted).ok_or_else(|| anyhow!("unknown bot"))?;
+    ensure!(!row.config.is_group(), "grupo não usa contas de serviço nem skills");
+    ensure!(row.config.space_id == space, "conta_de_outro_space: o bot {id} é de outro Space.");
+    ensure!(!crate::fork::spaces::is_space_principal(db, id)?, "space_principal_fixed");
+    Ok(row.config)
+}
+
+/// Na transação do efeito: o cartão continua pendente e na revisão que o dono aprovou ou recusou.
+fn baixar(db: &Connection, lida: &Entry, status: &str, resultado: Value) -> Result<Entry> {
+    let atual = Store::entry_on(db, &lida.id)?.ok_or_else(|| anyhow!("proposta_desconhecida"))?;
+    ensure!(atual.rev == lida.rev && atual.data["catalogProposal"]["status"] == "pending", "{ALTERADA}");
+    let mut data = atual.data;
+    data["catalogProposal"]["status"] = json!(status);
+    data["catalogProposal"]["result"] = resultado;
+    Store::update_entry_on(db, &lida.id, &data, None)?.ok_or_else(|| anyhow!("falha ao salvar o cartão"))
+}
+
+fn emitir(hub: &Hub, entry: &Entry) -> Value {
+    {
+        let _g = hub.emit_lock.locked();
+        let _ = hub.events.send(json!({"type": "entry", "rev": entry.rev, "entry": entry}));
+    }
+    publico(entry)
+}
+
+/// Conta, vínculos e baixa do cartão numa transação. A conta nasce sem entrar: a chave ou o login vêm depois, pelo app.
 async fn conectar(
     hub: &Arc<Hub>,
-    caller: &Caller,
     entry: &Entry,
     proposta: &Value,
     space: &str,
     bots: &[String],
     b: &Value,
-) -> Result<Value> {
+) -> Result<Entry> {
     let ficha = catalogo::servico(texto(proposta, "serviceId")?).ok_or_else(|| anyhow!("servico_fora_do_catalogo"))?;
     ensure!(
         proposta["digest"] == digest_da_ficha(ficha)?.as_str(),
@@ -250,61 +282,81 @@ async fn conectar(
         .into_iter()
         .find(|t| t.id == tipo_id)
         .ok_or_else(|| anyhow!("tipo_indisponivel: escolha um jeito de conectar mostrado no cartão."))?;
-    let marca = format!("{MARCA}{}", entry.id);
-    let conta = if let Some(conta) = hub.store.kv_read(&marca)? {
-        conta
-    } else {
-        let pedido = Pedido {
-            servico: ficha.id,
-            tipo: tipo.id,
-            space,
-            nome: texto_opcional(b, "nome")?,
-            nome_primeira: texto_opcional(b, "nomePrimeira")?,
-            liberacoes: None,
-            aceita_credencial_com_escrita: b["aceitaCredencialComEscrita"] == true,
-        };
-        let criada = contas::conectar_marcado(&hub.store, &pedido, &marca)?;
-        criada["connector"]["id"].as_str().context("conta sem id")?.to_owned()
+    let pedido = Pedido {
+        servico: ficha.id,
+        tipo: tipo.id,
+        space,
+        nome: texto_opcional(b, "nome")?,
+        nome_primeira: texto_opcional(b, "nomePrimeira")?,
+        liberacoes: None,
+        aceita_credencial_com_escrita: b["aceitaCredencialComEscrita"] == true,
     };
+    let _equipe = hub.store.team_lock.lock().await;
+    let mut baixada = None;
+    contas::conectar_aprovado(&hub.store, &pedido, |db, conta| {
+        for bot in bots {
+            let mut cfg = conferir_bot(db, bot, space)?;
+            cfg.connectors.push(conta.to_owned());
+            crate::fork::donna_fixa::como_dono(db, |db| crate::store::bots::save_bot(db, &cfg))?;
+        }
+        let resultado = json!({"contaId": conta, "tipo": tipo.id, "proximoPasso": auth(tipo), "bots": bots});
+        baixada = Some(baixar(db, entry, "approved", resultado)?);
+        Ok(())
+    })?;
     for bot in bots {
-        crate::market::contas_api::definir_vinculo(hub, caller, &json!({"botId": bot, "ligar": [conta]})).await?;
+        if !crate::environment::Environment::is_open()
+            && let Some(row) = hub.store.bot(bot)?
+            && let Err(error) = hub.send_cmd(bot, Cmd::Reconfigure(Box::new(row.config)))
+        {
+            tracing::warn!(%error, bot, "conta aprovada no cartão; reconfiguração do bot pendente");
+        }
+        if let Err(error) = hub.send_cmd(bot, Cmd::RefreshTools) {
+            tracing::warn!(%error, bot, "conta aprovada no cartão; atualização das ferramentas pendente");
+        }
+        hub.emit_bot(bot);
     }
-    let proximo = if auth(tipo) == "chave" { "chave" } else { "entrar" };
-    Ok(json!({"contaId": conta, "tipo": tipo.id, "proximoPasso": proximo, "bots": bots}))
+    baixada.context("cartão sem baixa")
 }
 
-fn ligar_skill(hub: &Hub, proposta: &Value, bots: &[String]) -> Result<Value> {
+/// A instalação vem antes e sozinha não chega a nenhum bot; ligar nos bots e baixar o cartão é uma transação só.
+fn ligar_skill(hub: &Hub, entry: &Entry, proposta: &Value, space: &str, bots: &[String]) -> Result<Entry> {
     let id = texto(proposta, "catalogId")?;
     let digest = texto(proposta, "digest")?;
     let item = skill_do_catalogo(hub, id, Some(digest))?;
+    let origem = crate::fork::donna_fixa::pedido::origem_efetiva();
+    let conferir = || crate::fork::donna_fixa::pedido::conferir(origem.as_ref());
     if item["installed"] != true {
-        skill_catalog::install_open_approved(&hub.store, &json!({"catalogId": id, "expectedDigest": digest}), || {
-            Ok(())
-        })?;
+        skill_catalog::install_open_approved(
+            &hub.store,
+            &json!({"catalogId": id, "expectedDigest": digest}),
+            conferir,
+        )?;
     }
-    let instalacao = skill_catalog::open_skill_installation(&hub.store, id, || Ok(()))?;
-    for bot in bots {
-        let versao = hub
-            .store
-            .bot(bot)?
-            .and_then(|row| skill_selection::valid_version(row.skills_version))
-            .context(skill_selection::UNSUPPORTED)?;
-        skill_selection::enable_open(hub, bot, id, versao, instalacao.clone(), || Ok(()), |_| Ok(()))?;
-    }
-    Ok(json!({"skillId": id, "bots": bots}))
-}
-
-fn concluir(hub: &Hub, entry: &Entry, status: &str, resultado: Value) -> Result<Value> {
-    crate::fork::donna_fixa::pedido::gravar(&hub.store, |_| Ok(()))?;
-    let mut data = entry.data.clone();
-    data["catalogProposal"]["status"] = json!(status);
-    data["catalogProposal"]["result"] = resultado;
-    let atualizada = hub.set_entry(&entry.id, &data).ok_or_else(|| anyhow!("falha ao salvar o cartão"))?;
-    Ok(publico(&atualizada))
+    let instalacao = skill_catalog::open_skill_installation(&hub.store, id, conferir)?;
+    let versoes = bots
+        .iter()
+        .map(|bot| {
+            let versao = hub
+                .store
+                .bot(bot)?
+                .and_then(|row| skill_selection::valid_version(row.skills_version))
+                .context(skill_selection::UNSUPPORTED)?;
+            Ok((bot.clone(), versao))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let mut baixada = None;
+    skill_selection::enable_approved(hub, id, instalacao, &versoes, |db| {
+        for bot in bots {
+            conferir_bot(db, bot, space)?;
+        }
+        baixada = Some(baixar(db, entry, "approved", json!({"skillId": id, "bots": bots}))?);
+        Ok(())
+    })?;
+    baixada.context("cartão sem baixa")
 }
 
 fn publico(entry: &Entry) -> Value {
-    json!({"entryId": entry.id, "revisao": entry.updated_at, "proposta": entry.data["catalogProposal"]})
+    json!({"entryId": entry.id, "revisao": entry.rev, "proposta": entry.data["catalogProposal"]})
 }
 
 /// Só as chaves esperadas: endereço, escopo, cabeçalho, liberações ou bots vindos do bot recusam a chamada.

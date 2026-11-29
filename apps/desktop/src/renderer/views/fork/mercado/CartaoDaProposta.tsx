@@ -29,7 +29,8 @@ export function CartaoDaProposta({ entry }: { entry: Entry }) {
   const escolhas = useEscolhasDeBots([...store.bots.values()].filter((b) => !isGroup(b)).map((b) => ({ id: b.id, name: b.name })))
   const pendente = proposta.status === 'pending'
   const conexao = proposta.kind === 'connection'
-  const escrita = conexao && tipos.find((x) => x.id === tipo)?.escrita === true
+  const escolhido = conexao ? tipos.find((x) => x.id === tipo) : undefined
+  const escrita = escolhido?.escrita === true
   const bots = botsParaLigar(marcados, escolhas)
   const podeAprovar = !enviando && bots.length > 0 && (!conexao || tipo !== null) && (!escrita || aceite)
 
@@ -38,9 +39,9 @@ export function CartaoDaProposta({ entry }: { entry: Entry }) {
     setErro(null)
     try {
       const cliente = await store.ready()
-      if (!aprovar) await mercadoApi.recusarProposta(cliente, { entryId: entry.id, revisao: entry.updatedAt })
+      if (!aprovar) await mercadoApi.recusarProposta(cliente, { entryId: entry.id, revisao: entry.rev })
       else await mercadoApi.aprovarProposta(cliente, {
-        entryId: entry.id, revisao: entry.updatedAt, bots,
+        entryId: entry.id, revisao: entry.rev, bots,
         ...(conexao && tipo ? { tipo, aceitaCredencialComEscrita: escrita && aceite } : {}),
         ...(nomes.pede && nomes.nome.trim() ? { nome: nomes.nome.trim() } : {}),
         ...(nomes.pede && nomes.primeira.trim() ? { nomePrimeira: nomes.primeira.trim() } : {}),
@@ -75,6 +76,19 @@ export function CartaoDaProposta({ entry }: { entry: Entry }) {
         <VStack gap={10}>
           {conexao && proposta.aviso ? <Aviso>{proposta.aviso}</Aviso> : null}
           {conexao ? null : <Aviso>{t('mercado.proposta.skillSoTexto')}</Aviso>}
+          {escolhido?.mantidoPor || escolhido?.permissoes?.length ? (
+            <VStack gap={2}>
+              {escolhido.mantidoPor ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.mantidoPor', { quem: escolhido.mantidoPor })}</Text> : null}
+              {escolhido.permissoes?.length ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.permissoes', { lista: escolhido.permissoes.join(', ') })}</Text> : null}
+            </VStack>
+          ) : null}
+          {!conexao && (proposta.origem || proposta.licenca || proposta.requisitos?.length) ? (
+            <VStack gap={2}>
+              {proposta.origem ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.origem', { origem: proposta.origem })}</Text> : null}
+              {proposta.licenca ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.licenca', { licenca: proposta.licenca })}</Text> : null}
+              {proposta.requisitos?.length ? <Text size="caption" tone="secondary" dir="auto">{t('mercado.proposta.requisitos', { lista: proposta.requisitos.join(', ') })}</Text> : null}
+            </VStack>
+          ) : null}
           {conexao && tipos.length > 1 ? (
             <div role="radiogroup" aria-label={t('mercado.proposta.jeito')} className="mercado-proposta-tipos">
               {tipos.map((x) => (

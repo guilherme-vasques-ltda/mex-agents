@@ -91,25 +91,56 @@ pub(crate) fn enable_open<T>(
     reserve: impl FnOnce() -> Result<T>,
     in_transaction: impl FnOnce(&Connection) -> Result<()>,
 ) -> Result<()> {
-    let cell = Cell {
-        protocol: 1,
-        expected_version: version,
-        skill_id: skill.into(),
-        enabled: true,
-        expected_installation_id: installation,
-    };
-    let expected = [(cell.skill_id.clone(), cell.expected_installation_id.clone())];
+    ligar(hub, skill, installation, &[(bot.to_owned(), version)], reserve, None, in_transaction)
+}
+
+/// Lote do cartão de proposta: todos os bots e `in_transaction` numa transação só, sob a autoridade original do pedido.
+/// `bots` são pares (bot, versão da seleção lida antes); uma versão que mudou recusa o lote inteiro.
+pub(crate) fn enable_approved(
+    hub: &Hub,
+    skill: &str,
+    installation: String,
+    bots: &[(String, String)],
+    in_transaction: impl FnOnce(&Connection) -> Result<()>,
+) -> Result<()> {
+    let origem = crate::fork::donna_fixa::pedido::origem_efetiva();
+    ligar(hub, skill, installation, bots, || Ok(()), origem.as_ref(), in_transaction)
+}
+
+fn ligar<T>(
+    hub: &Hub,
+    skill: &str,
+    installation: String,
+    bots: &[(String, String)],
+    reserve: impl FnOnce() -> Result<T>,
+    origem: Option<&crate::fork::donna_fixa::pedido::Origem>,
+    in_transaction: impl FnOnce(&Connection) -> Result<()>,
+) -> Result<()> {
+    let expected = [(skill.to_owned(), installation)];
     let changed = crate::fork::skill_catalog::with_installations(&hub.store, &expected, true, |vista| {
         let _reservation = reserve()?;
         let _boundary = hub.store.memory_boundary.locked();
         let _emit = hub.emit_lock.locked();
-        crate::fork::donna_fixa::pedido::gravar_com(&hub.store, None, |c| {
+        crate::fork::donna_fixa::pedido::gravar_com(&hub.store, origem, |c| {
             in_transaction(c)?;
             vista.conferir(c)?;
-            apply(c, bot, &cell)
+            let mut changed = Vec::new();
+            for (bot, version) in bots {
+                let cell = Cell {
+                    protocol: 1,
+                    expected_version: version.clone(),
+                    skill_id: skill.into(),
+                    enabled: true,
+                    expected_installation_id: expected[0].1.clone(),
+                };
+                changed.push(apply(c, bot, &cell)?);
+            }
+            Ok(changed)
         })
     })?;
-    publish(hub, bot, changed)?;
+    for ((bot, _), changed) in bots.iter().zip(changed) {
+        publish(hub, bot, changed)?;
+    }
     Ok(())
 }
 

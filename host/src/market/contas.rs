@@ -171,12 +171,16 @@ pub(crate) fn conectar(store: &Store, pedido: &Pedido<'_>) -> Result<Value> {
     conectar_em(store, ficha, pedido, catalogo::hoje())
 }
 
-/// A conexão aprovada num cartão de proposta: a marca do cartão entra na mesma transação que sela a conta, e uma marca
-/// já gravada recusa a transação inteira, então repetir a aprovação nunca cria a segunda conta.
-pub(crate) fn conectar_marcado(store: &Store, pedido: &Pedido<'_>, marca: &str) -> Result<Value> {
+/// A conexão aprovada num cartão de proposta: `efeito` recebe o ID da conta nova e grava na mesma transação que sela a
+/// conta, sob a autoridade original do pedido. Qualquer falha desfaz tudo: não sobra conta, vínculo nem cartão baixado.
+pub(crate) fn conectar_aprovado(
+    store: &Store,
+    pedido: &Pedido<'_>,
+    efeito: impl FnOnce(&rusqlite::Connection, &str) -> Result<()>,
+) -> Result<Value> {
     let ficha = catalogo::servico(pedido.servico)
         .ok_or_else(|| anyhow!("servico_desconhecido: não há ficha para `{}`.", pedido.servico))?;
-    conectar_com(store, ficha, pedido, catalogo::hoje(), Some(marca))
+    conectar_com(store, ficha, pedido, catalogo::hoje(), efeito)
 }
 
 /// Mesma conexão sobre uma ficha dada e um "hoje" dado (testes de vencimento e de chave).
@@ -186,7 +190,7 @@ pub(crate) fn conectar_em(
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
 ) -> Result<Value> {
-    conectar_com(store, ficha, pedido, hoje, None)
+    conectar_com(store, ficha, pedido, hoje, |_, _| Ok(()))
 }
 
 fn conectar_com(
@@ -194,7 +198,7 @@ fn conectar_com(
     ficha: &'static Servico,
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
-    marca: Option<&str>,
+    efeito: impl FnOnce(&rusqlite::Connection, &str) -> Result<()>,
 ) -> Result<Value> {
     let tipo = ficha.exigir_conectavel(pedido.tipo, hoje)?;
     let liberacoes = tipo.liberacoes_validas(pedido.liberacoes.as_deref())?;
@@ -269,11 +273,8 @@ fn conectar_com(
         // O recibo nasce na mesma transação que sela a conta no cofre.
         |tx, (publico, instancia)| {
             contas_recibos::registrar_em(tx, Acao::Conectar, instancia, Some(ficha.id), pedido.space, "ok")?;
-            if let Some(marca) = marca {
-                let id = publico["id"].as_str().filter(|id| !id.is_empty()).ok_or_else(|| anyhow!("conta sem id"))?;
-                tx.execute("INSERT INTO kv(k, v) VALUES(?1, ?2)", rusqlite::params![marca, id])?;
-            }
-            Ok(())
+            let id = publico["id"].as_str().filter(|id| !id.is_empty()).ok_or_else(|| anyhow!("conta sem id"))?;
+            efeito(tx, id)
         },
     )?;
     Ok(json!({"connector": publico, "proximoPasso": proximo}))
