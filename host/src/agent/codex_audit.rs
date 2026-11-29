@@ -187,7 +187,11 @@ fn warning(file: &Path, marker: &str, content: &str, setting: Option<&str>) -> W
         "Aviso do Codex: CODEX_HOME/{} contém {marker}. O motor continuará, mas essa configuração compartilhada pode alterar aprovações em Pedir ou iniciar processos. Revise-a fora do bot. O sempre permitir deve ficar nas regras do Hub (D106), não nos arquivos do Codex.",
         file.display()
     );
-    Warning { message, fingerprint: super::registry::sha256_hex(content.as_bytes()), setting: setting.map(str::to_owned) }
+    Warning {
+        message,
+        fingerprint: super::registry::sha256_hex(content.as_bytes()),
+        setting: setting.map(str::to_owned),
+    }
 }
 
 pub(crate) fn check(home: &Path) -> Result<Vec<Warning>> {
@@ -378,12 +382,12 @@ mod tests {
     #[test]
     fn configuracoes_proprias_ficam_fora_do_chat_e_por_bot() {
         let store = crate::store::Store::open(Path::new(":memory:")).unwrap();
-        assert!(settings(&store, "bot").unwrap().is_empty());
+        assert_eq!(settings(&store, "bot").unwrap(), Vec::<String>::new());
         save_settings(&store, "bot", ["notify", "mcp_servers", "notify"].into_iter()).unwrap();
         assert_eq!(settings(&store, "bot").unwrap(), ["mcp_servers", "notify"]);
-        assert!(settings(&store, "outro").unwrap().is_empty());
+        assert_eq!(settings(&store, "outro").unwrap(), Vec::<String>::new());
         save_settings(&store, "bot", std::iter::empty()).unwrap();
-        assert!(settings(&store, "bot").unwrap().is_empty());
+        assert_eq!(settings(&store, "bot").unwrap(), Vec::<String>::new());
     }
 
     #[test]

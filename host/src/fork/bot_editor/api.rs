@@ -179,8 +179,7 @@ fn response(hub: &Hub, cfg: &BotConfig, application: &str) -> Result<Value> {
             crate::fork::pasta::aviso(cfg),
         )
     };
-    let codex_settings =
-        if cfg.backend == "codex" { crate::agent::codex_audit::settings(&hub.store, &cfg.id)? } else { Vec::new() };
+    let codex_settings = crate::agent::codex_audit::settings(&hub.store, &cfg.id)?;
     Ok(json!({
         "botId":cfg.id,
         "settingsVersion":version(hub, cfg)?,
