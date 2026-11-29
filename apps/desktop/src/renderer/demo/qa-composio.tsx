@@ -7,7 +7,7 @@ import { ConexoesNuvem } from '../views/fork/mercado/fork-ConexaoNuvem'
 import { Ficha } from '../views/fork/mercado/Ficha'
 import { Catalogo } from '../views/fork/mercado/Catalogo'
 import type { Servico } from '../views/fork/mercado/tipos'
-import { catalogo, servico } from '../views/fork/mercado/dados-de-teste'
+import { catalogo, servico, tipo } from '../views/fork/mercado/dados-de-teste'
 import { ChatRow } from '../views/thread/ChatRows'
 import { idiomaPref } from '../lib/fork-i18n/estado'
 import { appearancePrefs, startAppearance } from '../lib/appearance'
@@ -21,10 +21,13 @@ const q = new URLSearchParams(location.search)
 const simulado = composioSimulado(q.has('desligado') ? 'desligada' : q.has('expirado') ? 'expirada' : q.has('pendente') ? 'pendente' : 'ativa')
 const ficha = servico('google-gerenciado', 'Google', { fonte: 'composio', tipos: [], emBreve: q.has('em-breve') ? 'Ainda não disponível' : null, conferenciaVigente: !q.has('vencida') })
 const microsoft = composioSimulado(q.has('desligado') ? 'desligada' : 'ativa', 'Microsoft')
+const gmail = servico('gmail', 'Gmail', { fonte: 'mexerica', tipos: [tipo([], {
+  tipo: 'oficial_app', auth: { modo: 'app_proprio', provedor: 'google', emissor: 'https://google.example.invalid', guia: [] },
+})] })
 const dados = catalogo([
   ficha,
   servico('microsoft-gerenciado', 'Microsoft', { fonte: 'composio', tipos: [] }),
-  servico('gmail', 'Gmail', { fonte: 'mexerica' }),
+  gmail,
   servico('outlook', 'Outlook', { fonte: 'mexerica' }),
   servico('canva', 'Canva', { fonte: 'mexerica' }),
 ])
@@ -48,7 +51,7 @@ function DemoComposio() {
     }}>
       {q.has('conversa') ? <ChatRow chat={null} entry={entry} groupStart openTrace={() => {}} />
         : aberta ? <Ficha servico={aberta} prazoDias={90} aoVoltar={() => abrir(null)} aoGerenciar={() => {}} />
-        : <Catalogo catalogo={dados} contas={[]} cofreTrancado={false} contasFalharam={false} appGoogle={null} aoTentar={() => {}} aoAbrir={abrir} />}
+        : <Catalogo catalogo={dados} contas={[]} cofreTrancado={false} contasFalharam={false} appGoogle={null} aoTentar={() => {}} aoAbrir={abrir} aoAbrirGoogle={() => abrir(gmail)} />}
     </ConexoesNuvem.Provider>
   </main>
 }

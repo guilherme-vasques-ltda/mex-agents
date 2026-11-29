@@ -17,7 +17,10 @@ test('opções próprias vão para Avançado sem duplicar e a lista de contas us
   assert.deepEqual(lista, [google, microsoft, canva])
   assert.deepEqual(avancados, [gmail, outlook])
   const contas = [conta('a', 'Google local', gmail.id), conta('b', 'Microsoft local', outlook.id)]
-  assert.deepEqual(agruparContas(contas, catalogo(inteiro)).flatMap((grupo) => grupo.contas), contas)
+  assert.deepEqual(agruparContas(contas, catalogo(inteiro)), [
+    { servico: gmail.id, marca: gmail.marca, nome: 'Gmail', contas: [contas[0]] },
+    { servico: outlook.id, marca: outlook.marca, nome: 'Outlook', contas: [contas[1]] },
+  ])
 })
 
 test('fonte vencida, desligada, sem projeção ou sem acesso não oculta a opção própria', () => {

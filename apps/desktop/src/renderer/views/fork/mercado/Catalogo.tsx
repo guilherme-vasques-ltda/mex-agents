@@ -89,7 +89,7 @@ export function Catalogo({ catalogo, contas, cofreTrancado, contasFalharam, appG
       ) : null}
 
       {avancadosVisiveis.length > 0 ? (
-        <details className="mercado-secao">
+        <details className="mercado-secao" open={busca.trim() !== '' || undefined}>
           <summary><Text size="headline" weight="semibold">{t('mercado.nuvem.avancado')}</Text></summary>
           <div className="mercado-grade">
             {avancadosVisiveis.map((s) => <CartaoDoServico key={s.id} servico={s} contas={contas} aoAbrir={aoAbrir} soLeitura={!aoAbrirGoogle} />)}

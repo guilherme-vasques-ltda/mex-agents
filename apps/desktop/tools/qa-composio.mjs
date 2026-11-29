@@ -26,7 +26,15 @@ try {
       for (const nome of ['Google', 'Microsoft', 'Canva']) await expect(ficha(nome)).toBeVisible()
       if (search.includes('desligado')) await expect(ficha('Outlook')).toBeVisible()
       else await expect(ficha('Outlook')).toBeHidden()
+      const grupoGoogle = page.getByRole('region', { name: 'Google', exact: true })
       if (search === '?catalogo') {
+        await expect(grupoGoogle).toHaveCount(0)
+        await expect(ficha('Gmail')).toBeHidden()
+        const busca = page.getByRole('textbox')
+        await busca.fill('Gmail')
+        await expect(ficha('Gmail')).toBeVisible()
+        await expect(ficha('Microsoft')).toBeHidden()
+        await busca.clear()
         await expect(ficha('Gmail')).toBeHidden()
         const avancado = page.locator('summary').filter({ hasText: 'Avançado' })
         await avancado.focus()
@@ -37,7 +45,9 @@ try {
         await ficha('Google').click()
         await expect(page.getByRole('button', { name: 'Conectar', exact: true })).toBeVisible()
       } else {
-        await expect(ficha('Gmail')).toBeVisible()
+        await expect(grupoGoogle.getByText('Gmail', { exact: true })).toBeVisible()
+        await grupoGoogle.getByRole('button', { name: 'Conectar o Google' }).click()
+        await expect(page.getByRole('heading', { name: 'Gmail', exact: true })).toBeVisible()
       }
     } else if (search === '?desligado' || search === '?em-breve') {
       const aviso = search === '?desligado'
