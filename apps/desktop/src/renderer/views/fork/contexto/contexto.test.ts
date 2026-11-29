@@ -293,7 +293,7 @@ test('UI01: principal medida → extra sem medida oculta → principal continua 
 
 test('DON-903: todo contexto.* existe nos seis catálogos, sem vazio, e o texto segue o idioma', () => {
   const chaves = Object.keys(CATALOGOS['pt-BR']).filter((k) => k.startsWith('contexto.') && !k.startsWith('contexto.custo.'))
-  assert.equal(chaves.length, 124)
+  assert.equal(chaves.length, 126)
   for (const [idioma, cat] of Object.entries(CATALOGOS)) for (const k of chaves) assert.ok((cat as Record<string, string>)[k]?.trim(), `${idioma} ${k}`)
   assert.equal(sp(traduzir('pt-BR', 'contexto.detalhes.espacoValor', { usado: tokensCurtos('pt-BR', 84_000), total: tokensCurtos('pt-BR', 200_000) })), '84 mil de 200 mil tokens')
   assert.equal(sp(traduzir('en', 'contexto.detalhes.espacoValor', { usado: tokensCurtos('en', 84_000), total: tokensCurtos('en', 200_000) })), '84K of 200K tokens')
@@ -693,8 +693,11 @@ test('/clear: só o código do Hub garante que nada foi apagado; timeout e queda
   assert.equal(falhaLimpar(new Error('clear_summary_failed')), 'resumo')
   assert.equal(falhaLimpar(new Error('clear_summary_too_long')), 'resumo')
   assert.equal(falhaLimpar(new Error('context_busy')), 'ocupada')
+  assert.equal(falhaLimpar(new Error('clear_legacy_thread')), 'legado')
+  assert.equal(falhaLimpar(new Error('clear_unsent_messages')), 'pendente')
   assert.equal(falhaLimpar(new Error('clear_thread_changed')), 'generico')
   assert.equal(falhaLimpar(new Error('timeout')), 'incerto')
   assert.equal(falhaLimpar(new Error('connection lost')), 'incerto')
   for (const lang of Object.keys(CATALOGOS)) assert.ok(traduzir(lang as never, 'contexto.limpar.erro.incerto'), lang)
+  for (const lang of Object.keys(CATALOGOS)) for (const k of ['legado', 'pendente']) assert.ok(traduzir(lang as never, `contexto.limpar.erro.${k}` as never), lang)
 })

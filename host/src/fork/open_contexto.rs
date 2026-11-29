@@ -17,10 +17,7 @@ use anyhow::{Result, anyhow, ensure};
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use std::{sync::Arc, time::Duration};
 
 pub(crate) const METHODS: &[&str] = &["donnaContext", "donnaContextCompact"];
 pub(crate) const CLEAR_METHOD: &str = "donnaOpenClear";
@@ -157,18 +154,18 @@ pub(crate) fn unsupported(hub: &Hub, target: (&str, &Lane), account: &str, autho
     });
 }
 
-/// O resumo guardado e o vínculo (pessoa e corte) da thread das ferramentas de onde ele saiu, quando houve uma.
+/// O resumo guardado e o vínculo (pessoa e corte) da thread das ferramentas de onde ele saiu.
 #[derive(Serialize, Deserialize)]
 struct Resumo {
     text: String,
-    binding: Option<Value>,
+    binding: Value,
 }
 
 /// O resumo que a conta herda depois do /clear, entregue ao Codex como instrução do turno. Um resumo nascido de uma
 /// thread presa a uma pessoa só vale para o turno com o mesmo vínculo; sem vínculo provado, ele não é entregue.
 pub(crate) fn starting_point(hub: &Hub, chat: &str, account: &str, binding: Option<&Value>) -> Option<String> {
     let saved: Resumo = serde_json::from_str(&hub.store.kv_get(&summary_key(chat, account))?).ok()?;
-    if saved.text.trim().is_empty() || saved.binding.as_ref().is_some_and(|bound| Some(bound) != binding) {
+    if saved.text.trim().is_empty() || binding != Some(&saved.binding) {
         return None;
     }
     Some(format!(
@@ -292,36 +289,49 @@ pub(crate) async fn clear(hub: &Arc<Hub>, caller: &Caller, body: Value) -> Resul
     };
     let chat = resolve(hub, &read)?;
     open_chat::precheck(hub, &chat.cfg, "")?;
-    let (mut ticket, cutoff, targets, binding) = {
+    let (mut ticket, cutoff, target) = {
         let _ordem = crate::fork::open_chat_fila::ordem();
         let ticket = open_chat::admit_locked(&mut RUNNING.locked(), hub, &chat.cfg)?;
         match prepare(hub, &chat, &ticket) {
-            Ok((cutoff, targets, binding)) => (ticket, cutoff, targets, binding),
+            Ok((cutoff, target)) => (ticket, cutoff, target),
             Err(error) => {
                 open_chat::release(hub, ticket);
                 return Err(error);
             }
         }
     };
-    let result = clear_chat(hub, &authority, &mut ticket, &chat, (cutoff, targets, binding)).await;
+    let result = clear_chat(hub, &authority, &mut ticket, &chat, (cutoff, target)).await;
     open_chat::release(hub, ticket);
     result
 }
 
-/// Com a reserva viva nenhum turno muda a conta nem a thread: confere que são as mesmas que a leitura inicial viu e
-/// que a conversa é só desta conta. O corte vale só para a aba principal.
-type Prepared = (i64, Vec<(String, String)>, Option<Value>);
+/// A thread das ferramentas do Hub (`hub-v4`) da aba principal e o vínculo (pessoa e corte) com que ela foi gravada.
+type Source = (String, String, Value);
 
-fn prepare(hub: &Hub, chat: &Chat, ticket: &open_chat::Ticket) -> Result<Prepared> {
+/// Com a reserva viva nenhum turno muda a conta nem a thread: confere que são as mesmas que a leitura inicial viu e
+/// que a conversa é só desta conta. O corte vale só para a aba principal. Só a `hub-v4`, com vínculo gravado, pode ser
+/// resumida: uma thread antiga (`hub-v2` ou comum) não tem vínculo provado e recusa o /clear.
+fn prepare(hub: &Hub, chat: &Chat, ticket: &open_chat::Ticket) -> Result<(i64, Option<Source>)> {
     ensure!(ticket.account() == chat.account, "clear_account_changed");
-    let targets = open_chat::saved_threads(hub, &Lane::main(&chat.id), &chat.account, &chat.bot)?;
-    ensure!(targets.first().map(|(_, thread)| thread) == chat.thread.as_ref(), "clear_thread_changed");
-    let mut binding = None;
-    if let Some((key, _)) = targets.iter().find(|(key, _)| key.ends_with(".hub-v4")) {
-        let raw = hub.store.kv_read(key)?.unwrap_or_default();
-        binding = serde_json::from_str::<Value>(&raw).ok().map(|session| session["binding"].clone());
-        ensure!(binding.as_ref().is_some_and(|bound| !bound.is_null()), "clear_thread_changed");
-    }
+    read_source(hub, chat)
+}
+
+fn read_source(hub: &Hub, chat: &Chat) -> Result<(i64, Option<Source>)> {
+    let mut threads = open_chat::saved_threads(hub, &Lane::main(&chat.id), &chat.account, &chat.bot)?;
+    ensure!(threads.first().map(|(_, thread)| thread) == chat.thread.as_ref(), "clear_thread_changed");
+    ensure!(threads.iter().all(|(key, _)| key.ends_with(".hub-v4")), "clear_legacy_thread");
+    let source = match threads.pop() {
+        Some((key, thread)) => {
+            let raw = hub.store.kv_read(&key)?.unwrap_or_default();
+            let binding = serde_json::from_str::<Value>(&raw).ok().map(|session| session["binding"].clone());
+            Some((
+                key,
+                thread,
+                binding.filter(|bound| !bound.is_null()).ok_or_else(|| anyhow!("clear_thread_changed"))?,
+            ))
+        }
+        None => None,
+    };
     let db = hub.store.db.locked();
     ensure!(!other_account_threads(&db, &chat.id, &chat.account)?, "clear_other_account");
     let cutoff: i64 = db.query_row(
@@ -329,7 +339,19 @@ fn prepare(hub: &Hub, chat: &Chat, ticket: &open_chat::Ticket) -> Result<Prepare
         [&chat.id],
         |row| row.get(0),
     )?;
-    Ok((cutoff, targets, binding))
+    ensure!(!undelivered(&db, &chat.id, cutoff)?, "clear_unsent_messages");
+    Ok((cutoff, source))
+}
+
+/// Mensagem da pessoa que não chegou ao motor (na fila, falhou ou foi cancelada) não está na thread: apagá-la a perderia
+/// sem entrar no resumo.
+fn undelivered(db: &Connection, chat: &str, cutoff: i64) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM entries WHERE bot_id = ?1 AND session IS NULL AND seq <= ?2 AND kind = 'user'
+         AND json_extract(data, '$.status') IN ('queued', 'sending', 'failed', 'cancelled'))",
+        rusqlite::params![chat, cutoff],
+        |row| row.get(0),
+    )?)
 }
 
 /// Outra conta tem thread na aba principal desta conversa: o histórico dela não é só da conta atual.
@@ -356,45 +378,35 @@ async fn clear_chat(
     authority: &Autoridade,
     ticket: &mut open_chat::Ticket,
     chat: &Chat,
-    (cutoff, targets, binding): (i64, Vec<(String, String)>, Option<Value>),
+    (cutoff, source): (i64, Option<Source>),
 ) -> Result<Value> {
-    let lane = Lane::main(&chat.id);
-    let deadline = Instant::now() + SUMMARY_LIMIT;
-    let mut summaries = Vec::new();
-    let mut seen = Vec::new();
-    for (key, thread) in &targets {
-        if seen.contains(&thread) {
-            continue;
-        }
-        seen.push(thread);
-        let left = deadline.saturating_duration_since(Instant::now());
-        ensure!(!left.is_zero(), "clear_summary_failed");
+    let mut summary = None;
+    if let Some((key, _, _)) = &source {
+        let lane = Lane::main(&chat.id);
         let prompt = (key.clone(), SUMMARY_PROMPT);
-        let text = open_chat::silent_turn(hub, ticket, &chat.cfg, &lane, prompt, (left, authority)).await.map_err(
-            |error| {
+        let text = open_chat::silent_turn(hub, ticket, &chat.cfg, &lane, prompt, (SUMMARY_LIMIT, authority))
+            .await
+            .map_err(|error| {
                 tracing::warn!(%error, "o resumo do /clear da Open falhou");
                 anyhow!("clear_summary_failed")
-            },
-        )?;
-        summaries.push(parse_summary(&text)?);
+            })?;
+        summary = Some(parse_summary(&text)?);
     }
-    let summary = (!summaries.is_empty()).then(|| summaries.join("\n\n"));
-    ensure!(summary.as_ref().is_none_or(|text| text.chars().count() <= MAX_SUMMARY), "clear_summary_too_long");
-    apply_clear(hub, authority, chat, cutoff, (&targets, binding, summary.as_deref()))
+    apply_clear(hub, authority, chat, cutoff, (source.as_ref(), summary.as_deref()))
 }
 
-/// Só sai o que foi resumido: as entradas da aba principal até o corte e as chaves da thread desta conta, todas
-/// resumidas por inteiro antes. As outras abas e contas ficam como estão. Histórico, threads e resumo mudam numa
-/// transação só; se alguma chave mudou, ganhou thread nova, mudou de vínculo ou o resumo não coube, nada é apagado.
-/// O resumo herda o vínculo da thread `hub-v4`, quando há uma, e só volta a quem tem o mesmo vínculo.
+/// Só sai o que foi resumido: as entradas da aba principal até o corte lido junto com a thread e as chaves desta
+/// conta. As outras abas e contas ficam como estão. Histórico, thread e resumo mudam numa transação só; se a thread ou o
+/// vínculo mudou, apareceu chave nova, há mensagem depois do corte ou mensagem que não chegou ao motor, nada é apagado.
+/// O resumo guarda o vínculo da thread e só volta a quem tem o mesmo vínculo.
 fn apply_clear(
     hub: &Arc<Hub>,
     authority: &Autoridade,
     chat: &Chat,
     cutoff: i64,
-    (targets, binding, summary): (&[(String, String)], Option<Value>, Option<&str>),
+    (source, summary): (Option<&Source>, Option<&str>),
 ) -> Result<Value> {
-    ensure!(targets.is_empty() != summary.is_some(), "clear_summary_failed");
+    ensure!(source.is_some() == summary.is_some(), "clear_summary_failed");
     let lane = Lane::main(&chat.id);
     let base = open_chat::member_thread_key(&lane, &chat.account, &chat.bot);
     let (emit, write) = (hub.emit_lock.locked(), hub.memory_write()?);
@@ -402,29 +414,29 @@ fn apply_clear(
         ensure!(matches!(Store::bot_on(tx, &chat.bot)?, Some(row) if !row.deleted), "bot_not_found");
         ensure!(!other_account_threads(tx, &chat.id, &chat.account)?, "clear_other_account");
         let keys = [base.clone(), format!("{base}.hub-v2"), format!("{base}.hub-v4")];
-        for (key, thread) in targets {
-            let raw: Option<String> =
-                tx.query_row("SELECT v FROM kv WHERE k = ?1", [key], |row| row.get(0)).optional()?;
-            let raw = raw.unwrap_or_default();
-            ensure!(open_chat::thread_of(key, &raw).as_deref() == Some(thread.as_str()), "clear_thread_changed");
-            if key.ends_with(".hub-v4") {
-                let current = serde_json::from_str::<Value>(&raw).ok().map(|session| session["binding"].clone());
-                ensure!(current.is_some() && current == binding, "clear_thread_changed");
+        let existing: Vec<String> = {
+            let mut statement = tx.prepare("SELECT k FROM kv WHERE k IN (?1, ?2, ?3)")?;
+            let rows = statement.query_map(rusqlite::params![&keys[0], &keys[1], &keys[2]], |row| row.get(0))?;
+            rows.collect::<rusqlite::Result<_>>()?
+        };
+        match source {
+            Some((key, thread, binding)) => {
+                ensure!(existing == [key.clone()], "clear_thread_changed");
+                let raw: String = tx.query_row("SELECT v FROM kv WHERE k = ?1", [key], |row| row.get(0))?;
+                let session: Value = serde_json::from_str(&raw)?;
+                ensure!(session["thread"] == thread.as_str() && session["binding"] == *binding, "clear_thread_changed");
             }
+            None => ensure!(existing.is_empty(), "clear_thread_changed"),
         }
-        let existing: i64 = tx.query_row(
-            "SELECT COUNT(*) FROM kv WHERE k IN (?1, ?2, ?3)",
-            rusqlite::params![&keys[0], &keys[1], &keys[2]],
+        let newest: i64 = tx.query_row(
+            "SELECT COALESCE(MAX(seq), 0) FROM entries WHERE bot_id = ?1 AND session IS NULL",
+            [&chat.id],
             |row| row.get(0),
         )?;
-        ensure!(usize::try_from(existing)? == targets.len(), "clear_thread_changed");
-        if targets.is_empty() {
-            let pending: i64 = tx.query_row(
-                "SELECT COUNT(*) FROM entries WHERE bot_id = ?1 AND session IS NULL AND seq <= ?2",
-                rusqlite::params![&chat.id, cutoff],
-                |row| row.get(0),
-            )?;
-            ensure!(pending == 0, "clear_no_thread");
+        ensure!(newest == cutoff, "clear_messages_changed");
+        ensure!(!undelivered(tx, &chat.id, cutoff)?, "clear_unsent_messages");
+        if source.is_none() {
+            ensure!(cutoff == 0, "clear_no_thread");
         }
         tx.execute(
             "DELETE FROM entries WHERE bot_id = ?1 AND session IS NULL AND seq <= ?2",
@@ -433,8 +445,8 @@ fn apply_clear(
         for key in keys.iter().chain([&state_key(&chat.id, &chat.account)]) {
             tx.execute("DELETE FROM kv WHERE k = ?1", [key])?;
         }
-        if let Some(text) = summary {
-            let record = serde_json::to_string(&Resumo { text: text.to_owned(), binding })?;
+        if let (Some((_, _, binding)), Some(text)) = (source, summary) {
+            let record = serde_json::to_string(&Resumo { text: text.to_owned(), binding: binding.clone() })?;
             tx.execute(
                 "INSERT INTO kv(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
                 [&summary_key(&chat.id, &chat.account), &record],

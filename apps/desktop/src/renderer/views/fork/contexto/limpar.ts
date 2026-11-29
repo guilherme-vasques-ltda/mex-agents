@@ -14,13 +14,15 @@ export function comandoLimpar(bot: Bot, idioma: AppLanguage): SlashCommand[] {
   return [{ name: 'clear', icon: 'trash', title: traduzir(idioma, 'contexto.limpar.comando'), detail: traduzir(idioma, 'contexto.limpar.detalhe'), warning: false, action: { kind: 'clear' } }]
 }
 
-export type FalhaLimpar = 'resumo' | 'ocupada' | 'generico' | 'incerto'
+export type FalhaLimpar = 'resumo' | 'ocupada' | 'legado' | 'pendente' | 'generico' | 'incerto'
 
 /** Só o código que o Hub devolve antes de apagar garante que nada foi apagado; timeout, queda ou erro sem código é resultado incerto. */
 export function falhaLimpar(erro: unknown): FalhaLimpar {
   const bruto = String((erro as { message?: unknown })?.message ?? erro)
   if (bruto.includes('clear_summary')) return 'resumo'
   if (/open_chat_busy|context_busy/.test(bruto)) return 'ocupada'
+  if (bruto.includes('clear_legacy_thread')) return 'legado'
+  if (bruto.includes('clear_unsent_messages')) return 'pendente'
   if (/clear_[a-z_]+|bot_not_found|not_allowed|invalid_clear_request/.test(bruto)) return 'generico'
   return 'incerto'
 }

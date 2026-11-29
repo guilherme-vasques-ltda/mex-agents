@@ -128,6 +128,8 @@ export const textos: Traducao<typeof fonte> = {
   'contexto.limpar.feito': 'تم مسح المحادثة. بقي الملخص نقطة بداية.',
   'contexto.limpar.erro.resumo': 'تعذّر تلخيص المحادثة. لم يُحذف شيء.',
   'contexto.limpar.erro.incerto': 'تعذّر تأكيد النتيجة. تحقّق من المحادثة قبل المحاولة مرة أخرى.',
+  'contexto.limpar.erro.legado': 'تحتوي هذه المحادثة على سجل من إصدار قديم ولا يمكن مسحها. لم يُحذف شيء.',
+  'contexto.limpar.erro.pendente': 'هناك رسالة لم تصل إلى الروبوت. أعد إرسالها أو احذفها ثم حاول مرة أخرى. لم يُحذف شيء.',
   'contexto.limpar.erro.ocupada': 'الروبوت يردّ الآن. انتظر حتى ينتهي ثم أعد المحاولة. لم يُحذف شيء.',
   'contexto.limpar.erro.generico': 'تعذّر مسح المحادثة. لم يُحذف شيء.',
 }

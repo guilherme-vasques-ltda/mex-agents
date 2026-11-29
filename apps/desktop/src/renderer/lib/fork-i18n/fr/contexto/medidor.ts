@@ -128,6 +128,8 @@ export const textos: Traducao<typeof fonte> = {
   'contexto.limpar.feito': 'Conversation effacée. Le résumé sert de point de départ.',
   'contexto.limpar.erro.resumo': 'Impossible de résumer la conversation. Rien n’a été supprimé.',
   'contexto.limpar.erro.incerto': 'Le résultat n’a pas pu être confirmé. Vérifiez la conversation avant de réessayer.',
+  'contexto.limpar.erro.legado': 'Cette conversation contient un historique d’une ancienne version et ne peut pas être effacée. Rien n’a été supprimé.',
+  'contexto.limpar.erro.pendente': 'Un message n’est pas arrivé au bot. Renvoyez-le ou supprimez-le, puis réessayez. Rien n’a été supprimé.',
   'contexto.limpar.erro.ocupada': 'Le bot est en train de répondre. Attendez la fin et réessayez. Rien n’a été supprimé.',
   'contexto.limpar.erro.generico': 'Impossible d’effacer la conversation. Rien n’a été supprimé.',
 }

@@ -35,7 +35,7 @@ fn chat(hub: &Hub, account: &str) -> Chat {
 
 fn entries(hub: &Hub, session: Option<&str>) {
     let lane = Lane { chat: "bot-a".into(), session: session.map(str::to_owned) };
-    hub.add_entry(&lane, EntryKind::User, 1, &json!({"text": "oi"})).unwrap();
+    hub.add_entry(&lane, EntryKind::User, 1, &json!({"text": "oi", "status": "sent"})).unwrap();
 }
 
 fn count(hub: &Hub, session: Option<&str>) -> i64 {
@@ -50,30 +50,18 @@ fn kv(hub: &Hub, key: &str) -> Option<String> {
     hub.store.kv_read(key).unwrap()
 }
 
-fn clear_as(hub: &Arc<Hub>, account: &str, summary: bool) -> Result<Value> {
-    let chat = chat(hub, account);
-    let cutoff = hub
-        .store
-        .db
-        .locked()
-        .query_row("SELECT COALESCE(MAX(seq), 0) FROM entries WHERE bot_id = 'bot-a' AND session IS NULL", [], |r| {
-            r.get(0)
-        })
-        .unwrap();
-    let targets = open_chat::saved_threads(hub, &Lane::main("bot-a"), account, "bot-a").unwrap();
-    let authority = Autoridade::capturar(hub, &Caller::Local).unwrap();
-    apply_clear(
-        hub,
-        &authority,
-        &chat,
-        cutoff,
-        (&targets, vinculo(hub, &targets), (summary && !targets.is_empty()).then_some("resumo")),
-    )
+fn v4(hub: &Hub, account: &str, thread: &str, person: &str) -> String {
+    let key = format!("{}.hub-v4", open_chat::member_thread_key(&Lane::main("bot-a"), account, "bot-a"));
+    let raw = json!({"thread": thread, "fingerprint": "f", "binding": {"person": person, "cutoff": 0}});
+    hub.store.kv_set(&key, &raw.to_string()).unwrap();
+    key
 }
 
-fn vinculo(hub: &Hub, targets: &[(String, String)]) -> Option<Value> {
-    let (key, _) = targets.iter().find(|(key, _)| key.ends_with(".hub-v4"))?;
-    serde_json::from_str::<Value>(&kv(hub, key)?).ok().map(|session| session["binding"].clone())
+fn clear_as(hub: &Arc<Hub>, account: &str) -> Result<Value> {
+    let chat = chat(hub, account);
+    let (cutoff, source) = read_source(hub, &chat)?;
+    let authority = Autoridade::capturar(hub, &Caller::Local).unwrap();
+    apply_clear(hub, &authority, &chat, cutoff, (source.as_ref(), source.as_ref().map(|_| "resumo")))
 }
 
 fn resumo_de(hub: &Hub, account: &str) -> Option<Resumo> {
@@ -83,12 +71,12 @@ fn resumo_de(hub: &Hub, account: &str) -> Option<Resumo> {
 #[test]
 fn clear_so_apaga_a_aba_e_a_conta_atuais() {
     let (hub, dir) = hub_de_teste();
-    let main_a = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
+    let main_a = v4(&hub, "conta-a", "t-a", "p");
     let aba_a =
         open_chat::member_thread_key(&Lane { chat: "bot-a".into(), session: Some("aba2".into()) }, "conta-a", "bot-a");
     let aba_b =
         open_chat::member_thread_key(&Lane { chat: "bot-a".into(), session: Some("aba2".into()) }, "conta-b", "bot-a");
-    for (key, thread) in [(&main_a, "t-a"), (&aba_a, "t-a2"), (&aba_b, "t-b2")] {
+    for (key, thread) in [(&aba_a, "t-a2"), (&aba_b, "t-b2")] {
         hub.store.kv_set(key, thread).unwrap();
     }
     hub.store.kv_set(&summary_key("bot-a", "conta-b"), "resumo da conta b").unwrap();
@@ -97,7 +85,7 @@ fn clear_so_apaga_a_aba_e_a_conta_atuais() {
     let outra_aba = count(&hub, Some("aba2"));
     assert!(outra_aba >= 1);
 
-    let out = clear_as(&hub, "conta-a", true).unwrap();
+    let out = clear_as(&hub, "conta-a").unwrap();
     assert_eq!(out["cleared"], true);
     assert_eq!(count(&hub, None), 0, "a aba principal foi limpa");
     assert_eq!(count(&hub, Some("aba2")), outra_aba, "a outra aba fica");
@@ -105,71 +93,8 @@ fn clear_so_apaga_a_aba_e_a_conta_atuais() {
     assert_eq!(kv(&hub, &aba_a).as_deref(), Some("t-a2"), "outra aba da mesma conta fica");
     assert_eq!(kv(&hub, &aba_b).as_deref(), Some("t-b2"), "outra conta fica");
     assert_eq!(kv(&hub, &summary_key("bot-a", "conta-b")).as_deref(), Some("resumo da conta b"));
-    assert_eq!(resumo_de(&hub, "conta-a").unwrap().text, "resumo");
-    let _ = std::fs::remove_dir_all(dir);
-}
-
-#[test]
-fn clear_recusa_quando_outra_conta_tem_a_aba_principal() {
-    let (hub, dir) = hub_de_teste();
-    let main_a = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
-    let main_b = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-b", "bot-a");
-    hub.store.kv_set(&main_a, "t-a").unwrap();
-    hub.store.kv_set(&main_b, "t-b").unwrap();
-    entries(&hub, None);
-
-    let error = clear_as(&hub, "conta-a", true).unwrap_err().to_string();
-    assert_eq!(error, "clear_other_account");
-    assert_eq!(count(&hub, None), 1, "nada foi apagado");
-    assert_eq!(kv(&hub, &main_a).as_deref(), Some("t-a"));
-    assert_eq!(kv(&hub, &main_b).as_deref(), Some("t-b"));
-    assert_eq!(kv(&hub, &summary_key("bot-a", "conta-a")), None);
-    let _ = std::fs::remove_dir_all(dir);
-}
-
-#[test]
-fn clear_recusa_se_a_thread_mudou_no_meio() {
-    let (hub, dir) = hub_de_teste();
-    let main_a = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
-    hub.store.kv_set(&main_a, "t-a").unwrap();
-    entries(&hub, None);
-    let chat = chat(&hub, "conta-a");
-    let targets = open_chat::saved_threads(&hub, &Lane::main("bot-a"), "conta-a", "bot-a").unwrap();
-    hub.store.kv_set(&main_a, "t-nova").unwrap();
-    let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
-    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, None, Some("resumo"))).unwrap_err().to_string();
-    assert_eq!(error, "clear_thread_changed");
-    assert_eq!(count(&hub, None), 1);
-    assert_eq!(kv(&hub, &main_a).as_deref(), Some("t-nova"));
-    assert_eq!(kv(&hub, &summary_key("bot-a", "conta-a")), None);
-    let _ = std::fs::remove_dir_all(dir);
-}
-
-#[test]
-fn clear_sem_thread_e_com_historico_nao_apaga() {
-    let (hub, dir) = hub_de_teste();
-    entries(&hub, None);
-    let error = clear_as(&hub, "conta-a", false).unwrap_err().to_string();
-    assert_eq!(error, "clear_no_thread");
-    assert_eq!(count(&hub, None), 1);
-    let _ = std::fs::remove_dir_all(dir);
-}
-
-#[test]
-fn clear_le_a_thread_das_ferramentas_do_hub_e_apaga_a_chave() {
-    let (hub, dir) = hub_de_teste();
-    let main_a = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
-    let ferramentas = format!("{main_a}.hub-v4");
-    hub.store
-        .kv_set(&ferramentas, r#"{"thread":"t-hub","fingerprint":"f","binding":{"person":"p","cutoff":0}}"#)
-        .unwrap();
-    entries(&hub, None);
-
-    clear_as(&hub, "conta-a", true).unwrap();
-    assert_eq!(count(&hub, None), 0);
-    assert_eq!(kv(&hub, &ferramentas), None);
     let vinculo = json!({"person": "p", "cutoff": 0});
-    assert_eq!(resumo_de(&hub, "conta-a").unwrap().binding, Some(vinculo.clone()));
+    assert_eq!(resumo_de(&hub, "conta-a").unwrap().binding, vinculo);
     assert!(starting_point(&hub, "bot-a", "conta-a", Some(&vinculo)).is_some(), "mesmo vínculo recebe o resumo");
     assert!(starting_point(&hub, "bot-a", "conta-a", Some(&json!({"person": "q", "cutoff": 0}))).is_none());
     assert!(starting_point(&hub, "bot-a", "conta-a", Some(&json!({"person": "p", "cutoff": 3}))).is_none());
@@ -178,52 +103,116 @@ fn clear_le_a_thread_das_ferramentas_do_hub_e_apaga_a_chave() {
 }
 
 #[test]
-fn clear_apaga_todas_as_chaves_resumidas_e_recusa_chave_nova() {
+fn clear_recusa_quando_outra_conta_tem_a_aba_principal() {
     let (hub, dir) = hub_de_teste();
-    let base = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
-    hub.store.kv_set(&format!("{base}.hub-v2"), "t-v2").unwrap();
-    hub.store.kv_set(&base, "t-base").unwrap();
+    let main_a = v4(&hub, "conta-a", "t-a", "p");
+    let main_b = v4(&hub, "conta-b", "t-b", "p");
     entries(&hub, None);
-    let chat = chat(&hub, "conta-a");
-    let targets = open_chat::saved_threads(&hub, &Lane::main("bot-a"), "conta-a", "bot-a").unwrap();
-    assert_eq!(targets.len(), 2, "as duas threads entram no resumo");
 
-    hub.store
-        .kv_set(&format!("{base}.hub-v4"), r#"{"thread":"t-v4","fingerprint":"f","binding":{"person":"p","cutoff":0}}"#)
-        .unwrap();
-    let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
-    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, None, Some("resumo"))).unwrap_err().to_string();
-    assert_eq!(error, "clear_thread_changed", "thread que apareceu depois do resumo não é apagada");
-    assert_eq!(count(&hub, None), 1);
-    assert_eq!(kv(&hub, &base).as_deref(), Some("t-base"));
-
-    hub.store.db.locked().execute("DELETE FROM kv WHERE k = ?1", [format!("{base}.hub-v4")]).unwrap();
-    clear_as(&hub, "conta-a", true).unwrap();
-    assert_eq!(kv(&hub, &format!("{base}.hub-v2")), None);
-    assert_eq!(kv(&hub, &base), None);
+    let error = clear_as(&hub, "conta-a").unwrap_err().to_string();
+    assert_eq!(error, "clear_other_account");
+    assert_eq!(count(&hub, None), 1, "nada foi apagado");
+    assert!(kv(&hub, &main_a).is_some() && kv(&hub, &main_b).is_some());
+    assert_eq!(kv(&hub, &summary_key("bot-a", "conta-a")), None);
     let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
-fn clear_recusa_se_o_vinculo_da_thread_das_ferramentas_mudou() {
+fn clear_recusa_thread_antiga_sem_vinculo() {
+    for (sufixo, coexiste) in [("", false), (".hub-v2", false), (".hub-v2", true)] {
+        let (hub, dir) = hub_de_teste();
+        let base = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
+        let antiga = format!("{base}{sufixo}");
+        hub.store.kv_set(&antiga, "t-antiga").unwrap();
+        if coexiste {
+            v4(&hub, "conta-a", "t-v4", "p");
+        }
+        entries(&hub, None);
+        let error = clear_as(&hub, "conta-a").unwrap_err().to_string();
+        assert_eq!(error, "clear_legacy_thread", "{sufixo} {coexiste}");
+        assert_eq!(count(&hub, None), 1);
+        assert_eq!(kv(&hub, &antiga).as_deref(), Some("t-antiga"));
+        assert_eq!(kv(&hub, &summary_key("bot-a", "conta-a")), None);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[test]
+fn clear_recusa_se_a_thread_ou_o_vinculo_mudou_no_meio() {
+    for (thread, pessoa) in [("t-nova", "p"), ("t-a", "q")] {
+        let (hub, dir) = hub_de_teste();
+        let main_a = v4(&hub, "conta-a", "t-a", "p");
+        entries(&hub, None);
+        let chat = chat(&hub, "conta-a");
+        let (cutoff, source) = read_source(&hub, &chat).unwrap();
+        v4(&hub, "conta-a", thread, pessoa);
+        let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
+        let error =
+            apply_clear(&hub, &authority, &chat, cutoff, (source.as_ref(), Some("resumo"))).unwrap_err().to_string();
+        assert_eq!(error, "clear_thread_changed");
+        assert_eq!(count(&hub, None), 1);
+        assert!(kv(&hub, &main_a).is_some());
+        assert_eq!(kv(&hub, &summary_key("bot-a", "conta-a")), None);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[test]
+fn clear_recusa_thread_que_apareceu_depois_da_leitura() {
     let (hub, dir) = hub_de_teste();
     let base = open_chat::member_thread_key(&Lane::main("bot-a"), "conta-a", "bot-a");
-    let ferramentas = format!("{base}.hub-v4");
-    hub.store
-        .kv_set(&ferramentas, r#"{"thread":"t-hub","fingerprint":"f","binding":{"person":"p","cutoff":0}}"#)
-        .unwrap();
+    v4(&hub, "conta-a", "t-a", "p");
     entries(&hub, None);
     let chat = chat(&hub, "conta-a");
-    let targets = open_chat::saved_threads(&hub, &Lane::main("bot-a"), "conta-a", "bot-a").unwrap();
-    let lido = vinculo(&hub, &targets);
-    hub.store
-        .kv_set(&ferramentas, r#"{"thread":"t-hub","fingerprint":"f","binding":{"person":"q","cutoff":0}}"#)
-        .unwrap();
+    let (cutoff, source) = read_source(&hub, &chat).unwrap();
+    hub.store.kv_set(&format!("{base}.hub-v2"), "t-antiga").unwrap();
     let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
-    let error = apply_clear(&hub, &authority, &chat, 1, (&targets, lido, Some("resumo"))).unwrap_err().to_string();
+    let error =
+        apply_clear(&hub, &authority, &chat, cutoff, (source.as_ref(), Some("resumo"))).unwrap_err().to_string();
     assert_eq!(error, "clear_thread_changed");
     assert_eq!(count(&hub, None), 1);
-    assert!(kv(&hub, &ferramentas).is_some());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn clear_recusa_mensagem_depois_do_corte() {
+    let (hub, dir) = hub_de_teste();
+    v4(&hub, "conta-a", "t-a", "p");
+    entries(&hub, None);
+    let chat = chat(&hub, "conta-a");
+    let (cutoff, source) = read_source(&hub, &chat).unwrap();
+    entries(&hub, None);
+    let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
+    let error =
+        apply_clear(&hub, &authority, &chat, cutoff, (source.as_ref(), Some("resumo"))).unwrap_err().to_string();
+    assert_eq!(error, "clear_messages_changed");
+    assert_eq!(count(&hub, None), 2, "nada foi apagado");
+    assert_eq!(kv(&hub, &summary_key("bot-a", "conta-a")), None);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn clear_recusa_mensagem_que_nao_chegou_ao_motor() {
+    for status in ["queued", "sending", "failed", "cancelled"] {
+        let (hub, dir) = hub_de_teste();
+        v4(&hub, "conta-a", "t-a", "p");
+        entries(&hub, None);
+        let lane = Lane::main("bot-a");
+        hub.add_entry(&lane, EntryKind::User, 2, &json!({"text": "perdida", "status": status})).unwrap();
+        let error = clear_as(&hub, "conta-a").unwrap_err().to_string();
+        assert_eq!(error, "clear_unsent_messages", "{status}");
+        assert_eq!(count(&hub, None), 2, "nada foi apagado");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[test]
+fn clear_sem_thread_e_com_historico_nao_apaga() {
+    let (hub, dir) = hub_de_teste();
+    entries(&hub, None);
+    let error = clear_as(&hub, "conta-a").unwrap_err().to_string();
+    assert_eq!(error, "clear_no_thread");
+    assert_eq!(count(&hub, None), 1);
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -233,7 +222,7 @@ fn clear_confere_o_bot_dono_e_nao_o_id_da_conversa() {
     let mut chat = chat(&hub, "conta-a");
     chat.id = "conversa-x".into();
     let authority = Autoridade::capturar(&hub, &Caller::Local).unwrap();
-    assert!(apply_clear(&hub, &authority, &chat, 0, (&[], None, None)).is_ok());
+    assert!(apply_clear(&hub, &authority, &chat, 0, (None, None)).is_ok());
     let _ = std::fs::remove_dir_all(dir);
 }
 

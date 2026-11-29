@@ -128,6 +128,8 @@ export const textos: Traducao<typeof fonte> = {
   'contexto.limpar.feito': 'Conversation cleared. The summary is the starting point.',
   'contexto.limpar.erro.resumo': 'Could not summarize the conversation. Nothing was deleted.',
   'contexto.limpar.erro.incerto': 'The result could not be confirmed. Check the conversation before trying again.',
+  'contexto.limpar.erro.legado': 'This conversation has history from an older version and cannot be cleared. Nothing was deleted.',
+  'contexto.limpar.erro.pendente': 'A message did not reach the bot. Send it again or delete it, then try again. Nothing was deleted.',
   'contexto.limpar.erro.ocupada': 'The bot is replying. Wait for it to finish and try again. Nothing was deleted.',
   'contexto.limpar.erro.generico': 'Could not clear the conversation. Nothing was deleted.',
 }

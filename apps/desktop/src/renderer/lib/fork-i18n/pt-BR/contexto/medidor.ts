@@ -126,6 +126,8 @@ export const textos = {
   'contexto.limpar.feito': 'Conversa limpa. O resumo ficou como ponto de partida.',
   'contexto.limpar.erro.resumo': 'Não deu para resumir a conversa. Nada foi apagado.',
   'contexto.limpar.erro.incerto': 'Não deu para confirmar o resultado. Confira a conversa antes de tentar de novo.',
+  'contexto.limpar.erro.legado': 'Esta conversa tem histórico de uma versão antiga e não dá para limpá-la. Nada foi apagado.',
+  'contexto.limpar.erro.pendente': 'Há mensagem que não chegou ao bot. Envie de novo ou apague-a e tente outra vez. Nada foi apagado.',
   'contexto.limpar.erro.ocupada': 'O bot está respondendo. Espere terminar e tente de novo. Nada foi apagado.',
   'contexto.limpar.erro.generico': 'Não deu para limpar a conversa. Nada foi apagado.',
 } as const

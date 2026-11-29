@@ -732,9 +732,7 @@ async fn turn_in_profile(
     };
     let key = key.as_str();
     let binding = catalog.as_ref().map(catalogo::Catalog::binding);
-    let summarized = lane
-        .session
-        .is_none()
+    let summarized = (lane.session.is_none() && !matches!(input, Input::Summary(_)))
         .then(|| crate::fork::open_contexto::starting_point(hub, &lane.chat, account, binding.as_ref()));
     let instructions = match summarized.flatten() {
         Some(summary) => format!("{instructions}\n\n{summary}"),
@@ -1267,7 +1265,8 @@ async fn drive_inner(
         (catalog.is_none_or(|catalog| catalog.offers(name)) && tools.is_some_and(|turn| turn.allows(name)))
             || (forward.is_some() && name == super::open_tool_delegation::ASK)
     };
-    let no_web = delegated || tools.is_some_and(super::open_tools::Turn::is_coordination);
+    let no_web =
+        delegated || matches!(input, Input::Summary(_)) || tools.is_some_and(super::open_tools::Turn::is_coordination);
     rpc.set_line_limit(LINE_LIMIT);
     let flow = async {
         if tools.is_some() || forward.is_some() {
