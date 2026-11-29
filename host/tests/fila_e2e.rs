@@ -78,10 +78,14 @@ impl Host {
     }
 
     async fn bot(&self, log: &Path) -> String {
+        self.bot_with(log, "").await
+    }
+
+    async fn bot_with(&self, log: &Path, extra: &str) -> String {
         let cwd = self.workspaces.root().join("fila");
         std::fs::create_dir_all(&cwd).unwrap();
         let agent = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fila_agent.py");
-        let command = format!("{} '{}'", common::python_agent(&agent), log.display());
+        let command = format!("{} '{}' {extra}", common::python_agent(&agent), log.display());
         let bot = json!({"name": "Fila", "backend": "custom", "command": command, "cwd": cwd, "permission": "ask", "notify": false});
         self.call("createBot", bot).await["bot"]["id"].as_str().unwrap().to_owned()
     }
@@ -225,4 +229,53 @@ async fn fila_cheia_recusa_sem_criar_linha_e_o_anexo_continua_para_tentar_de_nov
     assert_eq!(host.users(&bot).await.len(), before, "nenhuma linha criada");
     let read = host.call("readUpload", json!({"botId": bot, "uploadId": upload_id, "offset": 0})).await;
     assert_eq!(read["data"], data, "o anexo continua lá para o reenvio");
+}
+
+#[tokio::test]
+async fn com_o_bot_livre_a_mensagem_sai_da_fila_enquanto_o_motor_sobe() {
+    if python_missing() {
+        return;
+    }
+    let host = Host::start().await;
+    let log = host.home.join("pedidos.log");
+    let bot = host.bot_with(&log, "lento").await;
+    let (ok, reply) = host.send(&bot, "oi", "livre").await;
+    assert!(ok, "{reply}");
+    let id = reply["entry"]["id"].clone();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let mut seen = Vec::new();
+    loop {
+        assert!(Instant::now() < deadline, "a mensagem nunca saiu da fila: {seen:?}");
+        let snapshot = common::snapshot(&host.base, &host.token).await;
+        let state = common::snapshot_bot(&snapshot, &bot).clone();
+        let status = host.users(&bot).await.into_iter().find(|e| e["id"] == id).unwrap()["data"]["status"].clone();
+        if status == "queued" && state["status"] != "idle" {
+            seen.push(state.clone());
+            if state["startingEntries"] == json!([id]) {
+                break;
+            }
+        }
+        assert!(status != "sent", "o motor aceitou o turno sem a mensagem sair da fila antes: {seen:?}");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let deadline = Instant::now() + Duration::from_secs(30);
+    loop {
+        let entry = host.users(&bot).await.into_iter().find(|e| e["id"] == id).unwrap();
+        if entry["data"]["status"] == "sent" {
+            break;
+        }
+        assert!(Instant::now() < deadline, "o turno não começou: {entry}");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    host.hold(&bot, &log).await;
+    let (ok, reply) = host.send(&bot, "depois", "espera").await;
+    assert!(ok, "{reply}");
+    let waiting = reply["entry"]["id"].clone();
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    let snapshot = common::snapshot(&host.base, &host.token).await;
+    let starting = common::snapshot_bot(&snapshot, &bot)["startingEntries"].clone();
+    assert!(
+        !starting.as_array().unwrap().contains(&waiting),
+        "a que espera atrás de um turno continua na fila: {starting}"
+    );
 }
