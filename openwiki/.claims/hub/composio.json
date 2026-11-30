@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cdeab364fb1f37b76866431afbbe30cac4ca19774f18c35f222c4a66485e3e2a",
+  "pageVersion": "sha256:113d9877b37ec000d693b29528c95d5247ba725288623803a3632465dd62bfa8",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -95,6 +95,36 @@
         {
           "resource": "repo://host/src/fork/composio_nuvem/inscricao.rs#L16-L16",
           "version": "repo-lines-v1:sha256:60f9facacf8a77b704f08b3633eb7b771210bee3616e330fddeca84ac1f072fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUzYzQ1YmFhY2EwNmU5MjMxYTljYTYwMzI0OTllMDViYzU0ZDE4OGRkOGEzYzkzN2JiNjczODc4NDUxMTk2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWZkZGYwYjllYTk0NTNkM2I1YmQ3NTM2NDQzM2NhZjc2OWFiYzliNjgxZjlhMDU1NTJiODI2YjExMmU3YjFkMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_04d4535afdcd5282acdeace54b165dee",
+      "statement": "composio_propria atende composioPropria, composioPropriaSalvar e composioPropriaRemover, e a lista de conexões lida vale 60 segundos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L25-L30",
+          "version": "repo-lines-v1:sha256:3c8155fb5200f4546e0eb0ef366c63a1020a9448e45c94dcf584210634852a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI5M2RlOGVkNTcyZjIyNzFkMjNlZWYwNjUzNmQyMTc1OWI5OWM0YWI3MjZiYjNhZWVmZjBhNjA2ZTRkYWMyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjMWEwYjk5YzI0MTk1ZDMzYzY4YTJjMzIyODRmMTQxMDE4Mzg4MTlkOGVjZGE0NGI4YWM2MTUxMzQ4MDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5OTU2NjNjMjJlNDZmZjcwMzAyMGE0ODZkZjlkMTc4NTdjNGMxM2RjNmM5MTNmNjQ0ZmJlN2NmN2QwYmJhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWUxNTUyMjI0NzljYjRhNmFiYWJiOTdhYTJiYjg5NzQ5NDdiOWRmNWJkMjkxNjI1MzEwYWExZDk0YjY2NmZhNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d0c6bfcdc3dbafab44c18ca1bf2ce91",
+      "statement": "A rota do Space é Gerenciada só sem chave guardada; com chave guardada e cofre trancado ou ilegível, devolve o erro cofre_trancado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L70-L80",
+          "version": "repo-lines-v1:sha256:7d23d525bb0f2c27ccae2c0f0b3de16121df9d008591e939c7c5420e8e2bbfbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MWM0YWUzMTYyODQ4NzgzYzIyNjQ3Mjg1OWRhMTE3YzQ0MmJlZjk0YjRhMjdjNTU2YTM2ZDVhY2IyZDQ4MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWU3NTUxNGVlY2ZiYzE2NTYyMzQwZWFlYmJjMjY0NGNkYzBjYTdhMjM1NDAwZDkwMmRmYTU5MTJiNTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1069099d937dfcc7661e95fe922df8a3",
+      "statement": "No Hub sem conta, os métodos de composio_propria só passam para o chamador local.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/open_hub.rs#L278-L278",
+          "version": "repo-lines-v1:sha256:fd807863e44f8974bd68e72d302482e8af87c07e14dd5727ba5b6189f2a745c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ4MDc4NjNlNDRmODk3NGJkNjhlNzJkMzAyNDgyZThhZjg3YzA3ZTE0ZGQ1NzI3YmE1YjYxODlmMmE3NDVjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ4MDc4NjNlNDRmODk3NGJkNjhlNzJkMzAyNDgyZThhZjg3YzA3ZTE0ZGQ1NzI3YmE1YjYxODlmMmE3NDVjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDVlYjFhN2JkNmQ5Njk4M2ZhZTk3ZDhhZjRlZDU1OWE5ZWNjODhkNTViMjAxNGFiYTdkMmMwNWU0MmM0ZDAyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQ3ZjJlNGRjMDcxZjdlNmFiZDRhZDE0MTUyNzRhYjYzOWQ1ZDEwYzkxMzZkOTk0NTg2ODA2NTkxM2RiNzI0YiJ9"
         }
       ]
     }
