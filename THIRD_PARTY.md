@@ -421,15 +421,15 @@ profundidade e tipo de cor) e nenhum outro bloco removido. Os originais intactos
 
 | Grupo | Onde fica | Arquivos | Licença declarada na origem |
 | --- | --- | ---: | --- |
-| Mexeriquinhas (pelúcia 3D, imagens WebP e atlas) | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` | 595 | Apache-2.0 (README da biblioteca: "código, prompts e ilustrações originais para Apache 2.0") |
-| Ícones opcionais do app (Ajustes › Ícone do app) | `apps/desktop/resources/app-icons/` | 20 | Apache-2.0 para as 19 opções das rodadas 2 e 3, com o texto em `LICENSE` da pasta; `padrao.png` é o ícone oficial reduzido e não declara licença própria |
+| Mexeriquinhas (pelúcia 3D, imagens WebP e atlas) | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` | 595 | direitos reservados (as imagens; eram Apache-2.0 até 30/11/2026, o código da biblioteca segue Apache-2.0) |
+| Ícones opcionais do app (Ajustes › Ícone do app) | `apps/desktop/resources/app-icons/` | 20 | direitos reservados, os 20 PNGs (as 19 opções eram Apache-2.0 até 30/11/2026; a `LICENSE` Apache da pasta foi trocada por `AVISO-DIREITOS-RESERVADOS.md`) |
 | Logo, mascote, símbolo, ícone do app, favicons e ícone da barra de menus | `brand/assets/logo/`, `apps/desktop/resources/{icon*,brand,tray,AppIcon.icon}`, `apps/desktop/src/renderer/assets/brand/` | 136 | nenhuma declarada na origem: marca reservada (ver `TRADEMARK.md`) |
 | Variantes e fontes do ícone do app | `brand/assets/icon/` | 185 | nenhuma declarada na origem |
 | Fundos de chat e papéis de parede | `brand/assets/fundos-chat/`, `apps/desktop/src/renderer/assets/wallpapers/` | 128 | nenhuma declarada na origem |
 | Personagens por papel (CEO, Assistente, Financeiro etc.) | `brand/assets/personagens/` | 11 | nenhuma declarada na origem ("originais do dono, 07/11/2026") |
 
-**Regra de uso (decisão do dono, 19/11/2026).** Dois grupos seguem Apache-2.0, como a origem declara: as 595 Mexeriquinhas e as 19 opções de
-ícone das rodadas 2 e 3. Todos os outros grupos da tabela (logo, mascote, símbolo, ícone do app, favicons e bandeja; variantes e fontes do ícone;
+**Regra de uso (decisão do dono, 30/11/2026).** A partir deste commit a arte própria não é mais Apache-2.0: nenhum grupo da tabela segue Apache-2.0, nem as 595 Mexeriquinhas nem as 19 opções de
+ícone das rodadas 2 e 3 (a decisão de 19/11/2026 que as mantinha em Apache-2.0 foi substituída). Todos os grupos da tabela (logo, mascote, símbolo, ícone do app, favicons e bandeja; variantes e fontes do ícone;
 fundos de chat e papéis de parede; personagens; e o `padrao.png`, que é o ícone oficial reduzido) **não** são licenciados sob Apache-2.0:
 a Mexerica reserva os direitos que tiver sobre essas imagens e não concede licença de reuso fora dela (este texto não afirma quem é o titular de direito autoral de cada uma), e o uso permitido é dentro da Mexerica como distribuída, sem reuso em outros produtos. Esta cópia não
 escolhe uma licença onde a origem não declara. A lista de caminhos de cada regra, com a decisão do dono citada, está em
