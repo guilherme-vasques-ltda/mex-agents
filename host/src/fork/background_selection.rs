@@ -356,6 +356,7 @@ mod tests {
         assert_eq!(store.kv_read("fork.engine-accounts.v1").unwrap().unwrap(), registry.to_string());
     }
 
+    #[cfg(unix)]
     #[tokio::test]
     async fn login_codex_deste_computador_nao_e_trocado_e_vencido_pula_a_rodada() {
         use base64::Engine as _;
