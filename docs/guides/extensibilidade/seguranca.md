@@ -1,6 +1,6 @@
 # Segurança comum da extensibilidade
 
-[Índice](README.md) · [Skills](skills.md) · [MCP](mcp.md) · [Plugins](plugins.md)
+[Índice](/developers/api-e-mcp/visao-geral) · [Skills](skills.md) · [MCP](mcp.md) · [Plugins](plugins.md)
 
 Este capítulo reúne fronteiras existentes e aponta seus contratos. Não cria
 permissão, papel, cofre, executor ou política paralela. A autoridade continua

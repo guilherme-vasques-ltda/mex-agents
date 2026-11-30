@@ -9,7 +9,7 @@
 
 O e-mail embutido foi retirado; use os conectores MCP para operações de e-mail. As referências anteriores a esse consumidor são históricas.
 
-[Índice](README.md) · [Segurança](seguranca.md) · [Fontes de plugins](fontes.md#plugins)
+[Índice](/developers/api-e-mcp/visao-geral) · [Segurança](seguranca.md) · [Fontes de plugins](fontes.md#plugins)
 
 **Plugins de IA** são pacotes OpenAI/Claude de skills + MCP;
 **Extensões da Mexerica** são funções próprias do produto. Os identificadores
