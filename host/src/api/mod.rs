@@ -245,6 +245,10 @@ async fn dispatch_pedido(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
     if crate::fork::planos_codigo::METHODS.contains(&method) {
         return crate::fork::planos_codigo::call(hub, caller, method, b).await;
     }
+    // Composio com a chave da própria pessoa, por Space: só este computador, nunca devolve a chave.
+    if crate::fork::composio_propria::METHODS.contains(&method) {
+        return crate::fork::composio_propria::call(hub, caller, method, b).await;
+    }
     // C6: catálogo interno da ponte `chat` da extra selada; só lê, nunca executa (exceção fechada).
     if crate::fork::sessoes::contexto_ferramenta::is_catalog(method, &b) {
         return crate::fork::sessoes::contexto_ferramenta::catalog(hub, caller, &b);

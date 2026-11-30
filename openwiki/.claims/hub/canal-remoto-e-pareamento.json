@@ -57,7 +57,7 @@
       "statement": "authorize distingue aparelho local de conta; local vale até revogação; conta exige nuvem sincronizada e lease válido; origem pessoal não é readmissão e workspace bloqueado vira Revoked; escopos são control, screen, webChat, executor e owner.devices.",
       "evidence": [
         {
-          "resource": "repo://host/src/api/devices.rs#L204-L230",
+          "resource": "repo://host/src/api/devices.rs#L208-L234",
           "version": "repo-lines-v1:sha256:5deab615e674cb1bfa330ee91606c1456ef4f2132d5ec110f5afebbfb3339f3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYWNhZDA0MzYyMTM2YmQxYTQyZWUxNDkyZWY3YmE5YTk0NDAxZGFlNDM3ZTcyYzk3NjQ0Y2VlZWRkYWQzZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2Nzc0OGEyYTExMjMxN2NhY2Y1YWFjZDhlNjIzMWJkYzQzMWY5ZmEwNDlmY2VjZGI0YWI4MTUzNDQ1MDg3NTYifQ"
         },
         {
@@ -71,11 +71,11 @@
       "statement": "O código de pareamento é 16 bytes aleatórios, vale 10 minutos, com no máximo cinco vivos; resgate é de uso único e compara em tempo constante; tentativas limitam a 3 por minuto por origem e 10 no total.",
       "evidence": [
         {
-          "resource": "repo://host/src/api/devices.rs#L232-L280",
+          "resource": "repo://host/src/api/devices.rs#L236-L284",
           "version": "repo-lines-v1:sha256:da50deaea327a40375fed411f102ddd4e6359792120a6c3c558159142cc0c75f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYjg1Zjk3YmI2ZDEzY2JiZTM3OTZhODMxYzQ4MjBiODA1Yjg4NmY4ODY2MTlhMjcwNTIxZmRmYjQwODAzYzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYWYyYTlhODFiOGE2NGIxNTM3MWM1YjY0MGQzZGFkNmM5MzY3YzZlMjYxOWUwMDMzNjljMjdiMjMxODc2ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4OTkxZDQ3OTVlYzEzMGJlMmU1NmNmMGY0NDMwNDhlYWEzYzY4MWNmOWQ2YWY4MmExZThhYzZiMDIwOTk0ODkifQ"
         },
         {
-          "resource": "repo://host/src/api/devices.rs#L286-L309",
+          "resource": "repo://host/src/api/devices.rs#L290-L313",
           "version": "repo-lines-v1:sha256:e062489989b51b8b26ceab281ba835e3c356dac23f0f6e365343c3f2c30ac2f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNDkyMTcwMWRjNDc3ZjI0OTc3MWQ3MTVmN2FkOTEwMDNmMTczMWUwZDU3YTIxMjk2ZGFjODJmMWEzNTExMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MjA2N2JlMzQyMGEwZWFmMTE1NGY4MWU3MTE2YjliZTM5MmRiMDUxMDdhOThiODRiMmRiMWQ4NTMyY2ViODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
         }
       ]
@@ -95,7 +95,7 @@
       "statement": "Sem código vivo o Hub recusa com PairingClosed antes da criptografia; código expirado, assinatura, versão e excesso têm códigos de recusa e fechamento próprios; SAS de seis dígitos é derivado das chaves e nonces.",
       "evidence": [
         {
-          "resource": "repo://host/src/api/devices.rs#L168-L201",
+          "resource": "repo://host/src/api/devices.rs#L172-L205",
           "version": "repo-lines-v1:sha256:b8ba5cdf49842ee484ab30a23ab861eb4e67d63ab12e8b9f134fdb59ce487e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYWRlYmZmNGM2MTI4NmE1YmU0ODNmYjE5MzdjMzU5MzA4NWNiMWU0MTIxYmE1ZmY5NTk4MTAwMTZlODZiZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMTEzY2E3MTAyNGVhNjQzNDViYmYyZTI4N2FlZDhiZGQ1NmIyZjEzZmFiMmZiOTE1NjJhY2I4MTRmYWJhZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwZWNiMjNmNTRkNzQ1OWZmMTJjNjJlNTY3ZTMwYjNlYjM0NTU3ZDE1OGYzODIyY2IyZjkxYzlkNWYyNmMzYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
         },
         {

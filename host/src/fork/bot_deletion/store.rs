@@ -504,6 +504,7 @@ fn delete_space_data(c: &rusqlite::Connection, space_id: &str, hub_id: &str, bot
     c.execute("DELETE FROM kv WHERE k=?1", [format!("bot_groups.rev.{space_id}")])?;
     // Fronteira de memória por Space (`donna.space.memory.{space}.{bot}`).
     c.execute("DELETE FROM kv WHERE k GLOB ?1", [format!("donna.space.memory.{space_id}.*")])?;
+    crate::fork::composio_propria::apagar_do_space(c, space_id)?;
     Ok(kept)
 }
 
@@ -544,5 +545,23 @@ mod tests {
             .collect::<rusqlite::Result<_>>()
             .unwrap();
         assert_eq!(left, [other.to_owned()]);
+    }
+
+    #[test]
+    fn space_deletion_drops_the_own_composio_key_of_that_space_only() {
+        let store = Store::open(Path::new(":memory:")).unwrap();
+        let space = "11111111-1111-4111-8111-111111111111";
+        let other = "22222222-2222-4222-8222-222222222222";
+        for s in [space, other] {
+            store.kv_set(&format!("composio-propria/{s}"), "selada-ficticia").unwrap();
+            store.kv_set(&format!("composio-propria.geracao/{s}"), "geracao-ficticia").unwrap();
+        }
+        {
+            let c = store.db.locked();
+            delete_space_data(&c, space, "hub", &[]).unwrap();
+        }
+        assert_eq!(store.kv_read(&format!("composio-propria/{space}")).unwrap(), None);
+        assert_eq!(store.kv_read(&format!("composio-propria.geracao/{space}")).unwrap(), None);
+        assert!(store.kv_read(&format!("composio-propria/{other}")).unwrap().is_some());
     }
 }

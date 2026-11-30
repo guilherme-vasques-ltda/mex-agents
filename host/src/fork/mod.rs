@@ -7,6 +7,7 @@ pub(crate) mod berga_delegacao;
 pub mod bootstrap;
 pub(crate) mod bridge_http;
 pub(crate) mod cadeias;
+pub(crate) mod composio_propria;
 #[cfg(unix)]
 pub(crate) mod desktop_socket;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -82,6 +83,7 @@ pub(crate) mod decisor;
 pub(crate) mod delegacao;
 pub(crate) mod doctor;
 pub(crate) mod donna_fixa;
+pub(crate) mod edicao;
 pub mod engine_accounts;
 pub mod engine_setup;
 pub(crate) mod enrollment;

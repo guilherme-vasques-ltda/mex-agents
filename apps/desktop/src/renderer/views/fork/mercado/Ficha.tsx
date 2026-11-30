@@ -11,6 +11,7 @@ import { jeitoEscolhido, jeitoRecomendado, motivosDoEmBreve, perigosasDoTipo } f
 import type { Servico, TipoConexao } from './tipos.ts'
 import { Aviso, LogoServico, PontoDeEstado, Titulo } from './pecas'
 import { CartaoConexaoNuvem, useConexaoNuvem } from './fork-ConexaoNuvem'
+import { CartaoComposioPropria } from './fork-ComposioPropria'
 import { SkillsSugeridas } from './SkillsSugeridas'
 
 const abrirFora = (url: string) => { if (URL.canParse(url)) window.codync.app.openExternal(url) }
@@ -86,6 +87,7 @@ export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar }:
               ) : null}
 
               {conexaoNuvem ? <CartaoConexaoNuvem key={conexaoNuvem.id} conexao={conexaoNuvem} /> : null}
+              {servico.fonte === 'composio' ? <CartaoComposioPropria /> : null}
               {aoConectar && servico.fonte !== 'composio' ? <section className="mercado-secao">
                 <Titulo titulo={t('mercado.ficha.como.titulo')} sub={t('mercado.ficha.como.sub')} />
                 {servico.tipos.length === 0 ? <Text size="callout" tone="secondary">{t('mercado.ficha.semJeito')}</Text> : (

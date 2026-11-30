@@ -7,7 +7,7 @@
       "statement": "Cada componente tem seu laço: motor e app usam npm ci, typecheck e testes; o Hub usa cargo fmt, clippy com -D warnings e cargo test com --workspace para cobrir a crate de memória e mail-read.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L34-L45",
+          "resource": "repo://AGENTS.md#L35-L46",
           "version": "repo-lines-v1:sha256:cbb7fba13a932b44aed03453afedf18f52291f26a3dbecdb2b6533003f42db2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3OGVkNmZiYTM3ZThlNzAwNWRjMjZkMzdmZGZhYzNhN2M5OTVhNmI5YmMxNzFmMmNmZjA3ODIyNjk0OTI2NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NzA3NDYxZWE4YjMxMTNkNWYzYThhMzcxNzdkNmI5NjRlYTcwMWI1MDE5N2MxZjkwNzI4MTY4ODg0M2QyN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNGFlNDk2NjEwMTI1M2U5NTJhODI3ZGIyYjc2MzJiYWM4ZTU3MzU5MDU0ZWNlYjY5ZjUxZGFhYzkzM2RmZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkN2FiNjk4OGFiYWQzNzRhY2JiOTE3MDBkNGE5MjFjMWFiZGNlYjMzYmVmMzVjZmFkYzQ0MjU0YmU2ZjBiNmQifQ"
         },
         {
