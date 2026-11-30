@@ -63,7 +63,7 @@ function DemoComposio() {
       },
     }}>
       {q.has('conversa') ? <ChatRow chat={null} entry={entry} groupStart openTrace={() => {}} />
-        : aberta ? <ComposioPropriaOrigem.Provider value={q.has('propria') ? { client: clientePropria } : null}>
+        : aberta ? <ComposioPropriaOrigem.Provider value={q.has('propria') ? { client: clientePropria, hubId: 'hub-demo' } : null}>
           <Ficha servico={aberta} prazoDias={90} aoVoltar={() => abrir(null)} aoGerenciar={() => {}} />
         </ComposioPropriaOrigem.Provider>
         : <Catalogo catalogo={dados} contas={[]} cofreTrancado={false} contasFalharam={false} appGoogle={null} aoTentar={() => {}} aoAbrir={abrir} aoAbrirGoogle={() => abrir(gmail)} />}

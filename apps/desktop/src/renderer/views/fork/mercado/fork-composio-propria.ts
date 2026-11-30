@@ -11,16 +11,17 @@ export function codigoDaFalha(e: unknown): string {
   return CODIGOS.find((c) => c === codigo) ?? 'outro'
 }
 
-export function useComposioPropria(client: HostClient | null, spaceId: string | undefined) {
+export function useComposioPropria(client: HostClient | null, spaceId: string | undefined, hubId: string | null) {
   const [estado, setEstado] = useState<ComposioPropria | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
   const leitura = useRef(0)
   const gravadas = useRef(0)
-  const spaceVisto = useRef(spaceId)
+  const origem = `${hubId ?? ''}\u0000${spaceId ?? ''}`
+  const origemVista = useRef(origem)
 
   useEffect(() => {
-    spaceVisto.current = spaceId
+    origemVista.current = origem
     setEstado(null)
     setErro(null)
     if (!client) return
@@ -30,23 +31,23 @@ export function useComposioPropria(client: HostClient | null, spaceId: string | 
     mercadoApi.composioPropria(client, spaceId)
       .then((lido) => { if (vale()) setEstado(lido) })
       .catch((e: unknown) => { if (vale()) setErro(codigoDaFalha(e)) })
-  }, [client, spaceId])
+  }, [client, spaceId, origem])
 
   const fazer = async (acao: (c: HostClient) => Promise<ComposioPropria>) => {
     if (!client || ocupado) return false
-    const doSpace = spaceId
+    const daOrigem = origem
     setOcupado(true)
     setErro(null)
     try {
       const novo = await acao(client)
-      if (spaceVisto.current === doSpace) {
+      if (origemVista.current === daOrigem) {
         gravadas.current++
         setEstado(novo)
         setErro(null)
       }
       return true
     } catch (e) {
-      if (spaceVisto.current === doSpace) setErro(codigoDaFalha(e))
+      if (origemVista.current === daOrigem) setErro(codigoDaFalha(e))
       return false
     } finally {
       setOcupado(false)

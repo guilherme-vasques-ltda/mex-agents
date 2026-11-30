@@ -76,7 +76,7 @@ export function PaginaConectores({ ativa = true, pedidoAdicionar = 0 }: { ativa?
   }
   if (vista.tipo === 'ficha' && servicoAberto && catalogo) {
     return (
-      <ComposioPropriaOrigem.Provider value={{ client: store.connectedClient ?? null, spaceId: store.spaceId }}>
+      <ComposioPropriaOrigem.Provider value={{ client: store.connectedClient ?? null, spaceId: store.spaceId, hubId: hub }}>
         <Ficha servico={servicoAberto} prazoDias={catalogo.prazoConferenciaDias} aoVoltar={() => setVista({ tipo: 'lista' })}
           aoGerenciar={() => mudarAba('contas')} aoConectar={(tipo) => conectar(servicoAberto, tipo)} />
       </ComposioPropriaOrigem.Provider>

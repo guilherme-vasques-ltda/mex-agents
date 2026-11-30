@@ -8,17 +8,17 @@ import { Aviso } from './pecas'
 import { useComposioPropria } from './fork-composio-propria.ts'
 
 /** O Hub e o Space da página aberta. Sem ele (vitrine, teste), o cartão não aparece. */
-export const ComposioPropriaOrigem = createContext<{ client: HostClient | null; spaceId?: string } | null>(null)
+export const ComposioPropriaOrigem = createContext<{ client: HostClient | null; spaceId?: string; hubId: string | null } | null>(null)
 
 export function CartaoComposioPropria() {
   const origem = useContext(ComposioPropriaOrigem)
-  return origem?.client ? <Cartao client={origem.client} spaceId={origem.spaceId} /> : null
+  return origem?.client ? <Cartao client={origem.client} spaceId={origem.spaceId} hubId={origem.hubId} /> : null
 }
 
-function Cartao({ client, spaceId }: { client: HostClient; spaceId?: string }) {
+function Cartao({ client, spaceId, hubId }: { client: HostClient; spaceId?: string; hubId: string | null }) {
   const t = useT()
   const idioma = useIdioma()
-  const { estado, erro, ocupado, salvar, remover } = useComposioPropria(client, spaceId)
+  const { estado, erro, ocupado, salvar, remover } = useComposioPropria(client, spaceId, hubId)
   const [chave, setChave] = useState('')
   const idErro = useId()
   const chaveInvalida = erro === 'chave_recusada' || erro === 'chave_formato'
