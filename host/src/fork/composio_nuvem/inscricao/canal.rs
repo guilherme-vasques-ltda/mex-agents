@@ -308,6 +308,10 @@ mod tests {
         assert_eq!(recebido, envelope(&desafio));
         assert!(chamar(&hub, &caller, &desafio, confirmar, &confirmacao(&hub, &desafio, &admin)).is_err());
         let corpo = confirmacao(&hub, &desafio, &aparelho);
+        let (_, sem_sessao) = crate::fork::autoridade::autenticar(&hub, &device.key).expect("aparelho pareado");
+        let sem_sessao = pedido(&hub, sem_sessao);
+        let erro = chamar(&hub, &sem_sessao, &desafio, confirmar, &corpo).expect_err("aparelho sem sessão");
+        assert!(erro.is::<Forbidden>());
         let resposta = chamar(&hub, &caller, &desafio, confirmar, &corpo).expect("confirmação");
         let prova = crypto::unb64_n(resposta["hubSignature"].as_str().expect("prova do Hub")).expect("assinatura");
         crypto::verify(&desafio.hub, &desafio.bytes(HUB), &prova).expect("prova válida");
