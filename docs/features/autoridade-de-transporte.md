@@ -111,7 +111,7 @@ nativo, e a caixa protegida continua indisponível.
 
 ## Canal restrito de inscrição do Composio
 
-No primeiro quadro cifrado de uma conexão nova, um dispositivo com pareamento
+Na primeira mensagem cifrada de uma conexão nova, um dispositivo com pareamento
 vigente e escopo de controle pode pedir `composioEnrollmentIdentity` a um Hub
 vinculado. A resposta identifica o Hub no mesmo canal cuja chave foi conferida
 no handshake. O identificador não vem do relay e não é o ID do computador.
@@ -122,6 +122,9 @@ canal. A abertura da sessão exige o identificador exato, a prova de posse
 daquele canal e uma sessão válida ligada ao dispositivo. O cliente compara o
 identificador devolvido após a abertura da sessão antes de aceitar as respostas
 de inscrição. Consultar a identidade não autoriza nenhuma assinatura.
+
+Se a confirmação não responder a tempo, o resultado é desconhecido. Fechar o
+canal não desfaz o consumo do desafio e a confirmação não deve ser reenviada.
 
 Isso não disponibiliza a inscrição no app oficial. Uma concessão do relay,
 mesmo com uma chave do Hub verificada, não substitui a ligação do dispositivo

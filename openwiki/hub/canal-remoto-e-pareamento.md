@@ -34,6 +34,10 @@ O canal é E2E. O aparelho manda `hello` assinado com efêmera X25519; o Hub res
 
 Depois do `welcome`, cada pedido volta a conferir o aparelho antes de executar; mudanças na tabela de dispositivos e fim de concessão também reavaliam o canal. Um aparelho revogado é fechado imediatamente.
 
+### Modo restrito de inscrição
+
+Um aparelho pareado com controle pode pedir `composioEnrollmentIdentity` na primeira mensagem cifrada a um Hub vinculado. A resposta traz o `hostId` para `sessionAuthenticate`, que exige o mesmo identificador e prova de posse do canal. Depois disso, o modo só aceita a sessão, o desafio e a confirmação da inscrição. Outros métodos, assinaturas e cancelamentos fecham o canal.
+
 ## Autorização de aparelho
 
 `authorize` distingue dispositivo local de dispositivo de conta. Local continua valendo enquanto não for revogado; aparelho de conta só vale enquanto a nuvem confirmou o estado na conexão atual e a concessão (`lease_until`) não venceu. Uma origem pessoal já possuída não é readmissão de uso: cai em `LeaseExpired`. Posse de workspace bloqueado vira `Revoked`.
