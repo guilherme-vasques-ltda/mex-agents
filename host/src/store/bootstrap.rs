@@ -1139,6 +1139,25 @@ mod tests {
         assert!(s.device("next").is_none());
         s.bootstrap_put_delegated("owner-key", "grt_owner", &[Scope::Control], &next, 2_000).unwrap();
         assert_eq!(s.device("next").unwrap().scopes, vec![Scope::Control]);
+        let screen_owner = Device {
+            key: "screen-owner".into(),
+            grant_id: Some("grt_screen_owner".into()),
+            scopes: vec![Scope::Screen, Scope::OwnerDevices],
+            ..owner
+        };
+        s.put_device(&screen_owner).unwrap();
+        let session = Device {
+            key: "session".into(),
+            grant_id: Some("grt_session".into()),
+            scopes: vec![Scope::A2Session],
+            ..next
+        };
+        assert!(
+            s.bootstrap_put_delegated("screen-owner", "grt_screen_owner", &[Scope::Screen], &session, 2_000).is_err()
+        );
+        assert!(s.device("session").is_none());
+        s.bootstrap_put_delegated("owner-key", "grt_owner", &[Scope::Control], &session, 2_000).unwrap();
+        assert_eq!(s.device("session").unwrap().scopes, vec![Scope::A2Session]);
     }
 
     // D70 do encaixe de época OAuth, sem ampliar os emissores/autoridade ACS4.

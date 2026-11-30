@@ -636,9 +636,17 @@ export class AccountService extends EventEmitter {
       }
       // Local identity I/O joins the existing cleanup barrier. Remote completion
       // never invokes this callback or touches a later generation.
-      const results = await Promise.allSettled([this.accountStorage(explicitExit).clear('blocked', explicitExit), this.passwordStore.clear(() => this.current(epoch), explicitExit)])
+      const clearPassword = () => this.passwordStore.clear(() => this.current(epoch), explicitExit)
+      const clearAccount = () => this.accountStorage(explicitExit).clear('blocked', explicitExit)
+      if (!storedScopeCurrent) {
+        await clearPassword()
+        this.current(epoch)
+        await clearAccount()
+      } else {
+        const results = await Promise.allSettled([clearAccount(), clearPassword()])
+        if (results.some(r => r.status === 'rejected')) throw new Error('Local cleanup failed.')
+      }
       this.current(epoch)
-      if (results.some(r => r.status === 'rejected')) throw new Error('Local cleanup failed.')
       await resetIdentity()
     })
     this.storageQueue = work

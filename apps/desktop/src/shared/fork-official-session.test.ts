@@ -13,6 +13,9 @@ test('official session requires live provider proof and closes on offline, expir
   let callback = ''
   let slowWrite = false
   let failWrite = false
+  let failPasswordClear = false
+  let passwordAttempt: { credential: string; id: string } | null = null
+  const exitRequests: string[] = []
   let sessionId = 'session'
   let heldRefresh: ReturnType<typeof deferred<void>> | null = null
   const removed: string[] = []
@@ -41,12 +44,20 @@ test('official session requires live provider proof and closes on offline, expir
       }
       async clear() { if (stored) this.validate(stored); stored = null }
     } },
-    './fork-account/password-attempt': { PasswordAttemptStore: class { async load() { return null } async loadForExit() { return null } async clear() {} } },
+    './fork-account/password-attempt': { PasswordAttemptStore: class {
+      async load() { return passwordAttempt }
+      async loadForExit() { return passwordAttempt }
+      async clear() {
+        if (failPasswordClear) throw new Error('fixture password cleanup failed')
+        passwordAttempt = null
+      }
+    } },
   }, {
     URL, URLSearchParams, Buffer, process: { platform: 'darwin' }, Date: { now: () => now },
     setTimeout: (action: () => Promise<void>, delay: number) => { const id = ++nextTimer; timers.set(id, action); deadlines.set(id, now + delay); return { id, unref() {} } },
     clearTimeout: (timer?: { id: number }) => { if (timer) { timers.delete(timer.id); deadlines.delete(timer.id) } },
     fetch: async (url: URL, init: { method: string; body?: string }) => {
+      exitRequests.push(url.pathname)
       if (offline) throw new Error('offline')
       let response: unknown
       const headers = new Headers()
@@ -201,9 +212,21 @@ test('official session requires live provider proof and closes on offline, expir
   const updated = new (setup(true, 'b'.repeat(64)).AccountService)()
   await restore(updated)
   assert.equal(updated.officialSessionCurrent(), false)
-  assert.ok(stored)
+  const oldRecord = stored
+  assert.ok(oldRecord)
+  passwordAttempt = { credential: 'fixture-previous-password', id: 'previous-attempt' }
+  failPasswordClear = true
+  const beforeExit = exitRequests.length
   await updated.signOut()
+  assert.equal(stored, oldRecord)
+  assert.ok(passwordAttempt)
+  assert.equal(exitRequests.length, beforeExit)
+  failPasswordClear = false
+  const restarted = new (setup(true, 'b'.repeat(64)).AccountService)()
+  await restarted.signOut()
   assert.equal(stored, null)
-  assert.equal(updated.reconciliationState().kind, 'none')
+  assert.equal(passwordAttempt, null)
+  assert.equal(restarted.reconciliationState().kind, 'none')
+  assert.equal(exitRequests.length, beforeExit)
   assert.ok(removed.every(path => !path.includes('/old-session/')))
 })
