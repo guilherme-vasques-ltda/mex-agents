@@ -871,7 +871,7 @@ pub(crate) fn unlock(path: &Path, password: &str) -> Result<(String, Option<Vec<
 /// Anexos citados pelas mensagens que `filter` escolhe em `entries`, lidos antes de a transação apagá-las.
 pub(crate) fn cited_on(c: &rusqlite::Connection, filter: &str, params: impl rusqlite::Params) -> Result<Vec<String>> {
     let mut statement = c.prepare(&format!(
-        "SELECT DISTINCT json_extract(a.value, '$.id') FROM entries, json_each(entries.data, '$.attachments') a
+        "SELECT DISTINCT lower(json_extract(a.value, '$.id')) FROM entries, json_each(entries.data, '$.attachments') a
          WHERE json_valid(entries.data) AND json_type(entries.data, '$.attachments') = 'array'
          AND json_extract(a.value, '$.id') IS NOT NULL AND ({filter})"
     ))?;
@@ -886,17 +886,11 @@ pub(crate) fn forget_unlocked(store: &crate::store::Store, root: &Path, ids: &[S
     use crate::LockExt as _;
     let _boundary = store.memory_boundary.locked();
     for id in ids {
-        if uuid::Uuid::parse_str(id).is_err() {
+        let Ok(id) = super::uploads::upload_id(id) else { continue };
+        if !uncited(store, &id) {
             continue;
         }
-        let cited = {
-            let db = store.db.locked();
-            cited_on(&db, "json_extract(a.value, '$.id') = ?1", [id])
-        };
-        if !matches!(cited, Ok(still) if still.is_empty()) {
-            continue;
-        }
-        let Ok((path, _)) = super::uploads::resolve(root, id) else { continue };
+        let Ok((path, _)) = super::uploads::resolve(root, &id) else { continue };
         if !needs_password(&path) && !read_prepared(&path).is_ok_and(|saved| saved[UNLOCKED] == true) {
             continue;
         }
@@ -906,6 +900,64 @@ pub(crate) fn forget_unlocked(store: &crate::store::Store, root: &Path, ids: &[S
         {
             tracing::warn!(error = %error, anexo = %id, "couldn't remove an unlocked attachment");
         }
+    }
+}
+
+/// Nenhuma mensagem cita o upload `id`, já em `uploads::upload_id`; referências antigas em maiúsculas também contam.
+fn uncited(store: &crate::store::Store, id: &str) -> bool {
+    use crate::LockExt as _;
+    let db = store.db.locked();
+    matches!(cited_on(&db, "lower(json_extract(a.value, '$.id')) = ?1", [id]), Ok(still) if still.is_empty())
+}
+
+/// Pastas onde `save_unlocked` gravou texto lido, guardadas no banco: a varredura as percorre mesmo depois que a raiz
+/// de uploads do bot mudou ou o bot saiu.
+const UNLOCKED_DIRS: &str = "fork.attachments.unlocked_dirs";
+
+fn unlocked_dirs(store: &crate::store::Store) -> Vec<std::path::PathBuf> {
+    store.kv_get(UNLOCKED_DIRS).and_then(|saved| serde_json::from_str(&saved).ok()).unwrap_or_default()
+}
+
+fn set_unlocked_dirs(store: &crate::store::Store, dirs: &[std::path::PathBuf]) -> Result<()> {
+    store.kv_set(UNLOCKED_DIRS, &serde_json::to_string(dirs)?)
+}
+
+/// Apaga, das pastas do inventário, o texto lido que nenhuma mensagem cita há mais de `ttl`; tira do inventário o que
+/// não existe mais ou não tem texto lido.
+fn forget_recorded(store: &crate::store::Store, ttl: std::time::Duration) {
+    use crate::LockExt as _;
+    let _sweep = SEND_OR_SWEEP.write().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _boundary = store.memory_boundary.locked();
+    let mut dirs = unlocked_dirs(store);
+    let before = dirs.len();
+    dirs.retain(|dir| {
+        let Some(id) = dir.file_name().and_then(|name| name.to_str()).and_then(|id| super::uploads::upload_id(id).ok())
+        else {
+            return false;
+        };
+        let Ok(saved) = read_beside(&dir.join(SIDECAR), SIDECAR) else { return dir.exists() };
+        if saved[UNLOCKED] != true {
+            return false;
+        }
+        let old = std::fs::symlink_metadata(dir.join(SIDECAR))
+            .and_then(|meta| meta.modified())
+            .is_ok_and(|time| time.elapsed().is_ok_and(|age| age >= ttl));
+        if !old || !uncited(store, &id) {
+            return true;
+        }
+        match std::fs::remove_dir_all(dir) {
+            Ok(()) => false,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+            Err(error) => {
+                tracing::warn!(error = %error, anexo = %id, "couldn't remove an unlocked attachment");
+                true
+            }
+        }
+    });
+    if dirs.len() != before
+        && let Err(error) = set_unlocked_dirs(store, &dirs)
+    {
+        tracing::warn!(error = %error, "couldn't update the unlocked attachment inventory");
     }
 }
 
@@ -933,7 +985,7 @@ pub(crate) fn forget_unsent(store: &crate::store::Store, root: &Path, ttl: std::
         .flatten()
         .filter_map(|dir| {
             let id = dir.file_name().into_string().ok()?;
-            uuid::Uuid::parse_str(&id).ok()?;
+            super::uploads::upload_id(&id).ok()?;
             let age = std::fs::symlink_metadata(dir.path().join(SIDECAR)).ok()?.modified().ok()?.elapsed().ok()?;
             (age >= ttl).then_some(id)
         })
@@ -960,6 +1012,7 @@ pub(crate) fn sweep(store: &crate::store::Store) {
     for root in &live {
         forget_unsent(store, root, UNSENT_TTL);
     }
+    forget_recorded(store, UNSENT_TTL);
     for row in rows.iter().filter(|row| row.deleted && row.config.context.is_none()) {
         let root = super::uploads::root(&row.config);
         if !live.contains(&root)
@@ -998,8 +1051,17 @@ pub(crate) fn save_unlocked(
 ) -> Result<()> {
     use crate::LockExt as _;
     let _boundary = hub.store.memory_boundary.locked();
-    ensure!(hub.store.bot(bot)?.is_some_and(|row| !row.deleted), "unknown bot");
-    crate::fork::autoridade::Autoridade::no_efeito(hub, authority, || write_unlocked(path, bytes))
+    let row = hub.store.bot(bot)?.filter(|row| !row.deleted).context("unknown bot")?;
+    ensure!(path.starts_with(super::uploads::root(&row.config)), "a pasta de uploads do bot mudou");
+    let dir = path.parent().context("anexo sem pasta")?.to_path_buf();
+    crate::fork::autoridade::Autoridade::no_efeito(hub, authority, || {
+        let mut dirs = unlocked_dirs(&hub.store);
+        if !dirs.contains(&dir) {
+            dirs.push(dir.clone());
+            set_unlocked_dirs(&hub.store, &dirs)?;
+        }
+        write_unlocked(path, bytes)
+    })
 }
 
 fn write_unlocked(path: &Path, bytes: &[u8]) -> Result<()> {

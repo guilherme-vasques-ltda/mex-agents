@@ -417,6 +417,61 @@ async fn varredura_espera_o_envio_que_ja_conferiu_o_anexo() {
 }
 
 #[tokio::test]
+async fn referencia_em_maiusculas_protege_o_anexo_e_o_envio_grava_minusculas() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let old = crate::chat::fork_attachments::test_upload(&root, true);
+    let data = json!({"text":"anexo","status":"sent","attachments":[{"id":old.to_uppercase(),"name":"extrato.pdf"}]});
+    hub.store.insert_entry(&lane(&extra(&hub)), EntryKind::User, 1, &data).unwrap();
+    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    assert!(root.join(&old).exists(), "referência antiga em maiúsculas ainda cita o anexo");
+    let fresh = crate::chat::fork_attachments::test_upload(&root, true);
+    let nonce = uuid::Uuid::new_v4().to_string();
+    let body = json!({"botId": bot, "text": "anexo", "clientNonce": nonce, "attachments": [fresh.to_uppercase()]});
+    let _ = crate::api::dispatch(&hub, &crate::api::devices::Caller::Local, "send", body).await;
+    let entry = hub.store.find_by_nonce(&bot, &nonce).expect("a mensagem foi gravada");
+    assert_eq!(entry.data["attachments"][0]["id"], json!(fresh), "o envio grava o id em minúsculas");
+    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    assert!(root.join(&fresh).exists());
+}
+
+#[tokio::test]
+async fn previa_da_raiz_antiga_sai_na_varredura_e_desbloqueio_atrasado_e_recusado() {
+    let (hub, _dir) = fixture();
+    let id = uuid::Uuid::new_v4().to_string();
+    let workspace = crate::agent::workspace::path(&id);
+    let mut cfg: BotConfig = serde_json::from_value(
+        json!({"id": id, "name": "anexos", "backend": "claude", "cwd": workspace.to_string_lossy()}),
+    )
+    .unwrap();
+    hub.store.save_bot(&cfg).unwrap();
+    let old_root = crate::chat::uploads::root(&cfg);
+    let unlocked = crate::chat::fork_attachments::test_upload(&old_root, false);
+    let late = crate::chat::fork_attachments::test_upload(&old_root, false);
+    let path = |upload: &String| old_root.join(upload).join("extrato.pdf");
+    let preview = serde_json::to_vec(
+        &json!({"source":"extrato.pdf","unlocked":true,"preview":{"readAs":"pdf","code":"lido","text":"ficticio"}}),
+    )
+    .unwrap();
+    crate::chat::fork_attachments::save_unlocked(&hub, &id, &path(&unlocked), &preview, None).unwrap();
+    cfg.cwd = "/tmp".into();
+    hub.store.save_bot(&cfg).unwrap();
+    let new_root = crate::chat::uploads::root(&cfg);
+    let _cleanup = Remove(vec![workspace, new_root.clone()]);
+    assert_ne!(old_root, new_root);
+    assert!(
+        crate::chat::fork_attachments::save_unlocked(&hub, &id, &path(&late), &preview, None).is_err(),
+        "um desbloqueio que termina depois da troca não grava na raiz antiga"
+    );
+    assert!(crate::chat::fork_attachments::needs_password(&path(&late)));
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(old_root.join(&unlocked).exists(), "dentro do prazo fica");
+    age(&old_root, &unlocked, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!old_root.join(&unlocked).exists(), "texto lido da raiz antiga sai na varredura");
+}
+
+#[tokio::test]
 async fn envio_com_previa_ja_varrida_e_recusado() {
     let (hub, _dir) = fixture();
     let (bot, root, _cleanup) = own_bot(&hub);
