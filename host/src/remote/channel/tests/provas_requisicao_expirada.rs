@@ -42,6 +42,7 @@ async fn request_account_propria_expirada_fecha_sem_dados_apos_renovacao() {
         quadros: false,
         browser: None,
         sessao: None,
+        via: Via::Inicial,
         prazo: tokio::sync::watch::channel(None).0,
         th: [0; 32],
         epoch: hub.workspace.atual(),

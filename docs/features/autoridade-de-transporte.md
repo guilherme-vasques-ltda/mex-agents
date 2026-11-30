@@ -2,7 +2,7 @@
 
 O Hub conserva a autorização que recebeu cada solicitação. Revogar e autorizar novamente o mesmo aparelho não torna válida uma solicitação antiga. Troca de dono, escopos, origem ou concessão exige uma nova solicitação. Se o acesso vencer ou a sincronização for perdida enquanto o pedido aguarda, o app precisa confirmar o acesso atual e fazer uma nova solicitação. A volta da conexão não recupera pedidos Account anteriores à perda de sincronização.
 
-Esta autoridade identifica o transporte e sua capacidade de controle. Ela não aprova efeitos, não prova presença humana e não é `HumanReviewProof`. A prova humana comum tem produtor único próprio, fora deste núcleo. Control e `owner.devices` não concedem `engine.accounts`, nem transformam Device em Local. Não há ferramenta de bot, RPC ou serviço novo.
+Esta autoridade identifica o transporte e sua capacidade de controle. Ela não aprova efeitos, não prova presença humana e não é `HumanReviewProof`. A prova humana comum tem produtor único próprio, fora deste núcleo. Control e `owner.devices` não concedem `engine.accounts`, nem transformam Device em Local.
 
 ## Contrato do produtor
 
@@ -108,3 +108,21 @@ O consumidor é `computerCall` → Attempt → helper writer/CUA exchange e reto
 O teste de origem passa por provisionamento e autenticação HTTP reais da Ponte,
 dispatch e peer UnixStream. Não é evidência de exclusão de janela nem término
 nativo, e a caixa protegida continua indisponível.
+
+## Canal restrito de inscrição do Composio
+
+No primeiro quadro cifrado de uma conexão nova, um dispositivo com pareamento
+vigente e escopo de controle pode pedir `composioEnrollmentIdentity` a um Hub
+vinculado. A resposta identifica o Hub no mesmo canal cuja chave foi conferida
+no handshake. O identificador não vem do relay e não é o ID do computador.
+
+O pedido reserva o canal para a sessão, a leitura do desafio e a confirmação
+da inscrição. Outros métodos, assinaturas de eventos e cancelamentos fecham o
+canal. A abertura da sessão exige o identificador exato, a prova de posse
+daquele canal e uma sessão válida ligada ao dispositivo. O cliente compara o
+identificador devolvido após a abertura da sessão antes de aceitar as respostas
+de inscrição. Consultar a identidade não autoriza nenhuma assinatura.
+
+Isso não disponibiliza a inscrição no app oficial. Uma concessão do relay,
+mesmo com uma chave do Hub verificada, não substitui a ligação do dispositivo
+ao titular que o Hub exige para abrir a sessão.
