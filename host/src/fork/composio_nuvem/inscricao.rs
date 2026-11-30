@@ -222,14 +222,17 @@ impl Pendente {
         caller: &crate::api::devices::Caller,
         prova_aparelho: &[u8; 64],
     ) -> Result<[u8; 64]> {
+        use crate::api::devices::Caller;
         use crate::fork::{autoridade::Autoridade, sessao_clerk::vinculo::Papel};
+        use crate::store::Scope;
 
         let (chave, dono) = self.admitido.context("sem registro independente")?;
         let chave_pareada = crypto::b64(&chave);
         let autoridade = Autoridade::de_requisicao(caller).context("sem pedido pareado")?;
         let sessao = autoridade.sessao().context("sem sessão do titular")?;
         ensure!(
-            caller.device_key() == chave_pareada
+            matches!(caller, Caller::Device { scopes, .. } if scopes.contains(&Scope::Control))
+                && caller.device_key() == chave_pareada
                 && sessao.papel() == Papel::Dono
                 && crypto::sha256(&[b"mexerica-composio-owner-v2\0", sessao.sub().as_bytes()]) == dono,
             "titular ou aparelho divergente"
@@ -309,6 +312,7 @@ fn chave_do_hub(entry: &keyring::Entry, esperada: &[u8; 32]) -> Result<SigningKe
     Ok(signing)
 }
 
+#[cfg(test)]
 struct Cenario {
     desafio: Desafio,
     vinculo: Vinculo,
@@ -317,6 +321,7 @@ struct Cenario {
     hub: SigningKey,
 }
 
+#[cfg(test)]
 impl Cenario {
     fn novo() -> Self {
         let raiz = SigningKey::from_bytes(&crypto::random());

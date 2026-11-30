@@ -37,11 +37,9 @@ O Hub não abre links de conexão nem envia ações ao Composio nesse modo. Os c
 
 Antes de oferecer a conexão gerenciada, o Hub do titular precisa ser inscrito uma única vez na sua criação. O titular confirma a inscrição em um aparelho já pareado cujo vínculo o serviço consegue verificar por uma fonte independente. Outras máquinas se conectam ao mesmo Hub; elas não se inscrevem. Se for preciso substituir o Hub, o anterior é revogado antes da reinscrição pelo aparelho pareado.
 
-Cada Space tem conexões separadas, mesmo quando o titular é o mesmo. Inscrever o Hub não conecta uma conta nem aprova ações de escrita. Novas conexões gerenciadas do Google e da Microsoft usam o Composio; não há troca automática para o OAuth próprio.
+Quando o modo gerenciado estiver disponível, cada Space terá conexões separadas, mesmo quando o titular for o mesmo. As novas conexões gerenciadas do Google e da Microsoft usarão o Composio, sem troca automática para o OAuth próprio. Inscrever o Hub não conecta uma conta nem aprova ações de escrita.
 
-O Hub tem uma validação local de registro assinado por uma autoridade independente. O desafio inclui a geração de pareamento, e o Hub confere essa geração e a sessão do dono na transação que grava seu uso. O código do app nativo no iOS exige confirmação do sistema e lê a chave de inscrição do Chaveiro, separada da chave usada para parear. O Hub consulta uma credencial separada no chaveiro do sistema e recusa se estiver ausente ou não corresponder à chave inscrita.
-
-Essas verificações não estão ligadas a uma rota no produto. Ainda são necessários o fornecimento confiável das raízes e do registro, a entrega do desafio pelo canal pareado, a admissão de uso único no serviço e a prova do fluxo completo. O Android não confirma a inscrição nesta etapa.
+O código de validação não está ligado a uma rota no produto. No iOS, a chave de confirmação é de software e fica protegida pelo Chaveiro, separada do pareamento e sem sincronização. O uso da chave exige autenticação do dispositivo; a confirmação gerenciada ainda não está disponível no iOS ou no Android.
 
 ### Integração anterior
 
