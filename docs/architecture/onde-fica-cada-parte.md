@@ -22,6 +22,6 @@ A Mexerica é feita de três partes: o app (este repositório), o site e o servi
 
 ## O que é público
 
-- **mexerica-agents** (este repositório) é público, com licença Apache-2.0. A pasta `enterprise/` segue a Elastic License 2.0, a pasta `brand/` tem direitos reservados e o código de terceiros mantém a própria licença.
+- **mexerica-agents** (este repositório) é público, com licença Apache-2.0. A pasta `enterprise/` segue a Elastic License 2.0, a arte própria (em `brand/` e nas pastas de arte do app) tem direitos reservados e o código de terceiros mantém a própria licença.
 - **mexerica-web** é público e guarda só o site.
 - O **serviço gerenciado** é fechado. O app foi pensado para funcionar sem ele, no modo de dono local, com o estado e as regras no seu Hub (o Motor ainda usa a rede para falar com o provedor de modelo que você escolher). Algumas versões do app podem pedir login; veja as páginas de uso para o estado atual.
