@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { HistoryEntry } from '../bot-de-fundo/model.ts'
-import { Atividade, filtrar, maisNovasPrimeiro, paginaPorTecla, paginar, porDia, resumo, tokens, type Transport } from './modelo.ts'
+import { ContratoSpace } from '../../../store/fork-space-contrato.ts'
+import { Atividade, filtrar, maisNovasPrimeiro, paginaPorTecla, paginar, porDia, resumo, tokens, transporteDoSpace, type Transport } from './modelo.ts'
 
 const entrada = (p: Partial<HistoryEntry>): HistoryEntry => ({ id: 'a', botId: 'b', function: 'memory', status: 'applied', at: 0, effectiveModels: [], usage: null, failureStage: null, ...p })
 const bruto = (i: number, status = 'applied') => ({ id: `r${i}`, botId: 'bot', function: 'memory', status, at: 1_000 + i, effectiveModels: [] })
@@ -128,4 +129,42 @@ test('recarga: as linhas antigas ficam na tela até a resposta; com erro, ficam 
   soltar([bruto(3)])
   await quarta
   assert.deepEqual([a.getSnapshot().entradas?.map((e) => e.id), a.getSnapshot().erro], [['r3'], null])
+})
+
+// ---- Ajustes: o histórico é do Space ----
+
+function contratoDe(hello: Record<string, unknown>, spaceId: string, chamadas: { metodo: string; corpo: unknown }[], responde = spaceId) {
+  const client = { call: async <T,>(metodo: string, corpo: unknown) => { chamadas.push({ metodo, corpo }); return { spaceId: responde, entries: [bruto(1)] } as T } }
+  const store = { computer: { id: 'c1' }, spaceId, hello: { hostId: 'h1', ...hello }, spaces: { personalSpaceId: 'p' }, connectedClient: client, principalEpoch: 0 }
+  const app = { selection: null, spaceMirrors: { spaceEpoch: 0, active: { computerId: 'c1', hostId: 'h1', spaceId }, root: () => store, current: () => store } }
+  return { contrato: new ContratoSpace(store, app), client }
+}
+
+test('com o contrato, a leitura leva o Space ativo e lista só as entradas dele', async () => {
+  const chamadas: { metodo: string; corpo: unknown }[] = []
+  const { contrato, client } = contratoDe({ spaceBackgroundContract: 1 }, 's2', chamadas)
+  const a = new Atividade(transporteDoSpace(contrato, () => client))
+  await a.ler()
+  assert.deepEqual(chamadas, [{ metodo: 'backgroundHistory', corpo: { spaceId: 's2' } }])
+  assert.equal(a.getSnapshot().entradas?.length, 1)
+})
+
+test('sem o contrato (Space de bots ou Pessoal) a chamada nem sai: nenhum histórico de outros Spaces', async () => {
+  for (const space of ['s2', 'p']) {
+    const chamadas: { metodo: string; corpo: unknown }[] = []
+    const { contrato, client } = contratoDe({}, space, chamadas)
+    const a = new Atividade(transporteDoSpace(contrato, () => client))
+    await a.ler()
+    assert.deepEqual(chamadas, [], space)
+    assert.equal(a.getSnapshot().entradas, null, space)
+    assert.equal(a.getSnapshot().erro, 'indisponivel', space)
+  }
+})
+
+test('resposta de outro Space é descartada', async () => {
+  const chamadas: { metodo: string; corpo: unknown }[] = []
+  const { contrato, client } = contratoDe({ spaceBackgroundContract: 1 }, 's2', chamadas, 'outro')
+  const a = new Atividade(transporteDoSpace(contrato, () => client))
+  await a.ler()
+  assert.equal(a.getSnapshot().entradas, null)
 })

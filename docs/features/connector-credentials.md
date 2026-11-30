@@ -277,7 +277,7 @@ A resposta fixa não ecoa a entrada: "Esta referência de senha exige um caminho
 protegido ainda indisponível." Não há coleta privada ou concessão nova; não
 remova a marca nem contorne a recusa. O fluxo legado abaixo continua para nomes,
 IDs e sites sem essa marca. Veja o
-[manual do harness](manual-do-harness.md).
+manual do harness.
 
 `market/logins.rs` keeps sign-ins (`site` = domain or app name, username, password
 or 1Password vault reference, optional `label`) as one vault record. A login's label

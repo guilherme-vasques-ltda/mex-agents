@@ -112,7 +112,7 @@ Copywriting (adaptada com guia curto autoral no lugar do auxiliar de licença in
 copy-review-panel são opções do catálogo curado. Instalar e selecionar para
 um bot exigem gestos separados do dono; nenhum pacote já instalado é atualizado
 ou sobrescrito automaticamente. Marketing-os completo continua piloto futuro.
-O painel usa cinco perspectivas numa resposta, cada uma 0–20: total <70
+O painel usa cinco perspectivas numa resposta, cada uma 0–20: total &lt;70
 refazer/descartar, 70–84 revisar a principal objeção e conferir novamente, >=85
 candidato para apresentar ao dono; no máximo três rodadas. É julgamento
 editorial heurístico, sem prova de conversão, qualidade, segurança ou aprovação.

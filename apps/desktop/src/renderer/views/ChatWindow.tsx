@@ -830,7 +830,7 @@ function ChatSplitView() {
       </StoreContext.Provider>
     )
   } else if (!onlineStores.length && ssh.state.profiles.length) {
-    detail = <StartupRecovery manage={() => settingsScreen.show('computers')} />
+    detail = <StartupRecovery manage={() => settingsScreen.show('advanced', 'computador')} />
   } else if (offline) {
     // D249 R5: every computer of the bar is down and none is connecting: say so once, with the way out.
     detail = (
@@ -933,7 +933,7 @@ function ChatSplitView() {
         onSkills={() => openMarketplaceAt('skills')}
         onConnectors={() => openMarketplaceAt('connectors')}
         onUsage={() => settingsScreen.show('usage')}
-        onSettings={() => settingsScreen.show('general')}
+        onSettings={() => settingsScreen.show()}
         approvals={app.approvals.length}
         onApprovals={() => app.reviewApprovals()}
         extensionsAvailable={onlineStores.length > 0}
@@ -1032,7 +1032,7 @@ function ChatSplitView() {
           }}
           onSettings={() => {
             setShowAccount(false)
-            settingsScreen.show('general')
+            settingsScreen.show()
           }}
         />, document.body,
       ) : null}

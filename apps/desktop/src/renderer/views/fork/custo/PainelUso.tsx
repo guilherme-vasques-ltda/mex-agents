@@ -195,7 +195,7 @@ function PorConta({ titulo, linhas, cadastro }: { titulo: string; linhas: LinhaC
  * Os limites do plano por provedor, de todos os computadores (como a lista de antes). Sempre presentes: sem nenhum
  * limite conhecido, a seção diz isso. O `usage` é o último conhecido (offline não o apaga).
  */
-function LimitesDoPlano({ itens }: { itens: readonly LimitesItem[] }) {
+export function LimitesDoPlano({ itens }: { itens: readonly LimitesItem[] }) {
   const t = useT()
   const comLimites = itens.filter((i) => i.usage.providers.length > 0)
   return (

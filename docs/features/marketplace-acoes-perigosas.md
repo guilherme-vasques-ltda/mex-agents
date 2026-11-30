@@ -21,7 +21,7 @@ O Hub filtra as ferramentas de toda conta **de ficha do catálogo** (campo `serv
 
 Tabelas SQLite: `mexerica_conta_ferramentas`, `mexerica_conta_inventario`, `mexerica_ferramenta_liberacoes`, `mexerica_vinculo_epoca`, `mexerica_ferramenta_mudancas` e `mexerica_ferramenta_recibos`.
 
-Na tela (Contas do bot), a conta ligada mostra "Ações de <conta> que dependem de você": as ações desligadas, cada uma com **Ligar** (confirmação que diz que só aquele bot poderá fazê-la) ou **Desligar**. O catálogo e a ficha só listam as ações como desligadas, sem chave.
+Na tela (Contas do bot), a conta ligada mostra "Ações de &lt;conta&gt; que dependem de você": as ações desligadas, cada uma com **Ligar** (confirmação que diz que só aquele bot poderá fazê-la) ou **Desligar**. O catálogo e a ficha só listam as ações como desligadas, sem chave.
 
 ## Curadoria de leitura por ficha
 
