@@ -2,6 +2,34 @@
 // local, até 50 registros). Sem DOM nem React: leitura com cerca por conexão, filtro, dias e totais.
 import { readHistory, type HistoryEntry } from '../bot-de-fundo/model.ts'
 
+/** Só o que o histórico usa do contrato de Space (`ContratoSpace` em store/fork-space-contrato.ts). */
+interface ContratoDoHistorico { chamarComSpace<T>(metodo: 'backgroundHistory', params?: Record<string, unknown>): Promise<{ kind: 'ok'; valor: T } | { kind: 'indisponivel' } | { kind: 'descartado' }> }
+
+/**
+ * O Transport do histórico no Space ativo: a chamada leva o `spaceId` e a resposta de outro Space é descartada. Sem o
+ * contrato `spaceBackgroundContract` o Hub não separa por Space, e a chamada nem sai (`indisponivel`).
+ */
+export function transporteDoSpace(contrato: ContratoDoHistorico, conexao: () => Transport | null): () => Transport | null {
+  // Um Transport por conexão: `Atividade.ler` descarta a resposta se a conexão trocou (a identidade muda).
+  let de: Transport | null = null
+  let transporte: Transport | null = null
+  return () => {
+    const atual = conexao()
+    if (!atual) return (de = transporte = null)
+    if (atual !== de) {
+      de = atual
+      transporte = { call: async <T,>(metodo: string, corpo?: unknown) => {
+        if (metodo !== 'backgroundHistory') throw new Error('metodo_fora_do_historico')
+        const r = await contrato.chamarComSpace<T>('backgroundHistory', (corpo ?? {}) as Record<string, unknown>)
+        // Contrato do Space (docs/plans/contrato-space-hub.md): a resposta traz `spaceId` e as entradas desse Space em `entries`.
+        if (r.kind === 'ok') return (r.valor as { entries?: unknown }).entries as T
+        throw new Error(`historico_${r.kind}`)
+      } }
+    }
+    return transporte
+  }
+}
+
 export interface Transport { call<T>(method: string, body?: unknown): Promise<T> }
 export type Erro = 'semConexao' | 'indisponivel' | 'invalido'
 export interface Estado { entradas: HistoryEntry[] | null; lendo: boolean; erro: Erro | null }

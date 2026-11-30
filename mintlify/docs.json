@@ -95,6 +95,7 @@
             "group": "O app",
             "pages": [
               "usuarios/recursos/app/aparencia",
+              "usuarios/recursos/app/ajustes",
               "usuarios/recursos/app/janela-do-mac",
               "usuarios/recursos/app/notch-island",
               "usuarios/recursos/app/compositor",
