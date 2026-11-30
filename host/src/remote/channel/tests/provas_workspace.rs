@@ -107,6 +107,7 @@ async fn recheck_encaminha_terminal_assinado_de_revogacao_confirmada() {
         quadros: false,
         browser: None,
         sessao: None,
+        via: Via::Inicial,
         prazo: tokio::sync::watch::channel(None).0,
         th,
         epoch,

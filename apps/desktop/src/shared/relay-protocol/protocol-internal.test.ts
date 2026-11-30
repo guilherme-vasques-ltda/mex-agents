@@ -19,7 +19,7 @@ function pendingSignature() {
 function fixture(backend = nodeBackend) {
   const { protocol, createSigningSlot } = createProtocolInternals({
     ...backend,
-    random(size) { return bytes(size === 16 ? requestSig.nonce : handshake.n) },
+    random(size) { return size === 24 ? new Uint8Array(24).fill(3) : bytes(size === 16 ? requestSig.nonce : handshake.n) },
     x25519: { ephemeral: () => backend.x25519.ephemeral(bytes(handshake.deviceEphPriv)) },
   })
   let now = 10
@@ -36,6 +36,20 @@ function fixture(backend = nodeBackend) {
   }
   return { protocol, slot, signer, pin: bytes(keys.hostSignPub), expire: () => { now += 10 } }
 }
+
+test('o handshake do desktop assina posse só para a transcrição verificada', async () => {
+  const { protocol, pin } = fixture()
+  const signer = protocol.signerFromSeed(bytes(keys.deviceSignSeed))
+  const started = protocol.deviceHello(signer, pin)
+  assert.throws(() => started.finishWithPossession({ ...welcome, sig: handshake.hs1Sig }))
+  const { prove } = started.finishWithPossession(welcome)
+  const proof = await prove('hub-ficticio', 'sessionAuthenticate')
+  const th = protocol.transcriptHash(protocol.cidRaw(pin), signer.publicKey, bytes(started.hello.ek), bytes(started.hello.n), bytes(welcome.ek))
+  const message = new TextEncoder().encode(['mexerica-pop-v1', 'hub-ficticio', publicApi.b64url(th), 'sessionAuthenticate', String(proof.ts), proof.nonce].join('\0'))
+  assert.equal(bytes(proof.nonce).length, 24)
+  assert.equal(protocol.verifyEd25519(signer.publicKey, bytes(proof.sig), message), true)
+  assert.equal(protocol.verifyEd25519(signer.publicKey, bytes(proof.sig), new Uint8Array([1])), false)
+})
 
 for (const [name, backend] of [['node', nodeBackend], ['noble', nobleBackend]] as const) {
   test(`assinatura assíncrona preserva bytes, ordem e chaves no backend ${name}`, async () => {
