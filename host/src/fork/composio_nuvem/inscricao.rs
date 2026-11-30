@@ -122,7 +122,7 @@ struct Confianca<'a> {
 impl Pendente {
     fn aceitar_registrado(
         registro: &RegistroAparelho,
-        confianca: Confianca<'_>,
+        confianca: &Confianca<'_>,
         vinculo: Vinculo,
         desafio: Desafio,
         prova_worker: &[u8; 64],
@@ -465,7 +465,7 @@ fn registro_independente_de_aparelho_e_exigido() {
         let worker_pub = c.raiz.verifying_key().to_bytes();
         Pendente::aceitar_registrado(
             r,
-            Confianca {
+            &Confianca {
                 admin: &admin_pub,
                 worker: &worker_pub,
                 chave_pareada: chave,
