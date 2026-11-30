@@ -35,6 +35,8 @@ pub(crate) enum Classe {
 use Classe::{Bot, Comum, Dono, Executor, Leitura, LocalOnly, LoginLegado, Proprio, Tela};
 
 pub(crate) const METODOS: &[(&str, Classe)] = &[
+    ("composioEnrollmentChallenge", Leitura),
+    ("composioEnrollmentConfirm", Dono),
     ("donnaScreenAccess", Dono),
     ("donnaBrowserStatus", Leitura),
     ("donnaBrowserLocalConsent", LocalOnly),

@@ -223,13 +223,14 @@ impl Pendente {
         self,
         hub: &crate::hub::Hub,
         caller: &crate::api::devices::Caller,
+        obter_chave: impl FnOnce(&[u8; 32]) -> Result<SigningKey>,
         prova_aparelho: &[u8; 64],
     ) -> Result<[u8; 64]> {
         use crate::fork::autoridade::Autoridade;
 
         let (chave, dono) = self.admitido.context("sem registro independente")?;
         conferir_titular(caller, &crypto::b64(&chave), &dono)?;
-        let chave_hub = chave_local(hub, &self.desafio.hub)?;
+        let chave_hub = obter_chave(&self.desafio.hub)?;
         let vinculo = self.vinculo.clone();
         Autoridade::proprio_with_db(hub, caller, |tx, geracao| {
             self.consumir_on(
