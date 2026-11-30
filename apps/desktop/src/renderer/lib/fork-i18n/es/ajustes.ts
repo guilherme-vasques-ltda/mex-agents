@@ -59,7 +59,7 @@ export const textos: Traducao<typeof fonte> = {
   'ajustes.privacidade.coleta': 'Activada, Mexerica envía: errores y cierres de la app, fallos de llamadas a modelos y de voz, quién la usa (por un código con hash, nunca nombre ni correo), qué proveedores y modelos usas y cuántos tokens se procesan.',
   'ajustes.privacidade.nunca': 'Nunca envía: texto de mensajes, prompts, respuestas, audio, nombres de archivo, contenido de herramientas, correo, tu IP ni claves.',
   'ajustes.privacidade.desligada': 'Desactivada, solo salen dos cosas: el código con hash que dice si estás activo o no, y los errores, sin contenido.',
-  'ajustes.privacidade.semConta': 'Sin cuenta, no sale nada: ni errores ni si estás activo.',
+  'ajustes.privacidade.semConta': 'Sin una cuenta vinculada a este ordenador (el Hub), no sale nada: ni errores ni si estás activo.',
   'ajustes.uso.vazio': 'Aún no hay información de uso.',
   'ajustes.uso.usado': '{percent} usado',
   'ajustes.atualizacoes.soRelease': 'Las actualizaciones están disponibles en las versiones publicadas.',

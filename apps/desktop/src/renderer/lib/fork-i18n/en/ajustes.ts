@@ -59,7 +59,7 @@ export const textos: Traducao<typeof fonte> = {
   'ajustes.privacidade.coleta': 'When on, Mexerica sends: errors and app crashes, failed model and voice calls, who uses it (by a hashed code, never name or email), which providers and models you use, and how many tokens are processed.',
   'ajustes.privacidade.nunca': 'It never sends: message text, prompts, replies, audio, file names, tool content, email, your IP address or keys.',
   'ajustes.privacidade.desligada': 'When off, only two things leave: the hashed code saying whether you are active or not, and errors, with no content.',
-  'ajustes.privacidade.semConta': 'Without an account, nothing leaves: not even errors or whether you are active.',
+  'ajustes.privacidade.semConta': 'Without an account linked to this computer (the Hub), nothing leaves: not even errors or whether you are active.',
   'ajustes.uso.vazio': 'No usage information yet.',
   'ajustes.uso.usado': '{percent} used',
   'ajustes.atualizacoes.soRelease': 'Updates are available in release builds.',

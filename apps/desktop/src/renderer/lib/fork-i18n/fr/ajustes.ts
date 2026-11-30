@@ -59,7 +59,7 @@ export const textos: Traducao<typeof fonte> = {
   'ajustes.privacidade.coleta': 'Activée, Mexerica envoie : les erreurs et plantages de l’app, les échecs d’appels aux modèles et à la voix, qui l’utilise (par un code haché, jamais nom ni e-mail), les fournisseurs et modèles utilisés et le nombre de jetons traités.',
   'ajustes.privacidade.nunca': 'Elle n’envoie jamais : texte des messages, prompts, réponses, audio, noms de fichiers, contenu des outils, e-mail, votre adresse IP ni clés.',
   'ajustes.privacidade.desligada': 'Désactivée, seules deux choses partent : le code haché indiquant si vous êtes actif ou non, et les erreurs, sans contenu.',
-  'ajustes.privacidade.semConta': 'Sans compte, rien ne part : ni les erreurs, ni le fait que vous soyez actif.',
+  'ajustes.privacidade.semConta': 'Sans compte lié à cet ordinateur (le Hub), rien ne part : ni les erreurs, ni le fait que vous soyez actif.',
   'ajustes.uso.vazio': 'Aucune information d’utilisation pour l’instant.',
   'ajustes.uso.usado': '{percent} utilisé',
   'ajustes.atualizacoes.soRelease': 'Les mises à jour sont disponibles dans les versions publiées.',
