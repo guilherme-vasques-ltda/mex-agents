@@ -48,6 +48,54 @@ async fn autenticar(p: &mut Phone, hub: &Hub, id: u64, token: &str) -> Value {
     com_posse(p, hub, id, sessao::METODO, json!({ sessao::CAMPO_TOKEN: token })).await
 }
 
+#[tokio::test]
+async fn inscricao_composio_exige_identidade_do_canal_e_nega_outros_metodos() {
+    let hub = temp_hub();
+    vincular(&hub, &vinculo_pessoal());
+    let key = parear_em(&hub, &afirmacoes(DONO), "macos").await.unwrap();
+    let sessao_token = token(&afirmacoes(DONO));
+    for proibido in [
+        json!({"m": "hello", "b": {}}),
+        json!({"m": CONTEXTO, "b": {}}),
+        json!({"m": "respondPermission", "b": {}}),
+        json!({"sub": "events", "b": {}}),
+        json!({"cancel": true}),
+    ] {
+        let mut p = conectado_via(&hub, key.clone(), Via::Relay).await;
+        let identidade = p.call(1, "composioEnrollmentIdentity", json!({})).await;
+        assert_eq!(identidade["ok"], json!({"hostId": hub.host_id}));
+        let b = json!({sessao::CAMPO_TOKEN: sessao_token, "hostId": hub.host_id});
+        for resposta in [
+            autenticar(&mut p, &hub, 2, &sessao_token).await,
+            com_posse(
+                &mut p,
+                &hub,
+                3,
+                sessao::METODO,
+                json!({sessao::CAMPO_TOKEN: sessao_token, "hostId": "outro-hub"}),
+            )
+            .await,
+        ] {
+            assert_eq!(codigo(&resposta), (&json!(401), &json!("auth_invalid")));
+        }
+        let pop_errado = pop(&p.key, "outro-hub", &p.th, sessao::METODO);
+        let recusa = pedir(&mut p, 4, json!({"m": sessao::METODO, "b": b, "pop": pop_errado})).await;
+        assert!(recusa.get("err").is_some());
+        let certo = com_posse(&mut p, &hub, 5, sessao::METODO, b).await;
+        assert_eq!(certo["ok"]["role"], "owner");
+        assert_eq!(certo["ok"]["hostId"], hub.host_id);
+        assert_eq!(certo["ok"]["workspaceEpoch"], hub.workspace.atual());
+        let mut negado = proibido;
+        negado["id"] = 6.into();
+        if let Some(metodo) = negado["m"].as_str().map(str::to_owned) {
+            negado = envelope(&p, &hub, &metodo, negado["b"].clone());
+            negado["id"] = 6.into();
+        }
+        p.send(negado).await;
+        assert_eq!(fim(&mut p).await, (close::PROTOCOL, Value::Null));
+    }
+}
+
 async fn assinar_eventos(p: &mut Phone, hub: &Hub, id: u64) {
     let b = com_epoch(hub, "sub:events", json!({"since": hub.store.current_rev()}));
     let pop_sub = pop(&p.key, &hub.host_id, &p.th, "sub:events");

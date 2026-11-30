@@ -2,7 +2,7 @@
 
 Codync's computer-side app is one Electron app in `apps/desktop/` for macOS, Linux and Windows. It
 replaced the SwiftUI Mac app (`apps/macos/`) and the GTK 4 Linux app (`apps/linux/`) in 2.7.0.
-Os clientes móveis são mantidos separadamente deste repositório.
+Os clientes móveis (iOS e Android) ficam neste repositório, em `apps/mobile/`.
 
 The desktop, iPhone and terminal clients page a conversation's history on their own;
 reaching the end of a history response determines when there are no earlier messages.

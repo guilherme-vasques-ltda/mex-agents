@@ -57,12 +57,12 @@
       "statement": "Todo método roteado precisa de classe em acesso_rpc; método sem classe é recusado para todos; Local acessa tudo menos Executor, e cada classe exige o escopo correspondente.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L143-L166",
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L147-L170",
           "version": "repo-lines-v1:sha256:25df4db2617eef6b32d20277d96a46fd9faa3c40bc7c4a6d02562e442acb535a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjJmMjIzZGQyMzY5ZmRhNjkyM2MwMmUyZjdjNDUyOThlMDUwOTU4MjIzZjVmNzBlZWMxMTljODBhN2EyMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZDZkYmM2NzhmMTRkZGU2ODRmODJiMjkxOWExNDZkMmI1ZTc2M2RiOTNiZDQ4ZTllMGM1MmI1YjQ3Y2RiOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjExYjVhMmQ3YzY0MDQzMTg3YjllNGU2M2QxZjQxZTI0Y2UyZTc5MDhhNDczYjY2NDcxNWRiZGUyNGQ2OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MGIwMzY0ZmRlOTRkNThjMGJmZmVjODIzOTZlN2VhOWYwODExM2Q4ZmZhZTEyNzI0YWVlOTdlOGM3Yjk3ZTgifQ"
         },
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L30-L66",
-          "version": "repo-lines-v1:sha256:6eb3a6f2631d4c23fffebb6d2232e24cb888a08603a3e855e0671da8909edd89:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTBkNWZmODRlZDJiMTJjZWFkZWVhNDA4ZGQ3MDM2MmE0OTIxYmFhYTU5NDQxMWExZTdjOGE2NGUxNDYzNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjODZhNzZlYWNiZTcyNmMzMDdmMzJhMzg5YjgzMWE0NDIzZDYwZWQ1OWVjODQxMDExNGI3OWY5YjMxOWMxN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZDE5MGZhYzAxNDBkOWEzOTBmN2NjMTAwNGE4MzE1OTVjNjZiODFhMTQ4ZjMwNmQ5NDlmMDZiZmE4NzBhMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNmU0ZWYzODRiZmNiMWQzYzQwOWJlYWRlOTVkMjkyZGE4NGNkN2Q2MmZmZWIzYjExOTkxOWY0Zjg5ZjE2ZTIifQ"
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L30-L68",
+          "version": "repo-lines-v1:sha256:6dac51531df346362a0bc2da10d4e0b8948bb0ba82d13580ef8437adb3905041:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTBkNWZmODRlZDJiMTJjZWFkZWVhNDA4ZGQ3MDM2MmE0OTIxYmFhYTU5NDQxMWExZTdjOGE2NGUxNDYzNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjODZhNzZlYWNiZTcyNmMzMDdmMzJhMzg5YjgzMWE0NDIzZDYwZWQ1OWVjODQxMDExNGI3OWY5YjMxOWMxN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZDE5MGZhYzAxNDBkOWEzOTBmN2NjMTAwNGE4MzE1OTVjNjZiODFhMTQ4ZjMwNmQ5NDlmMDZiZmE4NzBhMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNmU0ZWYzODRiZmNiMWQzYzQwOWJlYWRlOTVkMjkyZGE4NGNkN2Q2MmZmZWIzYjExOTkxOWY0Zjg5ZjE2ZTIifQ"
         }
       ]
     },
@@ -71,11 +71,11 @@
       "statement": "O perfil Web Chat só acessa Control ou Proprio e apenas a allowlist WEB_CHAT; o aparelho Executor só acessa a classe Executor; a tabela é somada a guardas próprias de cada família.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L175-L186",
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L179-L190",
           "version": "repo-lines-v1:sha256:687b214bcfd32641012c5e0aefdb6ae2099188411f2a632dc223335f7a7a0118:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NDBkYzgxZDcwOWUwNWFiMTcwN2M2MzMxMjdhMjdjYjFkNjZlZWI5NmRiZTQ0ODhhZTg4MDMxZmFjNjIwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMmQyYzBkNmRjNWU3NGQ5MmZhMTRiOTFkYmVhMjY0MDkwYmViMzVmZGI5MTg4ZDliMzQxMTgxZGNlOWY0Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzY2U0MjJhODAwYjVkNGEyYmY4YzFmYTJhNDhjMzY4NTg4MWFlNTgxYjcyOGRiYzg3OTc3ZGZhOTI0NjI4NTAifQ"
         },
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L286-L307",
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L290-L311",
           "version": "repo-lines-v1:sha256:02bddb4e88c18e311dc93c11627c651a512a6882ab063faed6b2fd5ed6668bb7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiZjRhOWE4MWU2ZDllNzBkYzBhYzk5NWNmNmQ5ZWNmYmFjY2E5NWI3YzAwMzMyMzkzNzAzNTliNjFkNmVkMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMjAyNDZiYjc0YWVkYzNiZGUyNzZkOTQ3NTY0NWJmMjc2N2M0NTllZWZjMThmNjkzZjFmM2Q3ZTQ2Yjg2MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmNTYzMmI3YzA0ODNmNzJmMzg0ZDVlNTI4NTNiZDQ5OThlZDNjMWFiMDEzZGEyZmMxNTI2MmVlMDY2MWQ5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3MjZjM2VlZWZmNzNhNjNjNzExZmEzMjM4NjYxYmVjODI3OTIzZjdhMGMxMDg3NzhjMTUzMzc3M2M0NzRiZDIifQ"
         }
       ]
