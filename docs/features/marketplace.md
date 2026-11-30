@@ -31,6 +31,16 @@ O botão **Credenciais** e o atalho **N instalados · Conectores e skills** fica
 
 ## Composio (integração dedicada removida)
 
+### Google e Microsoft gerenciados (indisponíveis)
+
+O Hub não abre links de conexão nem envia ações ao Composio nesse modo. Os conectores próprios continuam como estão.
+
+Antes de oferecer a conexão gerenciada, o Hub do titular precisa ser inscrito uma única vez na sua criação. O titular confirma a inscrição em um aparelho já pareado cujo vínculo o serviço consegue verificar por uma fonte independente. Outras máquinas se conectam ao mesmo Hub; elas não se inscrevem. Se for preciso substituir o Hub, o anterior é revogado antes da reinscrição pelo aparelho pareado.
+
+Cada Space tem conexões separadas, mesmo quando o titular é o mesmo. Inscrever o Hub não conecta uma conta nem aprova ações de escrita. A prova local disponível nos testes não habilita o fluxo: faltam o registro independente do aparelho, a confirmação no app nativo e a admissão de uso único no serviço.
+
+### Integração anterior
+
 A integração dedicada do Composio foi apagada: não há mais chave de projeto, usuário, catálogo de apps, contas conectadas, apelidos, `select_account`, servidor MCP embutido `composio` nem os métodos `composio*`/`setComposioKey` na API. O Composio passa a ser uma ficha comum do catálogo de conectores, conectada pelo MCP oficial dele, como qualquer outro MCP.
 
 **Migração única na partida do Hub** (`host/src/fork/composio_retirada.rs`, marcada em `migration.composio-retirado.v1`): numa única transação, apaga só o registro `composio` do cofre (chave, configuração, cache de contas e apelidos), sem tocar no resto do cofre e sem ler ou imprimir segredo; tira das listas de conectores dos bots (inclusive o principal, pelo caminho do dono e com os gatilhos de proteção ligados) os ids de conta `composio-<app>-ca_<conta>`, mexendo só em `connectors`; e grava um aviso único na conversa principal de um bot do dono: "O Composio agora é um conector comum; conecte de novo pelo catálogo se quiser." Um MCP comum salvo pelo dono, mesmo com id `composio-…` sem o trecho `-ca_`, continua ligado. Instalações sem dados do Composio não recebem aviso. A marca e o aviso entram na mesma transação: se a migração falhar ou o processo cair no meio, nada fica gravado e a próxima partida repete tudo, inclusive o aviso; a falha é só registrada no log e não impede o Hub de iniciar. Depois da marca, a migração nunca roda de novo.
