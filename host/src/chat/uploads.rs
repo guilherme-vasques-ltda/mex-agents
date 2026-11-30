@@ -28,10 +28,16 @@ pub fn root(cfg: &BotConfig) -> PathBuf {
     }
 }
 
+/// The one form of an upload id, used for its folder, its chat metadata and every comparison: a checked UUID in
+/// lowercase.
+pub fn upload_id(upload: &str) -> Result<String> {
+    uuid::Uuid::parse_str(upload).context("invalid upload id")?;
+    Ok(upload.to_ascii_lowercase())
+}
+
 /// `uploads/<upload id>/`, the id checked so it can't leave the folder.
 fn dir(root: &Path, upload: &str) -> Result<PathBuf> {
-    uuid::Uuid::parse_str(upload).context("invalid upload id")?;
-    Ok(root.join(upload.to_ascii_lowercase()))
+    Ok(root.join(upload_id(upload)?))
 }
 
 /// The file's own name only: no folders, no hidden or empty names.
@@ -54,7 +60,7 @@ pub fn append(root: &Path, upload: &str, name: &str, offset: u64, data: &[u8], d
     #[cfg(unix)]
     if crate::fork::motor_exec::configured() {
         let name = clean_name(name)?;
-        let upload = upload.to_ascii_lowercase();
+        let upload = upload_id(upload)?;
         let size = crate::fork::motor_uploads::append(root, &upload, &name, offset, data, done)?;
         return Ok(done.then(|| json!({"id":upload,"name":name,"size":size})));
     }
@@ -89,7 +95,7 @@ pub fn needs_password(root: &Path, upload: &str) -> bool {
 pub fn resolve(root: &Path, upload: &str) -> Result<(PathBuf, Value)> {
     #[cfg(unix)]
     if crate::fork::motor_exec::configured() {
-        return crate::fork::motor_uploads::resolve(root, &upload.to_ascii_lowercase());
+        return crate::fork::motor_uploads::resolve(root, &upload_id(upload)?);
     }
     let dir = dir(root, upload)?;
     let file = std::fs::read_dir(&dir)
@@ -99,7 +105,7 @@ pub fn resolve(root: &Path, upload: &str) -> Result<(PathBuf, Value)> {
         .context("empty upload")?;
     let size = file.metadata().map_or(0, |m| m.len());
     let name = file.file_name().to_string_lossy().into_owned();
-    Ok((file.path(), json!({"id": upload, "name": name, "size": size})))
+    Ok((file.path(), json!({"id": upload_id(upload)?, "name": name, "size": size})))
 }
 
 /// Where a sent attachment (`{id, name}` chat metadata) lives, without touching the disk.
@@ -120,7 +126,7 @@ pub fn read(root: &Path, upload: &str, offset: u64, len: usize) -> Result<(Vec<u
     use std::io::{Read as _, Seek as _, SeekFrom};
     #[cfg(unix)]
     if crate::fork::motor_exec::configured() {
-        return crate::fork::motor_uploads::read(root, &upload.to_ascii_lowercase(), offset, len);
+        return crate::fork::motor_uploads::read(root, &upload_id(upload)?, offset, len);
     }
     let (path, _) = resolve(root, upload)?;
     let mut file = std::fs::File::open(&path).context("opening the upload")?;

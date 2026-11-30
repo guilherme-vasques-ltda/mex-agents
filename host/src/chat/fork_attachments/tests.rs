@@ -594,3 +594,23 @@ fn log_e_recibo_so_levam_extensao_de_lista_fixa() {
     let entries: Value = serde_json::from_str(&receipt).unwrap();
     assert_eq!(entries[0]["formato"], "outro");
 }
+
+#[cfg(unix)]
+#[test]
+fn remocao_fica_presa_a_pasta_aberta_mesmo_se_um_ancestral_for_trocado() {
+    let home = tempfile::tempdir().unwrap();
+    let base = home.path().canonicalize().unwrap();
+    let (real, moved) = (base.join("a"), base.join("b"));
+    let root = real.join("uploads");
+    std::fs::create_dir_all(&root).unwrap();
+    let id = test_upload(&root, true);
+    let store = crate::store::Store::open(Path::new(":memory:")).unwrap();
+    let opened = open_root(&root).unwrap();
+    std::fs::rename(&real, &moved).unwrap();
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::create_dir(root.join(&id)).unwrap();
+    std::fs::write(root.join(&id).join(SIDECAR), br#"{"unlocked":true}"#).unwrap();
+    assert!(!forget_in(&store, &opened, &id, std::time::Duration::ZERO, |_| true).unwrap());
+    assert!(!moved.join("uploads").join(&id).exists(), "a pasta aberta antes da troca sai");
+    assert!(root.join(&id).join(SIDECAR).exists(), "a pasta que apareceu no caminho antigo fica");
+}

@@ -316,6 +316,8 @@ impl Hub {
             }
         }
         crate::fork::workspace::start(self);
+        #[cfg(not(test))]
+        crate::chat::fork_attachments::start_sweep(self);
         crate::fork::engine_accounts::copia_selada::start(self);
         if crate::environment::Environment::is_open() {
             crate::routines::start(self);

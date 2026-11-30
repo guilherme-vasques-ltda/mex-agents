@@ -309,10 +309,6 @@ pub(super) async fn call(
                 crate::fork::autoridade::Autoridade::no_efeito(&hub, authority.as_ref(), || Ok(()))?;
                 let attachment = crate::chat::uploads::append(&root, &id, &name, offset, &data, done)?;
                 let needs_password = attachment.is_some() && crate::chat::uploads::needs_password(&root, &id);
-                if attachment.is_some() {
-                    let ttl = crate::chat::fork_attachments::UNSENT_TTL;
-                    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, ttl);
-                }
                 anyhow::Ok((attachment, needs_password))
             })
             .await??;
@@ -392,12 +388,15 @@ pub(super) async fn call(
             if row.config.is_group() {
                 crate::fork::sessao_clerk::negar_sem_corte(hub, caller, "send")?;
             }
+            let sweep_fence = (!uploads.is_empty()).then(crate::chat::fork_attachments::sending);
             let mut attachments = Vec::new();
             if !uploads.is_empty() {
                 let root = crate::chat::uploads::root(&row.config);
                 for id in uploads {
                     attachments.push(crate::chat::uploads::resolve(&root, id)?.1);
                 }
+                #[cfg(test)]
+                crate::fork::sessoes::call_tests::before_effect(&hub.store, "send_attachments");
             }
             let quoted = b["replyTo"].as_str().filter(|id| !id.is_empty());
             let session = b["sessionId"].as_str().filter(|id| *id != bot);
@@ -517,6 +516,7 @@ pub(super) async fn call(
                     }
                 }
             };
+            drop(sweep_fence);
             #[cfg(test)]
             crate::fork::sessoes::call_tests::before_effect(&hub.store, "send_after_commit");
             crate::fork::sessoes::api::title_first_message_authorized(hub, &lane, text, effect_authority);
