@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:adf6eca7e3dea4771c24856a8f568f80783636df47faf33fcab1525e4363541f",
+  "claims": [
+    {
+      "id": "claim_4260bc9b926a4068a09b9aa70bc617a2",
+      "statement": "O Hub persiste estado em SQLite; `Store` guarda a conexão e as travas, toda mutação carimba uma `rev` global monotônica em `kv`, clientes sincronizam com `since: rev` sem log de eventos separado, e o catch-up é limitado por bot.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/mod.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:4e898d00f5e9d49b6e9adf663fd48aea5d3cc732715a91fd88d0c151d6cdfa22:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZmZTk4MzNmYWJlMDJiOTJiNTJhMGNiZjYxYmNjZmJmYmI4YjQwODRlYWEyMTdhYjEyY2NlZTU3ODRkNDBiOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk5OGIxN2I3MTM1ZWI0ZGFmMTMyNTc1N2QwZDQ4M2E1OGM3OTllNDk1Y2E1YzFhMDZkMTA1Y2MxMzc2Y2UyMSJ9"
+        },
+        {
+          "resource": "repo://host/src/store/mod.rs#L58-L95",
+          "version": "repo-lines-v1:sha256:12ee7044ee9ae987bbbbb84d54ad80679df733b3b5d56f43d6dbe50bd0c12b19:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4Yzk5OTgyYTc0ODAxZDQ2ZjBiMGJiMzcxMDZkMzc4NDY3OTMzNmNjYmM3YjM2YmNmMzA5OTdiNzY2ZjIyNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4NWUwYzk0NDlmZDAyOGIxMGYzNmIyMThiNWUxZjdlNzk0MzkzNGQ4YjJhYWRkYzRiMDNiMGU3ODQyNTI3YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhYTY3MzNiYmQ4YzVmMzZiZjRmYWEwZjhjZmFhMTI5NWRiZDhkZGMwOTU1OWM3ZjIzZWRiNDc4ZmEyZWVlZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04ddef029cf8470b9cffe12ad1cf9159",
+      "statement": "Main, Dev e Open têm pastas de dados, portas e rótulos de serviço distintos, e nenhum ambiente reutiliza recurso de produção ou do outro.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/environment.rs#L13-L67",
+          "version": "repo-lines-v1:sha256:f66ec0a1f123a3014b4349578fa546a9a9049908ab2eca5f7722af4592d4f2a4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMTgzZGRmNDY5YmI4NmRkNGVhNWZmMmI1ZGM5NDgwMmE1YTFjN2EwYjI4MGZmNWEyYzY0MzM3NWQ0MDNjZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDY1ZjZjYzg1ZWYxZDE0M2U5NDBkMzM4NjViYmIwODExNmU3ZjQ4MTlhNzlkNWY4Nzc3MmVhZWRmOGM5ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MWExY2U4MWUzOTczMTU4NzNmMjlhYWVmZDJmNzk1MTEzZWNhNmIyOWI3MzQ0ZmIxMDVmMTk2M2VhMTBjNWIifQ"
+        },
+        {
+          "resource": "repo://host/src/environment.rs#L235-L263",
+          "version": "repo-lines-v1:sha256:ce6e3f6c31421a704516357e102e0e16c5dafc63b591e7acda0fa8aae7f7d0e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxNmRjMGEwZGY0ODMyMTdiOWFkYmQ1MzAzZTdiOWY1NTY0MDAwMzUwYzFkMTE2MTAzMWQ5MTIzYjhjNWQ3MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlMTAxMjk4ZGQxNjE2MGFjY2U1YmE2NzdjOWI4MmI0YzM3YTJmYzgwZjA0MzE3NWMwNThlZTUzZTlhZmI5MzMifQ"
+        },
+        {
+          "resource": "repo://host/src/environment.rs#L69-L94",
+          "version": "repo-lines-v1:sha256:4e8fe8c940fa1e18cdd7a7ee5e1dabe24af094f77c5024cd6fdc3e69ce408d7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYjg1ZjNmYWMxMmNmMGQxZDVjODRmNTc4YmFlOGU2ZGY1ZWUzMDE0ODA1ODFkNjIyY2UzOTU3NmM1ZTU1ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NGFmYThmZTVkZjI1ZGUwOGIwNzFmYzAwZGQ1MmViMTgwNmU0ZWIxYWFlZDUzYTEwODVhNjY4MzkxZjg1NDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_75e5e8e616944f8ca1e848b34a10b15b",
+      "statement": "A abertura recusa pastas legadas ou do upstream (mesmo via symlink, `..` ou outra grafia) e portas do Codync, e `MEXERICA_HOME` seleciona a pasta sem ler dados enquanto `DONNABOT_HOME`/`CODYNC_HOME` são recusados.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/environment.rs#L163-L195",
+          "version": "repo-lines-v1:sha256:e3e142e9d9538cf4cb15ad0772c85c0a2d5eed04bd57ae284e84ba414a63133c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZTgwZGY0M2IzZGY3N2ExNWU5OTI5MjQzNGY0NzM3NGEwNjY4OGRlZGFkNTg3MmRiMDQwN2FmMWEyMzk0NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2NjdhYWQ5YTk3NmEyY2Y2NWZmYjM1NDVhOGJlYTg4NTQ0Njg3MDMxMWMwMWQxNGY3YmI0OWMzYmRlNjM0YTkifQ"
+        },
+        {
+          "resource": "repo://host/src/environment.rs#L221-L227",
+          "version": "repo-lines-v1:sha256:20fb53322dbb68c742acfe64d11c5c39fc28094ab7fd1ae18d7594c745aa1976:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEzNDhlNjA2MjEzMmVkZDA4YzdjNDE3ZDhmMGJlNmMyMjg5YzBkNzdiZTgwZjBhOTI3ZTZiMWE3MDBhOTBjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmY4YjJhMDIwZDk5NjcxMmE0MDkwNGIwMzcxOTU4OTE1YTU1OTk3MTIyNGJjOTQzYzAzN2Q1MzNjMjhhZTgzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JjOThkNmIwZGM0OTJjNTAxNmRmMTA4MDVhM2E1NGViOWMxODRhNWE2MTM3ZTdmNGJlY2ZhMGMyMjA1NTBkMCJ9"
+        },
+        {
+          "resource": "repo://host/src/environment.rs#L307-L347",
+          "version": "repo-lines-v1:sha256:4b8a1388ff9fa370674f06cb55264e913437519c9a07439cf552adebd6ebf827:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/data_home.rs#L8-L18",
+          "version": "repo-lines-v1:sha256:9114165ecdda8315e7ced70d5745a32815c27232ca1c1b7a72273ff600801089:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZGY5Y2Q4NDkxYTEwZmUxZDE5NDhkZWViNTNkZWU1NzEzZWM0OTAzMjI5MTQ0N2JhMGIxZmU3ZTI1ODMwM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDMyY2I1ZGU0MDdjMmI4YTVmZmMyOGJhMTkxODRjM2YxYzM1ZmFhNTk5OGJkNjlmMDg4ZmFlZTBmNzA1NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjODA3ZmM1ZWUxNjI4N2MxY2ZjMjQ5YTAxMjg5MWQ0YTNhYjEyMWFiMWUzNGM1OTAzYzFiMmZmNGU2ZGJiZmIifQ"
+        },
+        {
+          "resource": "repo://host/src/service/mod.rs#L88-L96",
+          "version": "repo-lines-v1:sha256:75174ab6e2734c8cb4da197bcb9c701ef76209abfa3499134d5466f98cb464b0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA1NTNkMzJkZmQ5NjVhYmM4ZjUzYjMyM2MxZjBmNmViZGI2Y2VjODQ1MGE1ZmQ4OTIwOTU1ZjJlMmNhZDJhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWI2NTkzMWRjMWNlNTRmYTNkMDQ2NzlmM2RhN2NiMGFiZDg2ZGQyNDdlMmFmNDg5NDczZjdmZDU0ZGNiM2EwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UxZTk3NDJmZmVlMjk3OWI4YzI2MzhjOWNhMjcyN2M2ZjA5MzViM2YyYmEwZGQ4NTYzN2VmOTVkNjA2MjUzOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8a7e1cb8d5994900ba069e4276f9907a",
+      "statement": "As tabelas base `kv`, `bots` e `entries` são criadas com índices por `rev` e por bot, e a versão do esquema fica em `kv.schema`.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/schema.rs#L10-L11",
+          "version": "repo-lines-v1:sha256:4df9ee4d86adb88aa13ff6c71e6f9858f86057411d42aa98700e298fce6228ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNiYzdmNTdiMWNjNWYyMTVhNjZkYmVhZDJjZGY5NTg0YWJhMGQ4MzlhMDRiMjQ3MmFlYzY3MDk1MTFjMTNlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU0Mjg3NDRmNzMyOGJjNjIyNDI1NzEyYTBjNTBlYmY0N2U4ZWIwNWI1NzM1YTA2N2EyMzA4YmQ1NjI3MmZkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ExNGE4ZTIyYzUwMGMyYzU0YWVmZTQwMjZhZDdkYzUxMjA5YjAwNTY4ZWYyYmNlOGM5NWQzMzZlNTJiM2IxMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk2NDQyMDdjOTNkYTFlYWRmNGQ0M2EwODMxMGI3ZWQ1OWQ5N2FlY2Q3YjllMTQxNjkxZDc1NTYzM2FhYjc5OSJ9"
+        },
+        {
+          "resource": "repo://host/src/store/schema.rs#L228-L239",
+          "version": "repo-lines-v1:sha256:aa8723995450920c1fe7f7f21adb3e8ccc8f579c35f782db95c6441089baec8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxOTcxNWZhYTllYmFiOTMwZmNlZjI0ZTFjZjcwMTJjZDZmMjgyNjZiODZhMWVlNzFiY2JkMjgwZWUwYjgxMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYTA3N2FhMTIyMTgyYzFlNzBmN2EyMjRiNGIyNjNkMjc4ZDQzODRmMjI5MGE1MmVhNDg5OTQxYTk4MmI2YzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NzFjNTJkNjJmY2JlYWJhZjM0MjY4NDU4ZWZiY2ZjMDNhYTkyOTMyY2I2OTFlYjM5NTJmM2U2NTNiMjkyNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZmUzNWIzMzE2MTU1Nzc5OWZjOWY4NWJiODkyOGE2N2NlYjg3ODRlZmI3YmRjYjJkN2U1ZWZiNzg3YjIzNTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a091ca9e5af648509b819b498ed15e5a",
+      "statement": "As migrações 3 a 7 trocam dispositivos por chaves, integram threads aos chats, removem divisores de sessão e tornam `clientNonce` único por conversa.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/schema.rs#L129-L161",
+          "version": "repo-lines-v1:sha256:568fd89f2be921875d467453dcba5ddc8697e752d1e973a4ebb19ddd04e7d224:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZTQ3MzZhMzVjYWNhNmQ5MmNmZTIxZDkwZTQ5NTFmN2EyNzg5NmU2ZmQ1ODQ2ZWY3MDM3ZTMxNjVkOTI5YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmZDI5MGQ1NGJiZTEwZWRlZWFiNWQ1ZmNkZDVjOTZhOTM4YmQ1NDVkYmMyNWUwNzY4Zjk3ODdhMWFkMDBiNjkifQ"
+        },
+        {
+          "resource": "repo://host/src/store/schema.rs#L13-L39",
+          "version": "repo-lines-v1:sha256:67fb2651f432d6a05a06048767522d87af7f644771f6498b3317fdefc4f0b151:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlYjFmODc1NDA3NDhmNDgwODcwNzJmNzVlMmVjMGU4YTMxMjU0MDAzOTE1MDE3ZTFhMDRjN2E0YzhlZTQxYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YjkwODNkYjVkZGM4OGIyNjM3ZGMwOGQyMTBiMGRiNGI4N2Q2OTFhZjViMTYyNjRiZjM0YTExYzgwZTJhZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0OGMxNWYwY2ExZTEwMWViMjRkYjRmNDlkYjllN2Q4NWRmYTkzZDU1ZWY4NGZlNDY4OTQxODk3Y2NkMTQzNDMifQ"
+        },
+        {
+          "resource": "repo://host/src/store/schema.rs#L41-L70",
+          "version": "repo-lines-v1:sha256:69dd368b39660d16a01895ef429e848c6dac09bc21209c78b4cebfab850c5a42:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMjUxM2MwYmYyNTBlYTUyZTgyZTBkNTQ2NzFmMDkxYjAxMDBjNGMzNTk1OWRhYzAyYTkzMGEzZjc0MzY4OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExZmRmZWYwOTZkZmE2Yjk2OWJhNGJlMDNjMDhjMjgyM2EyZGZhYjVmMzBjYTk1Y2QyNDZiYmNmMDY5ODg4NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MWJjYmFhMDdkNWQxY2RmMTYwZWYzMWNhZDljN2I3MjMzMzNlYjYzMjkxZTI3ZDI5Y2FkNTFhNjY5ZTVkYjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c068e352574c4d7a8ccbe3837a28fd9a",
+      "statement": "A migração das threads dá `rev` novo às linhas que mudam de chat, preserva a revisão antiga em `contentRev` e não reenvia o rastro das rotinas; a de `clientNonce` conserva todas as linhas repetidas em `duplicateClientNonce`.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/schema.rs#L139-L161",
+          "version": "repo-lines-v1:sha256:aa0b85f1fb57bcebe4a5ff5eaf2f70c03d999c47b0a48a552fb20208221fa471:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMDQ1NTUyN2NlMjI3MjkzZGU0NjU2MTBhYzkzNGM4ODY5YjBmMWU5ZjU0NTk5MWNlZTVmNjBjMDM3YzJhODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmZDI5MGQ1NGJiZTEwZWRlZWFiNWQ1ZmNkZDVjOTZhOTM4YmQ1NDVkYmMyNWUwNzY4Zjk3ODdhMWFkMDBiNjkifQ"
+        },
+        {
+          "resource": "repo://host/src/store/schema.rs#L72-L126",
+          "version": "repo-lines-v1:sha256:fa6d9971d9ae37d9ad965a62564775ceb2080964bef018967952eb9404f13e07:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYzZhZGJlMWE0NDI5M2ZhYTM3MzkzMmI4MTk2ODhkODA5MmQ2MTQ0MGU3OWFhMmE1NzE5NGZjNzAxZjk0NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTc3MWZlMWI2NjI4ODc1YWEyM2U3ZGJlNGFhNzE0NjFkMDBjZGZiNjZkZGYxMWI5ZDgyMGFjNTg5N2ZkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ZDgxNWUzZmQ4NjVlYTAxOGNjNzA5ODI4N2Y5NzQzODc4YmQyZDQxYmVmODVjZjE3ZmEzMjIwNDFhNzE2OTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1187955fc12d4ae285e9aa12cabeaf91",
+      "statement": "Depois das migrações base rodam as de cada módulo — memória, computadores, guardas, sessões, Spaces, conectores e outras —, cada um responsável pelo próprio esquema.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/schema.rs#L240-L261",
+          "version": "repo-lines-v1:sha256:7f6e0c021e61a69f8049917f931af503a1075d7afe5e6c8f26411e51db5f914d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMTI1Mzc1MmI5NDQxMTM3YTRkZjJhOGMzNjgxM2ViMzAxMWY3OGM4OTlhYzg3YjMyOWEzM2FlZTVkOTc5NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZTQ1Y2YxNzM5M2E3NjZhODU4ZTgzNGQ1OWQ0ODU5M2ExMTI3MjVmODVlY2M2ODFjNDUwMmMxY2E1ZTVhMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYjU5ZDE1NzJhYWVmZDQ1NTA0MDAzMmEzYjhmNWE3ZGRlMDZjNmUzNzc5Y2E3MjUzNDdkOGNmNzNhMGI3ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4ODQ2NjBmNGQzMWZhNTczZDM0ZmNiZjkyZTY2MzRkZWQ0Mzg4OWE5MjY4MGQ1YTEyYjIxMDA2NjQ0ZGU5YTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a18a46a4610c4c938a9486e96a5b9e62",
+      "statement": "A abertura usa WAL e `secure_delete=ON` no legado, e exige `synchronous=FULL` antes da primeira escrita no nascimento D430, com verificação do pragma.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/schema.rs#L200-L225",
+          "version": "repo-lines-v1:sha256:c6b95434051cee22751e5d17b8790da46214b4e77096f26db9e97ed3e7f6cca9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMzI2MWI5MjZjOGVhM2E5NzJlZmQ0MzBhNTcwZDBhY2JkNGQ1MmEzOWJlMDJhMGQ4YWM3ZjYwZGUzZjk4M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3NmE0NjU1MzBiZDg3Y2EzYzc5MTJmNWJiMmZiMWRjODJjMjBjYTk5NDk2OTY0NzBiYTljOGVlODhiNmU3MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4NTJhNTYyOTNhMGFjOWU3OWQ3NWQ3NGQ1ZDhmNmRmMWNlZTc5YmYxNGNmZDQ3MGY0NjYyZmZiMjFjMWI5YmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28b72e20b826442daf26eb96bdb05a0f",
+      "statement": "`next_rev` incrementa `rev` em `kv` na mesma transação, `bots` e `entries` recebem a revisão nova e `current_rev` lê o valor atual.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/mod.rs#L109-L115",
+          "version": "repo-lines-v1:sha256:d1db5b95b72e90ff95c38346a8e65446381856e3a737f905e7cc697f9276970b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNhZGMxMzQyNzBjMjlkNTRjZmYyYTM1ZmM5ZjU3MTkwNmM2MGE1ZWNhNmIyMzM2MWRkZDc2YTcwM2NhOTc2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTZmOTE5NzFjMjM5MTlkZjA5OTg2YWNlZmNkNDM4MWE0ZDYxYTgyYTFhMDc3YTNkY2FkYmZkYzdmZDQxMjdhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjBlMDY3ZmM3ZjViYzNiZDU2YWU5MDUyZDlhZTlkZWQwZDQyN2Y1OTQ3M2VhOGQwNjMwODViMTAzZGM3NWVjMyJ9"
+        },
+        {
+          "resource": "repo://host/src/store/mod.rs#L187-L189",
+          "version": "repo-lines-v1:sha256:964a5ec8483c35de8e9e359f9915351698c1bb479df1d1c2fb624c431448d6c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDEzODAwMmNjZGY2MmQ0OTc3NDhkNDM2NDFlNDM0NGU0MzJmODRkZGFiYWQ0OWY3NWE5ZDc3Y2IyMzBhMTBlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzU0MDllZjk3OTQ4NWNjMTVhY2M4MzQwZDI2YTM4YTg4NDRkNDk5OWFjZTc5MTM5MGFlMGQ3YTBiMTE1YzAwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTUyMTYwNGIzNWZjNDBhZjAwY2JhNGVlYTJmZDVlMmMzYWYxODYzYjM5MTE4NWQ3YmY0YmIwOWU3MmQwYzhiMyJ9"
+        },
+        {
+          "resource": "repo://host/src/store/team.rs#L88-L89",
+          "version": "repo-lines-v1:sha256:cbfb403e08266a18a11ee421bf3be41019db8c6de572e41a6a17f59efc66c495:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFmZjgyNGU3NThmYzc2NzY5Mjc2Y2UxMzIxOTFmMmE0Y2NiMDUyYTc5YzIzNjVhYmU0ZDI1YzYyNzg3ZGEzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdjMDNhODg2ZGM1M2EwNTBmOTJmODFjMDgxZDM2ZmMzMjQyNzQ4M2Y0NjkxMDk3ZjUwZWFkZDQ0MzhiZDIyNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NjZjdlNTM1NmNkZDQ5OGYwMmEzZDZkMGRhNWQ5NzNlNTBiYTVjZGI5YjVlMGE0NTk0NGQxMzkwMmYwMjFkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTg0ZTFkYjRmMDE3YmJhYzk5ZmUwNWNhZDgyYWZhYjFjNDgxMTM4MWQ4MmUyMjUyZWIxYzQyMmQ5ZjlkNTEzMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a89095c5e6f24c74b6d0e2005762b78d",
+      "statement": "`entries_since` devolve entradas com `rev` maior que `since`; um cliente novo (`since == 0`) recebe só as entradas mais recentes por bot e pagina as antigas com `history`, com teto de 200 por bot no stream.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/events.rs#L15-L16",
+          "version": "repo-lines-v1:sha256:432816a6411c5d7770906c758c8f81d75445a00a11c03cb5c67af81b952613e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRjZDUyNWJhNjAyZGZkYzgwOGIyNGQ2YmY1ZWQ5Y2QxMjI0N2IxOTU2OTQ2MDg2ZDA4NWVlNjJhNjYyZTliOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I0NTJkYWE2ZDdiYzE3M2QxOTljZDkwY2I0YmRmZWYzMmIzMGMyNGU5MWM1ODA1YTlmZjQ5MjllZjc0ODJkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTdkMjM4MzIzNzgxOTIwYjU0ZTc1ZTdmYWM3YjJkYTY0MmUyZTRlM2Y1OWQ0MmFmYzk1NDBjZjZmNGUwNTJjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Q4MDY4YWQ1MGI4ZmRkZWQ4NDI1ZDRhZTQ5MGIxNjczMDA5NWIwMDUwNzc2YjkzZGQ2MmZmNmFlMWQzZmI1NiJ9"
+        },
+        {
+          "resource": "repo://host/src/store/entries.rs#L326-L340",
+          "version": "repo-lines-v1:sha256:b4d47bdc8dc4be7dc8ff8da2e934bc4b207ecc30ee52b8624530d8ae446b5def:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MDU0NDk1OWI5MWIwNDRkY2EyMmU5MzhhNGE1ODJlZjQ4MzU1NjVhNGVhZDFhMTM5MmE5Yzc5NDFkYTc0YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyM2U2Yjk3NjlmMzdmNTU3NTQ4OGEyYmZkMjU4Mzg5ZTVmOTdhZmVkYTIxZjQwNTVjZDU4NTE0MzhlMmUwYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMTg3YzYxMmFjZGUzZTRlYTUyNDI2Nzg0MmY4ODUwN2ExZTg5ZTAxZGQ1NjQ1NzM4NmYzMzIzMDdiNTU5OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyMDQwN2I3NDI4MjcxYzc5NzZlMzZhNjY5Mjc3OTY2OWQ3MzAzNzhkNTRkNTI5YTk0ZTY5ZTMyMWE4NThlYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1b7672f6eb64dcab11a53a36ad02ae0",
+      "statement": "`scoped_events_stream_at` monta o catch-up em ordem de `rev`, começa com `hello` trazendo a revisão atual, host, Space e grupos, filtra eventos por Space e audiência, e pede `resync` quando o cliente fica para trás.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/events.rs#L193-L196",
+          "version": "repo-lines-v1:sha256:1922768977420e0c925ddbbf796a253a1ece45cec152ca819ed5bba2a2718528:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzYzJkNDMxNmMxNjlmN2U4ZmE1MzJlNzk0NTBjMWQ0YjA1NjUxY2Y4MDUwN2I1MGU3M2VmMDk3M2QwYmQxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM2YmNlMzc5MGZlOGE3NTU2NGRhYzQ3YjE2YzMyMzFkZDRhMmE3NzRkOTFhNjQ0OTk1YzZhODI1YjY3MGZjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUxYTU0NjhkNjI3NGJhOWQyNjk5YmIxYTdkNmU5MDhiYjZjZjlhYmQ0YzNhMzZmOTc1MjIxM2YzY2ZmNWQxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODAyNzIwMjZmMjM0MmQxZTNkZWI3N2RiMThlMDk4Nzk5ZDMxZTBlOTE5NzExYmViZjdjMGUxMmFmOTA3MmI3MyJ9"
+        },
+        {
+          "resource": "repo://host/src/api/events.rs#L75-L76",
+          "version": "repo-lines-v1:sha256:f8ee7e21fb25dce9031c73d8eb5d6ae05bdd98bb9d4e290fce8d2eb48298bd7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTM4MTQwODY3YzI2ZGU4M2ViYTFiODMwNGVjNDc5ODA3MWQ3M2Q4OGY5YTIzNTlmZWM2YzA2NTMxYjliOGFmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGJjMzNkMGY4YjUxMjM5NzE1MmU1YzdmMzBjN2QxMjU3ZTA1YTBlMmIzYzEwZWY0OGQwYjM4YTE3M2VlZGM2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjJkZTU5NjgxMTAxNjkyMDJkYThhMTJlNTNiNmU5Nzg3NmEzOTI1Mzc1YTU3ZDg3MGQwZDRhNjVhMmZiZTQ5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDNkYzMwOTk5NjljMTU5YmI1NzZkNGMxMjlhYWFkYmI5Y2Q5ZDM0YjlmODk5MjYzMjU4NzNlM2Y4ZGU5YmQ2OCJ9"
+        },
+        {
+          "resource": "repo://host/src/api/events.rs#L99-L161",
+          "version": "repo-lines-v1:sha256:0fdae6632baec527104bbabf5094d6c8fe2111d2de4886771e548c1f83ea85be:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmOTM2Y2Q3MTNmZWQ0M2IwMjgxMTg1ODkzMDE2ZGNlMjVkYzM4YjNkNDgzOTU1YThiMjgwNmMzNDhlMjBlY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMmNkMTljOTU0NDVkNmFkYTE3MTAxN2Q0MTAzMDgxNDlkMzI2MTE4ZjYyODVlYTExNzE1MjJhNmYzYWI2YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkODkzMzNiN2U4ZDE0OWRhZmQzNDE1ZDQwZGVmMzNjYWRkMzAxYWYwNmM4ZDM5YmFiMTI2NDc0YmFlN2NkYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0OGE4ZjZjMGJlZmJlZjU2YTM4MjIyYzdkODgwOTQxNTU5YmE4ZjVlZDQ5OGYzNzZkNmMzOTkwYjYwNDA4NmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_450429a72c6949359cf81783586b83ab",
+      "statement": "A leitura de estado durável distingue chave ausente de falha de leitura, e `kv_set_if_bot` grava só se o bot ainda existe, sob a mesma trava da exclusão, para um efeito atrasado não recriar dado apagado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/mod.rs#L136-L160",
+          "version": "repo-lines-v1:sha256:fe61e22fed5c1772b1fd907affba5a60b24ed49f64819039527486bdd21c5608:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNjhmNTFmZDM5ZGM0MTc3Zjk2YWU3YjAxZWU3MDIxYjFhZDFkY2EzNzBkMmI1NTlkMzU4MmZiMDAyMzVhYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkN2M5MmRkOGU4YjMxMmVjNmVkMDJlYzJhYzU4YTBmZDQ3MDM3ODlhZmFhNjI2NmZiNTYzMzcxZDgzNjc2YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzZjVlOTllMmM5ZTYzNmQwOGIzYWQ5NmEzYmI4NjIxYmIwNmVmNzMwYWYxZjgwZjIyNTEzOWEzYTI4YWFjMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c112f7c9f0340ca9c54ae606f8a2c10",
+      "statement": "A identidade do arquivo do banco é capturada por dispositivo/inode e pelo handle aberto e revalidada na ordem handle → stat → handle; uma troca de arquivo entre validação e leitura falha fechado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/personal_database.rs#L27-L38",
+          "version": "repo-lines-v1:sha256:a20322a59435cf5ffa6e933f3aa996634e2f25731a7f574dd76da7a95a229bce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5YmRiYmY4MGZjOWYxODIwN2U2NmJlMzM2MTc5YzNmNTFiYTY4YjMwNzljMTU5OTg0YjI0N2VkMjdhNWU4NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNTA2YzFmNDYwYjgzYmQ3YTIxZWFjMWRmZDA3YjFkOWM4NDMzN2U4OTdiNmFmZTI3ZDUyMDA3MWQ2NTMxOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MWIwZGQyNjdiNjU0ZGZlNTM0MDg4NTIwOGEwMDhkNGU3MTc4NmNjZTdkMWRkMDNhZGE3Yjk3YTk5M2RlMTMifQ"
+        },
+        {
+          "resource": "repo://host/src/store/personal_database.rs#L40-L54",
+          "version": "repo-lines-v1:sha256:8868974bed24a0fb4f554c6024a3c6caac51e2a99bd75e6003acd7953aec5c77:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMWE4MjBmNGMyNzc0Mzk5MGE0NzgzNzQxN2MyZjUxNWM1OWJkZmJjNWUyZWNkZDA0YzBlNjlhMDFjNjFhYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTc3MWZlMWI2NjI4ODc1YWEyM2U3ZGJlNGFhNzE0NjFkMDBjZGZiNjZkZGYxMWI5ZDgyMGFjNTg5N2ZkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3NTk4NGE1ZTYyYmRiODYxOWIxODg0NmU0OWQ3ZGQ0OWI4N2MwNWE3YTNhN2U1NTFjZmU3MjExZGEwODBjM2IifQ"
+        },
+        {
+          "resource": "repo://host/src/store/personal_database.rs#L84-L100",
+          "version": "repo-lines-v1:sha256:b2e9c87c6340fb34696d04530291ccdb9db791f63035eb1ab93bacad748e4bc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMzc0NGRjMWM5YTZiYjAwZjEwNjY4MTE3NTQ1YTFhMmRjNTNiMmE5YmMxZTI4NTM4NjUwZjY5NmFjYTIyNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5M2I5NDEwYjMwNWNhMDIzYTA4YTM2MmZjZDM5OGFlNDQwYzA5Y2EwZjJkNDAxYmFmNDliNzZlNWVjNTYwZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxMDg3NjE2NTQxZWFhOWEzZjllMTVlOGViMDUwYWRmMjc4MTg1NWQ1Y2JiMzIwM2Y5NmI5ZjAxNGIxZjE3MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3N2NiYTQzOGEyZjdiMmE5YzFhMTJkNDNlMTJlZDI3YzBkMGY3NTUzYzY5ZjFlZTA0OTdjNjBkOGY4MWQ0NTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2492564d5904fddb24510e370736a99",
+      "statement": "Um lock de host é mantido pelo daemon durante toda a vida dele, e o sistema operacional libera um lock travado após uma queda.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/service/mod.rs#L111-L114",
+          "version": "repo-lines-v1:sha256:a2c4b6f995b2a5926aafee1f60ff22548e6ef82f4f7ae0efd9dfdfa0eb620350:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk3MDg0OWQwNmQzN2E5ZGNhMzJjYzZhZDk1NjA5ZjdiNDlkNDBhOTdjMWU3YzdmYTkzNGI3MzZjYmIwZGFiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRlNzA0NmRlZjIzOGNmNDdjYzNiNThmZjk2NDBhYmQ2ZDI4YjI5NmQ0OGVlZTY2ZjYyMzIxZjc5ZDNlNDMwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzVmNmY0NjZlNTljZmMzMDcwM2M0NWY3MmFmNjVkZTU0YWMzNjNkMzU0Y2MxYTMzMzAzNTBhY2Q0NTI0MzRjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDc5NjFmNDg4ZDE0ZTUyMzY4NjNmMTRkNzhhNmQ4MjI2ODQyMzVlNDY5NzkxOGIzNDZjZTA0NGM5MjhlODAxMSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

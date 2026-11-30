@@ -1,0 +1,53 @@
+---
+type: architecture
+title: Canal remoto, pareamento e dispositivos
+description: Identidade Ed25519/X25519 do Hub, handshake assinado, quadros ChaCha20-Poly1305, pareamento por código descartável, concessões e revogação de aparelhos.
+tags: [remote, channel, pairing, devices, crypto]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-30T03:22:14.857Z
+sources:
+  - id: openwiki-source-c9c61237a04e5b494a7a69ad
+    resource: repo://host/src/api/devices.rs
+  - id: openwiki-source-3ace8995c6ab234d85720486
+    resource: repo://host/src/hub.rs
+  - id: openwiki-source-9f68c4ac6b044d77de409dc9
+    resource: repo://host/src/remote/channel.rs
+  - id: openwiki-source-c0e76d64a8b2c2b5cd8e2663
+    resource: repo://host/src/remote/crypto.rs
+  - id: openwiki-source-b508a433ac35b28e885f74e1
+    resource: repo://host/src/remote/identity.rs
+  - id: openwiki-source-98e0c446d041237b5bd37430
+    resource: repo://host/src/store/devices.rs
+generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
+---
+
+# Canal remoto, pareamento e dispositivos
+
+## Identidade do computador
+
+A identidade de longo prazo mora em `identity.json`, fora do banco e com modo `0600`: uma chave Ed25519 de assinatura e uma X25519 de caixa. O ID do computador é `base64url(SHA-256(chave pública Ed25519)[0..16])`. Arquivo danificado é erro, nunca identidade nova; apagar o arquivo equivale a virar outro computador e exige parear os telefones de novo.
+
+## Handshake e quadros
+
+O canal é E2E. O aparelho manda `hello` assinado com efêmera X25519; o Hub responde `welcome` assinado com Ed25519, usando o hash do transcript como salt HKDF e derivando chaves separadas por direção. O X25519 recusa chave pública de ordem baixa. Os quadros são ChaCha20-Poly1305 com contador e AAD, fatiados em blocos de até 256 KiB; contador fora de ordem ou tag inválida fecha com erro de protocolo, e o canal é renovado antes de 2^32 quadros.
+
+Depois do `welcome`, cada pedido volta a conferir o aparelho antes de executar; mudanças na tabela de dispositivos e fim de concessão também reavaliam o canal. Um aparelho revogado é fechado imediatamente.
+
+## Autorização de aparelho
+
+`authorize` distingue dispositivo local de dispositivo de conta. Local continua valendo enquanto não for revogado; aparelho de conta só vale enquanto a nuvem confirmou o estado na conexão atual e a concessão (`lease_until`) não venceu. Uma origem pessoal já possuída não é readmissão de uso: cai em `LeaseExpired`. Posse de workspace bloqueado vira `Revoked`.
+
+Os escopos são `control`, `screen`, `webChat`, `executor` e `owner.devices`. A tabela de RPC traduz cada escopo em classes de acesso; o perfil Web Chat é ainda restrito a uma allowlist.
+
+## Pareamento
+
+O código de pareamento é 16 bytes aleatórios em base64url, mostrado no computador, válido por 10 minutos, com no máximo cinco códigos vivos; o mais antigo cai. O resgate é de uso único e compara em tempo constante com todos os códigos vivos. As tentativas são limitadas a 3 por minuto por origem e 10 por minuto no total.
+
+O canal de pareamento aceita exatamente um `pair`, responde e fecha com `4100`. O pedido exige nome de até 100 caracteres e plataforma `ios`, `macos` ou `android` — `web` só com sessão vinculada —, além do código. O aparelho pareado por QR nasce `local`; sem sessão de nuvem recebe `Control` e `Screen`. A Web recebe só `WebChat`, com concessão de 24 horas, e a reconexão revalida o formato exato dessa concessão.
+
+Sem código vivo, o Hub recusa com `PairingClosed` antes de qualquer criptografia. Código expirado, assinatura ruim, versão incompatível e excesso de tentativas têm códigos de recusa e de fechamento próprios; o app mostra uma mensagem fixa para cada um. O código de confirmação de seis dígitos (SAS) é derivado das chaves e nonces e pode ser conferido nas duas telas.
+
+## Revogação
+
+`revokeDevice` é uma ação local com escopo `owner.devices` quando vem de aparelho. Revogar remove o aparelho e seus tickets, mantém a chave bloqueada, sobe o epoch do workspace, encerra streams e canais abertos e avisa os demais canais. Parear a mesma chave de novo atualiza o registro.

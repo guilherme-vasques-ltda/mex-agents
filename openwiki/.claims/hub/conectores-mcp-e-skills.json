@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:243d6e7a8db0f00cd6c9a1cc2d5ea8f5a8c1caa9400fbfcdd1cab8ae805bb905",
+  "claims": [
+    {
+      "id": "claim_2148630fbbc045c7b3f44568393c63b6",
+      "statement": "Conector é servidor MCP por URL, comando ou JSON, instalado uma vez por computador e habilitado por bot; a sessão recebe só os conectores do bot e do mesmo Space.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/session.rs#L130-L205",
+          "version": "repo-lines-v1:sha256:b58e8786dada254aeb8ade366b742528b5a06c282ba51c26c63b9aa39e42a53d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMDE3ODZjZWViYzdmOTlhOGRhNzM0OTNkYjlmMzMwZGY4NzUxZTVlY2M5MWJmNzI4MmJkYTI0MmUwZjdiMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNDY5OTY0NzViNTE3OWJhYzVkODE4NjgxMGNiOTE5MDBjZTk2NzE4YTM0OTEzNjVlYWYwNGEzMDRjYmMzZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4YmZkOTQ2MTkzZGM4OTE2MmFmZmI1NTMxNGNmMjIwNDkwMTJmZjg0MzE0ZWFhYzdhZjFjYWNkMzk3MWRmYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkNjY4NDcxMGY0MzlmMTU1OGY0MGRiYWE2OWJhMWIzNDNiYWU4YmUyYmEzNjNjNTJiZDI2MTk2NzcwNDE2NmEifQ"
+        },
+        {
+          "resource": "repo://host/src/market/mod.rs#L3-L12",
+          "version": "repo-lines-v1:sha256:5490e70fb55bf1f483d01a0011e903365c1f8c730f3301d66e12b56589a599ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMzllYWM3M2E1ZjMyZjRlMjEwZWEyMTU2OWNmYmY0N2M4N2M4NjljNmUzOTFlNGYxY2Q1MTMzY2JmMTBmYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlNmNiNDRlMzVlOTEzNjcxYzA5ZTgyYTgyZGY2YjY5ZTkzMWQwYTkzNTdkODQ2YjE1M2MyZTQ2NTEyZmI0OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzODQ3YmYyMmU3MTVkY2U2OTdjNjczNzhmYmIzMThiMGEwMTI3YjUzN2EwNzZmODQ0NzYyYTkyMDlmNDRiZTkifQ"
+        },
+        {
+          "resource": "repo://host/src/store/model.rs#L139-L150",
+          "version": "repo-lines-v1:sha256:3181e2251b3887d1970732aaf3ee96051f1a01ea61f8680eedf7c9e47504a247:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YzJkMmZmZDYzNjc2YmU3ODc2NzBlNzMyYWRhMmY0N2E0NWU4MDVjYTdhN2YzMDkyZTFiNTM3ZmMyYWUxODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NThkYzBmYjRlOGVhNjU2NWNhODRhYjZjNWM5ODU3ZWJhZDVhYzljNmExMTYxNzdjMzg3Njk5ZTI5ZTVjMzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZjY4MjNhOTAxOTFiMTc1YzhlYzg2NDhlNDA0ZGNjN2YxN2NjOGQ4YWVlMjIwYWZiMTQ3ZWNkZDE3ZjY4Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmODJmZjE1ZDAzY2EyMTFjM2VmODA0ZTQwNTQ2MWE1MWY1Yzc3ZTkxYjQzNzNiYjdmM2E1ODIyZjg5MzRhNWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e83613e61b24418a2b7a73e090f6246",
+      "statement": "Conector stdio roda pelo Hub com mcp local; remoto passa pelo proxy mcp remote; conta sem credencial, login pendente ou OAuth com escopo retido não é entregue ao motor.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/market/mod.rs#L136-L180",
+          "version": "repo-lines-v1:sha256:d40a2c3d9fd85039a1e111058f1c4258499875d72c98afa207c1dc5b215877f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YzAyYWJkMjgyY2UzNjQ3Nzc2MGMxMTEzODc0MDk3MGZiNzQzOTY2MDM4NDczNTY4NmMyM2ZlZGIzNjZlMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMmZkMzVmNDFlZjcwZDg5MDAzODA2MjQ0MDhlNTAxOGYwYjkxNDBhNzI3YjQ0ZDM0Nzc1NDg2Nzk2NzI5Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwOGZmNDljYWQ2NTE3ZGY5MTM0M2VjNzc0MjQ0YjdhODdmY2M3YTgyZjI2NWM2ZjBjYzk4ZWMxNTlkZmNiODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYjNjZDM2ZDAxMGU2M2FmNzM2MzVmNTNjZjg4NzdlMGNkOGFlMzY4MmQ3NmFjZWM0YjMwNmIwMmU4NGFhNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ecb56da08b64ff78cadb050b95b8312",
+      "statement": "O Hub oferece servidores internos chat, team, manage, computer, computers, routines, memory e tasks por stdio autenticado em loopback, com bot e sessão, e cada chamada passa pela Ponte com binding.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/session.rs#L185-L225",
+          "version": "repo-lines-v1:sha256:802c33ee47fa54d158dfa1ae53de4e0ed2fa27018b2e24e3145cf95936b1fcd7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1OGY5M2YxNDQzZGFiMWYxNDliZTFmOGE3Mjk4ZGYzODNkNjkyNDcxZjAyOTJhYzUwY2FmNmQ4ZjFhNDM4ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNWYxYmFhZGVkMmQ2ZDU1ZjhlMmY0NGMwN2E5ZjNmNGFjODhiZTdkZDM3NmI0MzY1MjMxOGM1NmIyZjRiNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNzFhMzdhNTZiMzI1ZTI0NDMyY2ViNTI4ZDQ0MTgyNjYxMjdhNmVmMjUwOWY4ZGZhMjQ0YzkxMGZjZDk3MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNTY5NmVmYmVmN2JlNDczYmIxOWM0YzZhMTNhZWE0NDlmZDM1M2NjODJmOGU2MWE2ZWM5MTNmYTg3MzZmMmMifQ"
+        },
+        {
+          "resource": "repo://host/src/mcp.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:25b6803a746aae68bbc93b9d23d7e0162af8c8bee81bd6b76482c70262862a0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZmU5ODMzZmFiZTAyYjkyYjUyYTBjYmY2MWJjY2ZiZmJiOGI0MDg0ZWFhMjE3YWIxMmNjZWU1Nzg0ZDQwYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNzIwOGM3MGY4MTYwZTEyNzYzNDNiNGEzODE4NmJhOThhYjZhMjhiMGE0NmRmYmNmZmE2YzdjNTU2ODM4NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMjc2ZjAzNmVmMmM5YzU3ZjliNGVmYTk4MmUyOGYzMDkzMjk2ZWE2MDk1ZjlmM2I3MWIxOTYwYTFmMzVhMDkifQ"
+        },
+        {
+          "resource": "repo://host/src/mcp.rs#L38-L50",
+          "version": "repo-lines-v1:sha256:d8fce79b81a93903d79c29ab58b9e2569cf22fc6b742aee9cd1f8c574a20747a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZmNhMjIwNWY2NzY4NjA4YjBlNDA3ODkyNzVjNzM2NDAzNGFhZjRmN2M2MzViNTIxMGNjY2RjZDA1OGM1ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2NWNmNWIyMzdmYjljYWVhNDQxM2UzMzk5YmU3N2JiYWI3MjhlZTJhYzFkOTA4ZTk1NTIxM2FjYTcyMTg5OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlOGNhOWI4YjlmM2Y3YmJkY2I0YTAyM2UyNDhlOGZmNWZhYTljOTQ2OWI3MDg3YWFiYTU5ZGYwMmYxNzFlNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4MmMxYjNlOWQ3YjQ4ZTE0MzhmMjEzZjhiZTFjNWM0OTQ4NjQ1NWI4YzU0NDQ5NTNkMDMyYzZiNTQ4YWFiMWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_758f08c1f3d746e4ab3995f10a5fa57b",
+      "statement": "A lista pública do conector esconde valores de segredo, mostra só nomes das chaves e remove usuário, senha, query e fragmento da URL.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/market/mod.rs#L181-L215",
+          "version": "repo-lines-v1:sha256:2290657ca9d8d1956f669d24488ad770b996b93b858364265d95bd5b55bf4d8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjVhNGYwYWU2OTgwZDliZTI3MmUzYzFiMTZhNGE4MWQ2MmIzMTQxMTY3MDI3NWQ1MTgyNzNlNDdkOWViOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYzBmZmRmZjQzOWEwN2VhZmU2MDJiN2E2OWVmMmEzODg4ZWIxZWM0ODQ5NzhlNmY4N2RjZjBhMTIwY2M5OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNThhNjUwZDk2MTQ4ODJjMmQ2YWM2MTVkNDFhZWI5YWFhZjdlNDk5ZmRjNzAxY2I4OWIxNDc0NTJlMDdkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NTAwNjAyMTJlMDE3OGUwZWVlYjFmMjkwZDZiM2ZmN2YxMGQyMjU1OTcxOWNmYWFlM2Q1NzNiYjZlOGIwODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28cd8b40a6984f1593f38f0981c5f5da",
+      "statement": "Segredos são selados com chave do cofre do sistema e guardados no KV; cofre trancado falha sem cair para texto plano, e chaves antigas em texto plano são migradas antes do uso.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/market/vault.rs#L15-L49",
+          "version": "repo-lines-v1:sha256:6ceefcbb5fb06f9234e4d87e7bf044278361c418d94016586d36e1e029fc92a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ODc3Zjk1ODNmYTI5MzJhODA5ODZiMTg2OWZjYjhmYjQxZWI5ZTE5NzMzNmY3M2UyZjhkNDg0ZWY2NDBlZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMTdmZTY2ZDU2YWVkOWY3Y2M4N2NiMWM2Y2JlNmVjOGNkNzQ1NDExZjVlYzczYmUzMTIwZTE2MGIxYTQyY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2YmNhNjJlNzU1NzRjNzllY2VjZGE4NjVmZTkwNjllN2Q5ZmU1YThjNjlhNjVlNDM2M2FkMGE3NTA3MzQ1OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlYmFhNTA4YjQ4MmFlODllY2NlNDA2NGVjY2NkODhmY2I3YWZlY2M1ZDhiMWU0YWM0N2ZlMThhODkwMDZiN2QifQ"
+        },
+        {
+          "resource": "repo://host/src/market/vault.rs#L97-L130",
+          "version": "repo-lines-v1:sha256:fd312975a34db27d3e3c292eb14895f3e13e65b25d1c77c6c36c70343c756edc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MzY5YjJmZTJhYmU4ODBiZTc0ZDVhYzVmYTUxYzQwOGMyZTU0NWNlNWUzYzNiNzhmOTJlMmI0MTMyZTRmMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NTc5OGU2YjQzZjlkMTY4ZDI4YjI4MWM1NDNlMjg5ZTQyNGE2MTY2MjJhMzZhMTBmZDM3NGE2ODI3NjllNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0OWZiOTY2ZjZiMGJhMzU4MzdhY2M2OTU3MjM1NmZkOTk5NDlmNTgyNjEyZTdiMmVkYzU3MmQ3YTEwNzdjMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3ODRjOTMxNDRkMmY1Zjg3M2IwZjdjNWFhZjRkMWVjYTY3MTQ4ZjFiYTNjNzU5MzlmNzczZWM2MTJhN2I3YjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d72ea58b5fe740119c1e972c90bf4aaa",
+      "statement": "O catálogo de skills é bundle fixado no repositório, sem downloader nem executor; valida origem, revisão, caminho e digest, com limites de 32 KiB para SKILL.md, 1 MiB por arquivo e 5 MiB por pacote.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/skill_catalog/mod.rs#L1-L1",
+          "version": "repo-lines-v1:sha256:cd1924d631fe301a32445a95115be4e8996c08f47365b881b9d3343beeda6bbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QxOTI0ZDYzMWZlMzAxYTMyNDQ1YTk1MTE1YmU0ZTg5OTZjMDhmNDczNjViODgxYjlkMzM0M2JlZWRhNmJiZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QxOTI0ZDYzMWZlMzAxYTMyNDQ1YTk1MTE1YmU0ZTg5OTZjMDhmNDczNjViODgxYjlkMzM0M2JlZWRhNmJiZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY1YzdjYjZkYWVmYzAzYzJmMzAxMmM4MTU2ZGY5ZDY1ZWQ5MWVhZjQxYjVlYTE0MzIyODI5ZmEwZWY2NjhmMSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/skill_catalog/mod.rs#L48-L48",
+          "version": "repo-lines-v1:sha256:204e2002229f4416c90304e28404353b4be70c8a07ba3d5ab08cf4c20d501bb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA0ZTIwMDIyMjlmNDQxNmM5MDMwNGUyODQwNDM1M2I0YmU3MGM4YTA3YmEzZDVhYjA4Y2Y0YzIwZDUwMWJiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA0ZTIwMDIyMjlmNDQxNmM5MDMwNGUyODQwNDM1M2I0YmU3MGM4YTA3YmEzZDVhYjA4Y2Y0YzIwZDUwMWJiMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA0YTg4NjhhNzA2ZGNlZDU5OGEzYWFlOTMzZjg1MGRhMDM5ZWRjODlkOTE2ZDFjM2M1ODQyMTIzOTFlNzNmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2JiNDhhY2M3OTJmMzBmOGNlZDQ0OTRlY2EzZjFhODEyMWZlZjVlZjJlYjAwN2JhY2UzMjEyZGNiMjdmYzU2MCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/skill_catalog/registry.rs#L1-L10",
+          "version": "repo-lines-v1:sha256:4bbf073d5285d23b0ba7fdce9bf7879880218fa8ed152d6d94906f1c3bda7fa3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMzE0ZDk2MjEzZjNmYWExMzg0OTUxMGRkZmM5NzU1YjA2NDE2MTQzZDUxYTJiZTAwNWM1NjZlMzljY2Y0ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZjE4NTdhYWU2ZDM0Y2FkOWYzMTNkZjFhYTQ2NzNjNDE0N2IyNTU3NmNlMzc1YzQ3ODVjY2M0OGM2YWM1ZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyMzRkYjEzZDdhNTc1YmZiOTY1MmJhMzY5YjE5YThkYTg0ZWExM2FlYzg0Y2Q3MTA5NzM4ZDFmMzA3OTBmNTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_43a6c0c643ba437984ab24b1b2d9ace0",
+      "statement": "A instalação exige catalogId e expectedDigest e recusa extra, link e executável; o recibo registra catálogo, digest, origem, licença, arquivos, cobertura e limitações de texto passivo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/skill_catalog/mod.rs#L137-L160",
+          "version": "repo-lines-v1:sha256:d49a48576c1aaef34dd3723579574f4b9f9867ae1d2d2ca61193244c246540fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MTExZGQxNDU5MTNmNmY1ZjQzNGNlYmQ1OTkwYWRjMjk3ZWUyZTAwZDRlYzg3MGQwNzZjZjk0YzRiNjI5ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZDZkN2JkZWJhM2QzNTNmODRmNWUzMGNlYjBiODQyZTQwMjQ3ZDQwNDVhMmJjY2Y1N2RmNDM2ZTE0NDVmMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3MTllYWI0OGZmOWQyZmNhZDJkOTE0NjIwODYzMmM3NDEzZGNiMjhiMjI4ZjEwNTY0NzE1YmU4ZTdiNTI1YWMifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/skill_catalog/mod.rs#L518-L530",
+          "version": "repo-lines-v1:sha256:bd56209891ddfcca1482c16af9a0b532a6a90375c95b01325cd3a72b7f9c2640:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OTY1MGRlMTNlZGNkZjI5OGQ3NWJiYTFlZDlkZTQyOTEyOGQxZTgxMDZhMGEzYTk3NjdjMDc4YzhiNDgyN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MzYzYjlkOThjNThiMjgyZjFiZGFhOTA1OWQ4NjQ1MDgwN2UwNjQ2MDQxZWQ2MGIzZjIyZDQ5N2I2MjIzMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ZTZlNGZjZDlkNjgxNDBkMTIyODMxYTZmNTRlZjk4NzQ4ZWYzNjE5YmE0NDZjODMwZmEzMzU5MmIxZjFmMTkifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/skill_catalog/mod.rs#L534-L570",
+          "version": "repo-lines-v1:sha256:52c126c4e235fbd8cb486c759a1116f4c91d172ea9a76cc035028f4051a8be71:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjIyZjUyMTJhNTZmM2QzMDBiYmI2YjdmYTkxZmZjYmIzYWIyNWVkOTU5MjgxZTMxYjUyMzU5MGYzNzU4YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZmEwYmMwMDUyMDlhOTM2Y2IzZDIwMTUxYzVhMGM5MTllYzg3YTU5OTc2NWNiYzg2YjVjNzJhZWRhYzM2ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ZTZlNGZjZDlkNjgxNDBkMTIyODMxYTZmNTRlZjk4NzQ4ZWYzNjE5YmE0NDZjODMwZmEzMzU5MmIxZjFmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YWI3YjZkOWI2ZTE5NTY1M2ZjOGI1NWY2M2YzNjQ2MDY4NTVjNDU0ZmM1NjU4NTFmMzFhMmYwOTQ1ZGE3NDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_99268c6b5e594380ae4bdb489e511c2c",
+      "statement": "O diretório de skills é privado 0700 com trava de catálogo; cada bot recebe só os ids de skill do próprio perfil, e o bloco entregue ao motor indica finalidade e caminho após conferência.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/skill_catalog/mod.rs#L441-L470",
+          "version": "repo-lines-v1:sha256:f4f344e16984e696fa7e35c63c5f533d2dd43e6bccdb11215ced413342c11167:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZWIwMTMyMThiY2U2ZmZiYWM0NTY0NTRjYjdmODI0Yzc1MGM4OTFkZTgzZGEzY2I4NWE5NzFjOGM2MTMyMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NzhhYTUwMjBkM2FmM2QzYTI0ODdlZWM3Y2Y2N2E2MTE2YmIwMWY4ZDU0ODBjMmJlOGE0NDNiOWFhZWZiY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2ZmRhYWIyOTZmNjUwNzYzYTQxOTJmMjRjNWIyMWNhYmQwZWYwOGI0ZGE2NDQ2MjMyOGY4MzBhMzQ2ZjYxZTcifQ"
+        },
+        {
+          "resource": "repo://host/src/market/skills.rs#L36-L54",
+          "version": "repo-lines-v1:sha256:96725848a193a4dab636bceb6ac6df9f4b72d461290c391ea2b0d48704c5277e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmMTljODFkNzI1YjU1NDQ3MTk0Y2IyNmZiNDFlNjNkZDY4YzViMmMyYTIyZmM3MWEwZGFhYmM3NzFjNzZkMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0NGNkZDIzMzVmZjc1OTkzMjZlMWQ2NTkwMTRlZGE4MTA5ZWZlZjA4MDAzODI1YjE1NmZjNjQyNWYyYTliODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://host/src/store/model.rs#L150-L151",
+          "version": "repo-lines-v1:sha256:f466160cc626066427b21725df67892031e925eddfe5f7dbe5d8cdcf9ab24773:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY1OGRjMGZiNGU4ZWE2NTY1Y2E4NGFiNmM1Yzk4NTdlYmFkNWFjOWM2YTExNjE3N2MzODc2OTllMjllNWMzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFlZGJkZDk0OTZmNjJkYWUwMjhkMzhjZGM3ZjI1NjVmNDI2NTcwN2VhNTUwZDI4ZmYxM2JmZTgxMmI5NjY4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzU0NGE1YjBhZmRjNjU1OTgzZGE5OWVjZjQ5Y2UwYTUxODk5YzFlNDQ3ZDY1N2RlYzM2OTY1MGE3ZWY0OGFjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTM3NDk3Y2I0YzlkNTYxNGZhMmVjMmQ5NzgwNTI2YzNjOWRjOWVkNDFiYjYyMzE1MDg1M2QyZTk5YjgyNWYzNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_164ee64c5296459d84c0774b30490c39",
+      "statement": "Conector curado sem a fonte canônica falha fechado com conector_fonte_indisponivel; JSON importado e registro MCP são entrada não confiável, com nomes em slug seguro e registro apenas como proveniência passiva.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/conectores/mod.rs#L44-L70",
+          "version": "repo-lines-v1:sha256:9b359fb68e53087d517286ab7a329bfdeae362cc6decd79a49d7a8ef88c1e2ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NTMwZWZiYzU1YTZmNWRmODA4NzViOWVlZDdhMGQ2YjI1NTU4ZTViNjAzNDgzNTg4MGRjNjk5ZTRlY2RjMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NTA1MDc2YTNjMTk5ZGQ5NmUxYzIwNTgzZWJlZmM4MmY2NzcxNmE3ZjUxZjU3YjA0OTg0Yjk0NGIxYzMzMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OGE3N2IyN2IxNTNjZDVmYjlkMzkxZWIyYWQzYjNhNjc0ZTQyOGExY2ZiNjQ4ZWFhMzRhYjU1OTA2NTZjN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0OWY0Y2JhOTIzYTQ4ZDBlYTYxMWNmNzRhZTMzYmJmZmE2OWFjZjY3ZWUzNjVhYzBiNmRkYmQ5MzFlNGU5YTAifQ"
+        },
+        {
+          "resource": "repo://host/src/market/mod.rs#L3-L12",
+          "version": "repo-lines-v1:sha256:5490e70fb55bf1f483d01a0011e903365c1f8c730f3301d66e12b56589a599ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMzllYWM3M2E1ZjMyZjRlMjEwZWEyMTU2OWNmYmY0N2M4N2M4NjljNmUzOTFlNGYxY2Q1MTMzY2JmMTBmYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlNmNiNDRlMzVlOTEzNjcxYzA5ZTgyYTgyZGY2YjY5ZTkzMWQwYTkzNTdkODQ2YjE1M2MyZTQ2NTEyZmI0OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzODQ3YmYyMmU3MTVkY2U2OTdjNjczNzhmYmIzMThiMGEwMTI3YjUzN2EwNzZmODQ0NzYyYTkyMDlmNDRiZTkifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

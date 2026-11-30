@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/apps/app-desktop.md": {
+      "pageVersion": "sha256:05f739eb6e3f9c3c83bc86e5b8a8cf5c46badd6839e6340606cb3a4473df4350",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/apps/web-local-e-clientes.md": {
+      "pageVersion": "sha256:c93ac871dda5b66ed6815501acc93951f51ae3ab8c5f086e29163001d32346af",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/dominio/bots-e-berga.md": {
+      "pageVersion": "sha256:e06d979d13a4fdb2368215e78f05ce70bd342eb6cb991198cd332921532980be",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/dominio/hubs-e-contas.md": {
+      "pageVersion": "sha256:fbe376d8c1f36c8836eb86469da15da86f6c04ca6143e930c0e29d9a8e595800",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/dominio/spaces.md": {
+      "pageVersion": "sha256:f612ed4b15fe847ba2f2adb3ee93895d58fefbd7c8df8cc078f506bf4524e218",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/api-local-e-autorizacao.md": {
+      "pageVersion": "sha256:59ac0b37c42552f0a6ecbb129d2a46f035ef9e83034e2457921803ab9229d0a3",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/arquitetura-e-processo.md": {
+      "pageVersion": "sha256:ed0540acdc92ee1012f1d77dd12b9cdc2b1930563aa1accf5ed10c23e97a4d81",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/canal-remoto-e-pareamento.md": {
+      "pageVersion": "sha256:0df953a7e263790885ebfa7c8af80e82718c26fe795b1195921b8ffede358e77",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/conectores-mcp-e-skills.md": {
+      "pageVersion": "sha256:243d6e7a8db0f00cd6c9a1cc2d5ea8f5a8c1caa9400fbfcdd1cab8ae805bb905",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/execucao-de-conversas.md": {
+      "pageVersion": "sha256:174d5464639548c83caf36a2c35c7e133ff3642d6a90b9f1b14e150519ddfbee",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/memoria.md": {
+      "pageVersion": "sha256:97575221a18a9d214c399e1bf402fae29cf5bf39e21c6b09b4059caea575c79e",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/persistencia-e-revisao.md": {
+      "pageVersion": "sha256:adf6eca7e3dea4771c24856a8f568f80783636df47faf33fcab1525e4363541f",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/roteamento-e-consumo.md": {
+      "pageVersion": "sha256:529b5829e54db789d39bc5ecba5bae99c6e168689d0483dfad72426d183872b1",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/rotinas-e-heartbeat.md": {
+      "pageVersion": "sha256:eb4e96c2d3a59a614f8f781432ebb9be67169efef3bc19165f51279cd17f0066",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/motor/motor-mexerica.md": {
+      "pageVersion": "sha256:4a58d045529cd31b89e56e9815f70196f4f7f7bbaf7d98c51e6a6654b601ce94",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/operacao/empacotamento-e-atualizacao.md": {
+      "pageVersion": "sha256:3aa905f553c2e26ad389e12dade14812c166190c1bba6e4c170b2bea76caa07f",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/operacao/verificacao-e-testes.md": {
+      "pageVersion": "sha256:4047fdb5a8add65e2c6d3e49666c9dfda9e7e24c82e82ee225df90ff25e22377",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:a78e2f61191a9cb88afa6ee8413232d219844af52b0f0a3e915aac3317ca328c",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/seguranca/fronteiras-e-guardas.md": {
+      "pageVersion": "sha256:5624cef1f33bf6fbec0bc855fe68034a7d4e94c8d497462c279dcff7d3e6ba9d",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/sistemas/visao-geral.md": {
+      "pageVersion": "sha256:908f81de527e34bebd65bffdd408cad2970cca2a0028532ae083fd5a806d4f3a",
+      "completedBy": "coding-agent",
+      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
+      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
+      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    }
+  }
+}

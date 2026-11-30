@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:529b5829e54db789d39bc5ecba5bae99c6e168689d0483dfad72426d183872b1",
+  "claims": [
+    {
+      "id": "claim_1bdc1fcda11647b6affb1ad3d1bd140f",
+      "statement": "A configuração de modelos por função fica em kv como documento versionado e a leitura é estrita: campos desconhecidos, ids inválidos, revisão zero ou funções faltando recusam a seleção e a preservam.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/modelos_funcao/config.rs#L10-L40",
+          "version": "repo-lines-v1:sha256:e249bef58fa0d645a584cff9c12d134ea1924bf0382251c90e67a7bd764f576e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZTU4YWRiNGE5OTMzNjEzZjkwZjZkMTMyM2JlZjhjMDg1NjRhNTM5ODM5NjgxNmUzYTdkNTY4NGUzZmM2ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmYzBhN2M0OWI1MzE1MDY1YzQ5MzA0YjQ2ZDMwM2M2NGNjNGI3NTgzZDBmN2NhYmExMDRhYWYxZjQyYjk5MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZTQ5ZjRiNWU1M2EwYjcxMzg4MDUzY2VlYTQ2Y2VhYjZjNDQ3M2Y3MTlkYTgyNWYxNGRmMWQwZTJhNGRmNTkifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/modelos_funcao/config.rs#L69-L140",
+          "version": "repo-lines-v1:sha256:f161af82cfd4b46ba60aceb515c658f5d9ebc9a4920dcf91065d6bac97e304c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkODcyNGUyMzJkMTVkZTcyZGFiMjk3NjRmODUyNTA5MTUwNDhhMTU2YjdhMmFiYmY4YWMyODI5NjI3YzM1NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZjlhMDRlOWM4MjZhYTY4NmJkYTdmOTE3YmE1Yjk4MmYzMGFmMGFkZTZlOWNkNjc5MGQ5OGIwYzYxYjQxYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyYjdkMTc4NmMzY2FhMjcxZWVjODU0NzQ3MzhlOWU5ZGMwZjdkZjkzOGE4ZTg2NWU0N2Y0ZmNkMGU4NjU2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNzAwNjUwZWU0Mjk4NTQ4MmVkOGJhZmE0NWM0MzAxYWRjZTM5MjI3Yzk1ZWFjMTc1ZjczMjU0NDkxNWNlZmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e3b181cc029485eab310da03f4b0b8d",
+      "statement": "A escolha fixa é conta, motor, modelo e opções, e bot novo nasce com ela e sem reservas; a tela deixa escolha automática, reservas e guias sem controle, mas as seleções de modelo por função já têm consumidores de fundo (consolidação de memória e nome de bot).",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/roteamento-de-modelos.md#L5-L14",
+          "version": "repo-lines-v1:sha256:dbd48b52de7caf9061236113adf3d24328c0cbe4b7bde0dc376704f5027f2e64:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MzlkYTRhYzE2ZmI0MTM4Nzg5NmEzN2JlYmNiZTIyMzUwMWRhYjViZjY2MzZjNDA4MGY4MDA5OWNiNzkwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YWQ3MDczOTU5NDE0ZmM3MWVkMDFjNDlmZGZhMTIzZTRjMjU3NzU2MDE2MGQ3OWFjODVkZjY5ZDFhM2E3ODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkNDUzOTJiYTliN2QwMTMzNjE3OGYzM2QzMTljNzZiOTYyYTUyM2E1ZmU4YmM5NjU5NzY5ZGJhZjBhYjMzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NDA4MmRiZTg2YTI4NGM2N2YzNzVjNDFkNzZjNzYxZTA2YjZlMGEzOGJlMzRjYzQ4YjdhNmNlYTg2YjZlYjYifQ"
+        },
+        {
+          "resource": "repo://docs/features/roteamento-de-modelos.md#L16-L27",
+          "version": "repo-lines-v1:sha256:74b8b7d5e55eb03d91fd0c5a5df722c06d25e1b55d6b292da1302585b17bb72b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NDYyNjc4OTJhNjI1ZWU5MzY3MmI2ZDFhNTRiODI3YjRlNjNlYmU2YjVmNDJhNzhiYmZiZjIyYjM4YjU2ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMjkwYzk5MmExMDFkMjkxZGM2ZDMwMjg3N2YxZDI4NTY5NGEyNTRlNTZiMGQ2N2ZjYzgxMDcwNTExOTM4OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZGYwNmQ3NjYyMDhiNjg2ZjJlY2NjYzNlN2FhM2M5YmU1ZGE4NzM4MTJiYzE5YmY5ZTdhMjQwY2E1NzkxMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2ZGU1ZTZlNDg4MTE4NTRiZDY0YTNiZWY1ODViMjc1MmRiYWQwMTA4MWFmZjBhZTkyM2EzYzU2NmM3MGZkMTgifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/background_selection.rs#L35-L60",
+          "version": "repo-lines-v1:sha256:b065f08c312adf4d041911fd1733b8ce52777356f7429c75ebf5df2ed3704494:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZGEzYmE3MjA2MDZmZjY1OGI0YmNjMzAyOWQyZmQzOTZmMWQ0MDAwY2NjMzJjZjQ5ZTJhMDI1YTM3NjA1ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyMjJlNWViYmEwMDNjNTY4N2I4ZWYwZmY3YmJmODEyZjM4M2ZiM2I3YjVkMzVhNzU5MzhhMTM2NzMyOTQ0ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwNWEzYWI4ZThlZDc2N2RjNTJiMDYyYTZlZmY3NWZhNTNlMjlhOWY3NmEwYzRkNDk2NThiOTg0MGUxODdmYTgifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/modelos_funcao/mod.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:57beffcb4221da02431baf34d592bcf9a355229af23c6511e533a6ccb3a6c986:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMwMDg3MzA4MjJkYzRmNDM5ZmQ2YWM1MWY3MDlmMjYyZmNlYzY2YzFiZDljZjgzYzgwY2FjZTE0OWYxYmQxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkyZmUwOTJiNzc5MzY1ZjdjNjFlNGNjMDk5M2U5MGIxZTZlYWNlYTUzYzczZmVmMWZmMWE2MDZmNTZjOTk2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_871b23bafaab48d1bb4597cc3abb916f",
+      "statement": "Uma conta utilizável exige estado conectado, assinatura comprovada e sem API paga; a escolha automática pode trocar conta inválida por outra Claude no Pessoal, mas fora dele só a conta pedida vale.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/modelos_funcao/config.rs#L143-L200",
+          "version": "repo-lines-v1:sha256:e1b35430cc88b77a0ad1fb6eb6d5a03245aca7334ec537cf2a7f875528ede02e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5NzA2NmNlOTg1NjllNmNlNDU5YzllYjA5ZTgxODk0ZDcxMTlkODUwYTU0NTEwMWQzMzk3MTgxNmY1NjZkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMWE0NTM5MWZkOTUxMzdiYzViYzI1NDE1ODgwNjUyOTE2YTJlY2EwZjVkNjcyN2JkYTkyYzlmOWJkODY2NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4ODk5MmE1NDhjZDJiOGE2ODMyYzIxYzMzMDMyNmI3NmI5ZWZjZTFkNTdhNDkxMjI4MTkyZjA3ODQxMDFiYzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cf47f17d16a42b6acc783bb6b803a07",
+      "statement": "A resolução usa evidência do adaptador/Hub, nunca payload da API ou do modelo, e a cota hoje só tem o valor desconhecido.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/modelos_funcao/resolver.rs#L112-L128",
+          "version": "repo-lines-v1:sha256:065007745b0d65f885b045d76d55a3be57e197e6a4e13862879d156e994a205a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMzAwMjQ1YzI2N2YxODUzOGNlZWU3ZmM1ZDJhZjIzM2E2Y2ZkMmI2ZGM4Nzk3ZjJiOTM4Y2QwODhjMWQwYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxYjJjYjMwMjg4NDUwNDhiNWRlZDU5MzZkOThlZjg3ZjJlOTcxMTE2ZDUwZDFlYzQ5YjZhOTU1ODdiNGM3OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMjJiNGI2ZThhYWY3ZDVkZDM0YmMyYzEwNTZkYjhmMzBkY2IyYTcxNDRkNDljNjhmYTFhYzZhZjlkNTk4ZWIifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/modelos_funcao/resolver.rs#L92-L110",
+          "version": "repo-lines-v1:sha256:cd48c1dcab1a1f244ea929243e06dacb8e8754813d98c3d1700240c71fa0e455:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMTgzZGRmNDY5YmI4NmRkNGVhNWZmMmI1ZGM5NDgwMmE1YTFjN2EwYjI4MGZmNWEyYzY0MzM3NWQ0MDNjZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0N2ViMmU5ZmJiNWY2Nzk5NjkwMjQ5Njk2OTE3ZGNkNzJmOTFiMGIyZTYzZjA4ZjUwZmY3NDY3ZGI1NmY1NjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzMGNhOWQ0MDUyN2U4NjA5NzAyNGFjMmQ0NDRjNjgyZTQ5NjJhMDYzNmZlMzg0M2ZhYWM5MDcwY2Y2N2I5ZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6262a72ce3f74258b1f23d403ff3ae4f",
+      "statement": "O gravador de roteamento não decide nem autoriza: seu consumidor é a admissão de Sessões, e o checkpoint é gravado em donna_routing_checkpoints com bot, Space, chat, sessão, token e codec rígido, na transação do chamador.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/roteamento/mod.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:60991288c40531e09a6894d745d2b956da441f69c24e4b3fdce622db94ea6d07:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2YwOWI4NjY0ODk5OWQ4OWZlNTljNDkwYzIwMjU2MjM4OGNhZDVjOTg1OWFjODhlYTc4OTQ4MjNiNzA5NGFlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkyZmUwOTJiNzc5MzY1ZjdjNjFlNGNjMDk5M2U5MGIxZTZlYWNlYTUzYzczZmVmMWZmMWE2MDZmNTZjOTk2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/roteamento/receipt.rs#L1-L2",
+          "version": "repo-lines-v1:sha256:9166234f9277ed9c64584dd0d53c27a61ee8c1069a5810c0c21ae24fbd42a842:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJjMmNiZGU3MGVjNzIyMmJmZDJlMWI0YTBkYWRiZjcxYWViYTAxODg2MjJmOTA3MzRiNWI5YWQyN2U4YWU3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI4M2YxNjljZTBkMDY5MjdhNzFlYTE1ZmE5YzJhOWI3ZTgyYjNiOWIzZTRiY2YxY2ZjMzUxNGZiY2VmOTRiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ5NDNlYWEzY2I3ZTI2OGE4NGM4ZmZhMzMyM2RjYThhYWNhMmI2ZjJlZTY0NjU1NGIzMjc3ZjM2MjljZGJkOSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/roteamento/receipt.rs#L24-L34",
+          "version": "repo-lines-v1:sha256:0ecae6eefe3db70c01b85e64faa377ea1e87d32fde9ca0593e115bd831cf5b0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OTcwZWM0MmM1MWRjNTVhMDA4OGNjZmZiZDRjOGZhMTc1N2NkYzMxMjY5MjEwNzliMzRmYjI1MTRmNDNiZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwM2ExOWMzMGExMjdiZDA4MzA4NTc5NzBmNTdiYWU0NmNmNGEzZWY0NmEzYzk5YzkwNjA1NmI0NGIwZDllZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4ODEyYjFjYTBmYjJhMTg1YjE0Mjc0OGEzM2M1ZjdiZjMwNTdlMWUzY2VjMmU4NzMzNTZiNDIyNWE4ODA4MmIifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/roteamento/receipt.rs#L78-L105",
+          "version": "repo-lines-v1:sha256:0cc6e2005bcccdece5b474282e51a438bd6e558f033888f589ae6edd12beb11f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYjRiY2Y1MmEwMjcwNWZhNDJiODE5ODNiNWYzOTI4ZGU3MWZhZGRmNjNjNWNhNzVkNmU2NTJhNzg4ZWM1NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNWQ4MWFlNmVmMTZkNGIxZTUzZDYyZTI1ZmQ2ZDgxMDUwZjY3YzZlMmZjNGFjYjczZDY2OTM2ZWE4NGMzYmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e2209e3238f49a997ed41edd3d5f99a",
+      "statement": "A leitura do checkpoint falha fechado: ausência comprovada é a única resposta vazia; chave inválida, documento corrompido, identidade divergente ou erro de banco não autorizam executar, repetir turno nem decidir de novo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/roteamento/admission.rs#L48-L55",
+          "version": "repo-lines-v1:sha256:8c290a1682f9f7065799331595b575fa33ac6661107abe3f1e9a4a9d77ab64cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJjYjAzZjY2NmVkYTc4ODJhY2JhYWNkNzUyNjkzNjlkZWFhYzU3OWQwMTEzYzU0NzIwZGQ5ZmE4ZThjMDA3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJkMThmZGY0OGY3ZGViY2Y3N2RlNzllMWYwNWJlYTM3YmE5OTdlODc2OWVjZTk1YjM0YjI4NzI2YTRlYTA2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWRiZjJiMDJjZDUzMTM0NDkyOGNiNTc3N2Q1Y2Q2MmM5NmEwZWNhNWY0MDc1N2ZmZDdkM2FjM2U0NjllMWE5YSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/roteamento/receipt.rs#L107-L119",
+          "version": "repo-lines-v1:sha256:a33672b06e9ffa4dbfd8f58f7ebb8797468dba9d5c48599603f77df1267044d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MTUwMWZlZGM3ODNjMTliOGZhZDVmM2I5NmI0YTcxY2U2ZjliM2RkZWIwMjQ1NTQzOWE0ZGM5ZTRiM2MzOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjMjJmNDcxNWYyY2I4ODM3MjNmN2RjNWMxNjA4YTk3MDlhNmZjYTdiZmJmMWYwY2Q3Mzc1ZmQ2MmI0ZjJkN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5YmIxZDM0MjczMzkyMDM3ODdhOGJiY2MzYTNjOWUwNWI1MGM3ZmJmOWEyNjhhNTllMTYzOTZiZGVjN2ZlMjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba4872772875480c976d16f1597fce8b",
+      "statement": "Cada turno fica classificado como routed ou notRouted no permit, com motivos preRoteamento e seleção não atestada, e turnos anteriores ao gravador são marcados na migração de boot.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/roteamento-de-modelos.md#L43-L47",
+          "version": "repo-lines-v1:sha256:93d72a37d0f7f8eb99786834c1cdd95b7c6f3550fe0c4628cf2c77de3d77dd1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBmOGMzMjAyNWM1ZWZiNTk0YTBhMTUwNWFhODM5ZjdkZmY4OTQyMjUzNGVhYmIwNjkwNWE3ODNmMTM1MGFiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZkYTcyOWI2ZTkzZTkzMzhiM2Y4YWNkZWRkZWFjMGZlOTNiZmNmZjZmNzFhNWYyMDNiMjRiM2FhNjFjMTI3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjI0MmYyYTFiYTRhYTJjNGMwYjEwYTE4OWQ3NzNmYjAyYzVlZWM3MTYyZjM2ZjJjZGU4MTkzYTUzYjgzZjI3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkwMWY2NTUyNGFiZDI5NDA0YjY2NzYwM2U5ZTA4ZGQ5NGE2YTk2MjFjYzVhNThmNmI1ZDQ2Y2Q1YWY5MTcxMSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/roteamento/receipt.rs#L121-L140",
+          "version": "repo-lines-v1:sha256:bb65c0955aba9efc3af3b909afc448cd202fc4abd169f5f604b012b15a1e128a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZWRkZTgyNDliOWIwZDBiOGU5OWJmYzlmYjdmZTc2NzM4MDkyYWVhYWFkMGM5ZWFlZjU3N2JlMjk0NDNhNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDdmZmMzY2JhY2E5ZDAyMDg0MjZlOTk2YzcwMTEyNDY5ZTIzNTUzMDY2MjQzMGZhNDM4YjlkODQxNDQxYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MmQ5Y2IxN2U3ZjcxNzFlMDA3NjdmMjRkMzNkMDU3MTdiN2IwNTIwZDBmOWRkZTJhMDE0MzMxZDVmYWJlNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwOGMwMzBiNTE2NTIxMzYzMjcyZDBlNWUxZjRjZWYyYzg0NGVlMTY0NzU2MDg5NzEyMTI3OTc4NDhmN2FjZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_77c6b3f82d164983bb57414a08064ab7",
+      "statement": "O recibo público é restrito ao dono e projeta apenas seleção pedida e admitida, quem decidiu e o motivo, sem token, vínculo, carimbo ou marcadores privados da origem.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/roteamento-de-modelos.md#L49-L54",
+          "version": "repo-lines-v1:sha256:de67c50c8e820afcdbd90c8dd91a1df5ca4491564230c13310ae1e688356a795:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkwNmNkMzE2MGNlN2YwZDFmNTAzMWU4ZjY2NjY0NmRlOTZkYjkzMTNkOTBhM2M5MzdkMTg1YjA0OGU0M2VhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBlMWFkMTlmNDk0ZDcwNjY1NmI0MTA5ZmFlYWU3OGNhZDY2NzNlMjdiMDliYTk5YTc1ODFjYTEyMDlhMWM2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjc2MTZjZjc2YmUyNDBhOWIxYTM1MjYzZDgzMmUxODg1MWJkNzM3M2ZmNTM1ZTU1YmUwMjNlYTQwYmQ0YzE2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTEyY2Q0NmQ4MDkzN2NlMDM1NDhiNTlhYThlMGZhMzQ4YTNhNDk2NTliYWFhN2FkMDc5NDllNzU4MTdjYzBmZCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/roteamento/receipt.rs#L59-L71",
+          "version": "repo-lines-v1:sha256:92fb03c606fb27ca90070dd03c850f7045cb2e3fa833e42a50b9b1a736f5d84a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZWRkZDJiMjc3NmJhMTJiMzA3YmFmODA5MWE1NWFlZWJjMjdmMjJlNjBhZjcyOGE3ZGEwMjBkODQ4MWFjYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNDY5MTBhOWE3NWYxNzRkMDYyMzlmNTQ5ODllNWMyNDNkYTcyYjdmNTUwNjRjMDNhMWRkNjNlMDVjOGUxYTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_98e8145506864365bac5d17fc3c54ea3",
+      "statement": "O Hub lê o uso de assinatura localmente, sem login extra (Claude por statusline/CLI, Codex pelo limite global do CLI), a cada cinco minutos, publica o evento usage aos apps e considera perto do limite uma janela a partir de 90%; a variante Open não consulta.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/usage.rs#L1-L19",
+          "version": "repo-lines-v1:sha256:b0add3cd389ce5f2b32d395b923f653318e3142c2c5a40c91710bc790ca3cbda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZmU5ODMzZmFiZTAyYjkyYjUyYTBjYmY2MWJjY2ZiZmJiOGI0MDg0ZWFhMjE3YWIxMmNjZWU1Nzg0ZDQwYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMmU1N2JlNWZmMWY4YTE2YzJhZmZjNjdmMTE5ZTUyOGYwNzNkMTdhZThmMThhNmQ3ZTIxMDY0NTNjNjQzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3Y2RlMGRjOTlkMTM3YzE4ZjExN2JhNjg2MjUxYzFlMWI1NmYwMWE0N2U4MGNkYjg1OTYyNzNhMDQyMDg0NTYifQ"
+        },
+        {
+          "resource": "repo://host/src/usage.rs#L215-L226",
+          "version": "repo-lines-v1:sha256:36fab57f193adab071fbb09f74a628d233e1004d1ae812162859ee0864161899:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYjlkNjg4ODViZThjYjc4ODJmNTQ0N2MxNDhjYzIxMDgxZWYyYmMxODNiM2I0NGIwZjY4MmIwYTcyZGMzYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NjhjMDNmMTY3MTM1YTgwZDIyY2EyZGQ5MTE3NTUwYjg3YmVmN2Q3NDVlNGRkZDNlZDM1NmRjZjdkODYzMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4ODU5MjEwZWJjYjEyY2Y2OGM2MTYyMjJmYzU2MGMxZjY4ZTJmYTMxZjYzMDQ5M2RmODA5NTg4ODdkNTdhZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://host/src/usage.rs#L60-L92",
+          "version": "repo-lines-v1:sha256:94329a0e4892d67356ea4c5600bb355af2c75b24eae4eb318d61dbd686c499a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NGU1MzU4ZGUwM2Y0YjIwYmI0MjRjOGZhYmY0NjJlY2I0OGUzNGMwNTUyYTdiYmI1ZmFlMDEzZDc4ZTJlYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiYjg1OGFjMzk3NjA1NmZlMjEwYzYwNmE1N2EzMGRjNTcwMjBmMTY0MjVhZGUzMzIzZjFkZjQ2MDNhZTMxNzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db755d82bea94c03a145a10171b7bf20",
+      "statement": "O teto de gasto trava trabalho autônomo e opcionalmente conversas do dono antes do prompt, em estado fail-closed, com configuração e estado observado em kv, esperas em donna_ceiling_holds e liberações append-only em donna_ceiling_releases.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/teto/mod.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:8d3d1d11ba5cb466c6fb45a52a9754c9cda487da589aca08eb64519a5323212e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MjVjZmQwZWQ1MjVjZGU3ODYyYjhmYjljNDUzNGVmOGY2ZTMwNzM0NDgwY2QwMzI1YjBmZmUwMTM3OGE0ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZmE4YTg0NWVjYmNhMjE4YTVjZmY2YzExY2VhNTgxYzEyZTFkY2EzNzE5MjQ1NTg1YTIwZDg2ZGMzMmY3ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1YjA1NGRhMjM2ZWNlZTdlZjQ5NWYxYTMzY2YxODA1MWJjMjk3MGZhNjc5NmEyZWFiNDViMWViOWY2ZTM2MjMifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/teto/mod.rs#L28-L37",
+          "version": "repo-lines-v1:sha256:45ccdbea0dae1ec5bad0b16530ea22fea407d30bf614b2eaac638b5e3ee313e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNzEyMDMzMDc0ZjhkNGRkZjk4ODMyYzg1NDc2YTkxODJiMDg5OTJkYjYxYThhZDJlMzQwNzNmZjU4Y2JhOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0NzY4NjE2ZjkxYzEyODFhNDQyM2NlMTU0YTAwYjA3Y2MyYTk1Nzk1MTQ4NzdiZTkwOTI3OTJiNDUzOGQ3NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNjIzYWZkMTE1Zjg5NTMzNGRmODYzYzg1Y2Q1YjFlOWYwOGJjYjU4MTJhZTY5MzNlYjE2MjcyZmIxZWFlNGYifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/teto/mod.rs#L38-L94",
+          "version": "repo-lines-v1:sha256:fba9a4fbaf4329caa5cc6dc11a230bbd7bc1874c3fe1b01c651a59eac9d7155b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OTcwZWM0MmM1MWRjNTVhMDA4OGNjZmZiZDRjOGZhMTc1N2NkYzMxMjY5MjEwNzliMzRmYjI1MTRmNDNiZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMWJkZjE2NmZkNzNmODRlOTc1NWNjYmY2Mjk2N2Y1ZjMxYjBlNWU1ZjM0MjZhY2U2Y2Y3ZmExYTc4Njk0ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNWU4NzBhMjc1MDRlY2U1OTY3N2VlZGZjZWRkZWEwZWNkODIxMDRlNWJkNDQwMTA1NDRhOTdiMTA2NzJiMWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1ffb63a3087425e84c2021273f70d1f",
+      "statement": "O período do teto é o mês civil UTC por padrão ou o dia civil no fuso IANA do dono, a decisão de travar acontece dentro da transação do permit e um turno já em execução não é interrompido.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/teto/mod.rs#L1062-L1062",
+          "version": "repo-lines-v1:sha256:935c1fac741b55a22221c51a770394ad2113019894fdfb8b841c0e79d885994a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM1YzFmYWM3NDFiNTVhMjIyMjFjNTFhNzcwMzk0YWQyMTEzMDE5ODk0ZmRmYjhiODQxYzBlNzlkODg1OTk0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM1YzFmYWM3NDFiNTVhMjIyMjFjNTFhNzcwMzk0YWQyMTEzMDE5ODk0ZmRmYjhiODQxYzBlNzlkODg1OTk0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU1N2JlMmZlMzU1ZjdhZjRiN2M1Yzk2MTI4ZTcxZjljNzI2MjZhMzA0YjU2YzkwYWJhNzIzMDkzYWVmODQ4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQzZGZmNDNiMzBmNmVmMTM0MTdkMjg4NzAxMjJlNmVhNGM1ZGI3NjFiZTQwMzRkZGQ0YmVlZjA4MjY5Yjk1MCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/teto/mod.rs#L18-L20",
+          "version": "repo-lines-v1:sha256:db55ca6703c1e965759c7bb12ee0c40036096ee9344c0ad14403b6655b049545:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGE2YzFkOWRmMTZlZTAzNjkyM2Y2MmM3ODYzZTk2Y2IwYWE1ODIzOWNjMTJkNThiMmU2ZTQzOWMwYWNhNWE2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNmYThhODQ1ZWNiY2EyMThhNWNmZjZjMTFjZWE1ODFjMTJlMWRjYTM3MTkyNDU1ODVhMjBkODZkYzMyZjdmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc5ZThjYzE3ZmFlNWE2NzM1YzYzNTJkODNjNjAzYzg1ZmNiNjI5NDk4OTZhYjA0YmI5NGNjMmY1N2EzMjExZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjViMDU0ZGEyMzZlY2VlN2VmNDk1ZjFhMzNjZjE4MDUxYmMyOTcwZmE2Nzk2YTJlYWI0NWIxZWI5ZjZlMzYyMyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/teto/mod.rs#L227-L270",
+          "version": "repo-lines-v1:sha256:25dbb3bc324f485428574590c77d0b51086d09ca527bf5e0ea09c78f3d18e769:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNTg2NjcyYTRiYmZiNTI1ODMxODE1YjM3ZTJlMjIyNDM4MGIwZjc4YjNmNmJlODJmYTJlOWZhODY0NzQwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYWM5MDIxZDZhZWE1N2QyMmUwM2RlZGRiMzllNWRlNzdlOTkyMWRkNzI5MmE1NzA0YmU1Zjg4MjFlOWQ1NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkYTY0MzFjYmZkMjk3MmI4NmM1NGJjYjNiMDJkZDU4ODY0ODExOTk2NzJiZjAwZDdiYmE2NzU5N2Y3ZjE4ZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhZTMyOTZhNTRkNDlkZWFjMDE0MzhhYTg5Y2RlOTY5NTlmNzNlYmViODIwYjVkYzdhNWQwZTM1NDM0NmRmMjMifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/teto/mod.rs#L4-L5",
+          "version": "repo-lines-v1:sha256:0a9e4401a83813ad66ab71390cd6f44d955ca48c8a4e0a6707e9fc2addd5a0cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFhZGZjNDI2Zjc4YjRiNDY1OTIyYzdlZmU2YWYzNzE1YjllNmQ1NThlNzBiOTJhMDg0MDZlOTk2NzY3Yzc4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTMyOTdjOTAyZDhlZDczNzY3ZGIyZTBhMmRiZTgxOTc1MTYyMzQ3NjcxYzdlNWUyYmMwMDM2ZDdhMGQzMzRlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJiODIwODg5NGI4OWFkMTg4NDQ5ZDBhMWY2YzBhNjY0YjQ1YTJlZTQ5ODlmOTVlMjAxODQwZTJkZDFlYWY2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2VmMGJhZDkzN2I1YTNhNmU1ZWRhYTBkY2ZhNzc2ZDY5NTM5Mzc5NWM0NWQ4ZGJmZWRmMmY3MTQxZGViNTk2ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8dcea525d3049dbb9df1a17a6f21123",
+      "statement": "O ledger donna_turn_usage registra por bot, conta, modelo e sessão os tokens, o valor e a moeda de cada turno, com índice por mês.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/custo/ledger.rs#L10-L21",
+          "version": "repo-lines-v1:sha256:2b1067f908409589623260bdb8af00f06d5656f217ce35976c08efb15151314d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OTcwZWM0MmM1MWRjNTVhMDA4OGNjZmZiZDRjOGZhMTc1N2NkYzMxMjY5MjEwNzliMzRmYjI1MTRmNDNiZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0N2QzOTgwZWFkMGI4NTUwNWRjNjUwYTNjMGQ5Y2QwZjEwZDYxYTJlYzIxZDIxN2Q1NDMwOWJmZmY2YzMzYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwM2ExOWMzMGExMjdiZDA4MzA4NTc5NzBmNTdiYWU0NmNmNGEzZWY0NmEzYzk5YzkwNjA1NmI0NGIwZDllZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NjkyY2FiNzdkMTQyZTg1YTcwMDAwZjRkYzU0YTRmYWYyMDdjMzhjYmRmOGY2YzVmYTAyMmU0ZGYxNmQ2ZmUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

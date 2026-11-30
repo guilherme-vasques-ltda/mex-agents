@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ed0540acdc92ee1012f1d77dd12b9cdc2b1930563aa1accf5ed10c23e97a4d81",
+  "claims": [
+    {
+      "id": "claim_d22aa33b63094b898fb6a3aa22287022",
+      "statement": "donnabot-host tem subcomandos de serviço como serve, install, uninstall, stop, update, status, doctor, reset-token, tui e mcp, além do caminho de instalação isolada personal-link.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/main.rs#L174-L470",
+          "version": "repo-lines-v1:sha256:ecb29a97d23819cc0acd787258d00b3feb54b6d02622c02977555b4963d608df:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjk3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMDhiNTUzMTNmZDMwZDVmNjZkMWMzMmFlN2E0MGRiZDZlMzQ4Y2M0OWFmMmFiZGI4NTRhZjkzNTFjYTdlNjRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlOGI1NzRiYmRkYzJhODIxYTQ2ODlhYjA4OGM2NzMyZjY0MGM3MzMwYWU0MWUwYjk3NWYyMjk0OTE4NjYzYWUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5MmQwZWNhOWNkODJhMDExNDZkYWQ3NTlhOGU0ZGEzM2RlYjRlMDRkMzlhZDY2NTFmZmIxMTBjYWZjNDAyOThjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxOGFmMTI3NjkxYzk1YjgwMzA3NzI3NDNiZDdkODZkZTY5MGE1NTc1MGEzMjVlNGNhOGUyZmFkMzBiMjUyYTk4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f5429c4882348c5837c4e411a351091",
+      "statement": "serve valida bind e escopo, exige porta e pasta de dados próprias, toma host.lock antes dos dados, recusa coordenação interrompida ou candidata incompatível; o desktop privado exige ThisMacOnly, sem Web local, e socket Unix.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/main.rs#L972-L1050",
+          "version": "repo-lines-v1:sha256:7e2b88d33b98165e0801927f7c41d33c29703e34eb9d45737f95b9949b05079b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MWI4NDlhOWU5MDcxNDkyZTgzOTg0ZjYwY2I5M2FkMjg3ODQ4NzVlZmRjNTM5NTUyZDBhNDAzM2I0NTg0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNmYzZjZjMzZiNzNhNTllN2EwODc5NmZiYmY1ZjhjNjg3YmRkY2NjODJmMjBlZjU0MDM3NDk2M2RhMTljZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_05ef679fe0f048548a2e1a3a5ac861b8",
+      "statement": "Após abrir banco, gravar token e carregar identidade, o Hub chama start(), que reinicia bindings, garante o Pessoal, migra dados antigos, recupera trabalho interrompido e sobe rotinas, tarefas, analytics, WhatsApp e um ator por bot não apagado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/hub.rs#L268-L332",
+          "version": "repo-lines-v1:sha256:86fc8548e6451f5221d88740281af43c60dc81e011e9ee0384f7086137121c60:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MTE4Nzc4OGY3ZmNkNzExOTRiZmJlOGE4MWQyYmZhY2UyMmEyYTBhNDNhOWQzNDMzNWUyZWNmOGRjMGUyMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOGI0MDY4NWFiYjUxOGJkZDVkY2U2NzE5ZDliZWJkNTMwMTBiYWYzNTNlOTk4YWQ0MDE0MjM1MGM4YmVkMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMmExZTNmMGEwYTE0OTA0MzI2Y2I3NzIxMTM0YTU3MThiZGViNmUzMTk5ZTdkNDg5MzRiOWYzZTEyYTMyZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZGNiMWExYmQ1NTVkZmQzZjNjNGViNTU3NDhjODJmMGUzZGQzZmM0MzExNjVkMTM1YTI0ODU5ZGQ3NWFiNDYifQ"
+        },
+        {
+          "resource": "repo://host/src/main.rs#L1050-L1095",
+          "version": "repo-lines-v1:sha256:915d00931d057eecc49ba5874a103cd0dea88f4d4fe921add2c325cfd525634b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiOGY5MDc4NTQzNmNiY2ZlNzJmNTQzMTc0MTg0OTZiNTkyZWEzM2E3N2M5Njg4ZjA2ODJmMTI1YzRjNTZkMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwOGZkNjJmNDE0YjUwZWNiNTMxZTMxNzZhZThjMDM0YjAwZTNkYzBmYjg5MTUzMzQ1OTA2Mzc5ZjZlMjVjOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhYzdhMGFiNTQzZWRmMjJiZGY1MjU2YmM0YjhhNzRhZTc4MzAwYzc4ZDI5NjdjYjg4MDIwNTRlYzgwNmQzMzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b7e5ed78eda4e55ad8fe8f731c235b9",
+      "statement": "Hub reúne store, identidade, token, portas, broadcast, atores, runtime, uso, tela, termos, conexões e pareamento; busy() olha Working/NeedsInput e os terminais; cada bot tem canal de comandos e tarefa Tokio.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/hub.rs#L109-L203",
+          "version": "repo-lines-v1:sha256:78cf6079cff7ecdde0185d88b094afd69264ac06569306a0961ef028e150057b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MTg2N2IxMWE5ZTEyMjY3ZGE0MGRiODNhMjRhOTRjODUyZDg1YjA3NTVlNzZmM2I4ZjNhNDI5NGJmNzZlZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlNzQxYzIyOTdlODNlMGM3MjZiNTY3Mjc1ZmQwNjMzMWMyMGZlMzM2YmUyNDAzMGYyOTc4NzZkMzk5ZTFmZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkM2NmMDE2ZDdjODRhNWE5MzRkNjJjM2Y4NjE2ODYxNzRiYzY5ZTdmM2JkMWY5NzNmNGY0YzRkZGVjNmFmYWEifQ"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L318-L344",
+          "version": "repo-lines-v1:sha256:1c797a532a7ed6896dbf511f7c1978bcc4fede4ccd31716e42832a25b38f159e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZWU2NThhMTMzNDNkN2M4NGUxZmM3NWIwZTk4NzM5NzlmNWJlNTFiODE5ZDhmNDFhYjViODA2ZTc2YzBjNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMTEwZjcxODBlODY0YTViZmRlMGU4MDIxN2JkODdmMGMxZTc4YjA1YmI4ZTYzODg5Y2IzYzAyMzk1ODJkZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec2229148942468c8d2835620c675ee1",
+      "statement": "Eventos usam broadcast de 1024 mensagens e emit_lock durante mutação mais publicação, para saírem na ordem de revisão; entradas e bots publicam entry ou bot com rev.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/hub.rs#L130-L136",
+          "version": "repo-lines-v1:sha256:ff47dffb19dc3283cb0f4d2fbb137f4fbf47dbd3536756b0559ac0daa306633f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIwMDU4MTk5ZjExY2E4MzczYzk3ODEwZDc1OWZlNGNhMzQwZjFiMTcxZDNjZjE2NmQ0MDBhODA5NzE2ZWUyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTAyNTVjY2IwM2UwZTUxOWJiODQwNmNjOTVlZmM0ZTUxMTg0NGE3OTg2N2EzYjdmZTUwOTNkN2U2ODg4N2QxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODhiZWM1MTI0ZDVmOGJkYWYzOGMxNTAyODU1OTQyNWM4ODY5MDM3ZDAyY2YyODI2YTA4Y2I2NTBhZjk5OWU2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWU0ZDJjNTIyMDM2MjQ5YTZiZmQzYzAxZTZlMzEyOWZlZDhlZWRlOWZlMGNjYTdkZjU3OGJjZGU1NmNlMGFkYSJ9"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L203-L203",
+          "version": "repo-lines-v1:sha256:0e741c2297e83e0c726b567275fd06331c20fe336be24030f297876d399e1feb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU3NDFjMjI5N2U4M2UwYzcyNmI1NjcyNzVmZDA2MzMxYzIwZmUzMzZiZTI0MDMwZjI5Nzg3NmQzOTllMWZlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU3NDFjMjI5N2U4M2UwYzcyNmI1NjcyNzVmZDA2MzMxYzIwZmUzMzZiZTI0MDMwZjI5Nzg3NmQzOTllMWZlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2UyZGVhY2Y0MzI5OTdiZjk0MWI3NTMzYzhhNzUzOTM1ODJhMGJjMzc5MDM3ZmEzNGNlNmRiOWYzNTE0M2Y5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2QzY2YwMTZkN2M4NGE1YTkzNGQ2MmMzZjg2MTY4NjE3NGJjNjllN2YzYmQxZjk3M2Y0ZjRjNGRkZWM2YWZhYSJ9"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L430-L456",
+          "version": "repo-lines-v1:sha256:b0c8e50729b1b0778b02ea92519f284eb35417e1160311f14792ec585466c379:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZDNjMTQ4N2IxOGY5Njg2N2YxYWFhZDUyODgwNmZhM2ZlNGQzMmU4YTk2MjIxNzNhOTE5NjQ2NzlhN2E2NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMTk5M2IwZDRhOTQwNTQ4NGU0MGQ3OTlmNzBhNWY3NTdiZDVmMzg1ZTJjOWU2NzgyNWZjOTY4YjRjOGFkZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwODZhNGZkNGFlMjgyODg2YjUxNzJjOWRmM2Y4NThjNjg4ZGIyMDIzNGM1NGY5ZDQ2OTkwYWQwYjhhZTcwZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiOTQ2NDNkZjIyZDZhYjNjNmZmNTI1MjE4ZTUzODMxZTlhOTRhZjQ0ZjlhYzMwMTZlMjgzOWE0MWZmOGQyMDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_02f6dfb463534ecaa0bfb1ce8e1035f0",
+      "statement": "Quem abre depois recebe hello, catch-up por revisão e ao vivo; atraso vira resync; shutdown revoga a Ponte, para rotinas e memória, envia Cmd::Shutdown aos atores e espera sem cancelar turnos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/events.rs#L145-L215",
+          "version": "repo-lines-v1:sha256:44cc81f00ac26f27109c5fa69e11a5b73424da63746c6db856563df4a2e7eb21:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkMDc4MDYzZTY3Y2I4N2UxMjU1MWQ3ZGU4YWZjMzc2Y2EyYTUzZWE4MTQ5MzExY2YxZWJhZTQ2NGU1N2ZiOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzNjUyMjczNDEzZGZjMWMzODBjODZiNWJkYmFmZTk1MWVmZWVkYzY3M2RmZTAwNjdkYmUxZTlkMmExYmFkOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MGY3Mjk3MDI0ODI3NDk5Y2UzMzdmNWZiNWI5NjU2ZDViZjhkZmMyMWViNjA3OGI1ZGU2OTFkNzkzMzQ0MzAifQ"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L359-L410",
+          "version": "repo-lines-v1:sha256:b78a92436cf020693f135deeab0da15d534ce22c10d0289aacb05f0a3f0c43b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYzIyNDcwYzk4MGFkMTI5NmMxMDU4YmI1NDc0ZGM2Yzg5OGJmMDFlNWE0MDE3NDU1ZjUxNWQ2MWQ5MWVlY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMzgyYjY2YzU5MzVmMzViNGQ3MGM1NmI2YjE5Yzg2NDMyYmM0ODNiZWE5OTNkODUxNGE4ZWFhMGIyMTBmYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYmM4YzlkMWQ2NTM2YjU4NTEwMTcxNmY5M2RlMmZkYTFiOWYxYjkwNjlmNDAwY2FkNTE2ZTk0Yjg2ZWMzZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMGUxNjBiZmYxYjA5YWEzOGRjYTE0MDU4ZjZhN2JmYjYyNTY0ODMzNzJjMTU4ZDVkYTM5NDc5NDE0MTg1OTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ef195672448423aba52008089ab4e9d",
+      "statement": "No desligamento, o ator grava texto e ferramentas já recebidos e encerra o agente; o Hub espera as tarefas de memória sem cancelar escritas, fecha a barreira e libera o keep-awake.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/queue.rs#L399-L410",
+          "version": "repo-lines-v1:sha256:d00c799bf1a5538bd86bc6a3cef0e1e0f56e57418b0126bc2ff3cbb1abaacbf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZDFjZjYwOWI1NWMzMzMyNWFiZmIyZDJhZmFkMjIwNTY5OWNmN2QwMmQ5N2YzZjUwMGExNzUyMGYzY2ZlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZmFhZTNlYTdjYWYxNTFhOGM5NGFmMDBkYzdkZDlkNTQxNWQ4MTE5NDQ3ZjliZDBmZTlkY2RkZWQ3MWQ0Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwY2YzOTc0ZWRiNDhkNzkyNmIyNzViMWFhMzcyMjcyMGZjZTMyY2RmZWI2YjY3NDU3MzU4Yjg5YTFmOGI5NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1NGY5ZDIxZGZjMWQ0MzYxNDQ5YzAzNWRjMGFkOTJlN2UxNzg0MTIyMTEyYmU0MTA2ZDE0NTM2YTlmMTg0MDQifQ"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L380-L410",
+          "version": "repo-lines-v1:sha256:42c2b7a91a0d63c458bf3204289f255945dbf8b5988f05dd865b313cde6b0d49:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NWRmNTRiYWNkOTk1ODFiYTkzMmM4MmQzYmVmZDMyZmY0MTc5MmQ1MGRkNDYyODkyNGUzZjQwNmFiZGIzNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMzgyYjY2YzU5MzVmMzViNGQ3MGM1NmI2YjE5Yzg2NDMyYmM0ODNiZWE5OTNkODUxNGE4ZWFhMGIyMTBmYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiYTRiODlkNzczYmU0ZmYxZDI2MWZiZGI5N2M5YTJhY2M2MjMyYjJiZmM3YmU3NmFhM2FmNjJhNjhiMWY3MTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMGUxNjBiZmYxYjA5YWEzOGRjYTE0MDU4ZjZhN2JmYjYyNTY0ODMzNzJjMTU4ZDVkYTM5NDc5NDE0MTg1OTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_15bb0696c4854924b9ae59030be67f75",
+      "statement": "O modo Open exige porta fixa em loopback, perfil e PATH próprios, recusa variáveis de dados, atende a API só pelo socket Unix e usa open_allows para recusar métodos fora da lista, inclusive conexões de IA e MCP local.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/open_hub.rs#L100-L140",
+          "version": "repo-lines-v1:sha256:820d4cc18e157121ef5683aeb2ad65eea0c323cdf5e556bbfaa24d0a0d98c3f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzZTZiN2RkMTkxMDRlZTE4ZDdkOTIwNGE4ZjlkMDIwMDE5M2JjY2IxZGYxMzRhMTVlNDNhOTE2ZjZjOWIzYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNDIzNjk4YTZkYzRhZmI1OTM5NzcyNDJkYjljYTExZWZjOTEwOTVmNTFlODkyMzBiM2Y2ZWMxMDgyOGMwM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyM2RkYjVkM2E2OWNiMGIwMWI5OTY4MGVlYzkxZTJkMGVjZmZmNDBlMTFlNmZmNjNhODI3NTBhYTYwMGFlZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YjM3ZDFhODliMzMzOTkwN2IwN2U5ZGU3NTA2M2I2NjVkODkxNDFjNmQwODM2YmRiM2NiZTM1ZjRlNzc5MzYifQ"
+        },
+        {
+          "resource": "repo://host/src/open_hub.rs#L640-L680",
+          "version": "repo-lines-v1:sha256:bae642a48e87a62aebe039d9ef10c7dc20b9e47421a599476962db68d6dd8e00:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMGVlM2VmMTYyZmI1MDdiZTZmODJiMWE4YTg1YmIzYzUwNmM3YTE4NDAxNzFiYTgzZTBlOThiNTY1YTlkYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NzEyZjgzYWMzMGIxNjZkNzlkOGEzMzM5ZjkxYWYyZjdiYjFlOWQ4YzE2ZDk4MjVlOWUzZjI0YjQwYzc3YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhNzQ4NmQ3NDJhYTE5NzkyODFlMTk5MGYwYWJlZDQxN2UwZDZhMGEwYjAxNmFlZWYyNGQ3OWNlYTkwZjYxZTAifQ"
+        },
+        {
+          "resource": "repo://host/src/open_hub.rs#L757-L816",
+          "version": "repo-lines-v1:sha256:3df4a7642158452c6b9542acdc53444d8c1a0a925eb59b0e13e20ffecd489284:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZTEyYzk3N2JlZWEwMTEwN2ViNGEwMjUzZTM0OTAxNmQxMTRiZWM5ODI1ZmJlNDU3OTI2YjcwOWEzMGNiNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwMmVhMjg5YWNhMzczMTAyNGFhNjE4NGViZjExMjRhZmNmOWI4MTg5ZTc3ZGJkNmU3Y2E1YThlODIyYTdiZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

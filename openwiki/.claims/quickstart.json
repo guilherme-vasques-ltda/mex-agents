@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a78e2f61191a9cb88afa6ee8413232d219844af52b0f0a3e915aac3317ca328c",
+  "claims": [
+    {
+      "id": "claim_937a2b1dc7b24e429d0f19796c2f55ab",
+      "statement": "O Hub em Rust guarda estado, regras e roda os motores, enquanto app desktop, Web local e clientes móveis mostram conversas e enviam intenções.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L1-L4",
+          "version": "repo-lines-v1:sha256:573a0fceba0d6d5e8640244577d37c4a9b87df305110ab9337cfbafe0ddb4c8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q3MzY2OGJkZmFkODk2YmNiYTFmOTYzODkyYjk3ZGI4MTdkOGM4NjAwYjAxNjllZTBlMGMwYzIwYjFlNzYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU1NmQ0MjM4NDgzY2RiOGFiZjA0OTM2ZmU1YzFjZTAyYjMxMjdmYWExNzdkM2VlNTk5MGM3NGNiMjVjNjU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY2ZjUyN2RmMzJhYTVkMDZmMDk5ZDc1ZTUyNTRkMzc1YjdlMWUyYzAwY2NlNGU2ZmM5NDdmMTMxOWYyODIzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_db64371b2fc1406fa6ea43c6a84fd09e",
+      "statement": "AGENTS.md é a regra do repositório para agentes de código e contribuidores, e docs contém a documentação oficial de arquitetura, guias e manuais.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L1-L9",
+          "version": "repo-lines-v1:sha256:4f9c6b5da3cc7ded8b703c7c6e34bcb0f507db0d1e1371bde9640c84ed4327ab:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM3ZjQ0MDhhMmY5Mzg2NTU4ZmY0YmJiM2U0Mzg1NmI1MTZjYjg3M2M5ZGY0YzQwZWVjZDljOGU4ZjdjNGUxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM3NDM4YTdhOWY3ODQ1NjVjMmE3NjNjZGY3YjhmMTI0YWU2NTM2Nzg2YjA5MDYyNjJlOWYxOGY4MjQxNjViNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjkyNzZmMGM0OTI0MWYzOGI4OGJjZWU2MTE4NDA5OTRmMTI3OWZhYTA4NTA2MDY4ZWU2M2ZhNjk4ZDA2Y2FiOCJ9"
+        },
+        {
+          "resource": "repo://README.md#L31-L31",
+          "version": "repo-lines-v1:sha256:b8ecf93e7fe580da4ace2c381dd5967863d504d2214af054e30783dbbbdeb80d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhlY2Y5M2U3ZmU1ODBkYTRhY2UyYzM4MWRkNTk2Nzg2M2Q1MDRkMjIxNGFmMDU0ZTMwNzgzZGJiYmRlYjgwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhlY2Y5M2U3ZmU1ODBkYTRhY2UyYzM4MWRkNTk2Nzg2M2Q1MDRkMjIxNGFmMDU0ZTMwNzgzZGJiYmRlYjgwZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjM2MjYzMDkyMmQ3ZTk2Nzc2ZjBhZWM0NmQzZWU5MTQwMjdiODNhNWI2YzcyZWQwZTQ1ZDNkNTRjZjAzMWIzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjExNWUzYTUzYjdkZTMyYzhiYzAyYzQ5NWI2MjY3MzIwYjExMDkyZTBlZGMwZjgxYTk4ZjNlZDNlZWI3NWM4NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4a5682171a8476c824c42a0d82074de",
+      "statement": "As verificações de cada parte são separadas: motor e app usam npm com typecheck e testes, e o Hub usa cargo fmt, clippy e teste com workspace.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L17-L33",
+          "version": "repo-lines-v1:sha256:b0640061d63f3cd2f3ae15c1c2eef5bd2268038ef68464285e965904d02c3cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Nzc4OWVjZTIyNDU3Mzg0MTVmOWYyYTYyZTU5M2E4MWJkMmVkMWRjZDFkNDgyYTViNGI1MmFhZGY0NGZmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDQyNTc0M2FkZGI3YzlkYjQ3ZjMyMjFkNDBiNDMwZjQxZTVmNTMwNmIwY2U4MDU2ZTE0YmIyMGNlNjdkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM5ZTU4ZTQxZjQ2NTJiOGQ3YTUxMDBmOWQ1ZWNiMjNiMDQ4NjQ5ZGNlOGYwOTlmMDhiM2UxZTI3NTIwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWMxYjQwZTQ5ZTA3Y2FiNmExMjk2NmFmZGM1ZTI5ZDMwZTJlY2RmYjY3ZTZiMWM0NmZlYjhkZmQ2M2UxMTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3e909333ba54b1483a071ef17132491",
+      "statement": "Antes de afirmar que uma mudança funciona, é preciso seguir o roteiro de verificação em ambiente isolado, sem usar o Hub instalado nem dados reais.",
+      "evidence": [
+        {
+          "resource": "repo://docs/verification/README.md#L1-L17",
+          "version": "repo-lines-v1:sha256:62b037b4c842013b0739711ca5a20d631e0ac5cfa532836344c21bff7944231d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxY2JmMGZjZGQ1MTQ1NGE1ODA3MjM4MTMxZDBkY2JhNTc0ODYwODJlMjc4ZjdhNmI1YzIyYTU3Yzk5OWZmOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkOGVlMjdmMmEyNTdiOTk4MzhmYjFjMzMzMGU3ZDczYTQ4Y2MwY2U2ZjAwMzA1NzNmNjNlNTRiMjgyMGY4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2OWE5N2I5OGM4Zjc0NzY4NGExNjlmZWU2YjhmY2IxYjNlMGJmODMzY2ZiY2YzMjkyZWU4MzJhMzhjMTQzN2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b435f34b6dd045fc87aa38640bec0dac",
+      "statement": "O modelo de domínio inclui conta, Hub, computadores, dispositivos, bots, Berga e Spaces, e esta wiki organiza o conhecimento em torno dele.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L1-L9",
+          "version": "repo-lines-v1:sha256:4f9c6b5da3cc7ded8b703c7c6e34bcb0f507db0d1e1371bde9640c84ed4327ab:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM3ZjQ0MDhhMmY5Mzg2NTU4ZmY0YmJiM2U0Mzg1NmI1MTZjYjg3M2M5ZGY0YzQwZWVjZDljOGU4ZjdjNGUxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM3NDM4YTdhOWY3ODQ1NjVjMmE3NjNjZGY3YjhmMTI0YWU2NTM2Nzg2YjA5MDYyNjJlOWYxOGY4MjQxNjViNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjkyNzZmMGM0OTI0MWYzOGI4OGJjZWU2MTE4NDA5OTRmMTI3OWZhYTA4NTA2MDY4ZWU2M2ZhNjk4ZDA2Y2FiOCJ9"
+        },
+        {
+          "resource": "repo://README.md#L1-L4",
+          "version": "repo-lines-v1:sha256:573a0fceba0d6d5e8640244577d37c4a9b87df305110ab9337cfbafe0ddb4c8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q3MzY2OGJkZmFkODk2YmNiYTFmOTYzODkyYjk3ZGI4MTdkOGM4NjAwYjAxNjllZTBlMGMwYzIwYjFlNzYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU1NmQ0MjM4NDgzY2RiOGFiZjA0OTM2ZmU1YzFjZTAyYjMxMjdmYWExNzdkM2VlNTk5MGM3NGNiMjVjNjU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY2ZjUyN2RmMzJhYTVkMDZmMDk5ZDc1ZTUyNTRkMzc1YjdlMWUyYzAwY2NlNGU2ZmM5NDdmMTMxOWYyODIzYSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

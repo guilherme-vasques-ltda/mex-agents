@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4a58d045529cd31b89e56e9815f70196f4f7f7bbaf7d98c51e6a6654b601ce94",
+  "claims": [
+    {
+      "id": "claim_f53fbc3517c8472580c87753e5789f13",
+      "statement": "O Motor Mexerica é um processo Node separado que roda o laço do agente do Pi e fala JSONL por stdin/stdout com o Hub; é experimental, desligado salvo com MEXERICA_MOTOR=1, e o Hub recusa a abertura no macOS com motor_macos_indisponivel.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L1-L9",
+          "version": "repo-lines-v1:sha256:d1b9aba86f586fb0560be37692638b802320a46c28eea90c16a09e108c863d89:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ0NTRiNTg1ZDk3N2UxZjVhMDA3MjkwODc5ZmJiZGU4ZTU0NWZjNTZhZGNiNWIwNTg3OTZkYzgyZjVhZDE4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QwYmYyMWQxZWE3YTJmZjM1NDgyMzQ5OWYzMjVhZjMxNjIwZjU5YjdhMGY4MGE5YmE3ZDNkMzA3YjU5YzhiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDVjY2RmOTVkNDNlOTY4ZmE4ZjkwODA4NThmNmNkMDZlMmUwZmRhMzgzNGZiOTQ2MDg5NTY0ZWE1Y2EzN2ZiYiJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/rpc.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:6b9c023164c98cc04c1a010d54209c20fd0378f921c4e465d35c6478af7b65f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMGE4NjkyODNkMzU0NDc1ZDA0ODk5NjEwYWNmMDFjNmRjNDE4NTc4ZDVjYWZiMDA1ZDYwNTUwZjY0OTQwMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyMjY3NGY0NjJlOTgwZjE0NWQ5YTU1MjVlNTYzZmZhMGZkYmFhZDc5ZmVkNGViZjUzM2YwZDJhNjgwNjc0YzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c76769f2e8a24afb8bb3151398e8f54f",
+      "statement": "Prompt, skills e memória vêm do Hub por set_system_prompt, e as ferramentas são apenas declarações recebidas por set_tools: o motor emite tool_request e espera tool_result, sem abrir processo, socket ou URL de MCP e sem ler configuração nativa do Pi.",
+      "evidence": [
+        {
+          "resource": "repo://motor/mexerica/rpc.ts#L2-L11",
+          "version": "repo-lines-v1:sha256:9aa1a2d837765ce6690ccb51099c8bd6270c73b1af9d6aefbc29a13f2de55089:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNGYxZGFjY2E4MDcxYjM1NTQ1NGFjZjc4NjM4NWVkYmJjNjZiMmU2N2M2M2IzZWM2NzRmYWViNGU0YjkwMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMGE4NjkyODNkMzU0NDc1ZDA0ODk5NjEwYWNmMDFjNmRjNDE4NTc4ZDVjYWZiMDA1ZDYwNTUwZjY0OTQwMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyMjY3NGY0NjJlOTgwZjE0NWQ5YTU1MjVlNTYzZmZhMGZkYmFhZDc5ZmVkNGViZjUzM2YwZDJhNjgwNjc0YzcifQ"
+        },
+        {
+          "resource": "repo://motor/mexerica/src/hub-tools.ts#L1-L5",
+          "version": "repo-lines-v1:sha256:0f9d25010961d9dcd8b010490797fa84a9431a95b26510ab5b89fc929c0faf1e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU0ZTQxYjY5ZTA1YTg1MjU5Y2M0ZTkwNDRkMWY1Zjg1ZDg2Yjk5MGUyOGZmZGRjNWY1YTMzZjQ1ZDQ1NTM2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTAwMTEwMzMzMjNjNThhN2RhNjI0MGI3M2NkOTA5YjY2YTY0MjM2NGJlOTQ0NjUzN2ZmNDYxYzE4MmE2MDYwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDkzZjVkYjhmZTdlZjgwN2QwOGM1YmFmMGQ4MjVlY2QwNGVmZjdhOGU3YjVhNzY5NDc5M2E0MDI0ODRhM2NkZSJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/src/hub-tools.ts#L110-L127",
+          "version": "repo-lines-v1:sha256:765c8a692c6e0dab316026e3c2eca9848e58cd55a00db4669b0b86378bf30e37:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhYzlhOGM3NzE1ODc5YjVlYTAxMzFmYmRjNGMwY2IzM2RiOGVjMWZmNTNkMGQyOTQ1NWQxOWY2YjkxN2EyOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOWRmMWQ3NmRhNGMzY2IzZTUxZjFkMWE1ODU4OWEzODQ0YjFmYzNjMDI0YmZlOGRhNzE2NzBmYzU2YWI0NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNDMwNzVmNzk5NmJmZTAzYzI0ZTY2ZjE2NTA0ZGFmZDVmODhkNDllMDhkNDQzOTYyMWY5ZTlmNDIzMjVmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMGQ4ODdjZmMzZTA0NDJkZDFkNWRjMzM3NWQ0OGUyMThkNWZhOTJhODBkOTkyODE2M2E4YzRhYzY1MmQ3ZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ef960416ac34c20bd9430f14daa193e",
+      "statement": "A lista de ferramentas é validada por inteiro, com nomes únicos, descrição e esquema dentro de limites e origem hub ou connector; qualquer item inválido recusa a lista toda, e tool_result desconhecido ou repetido é recusado.",
+      "evidence": [
+        {
+          "resource": "repo://motor/mexerica/src/hub-tools.ts#L154-L159",
+          "version": "repo-lines-v1:sha256:4b6247fc8819531aa9747f90c56cabe12d559184f5683b54daec68a065a28f3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBmMzE3YjI0NGI3ZmNmYTgyNWJlMDcwZDU4MjkwYzk0Y2ZkYTFjNGZiOTljZTA4Y2I0YzRkMDUwNjBkMmFiZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNiNWY4NTBiZThhNTdjYjRlYWE2MmFmM2FhYmJmMmU5MGY3Yjk2NjMwNzEzZjZlNDEwMTNiOTBjMzE4Y2QxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmM2OTgyNTU3ODRkOTQyZDNjOWQ5YzlmZWJhODQxNTIxN2VkZGIxMGYyOGZhN2Q1ZDE4YWY2ODY3ZDgzYTEwZSJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/src/hub-tools.ts#L20-L58",
+          "version": "repo-lines-v1:sha256:96cdf97e1002f774f0a45ab52a3dc20cc3deec8af7f4a114a92fe8b14b862572:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NWNmZjhhYTA4MDBmOTU0ZGRkZmU0ODY1YmRlMmNjZDlkMzUyMzZjNTAzY2NjY2M3YWQ2OGIzZWYzMTg4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwYWQ1MTJiYmI3NWU4ZWRlMGRjZTdlNzcyZjQ1ZmJjYjc4MDE0NmRmZDc1NmE0Y2Q2MmE3ZTdjYWU3MmYzMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NWQ0MDlhMmRhYTdjNzFlODJlN2MwNGVkNzkyMTlkNWJiYzlmOTVhYmRiNmYxMDA5MTYzNWU5NDNhZjk0MWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c0d59b26883421080d568d82ef6561e",
+      "statement": "A credencial chega somente pelo canal do cofre no fd 3, com AuthContext vazio e ambiente higienizado; chaves são mascaradas nos eventos e o stderr de diagnóstico é omitido integralmente.",
+      "evidence": [
+        {
+          "resource": "repo://motor/mexerica/rpc.ts#L42-L66",
+          "version": "repo-lines-v1:sha256:2aaea13fe23fbcaf100d59d388efa4d27f05a6d5e830e711731437920d487354:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkOGM3ODg3NTA3NTlhZGE1Mjk4OTA4MzkxYjE1ZTQ1YmUwYzAwOTA5YmZlNzNmYzhhMDVjMjRlNTA3NTM5MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZjZhZDFhYTQxNDNjZWNjNzEzYmEwOTQ3YWQ2YWVkZmRjODlmNzYyNjI3NmQwYzljMmU2ZDVjZGVlODgxZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2YWRmOTlkY2JhOGI0NWZjNjEzODY0MGFiZWY1Nzg2MTI4YjkxOGY5NzY0NzZhZmQ3ZDBlMzZiZjI4MmZhYmYifQ"
+        },
+        {
+          "resource": "repo://motor/mexerica/rpc.ts#L9-L11",
+          "version": "repo-lines-v1:sha256:293e3f2163839c401304fae2eb3a784b9f2d694c7769973a83c04f6ca2cdd0c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGY4M2U1MWQ5M2JiMzgxZDBmMmU0MzYxYjUyOTU1ZjgxMjIwYmIwMWE0NTRlOTQ2ZDdiM2Y0N2UzMDg4NWVhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmUwYTg2OTI4M2QzNTQ0NzVkMDQ4OTk2MTBhY2YwMWM2ZGM0MTg1NzhkNWNhZmIwMDVkNjA1NTBmNjQ5NDAzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmI2YTRhNzM5ZWFmNDUzNDMxMmMxMjQxMmIwNjI2ZTNhZDhiM2IxMWRkMGQ0ZWZkNzBkOTc1Zjc4YjU5NmQxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDIyNjc0ZjQ2MmU5ODBmMTQ1ZDlhNTUyNWU1NjNmZmEwZmRiYWFkNzlmZWQ0ZWJmNTMzZjBkMmE2ODA2NzRjNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_399c8bb812b244099754a5136edb6177",
+      "statement": "Os provedores são registrados por chave de API (Anthropic, OpenAI, Google, xAI e OpenRouter) com a chave vinda apenas do cofre; nenhum modelo é fixo no motor, e o provedor faux existe só com a flag de teste, sem credencial e sem rede.",
+      "evidence": [
+        {
+          "resource": "repo://motor/mexerica/src/providers.ts#L1-L3",
+          "version": "repo-lines-v1:sha256:4d87d7160956a937b8f670ba93100424b1bd4f0fbea5c6eef7233936dfbe4335:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGE4NmQ3YmYwODAyNmFlYzIxYzk5OTk0MjU2MDE2MmNjNzEzMDY2MDY3MThmOGM5M2Q2NjYxMjZiN2Y4MTg0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFlZTA1ZDUwYWE0NTA2YjkwNTZhM2Y4ZDhhOTYyN2Q0OTYxMTk0MGE2ZDYyYjgxZGY1YTRkZjNhYTRlZGU2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTExZGQyMGRhYTRlNWZkNzA5NzY0ZTJiNzZiYmQxNDI3NTBiZjY0Y2JmNThiZDI3ZmMwZmFlZGRjMWY1NjhmNyJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/src/providers.ts#L57-L73",
+          "version": "repo-lines-v1:sha256:e1d995a0fe2c25a06697ce3baec7bffbf81172ad8d3ca2eca16499d06eafda72:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2OTM2YjM2MjY1Mjk1ZTMzYjY2ZmY2OGM0N2ZlMTA1MTVjZTNiMzVlMzRmNDAzZDQ1ZmM2NGJiZDhhMzEyYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ODU3YWM1ZTc0ODgyYzllYTAyMWU5N2UyODIyYjIzNjEyOWYwYzg3MzIwMTgzNjliMzYyODI4NDExMjcxYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1YmIxYWY1MjFiZWNkNTVkNzA1NmE4YTlhMGRkMWViY2RhMWZjNzlmZjIzZjc0NTc3NmY0OTk1ODMzNTI5MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwYTk4ODRmNWQwZWUzOGE3MjU3YzM0YjhhNjljY2E5YTBjMWE4MzBkZWRmMTEzMjM5MzlkZGY0ZWQzNjk3NzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba182a44e2134eb783950005fabee657",
+      "statement": "Pedidos ao provedor usam um fetch único sem redirecionamento e com prazo de silêncio, e o endereço próprio da conversa só é conectado pelo portão de destino.",
+      "evidence": [
+        {
+          "resource": "repo://motor/mexerica/rpc.ts#L155-L159",
+          "version": "repo-lines-v1:sha256:d96c74d560e5ad922169016d7a4a0c29c67dcc361df71308de20450d67b403ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE3NWRiYmM4ZjViMTAwYTU4ODQ1NWEwZjBmNzg2ZTI1NDMxYjYxZTQ3NjllN2ZjZDYxMzkxMjI0ZDc1ZDNmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzkzOWUyNWFhYjkwYjg5YjM5ZjcwNmFjYzc2YzBkYWQyZDVmZTlmNTE5Y2NjMWMyN2I5ZDM4MGRlZmUwOTQ5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Y3ZGNhYTIzNGUwOGU3MGFmMjczZmRmMjE1NzZmNzJiNjBjOWQzNDljMTAyMTEzNmUxZWI1Y2UxZWFlMGM0YiJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/rpc.ts#L75-L83",
+          "version": "repo-lines-v1:sha256:4b63b04e940b0fbff8298163c7368a548698eaf27fed057bd77b15eeea3af3f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFlMjZkOTU1OTU3YzNjZWUwM2RiODQwZjgyMzk1NjgzOTg2YzBjY2M3NmMwMmQ2Y2EyMmJlYWJjY2Y5MzY2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmE5MDgzOTc1YWExODFjZGQ0MDE4ZjU5M2E5NGU5YTcwYjg5NzI2NWM5YzM0ZDBlZTEyOWUwNjkzZDJiOWQ5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmRiN2EyYWJhM2Y3NGEwM2M0NDBhMTU4YzE3YjkyNDQyZTYyMmI1NGQ1ZWFjODAyZjYyNWEzNzMwNDg2Y2Q4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2ZjODY1YzliZWM1OTRjODQ0OTRiYWE4MmQ1ZTYwOTcxYzU2MWQzM2Q3MTQ5MjcyNGU3MTViNDE5ZTJiMWY5ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e045ac07610427aa6de59d1d502ce90",
+      "statement": "A cópia da conversa vive só na memória do Hub, nunca em disco ou log, guarda texto, ferramentas e resultados com redação prévia, e é identificada por bot e identidade da conversa com teto de 64 conversas e 12 horas de inatividade, com limpeza a cada 10 minutos.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L11-L15",
+          "version": "repo-lines-v1:sha256:a62c970c793373e7e9ec670901264f4efecde974037be900d780985fa48f4ebb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEwOThlNzdhZDZhYjU5NjY4N2U3ZDk5Nzk3NmIxNzliZDBkODQyZWUyNGIxYWE1MjliNDcyZTdjOTcwYzZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkzNjliOTE0YmQ5YzBkMmRiNjJhZmRjMzllMjRkMzljM2NkNDZjMjQxZTY2M2VjZTY5YjhlMWRmZDE1OTQyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdhYTc4NmQxYWM2MjNiNzU0NDcxMDhhNDhhMjdjNDU0NzI4OWNmZWM5ZTBkMmZkNzMwMWM1Y2RkNjU5NTdmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2E4M2UwYjQyODU3M2IxZmYzMjEyZjJlODYwN2QxZTIzYTIyMWNlZWYwZTkwNmVmMzlhMjM3ZDZjOTRhMzlhNiJ9"
+        },
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L32-L38",
+          "version": "repo-lines-v1:sha256:50ffc404a420c4e2272c29c47e40dcce4c1b9dfb265a5a922dca4c659b227cf0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5MWRjYjBkOTRhYmFjM2U4OTNhY2YxNjAwZTg0ZjVlOTM0NmJkYTQxMGJlNDU3ZjM4MzNmYmYxNjA1ZmI5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU1YjcyYTI1MmYwNjE3ZjNhZTVhNGIxZjhiMDMyYzFjMDEyNmQ3ZTFlOTM4ZGNjZmJiNDQxNWEyNjBkMDljMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQwZDZhNmQzZjZlYThlODVlMzgyMTIwZjUzOWRjOWUyNjc2YWQ0YzY3NDkwZTY5NGY4YWU2ZGI5YzcwN2ExZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWU1OWE3MmRmMTczM2EyNmU5NWQ3ZjU3MjU0MDgzNDlkMDZhNzM0NWRjZDM0ZTUzNzljZDliYmQyYzNhNmVjMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6bcc609e8574e039369ca76d00ce983",
+      "statement": "A credencial do processo fica presa à geração lida do cofre no início do turno: se mudar, a leitura falha fechado e a cópia sem proteção é descartada; um resultado de ferramenta só é guardado para uma chamada aberta, e uma volta interrompida ganha resultado de erro explícito.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L28-L34",
+          "version": "repo-lines-v1:sha256:9fe7186841a8794a5885d3e5e783cce150787e42435689f4d3f96da6ca3d9ffc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI2YmJmY2Q3YjAyNTE0MGYwMGQ2ZTgyNmZiZTIxMDdkOTZiYmFiMjcxOTNiZjM3ZDhhNWQ3ZGI1NTQ4MWZiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg3OTEwODE3Mjc3MzllMjMyNjgwZGJiYTQ5N2NkMDMzYmNhMmI3MjJiZjk1ZGViYzA4ODk5ZGFkMDg2MmVkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWUwNzdjY2NhODU3ODlkMDdjMzY0NDIwMjgzNmVkNmIwNmJmY2IwNzMzNzg4OTkxYTA4ZmQ1NDliNzA2NWY0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmJjYWVmNTEwODVmZjBhZDQwYzI4MTdmMzExZTc5NzJmMzEyNDEzMzYwMjFmMzZhNTEyYWU1OTUyNDIyZDcxNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e062898030e4528aba901b30299c5f3",
+      "statement": "Os tetos usam bytes UTF-8 do JSON que cruza a fronteira Hub–motor: 256 KiB por mensagem, 2 MiB pelo array e 2000 mensagens, valendo na coleta, na cópia e no processo vivo; uma chamada e seus resultados saem juntos e, estourando, vai a volta mais antiga.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L17-L24",
+          "version": "repo-lines-v1:sha256:f0aadd2e033143174e4def5f92d2504d665f486cdc21d5b69baa41e684b3562a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUwZWI5OGFiN2Q0NzhjYmEwMDQ2MmQwOTVlNmEyYTk3YjFhYzU1MWQzMWEyNzM3MmJkOWRmZTFiMTIxODhmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk5YjQyNGYwMmIxOWE2NTQ4Njc0ZjY5Y2E3NGQ4ZTYzOTg0MmE3NzhhMzMwNmZiZjQyODAwMDY2YzY1MGQ2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJjMjllNWQ1YzUzNGNjYzMwYmExMDQwNDNmZmFjOWEyMzMyOTY1YWJkMDNlOGE0NzhhYWQ3MmRlZjc4OGVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWUwNzdjY2NhODU3ODlkMDdjMzY0NDIwMjgzNmVkNmIwNmJmY2IwNzMzNzg4OTkxYTA4ZmQ1NDliNzA2NWY0YyJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/src/limits.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:8cb750bc648854fa1799278ff9279399b05839b4f03d989b0a07df33e553f201:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMzRkNjcxMjM5YzRjMDlhNWUzY2U3MGUwYzU3NGMzM2RhNzE0MGJhYTZmMzA2Yjc4ODVkYjIyYWViMGJjOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZGM4ZDQyM2E4MzJjMDBmM2E0YTdhNTA5YjRiMzBmMGMwMGVlMzhkZTg4ZTQyODhhOWU4ZDIzN2QyZmM5NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNjQ5YWRhYWZlOTlkMzE0Mjg4MjgzZjQ0YmM1ZTFlYzkyMTdiNjlkNjFjNTQ5ZmYzMjhkNWJhOTk5YWMxNTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f70f33ef804c46b3a32ba118a79747bf",
+      "statement": "O pedido só é repetido quando recusado antes de processamento ou stream, na mesma conta e rota: 408, 409 e 429, até duas repetições, espera de 30 s e orçamento de 60 s por turno; 400, 401, 403, 404, 413, 422, 5xx e erro sem status nunca repetem.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L44-L48",
+          "version": "repo-lines-v1:sha256:b0788a296df2729a715975534bb84ba036b6f6a4356d1fe3002af4a400764c39:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRkMzc2N2IxY2JiNDgwNGY1YTg5YjgwYjk5Y2M1OGQyYzdiNTg0NzRkYzJlYjFjMzJjN2JlZGVhOWU5ZTMxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg5ZTg4Mzg0NDJmZmQ5ZjIzMTZkMTU3YjgyY2ExMzE5NGUyMDVlMGM0MjVlNDI5N2Q0NTRlN2E1YjRiMTQ0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzkxNGFiNDJhZTNjMzQyZTNjMjYxNGI4NzczYjRhZDU4YzI5NjZiMjFiZDVjZGQyMDJlNmUwZTVhMDhmMTU0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE3NWJlYTg0ZDkwNDQxODk3OGNjN2E2OTJhOTRjZWQwYjdiMWNlZjEyZjBhYmIwYjk1Zjk1M2Q3ZjkyOTY1OSJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/src/retentativa.ts#L1-L33",
+          "version": "repo-lines-v1:sha256:180c76026d850844d03c5ad47c343730e969b3e405d40e2545bb95ddfb2b5377:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMWMyNDQ3MDkwNGM4ZGUwNWY2YzUyNTcxMmRlMWJkM2IwMmUzZGRmNmVmZTViZGIwMTAyMTc1YTEzZWU2MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e57234f284e41f9adc6c894dc9b1051",
+      "statement": "A identidade de cache é um valor aleatório do Hub por conversa, conta e fornecedor, enviada ao provedor como identidade de sessão; trocar conta ou fornecedor cria outro valor, e nenhum modelo usa threads no servidor do fornecedor.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L49-L50",
+          "version": "repo-lines-v1:sha256:a8f598c5339945ea5ed4972e44adf0fe69dae7740ed242e220c7e40ff504fbc3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NiZjkzNzFiZDIwZDU1MmQzNDQ2N2YxNDE0Njc1Mjk5OWI3MjBiMzk2MTVjZjgyYzRiNDk0MGQ2YmQ1ZDA5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBlNmYzMGY5OWRhMThhZjg3YThiYmE4M2I5MWI1NTBiMThhNGJiYzFmOWI5ODc4MzNlM2NlYjExY2RmNzQ2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2EyYjdkMDI0NTc4ZDhjZDIzMmVjMWE2MzM5MmUzNjExYzI3NTg0ZDE1MDZiZWFjZWM4ZmVkZWRiZWVkMWYwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDZkMjlmODkwZjdmZDQyOTI0ODliODJhNTczZTMyZDQ0MTE1ZGUxNGNkYTY0NmZiYmU1YzM4Yjk3OGZmYTU0OSJ9"
+        },
+        {
+          "resource": "repo://motor/mexerica/rpc.ts#L99-L105",
+          "version": "repo-lines-v1:sha256:17600319b64d01cec453e226ac25772a8a47710a4f65162f8d17e80b37162b88:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTljMWI5NTRhYTZhODRjNWRkN2M1OWZiMTk1NGY3NjRmYjFkYThjMzM2YjRlZTFmZjU3OWYxNjdjYjY3NzRhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmEyYTNiNzZlMTJjZTE1Mzc5ZDA1ZjI4NjlkYzQ4MzJkZTc1ODkwNTNiNDliZmYyMzdlNDI1YzcyMzc4MDE1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYThmOTZmZjI2Yzc1Y2NiMzFhMzFiYzU2YzU2NmZhYjVmMThmMTE1MjZiOTY1YmU1Y2E5OTJkY2I3NDQ3ZmVkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWM1NGU3ZDJmMzU2MWYxOTExZThmMWVjNDFhZjVmMDU2MmYzODk2MGFiMDZlMmUwYTM0ODE1OGJmOTkxNmEwOCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

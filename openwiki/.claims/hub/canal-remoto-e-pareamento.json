@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:0df953a7e263790885ebfa7c8af80e82718c26fe795b1195921b8ffede358e77",
+  "claims": [
+    {
+      "id": "claim_881541880bfc4075978de79634d2e751",
+      "statement": "A identidade fica em identity.json 0600, fora do banco: Ed25519 de assinatura e X25519 de caixa; o ID do computador é base64url do SHA-256 da chave Ed25519 truncado; arquivo danificado não vira identidade nova.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/remote/crypto.rs#L67-L77",
+          "version": "repo-lines-v1:sha256:82d0b2eeeb1ac881acfa5d77f44ca94f77c2fb986f3fb94198227c8d8725516e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2JhYzQwNWFmNGY0MDIwOTk1YmI5YzlkYzc5N2MwNzc4YmJmN2IzYTc1ZDFhMDA0ZTVjZjZkZDQzZTU4MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMTRiMzFmZWRiMDA5ZTg3ZGUzYmU3NTZmMjY3YjlkNDczOGI1Njg2NjhkZjAwOGIwNjQyNzJhNjJjYzAwZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmOGIyYTAyMGQ5OTY3MTJhNDA5MDRiMDM3MTk1ODkxNWE1NTk5NzEyMjRiYzk0M2MwMzdkNTMzYzI4YWU4M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MmFkMWVkZjYwNGQ4ZTRlNzIyNjI1NTNiYzdlNzVlYTlhYWM1N2U4NTIyZDY0MzMxMDRiZGJlY2Q2ZDc4NTkifQ"
+        },
+        {
+          "resource": "repo://host/src/remote/identity.rs#L3-L12",
+          "version": "repo-lines-v1:sha256:6c45550e020f3caa522751fe3accbdd19f66f979d01c473fb0c9ca1db6baaa51:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMTI2NmU5ODhmZTNkOGNhY2ZhNzI1NTU4ZWU4NWE2YzRmZGZmYTIzYzA4OThlNGQxNTIwMjBjN2IwYmM2YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZmI2MWRlOWNiOWQ2ZDE1OGUyOWYyNjZjMjliOWFkNTYzYTMxOTY4NDg1ZTNjMGUxMWViZTk4MTJjZGVkM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5OWNhYTI4ZWI3Y2Y5ZjVjZDdiMjc1Zjc4ZTRkMDhjYWMyZmY0MDQxNzJjMTZjNzM0YTI0MWIwMTQxZmU3NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYWViY2Y3MTg1NGRkMjA2ZTIyZDc0NzhlYjNkNTI4MDVhOTYxZjVjZWYyYzUzMTViYzM5MTcyZDNiYjg1ZDIifQ"
+        },
+        {
+          "resource": "repo://host/src/remote/identity.rs#L41-L88",
+          "version": "repo-lines-v1:sha256:fd316babe4043244a2084749a325fe4779df8599d698545dccd87887017e8373:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzNDQ0OGU3NzNjZTVkY2EwN2NkYzEwZDZkYWJiNjhiOTRjYTc3OTllZjU4ZGEyZWMxNTA1NGE4MDRhYTAxZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5MDJlNTQxYTMwYTUzMmZkMmQwMzA1YzI5OWJmMmRjMGZhOGZlZDZhNDNjOTA1MTU0YTU1ZDRiZGRkZjllMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZmExYWZjOGU1YzhmMjAwYTFkNTU5OGQ3YzY0YzExOTNhNDNjNDJlNmNhMTdlMmFiOGRiODU4ZDMyODI1MDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2ac29b12fcfe45c19a28081685519b33",
+      "statement": "O handshake usa efêmera X25519 assinada e welcome Ed25519 com HKDF por direção; X25519 recusa chave de ordem baixa; quadros são ChaCha20-Poly1305 com contador, AAD e blocos de até 256 KiB, renovando antes de 2^32 quadros.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/remote/crypto.rs#L20-L24",
+          "version": "repo-lines-v1:sha256:fd9e80d075fdacda8a0d8748a0de63545b1cb842ab046e0625ab2d9db6e95f92:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzllMWU2YjZmMjhkNmFhMTgwYjg4NzMyYzc2YmYwYWExNWM1MTIwY2M0NjY0YjY2NGM5YmYyMWM5MjNiYjZjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTIyOGU4NmExMjExN2UwOWNmOWJmYWNiOGQ0OWQ0YWIzNTljOTU5OGQ1NWY0N2U0MTg4NDcwMjQxYWQxOWI0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmFhMGE3NzYxMDMwZWY1YTVkMjEyMmMyN2ZjM2EwMmE3OWQ1MjI5MWRkZDdiMjVkYzliZjFjNWNjNGJiY2U4MyJ9"
+        },
+        {
+          "resource": "repo://host/src/remote/crypto.rs#L92-L95",
+          "version": "repo-lines-v1:sha256:e503a4131776ca2e4962fddb030b938d72e27420565dfaf6a1fac054af89ee8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzg0M2ZkMDQ0NDU5NDg4OTI1MzQ1NDFjODk2MGE1M2YyYWJmOGFjNWJlZDFmNGQwZTJjYmVkNTNiMWEwZGFlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjAyNjgzZWNjZWVhYmZkNzliNDhkOGNkYWVlMjI3ZmE4MmFkNDM0YWQ0NDU5ZWZlMDRkNTU4ODRmNGRhMTRjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTlmMjExMTAzMjNlNGMzNjBhNzMzY2VjNmNmZjRhYWVlMzFlYjNkYWExYTUwYjU1ODM2ZGFhNDBhZWU3NzNlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY4YjJhMDIwZDk5NjcxMmE0MDkwNGIwMzcxOTU4OTE1YTU1OTk3MTIyNGJjOTQzYzAzN2Q1MzNjMjhhZTgzZiJ9"
+        },
+        {
+          "resource": "repo://host/src/remote/crypto.rs#L95-L173",
+          "version": "repo-lines-v1:sha256:4a0694424e9281975887c9ad8dbbfdf5889f88ae8be99cc2aff2edf5f619ec25:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjY4M2VjY2VlYWJmZDc5YjQ4ZDhjZGFlZTIyN2ZhODJhZDQzNGFkNDQ1OWVmZTA0ZDU1ODg0ZjRkYTE0YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZTg3NGI5NjJmNWUzYzQ0OWMwZDIzN2Q4ZjEzZjYxZmMyZDRkZjllOTg3MDc0NzIyMWQ4ZWQ4Y2YyNmJiNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5OWJlOTg5ZjM5N2JhNTYyOWY3NGExNmUxMzk0OWE4MmRjNmRhMjQ3ZWFiZjcyYzNlYmFhMGVjNDFjN2ZmNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMjI1ODA2NGYzMzk5ZGIzYjNjNzgyNWEzYzlhMjVhYWMxMDExMmVlMzA2OTM1MTczM2U2ZjVhM2ZjNDI5YmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_95399cad241d46c0bfc69a26e1060f99",
+      "statement": "O fluxo é hello, checagens baratas primeiro, welcome e quadros cifrados; cada pedido reconfere o aparelho, e mudança na tabela ou fim de concessão reavalia o canal, fechando aparelho revogado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/remote/channel.rs#L2-L10",
+          "version": "repo-lines-v1:sha256:690accd456bbb9fd281cbaecffc1f6732ed4c49fa93bce8dd9f8edc6705cd9c0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQxNTI3ZDI0MGU3ODNkYmQ3ZTVmNTY1YzZlMjcxYmI5ZDM5M2ZhZGEwZjEwMTY3YzM1MjVhZjVlMWRhZDM5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJiNjgzYzAxYzc2MTM3ZDM2MDk1OTlkNWUxMmVkMzk3ZDVkOWVhMDZlYjg4YjA0MWNiZTgzZGI5NWQwNTM0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGZmZTk4MzNmYWJlMDJiOTJiNTJhMGNiZjYxYmNjZmJmYmI4YjQwODRlYWEyMTdhYjEyY2NlZTU3ODRkNDBiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTk0OGVmNDFhMGYxZmRiMGI0MjY3YjAyY2Q0MzMzNmVlYjM2YWEyNDgwNTE3MmFkY2VmZWEyMTE3ZjBjYzg4NyJ9"
+        },
+        {
+          "resource": "repo://host/src/remote/channel.rs#L430-L616",
+          "version": "repo-lines-v1:sha256:c9ab2457e87c744641fc4e0f2fd354301a38071cf67a9e7c0cd00b11bf9ef900:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMWYzNjVmYTRkYzJjNmFmNDcyZWQ1MTlhODcxNmZhYTViZWNmZjdiYWQ2MzIyNjIwOTdjY2FiZmMwNTU5YThiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0Y2ExNWMxZWNiZjEwMWNkZTEyNzI2ODU1YzI3OTViMTAwOTgxMTAxYTIwZjZiZjUyMjY0N2I4YmIyMTkwMWQ4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTExMTkwZTBjOWVmMTA2NzMwZjhlNGYwZjUxMGNjZWI0NDMwNjBiYTllYjY2MDg0YzgyNzA5YzJiNGFmNTFlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2Mzc5ZDdhMGI1YzBhMjE3NWFjZGU5MzBiMDA0ODU5NGFmOWI2MTYzYzIwYzI3ZDVjMzdiMWE0YThiNmZhYjljIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_baf82371add74e66a244ce3d27a47daf",
+      "statement": "authorize distingue aparelho local de conta; local vale até revogação; conta exige nuvem sincronizada e lease válido; origem pessoal não é readmissão e workspace bloqueado vira Revoked; escopos são control, screen, webChat, executor e owner.devices.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/devices.rs#L204-L227",
+          "version": "repo-lines-v1:sha256:c9016380f2857f26b0eb1ac6fa27bee6119dfa3be97516f2043c82156a6d65fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYWNhZDA0MzYyMTM2YmQxYTQyZWUxNDkyZWY3YmE5YTk0NDAxZGFlNDM3ZTcyYzk3NjQ0Y2VlZWRkYWQzZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2Nzc0OGEyYTExMjMxN2NhY2Y1YWFjZDhlNjIzMWJkYzQzMWY5ZmEwNDlmY2VjZGI0YWI4MTUzNDQ1MDg3NTYifQ"
+        },
+        {
+          "resource": "repo://host/src/store/devices.rs#L30-L64",
+          "version": "repo-lines-v1:sha256:d142839a9a94f935cd343f71e8a633842dc73376627ebc17353ea30349ff09c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNjNmNWU5MzFjOWJjNThiMmVmZjYwMzA2NzE3YjFlMGVjMjlkZjBkZmYyNjRkMGJlNDFkMDcwY2M4MzdhY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4NzFhMzljMDkwOGFkN2U5N2U2NTc5ZTQwYjhiMzNjYjFkNmM3NTU4Y2NlOTMxYzg2NDI4Njk3ODdhY2RmNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b00db72ba74401b98b7c5f3b21c2e43",
+      "statement": "O código de pareamento é 16 bytes aleatórios, vale 10 minutos, com no máximo cinco vivos; resgate é de uso único e compara em tempo constante; tentativas limitam a 3 por minuto por origem e 10 no total.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/devices.rs#L229-L277",
+          "version": "repo-lines-v1:sha256:da50deaea327a40375fed411f102ddd4e6359792120a6c3c558159142cc0c75f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYjg1Zjk3YmI2ZDEzY2JiZTM3OTZhODMxYzQ4MjBiODA1Yjg4NmY4ODY2MTlhMjcwNTIxZmRmYjQwODAzYzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYWYyYTlhODFiOGE2NGIxNTM3MWM1YjY0MGQzZGFkNmM5MzY3YzZlMjYxOWUwMDMzNjljMjdiMjMxODc2ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4OTkxZDQ3OTVlYzEzMGJlMmU1NmNmMGY0NDMwNDhlYWEzYzY4MWNmOWQ2YWY4MmExZThhYzZiMDIwOTk0ODkifQ"
+        },
+        {
+          "resource": "repo://host/src/api/devices.rs#L283-L306",
+          "version": "repo-lines-v1:sha256:e062489989b51b8b26ceab281ba835e3c356dac23f0f6e365343c3f2c30ac2f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNDkyMTcwMWRjNDc3ZjI0OTc3MWQ3MTVmN2FkOTEwMDNmMTczMWUwZDU3YTIxMjk2ZGFjODJmMWEzNTExMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MjA2N2JlMzQyMGEwZWFmMTE1NGY4MWU3MTE2YjliZTM5MmRiMDUxMDdhOThiODRiMmRiMWQ4NTMyY2ViODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b2dac10f0cd4a88a932197c04f90975",
+      "statement": "O canal de pareamento aceita exatamente um pair, responde e fecha; exige nome de até 100 caracteres, plataforma ios/macos/android (web só com sessão) e código válido; QR nasce local, sem nuvem recebe Control e Screen, Web recebe só WebChat com 24h.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/remote/channel.rs#L1240-L1365",
+          "version": "repo-lines-v1:sha256:e5b30889a61ab95ff4039b9e4ba8a363647ea88146eb4452087353f79b689faa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNDc5ODY1MzkxYTJhMjNmOGZmYzdiNGFkNDQ2ZTI3NzY3ZGJhMDI1MjlhN2RkMzE0YTM1ZThkYjQ2YjBkNzVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhODQ5YTIwNGMxYjcxNjgyN2I2NmY0NWVlYzdkOGVkNmEwZDI3YzNiZjU3NzIwY2EzMjI4NmIxZmUwY2ViMzE3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZGM3NDM5MmJjZjViY2MxZGY3MjZmYzFiNzIxZTQ2MTNkZWQzNDQxNjU4MjVlMTUyMzVmNDQ4NzNkMDg1NjJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNWM3Y2MyMDAwMDY0NWIxOWY4MGIwNDE0YjhmYWUxZmFhZTM3ZDM2NGUxN2E5MDQ1ZTFhZmJhYzMwMjEzYjQ5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_74b5f691bc924705aebf1d4502bf7bda",
+      "statement": "Sem código vivo o Hub recusa com PairingClosed antes da criptografia; código expirado, assinatura, versão e excesso têm códigos de recusa e fechamento próprios; SAS de seis dígitos é derivado das chaves e nonces.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/devices.rs#L168-L201",
+          "version": "repo-lines-v1:sha256:b8ba5cdf49842ee484ab30a23ab861eb4e67d63ab12e8b9f134fdb59ce487e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYWRlYmZmNGM2MTI4NmE1YmU0ODNmYjE5MzdjMzU5MzA4NWNiMWU0MTIxYmE1ZmY5NTk4MTAwMTZlODZiZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMTEzY2E3MTAyNGVhNjQzNDViYmYyZTI4N2FlZDhiZGQ1NmIyZjEzZmFiMmZiOTE1NjJhY2I4MTRmYWJhZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwZWNiMjNmNTRkNzQ1OWZmMTJjNjJlNTY3ZTMwYjNlYjM0NTU3ZDE1OGYzODIyY2IyZjkxYzlkNWYyNmMzYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
+        },
+        {
+          "resource": "repo://host/src/remote/channel.rs#L516-L524",
+          "version": "repo-lines-v1:sha256:903ede8420ed72d8a6bb59a673ae73eade97076489c51ec6ea5ac6f67d9fb89c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FhODA3YTg1YWY5MGUyM2RkODU4OGE4YTdhZWY4NWVmYzRjYTk2YWYyMzY4MTQ1NWI1NmUzZTVjYmY3ZjBiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTc1MGEzYmE5NzFmNDUzZTczN2RlOWI0MzU2MDI0OTM4MTQwMjJlZTcyYzFmNzMzMGJlNGVkMjFkOTc2YTY1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWEyZDZjMzMxMDE5NTVjZTc4NmZkOTlhMTg1NWJjZjJiMmVlMWFhYzA4MzhlOWU4YzZlZjBhMjljNWUwZTk3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ1MDc2ODVlNzA5Nzk0ZDU5YjRiMzJlNmY3NWVlMWZkY2M2ZDJhY2VhZDI3NTMwNzgwZjBkMDNlYjU4OTU3MCJ9"
+        },
+        {
+          "resource": "repo://host/src/remote/crypto.rs#L279-L316",
+          "version": "repo-lines-v1:sha256:e8daf0fd715018f091496f54dbcb4fb21b94ce3cd35d01674040090d6c38905f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZTkwMGYwYmJiNzQ1NGNiZWE2M2QyMWU3YzdhYWNkZTljYjJlN2FlMWE4YmY4ZDM5YWYwMjRlMTJhMTNkMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZTU5YThhMjg3NjMxYWRjYWUzMTViNDY1ZDdhZjI0YTEzODIxZTM1MDgzMDgzY2FkNjNhNWE3YjU0OTAxODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMTc0NjkxZTNmMGRlMDZkZTVmY2U5YjIxMWE2NDRlMTdkYzRmMmViOTc0Y2JiN2Y4NTBlOTdlZjQ5NTQ2MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MDc0ZDA0NjI1OGI5YjM0MzYyZjQyOTY1OWM0YjA3YmM5MzllOTllOTMyNDc1MjQ3ODNlNjcwMmEyZTU5YmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f6d2264df074b8e90e56b212ad52e7e",
+      "statement": "Revogar remove o aparelho e tickets, mantém a chave bloqueada, sobe o epoch do workspace, encerra streams e canais abertos e avisa os demais canais; parear a mesma chave atualiza o registro.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/hub.rs#L1338-L1352",
+          "version": "repo-lines-v1:sha256:95db62912e7b36b9ac661b55e3cb93533b5e060d48ca7749fb12260806899b48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MTJiZDQzYmE4OWQwMmYyYWI5YWRkNDRiYjBlNzNmNGMzOTU4ZmU1YWQwNThhMDBhNjFjYWE4M2UyY2ZkZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYjZlMDE1ODUyMjU4ODU1MGFmY2Q2OGJmNjBlMTI3MzNmMzA3ZGI4Yjc4MmJlMzFkZmQxNDBlMTQ4ODk5M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0OGIxYzdkNDM4YzFkNWI4NDA4MTc2OTU5MDczZTk2ZTU5YzAzMDIzNTgzZWRjMjdhOWI2MjRjNzY0NzQ3YmIifQ"
+        },
+        {
+          "resource": "repo://host/src/store/devices.rs#L118-L124",
+          "version": "repo-lines-v1:sha256:ea7ef688687dc9dc82ae8035c7d89da14b5fc361623220490a5d2ee927eff8e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzYmY5MzhlN2NkMjFhZTQwYjIwMzFjNDc0YmJiMTRiMTRmZWNmNjkzMTg5MWQ5YWRmYjNkZWE2MWQ1NGZjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU1YjJkYjgxYWJiYTU2ZTkyNDdiYjYwOGRmYjk5ODk0MjhhZGNkODBjNzcwNGRiZTc2NWU4M2ZlMTU5NTUwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQ0OWFiZTA0MTRlNGJmNGQ0YzBlNjZjZWFiZGU0MWQ2MTI3Y2QyN2JmYmFlZTgzNmQ4M2ExOTI1OGQwY2IyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzBlZmJkYWZjZTYwZDg2MmVlOTcwNDc5MmU2M2MyN2I3ZjE2MGIwZGNlYmZhZjM4ZGUxZDRhMjVhZjk3YmM1NiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

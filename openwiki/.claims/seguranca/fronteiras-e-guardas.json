@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5624cef1f33bf6fbec0bc855fe68034a7d4e94c8d497462c279dcff7d3e6ba9d",
+  "claims": [
+    {
+      "id": "claim_98797b0940204dd99cb1d474670e8193",
+      "statement": "Sem autoridade ou prova o código nega: conta, dispositivo pareado e autorização são condições distintas, e rede, relays e conteúdo externo não concedem autoridade do dono ou do Hub.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L109-L120",
+          "version": "repo-lines-v1:sha256:2dc60cb70b1189868205c57a5f395df569fcebdc448ee2345b7be59f48c87bef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNmFmYWZlNGJlYmJjYTAxNWJkYjRhODM3Nzg2OTJhMjc5N2YyMGMxMmE4MDQyMjJiODc2NDQ3YWU1OGZiYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwZmYwMTQ1MjcwY2U4MTA1ZDAwZmZmNWQ4OGQ3MTFhYzQ2ZjIxNzVmZTM0ZDllYzE3MzUyNWI2ODcxMzVlNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNjJmNjBmMWNjM2U1OTQ5MDJkODZmMTZhZGY3Yjc3NzM0YTc2YzQ2NTQ3YTA5OTYwOWNmYjUwMDc2N2NiZDAifQ"
+        },
+        {
+          "resource": "repo://SECURITY.md#L18-L24",
+          "version": "repo-lines-v1:sha256:3f8d92132abeda3ac0a1244ed2b024fe12b7746773ba83d12c572a599bfb4a88:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThhNDFhMzk5Nzc5MDhhMzc0Mzg0YmZjNmMwMDcyOThiMTMzMmNkYWY1MjQ5NzEzMmFmN2JlNzEwNDNjYTk4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI2MzUwY2M5ZGFhMTA4YTBmYmQ1NTI1MjNmZDA0ZTAwMzdlZWU0Nzk5MmFiNGQ1MTI5MTZkNWU0OGJmZGZlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FjZjNlOTJhMDQ4OGNhNjcwM2Y2MDYyMDQwOWMwYWYwMjUzZGVjODU2M2U1NGQ5MDg3Y2UxNmYxNmM3NzgzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTU5NmJhZDFmYTU0YmIzZDhmNTAxZjBmMTAwMjFjNTdjOTYyZDMzODYxZTA1MzI1ZGQ3ZDcyODhmZTQyNTVkYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bce825fb428240b3a03f2ebc1bf1ed49",
+      "statement": "Não há isolamento forte entre bots ou pessoas que rodam com o mesmo usuário do sistema que executa o Hub.",
+      "evidence": [
+        {
+          "resource": "repo://SECURITY.md#L18-L21",
+          "version": "repo-lines-v1:sha256:e501ba2ff9bb577feefd09dbcc11df240ebcd362c5499cc6203992d2ab759529:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThhNDFhMzk5Nzc5MDhhMzc0Mzg0YmZjNmMwMDcyOThiMTMzMmNkYWY1MjQ5NzEzMmFmN2JlNzEwNDNjYTk4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI4NTdlZWQ0MjY0ZmJjNDkyZWNlZWM2Y2YzY2RlOGRkOTA4NzE5ODM0Mjc5ZGVjNjM0ZTFmYWI2ZWY4NmU1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FjZjNlOTJhMDQ4OGNhNjcwM2Y2MDYyMDQwOWMwYWYwMjUzZGVjODU2M2U1NGQ5MDg3Y2UxNmYxNmM3NzgzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMzYTU5YmIyYzVjMGJhNzU2NmU1YzI4ZjIxNjliNzY3ZDlkYmU0NDZhZGRmMWY5NDQ5ZjRkMzIwMTBmZDdhNSJ9"
+        },
+        {
+          "resource": "repo://SECURITY.md#L28-L30",
+          "version": "repo-lines-v1:sha256:050d458cf31bf1ce7a29112d2c63098d9581c69902a0fe833056ded810dfdac5:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNjMzNhNTdiZmY5MThhYTA3NDRhMTM3N2M2YmZlMWQxMGE4OWIyMjMzZmQ4ZTU4NjYwNjhlMGQzZjYxOTU0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBlZmVkZGIyYzFkMmY0ODYyYjlkZjgxYWE0OGEzYWI4M2VkMzFlOWIyMzJlNGUyMTY2NTA5M2ZkNzEwMjg3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU5NmJhZDFmYTU0YmIzZDhmNTAxZjBmMTAwMjFjNTdjOTYyZDMzODYxZTA1MzI1ZGQ3ZDcyODhmZTQyNTVkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTk4MzY2M2E1ZmE0NGIxMTQ4NDAyZGI3YzBkOWQxNDIyOGZjODlmMDFhMzU1Y2UzMDEzMzcwYWNiNGZlOTAxNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3bed63f75284572922d7979ac30987b",
+      "statement": "A autoridade é capturada na autenticação na mesma transação da leitura do dispositivo, guardando chave do transporte, origem, escopos, concessão, prazo, dono e gerações; leitura estrita e falha fechado recusam origem corrompida, revogação, prazo vencido ou dono divergente.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/autoridade/mod.rs#L101-L155",
+          "version": "repo-lines-v1:sha256:89ea2d727d62df9a78ea9cf756d44bead938820103a0fe084dd976c565289654:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYTIwN2U3Y2U0MzkyZGI0OGY3ZmRkYjI3NzcxNDRmMmYyMDk2OTRhNjI4YzQ5NTM0YjI5MGUxNzEwN2I4ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyMmM2Mzc4MTg0MzVhMGFlYWM4MmE5MTVlMmNjODhlNjY3MGI2YzMwMDMyYWFlNmU5NzMzYTFhODUxNzAzYTYifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/autoridade/mod.rs#L157-L184",
+          "version": "repo-lines-v1:sha256:b6c3879cd35fb5d86eb985f1b743fb3b189f47fee59714ebfdb20fafe81752e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3N2E3YmNiMzQwYWMwM2VmZmNmMGRhOGM4NmQ1N2U5ZWQyNzk2MjI2ZjkxNDllY2JhZTEwNDhhZjc5M2U4NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4ZWRjZWNkZjc0NDRjMmM2MDE1MTM1NzRjODdiYzkzMTIwNGZjM2RmZmYxNzNjOGI5ODY2MDY4MWY1NzgzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZjdjZjU2MmI1N2Q1OGYzYTFjNWQxZDFiMjI3ZDc0M2JmOTY5ZThjNTExZmIwYzZiMDExNmRjZGQyODNmYWIifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/autoridade/mod.rs#L51-L78",
+          "version": "repo-lines-v1:sha256:ce3347fef830c965cdabeea4981b8382d088c7dcf370ec551f0ab2b6b2c66cf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkN2M5MTYyNzAyMjc0NjlhMWI1NzY0Mzg4YTRmM2I3NTg0NmMyOTg5ODgyNDJmNjBjMmNiYzkzNWQ3YzU2ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiZDE0Yzc1YTkwOTQzNTFlYTAwYzNmZDk1ZWJjOGVhNGRkOGY0NTIzYWM4OTE0YTQ0NDE2MzMxZjY3NDQ5OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNDNhNDA4ZTBjNGFmYWMzMDFmMWY2MjY2Y2RhMzE4ZjZmZTEzOWY4YzRkZGJkNzc1MWIyZjQ2MzhjMzYzMzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d5d0459a3474fc3a1c5564554706d36",
+      "statement": "O pedido guarda a autoridade presa à época do workspace e à geração admitida, e cada efeito reconfere dentro da transação que grava, com with_db.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/autoridade/mod.rs#L186-L197",
+          "version": "repo-lines-v1:sha256:3bd30a6d374863c38200a8f4c2564bfbee8de34f14086a566a050eb0035b2447:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYjg1ODBkM2ExZjYxYjAwNTZhN2RiNjE5MjYzMzc1ODY2MmJmYTkxOGExMjc1MmMxNDdiYTY3ZTI4OGNlZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYzgwNGVkZGRlNTI3ZTJkOTU3NmRhMzYzMDhjYTU5NjBlZTNiNDlmM2NmMDk0MDRkNzc2MDcxN2ZkZDY1MGYifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/autoridade/mod.rs#L437-L462",
+          "version": "repo-lines-v1:sha256:b1bc26046a025eecf8db462ed9a5be40a5e57fa58a32a2e1da76d8d7bc354530:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhNTIyNDhmOGNiY2RhYjQyZWVjMWQzZDc4Y2FjNjdlOWU4ZDQyZGZkZjk5NWUyMDJmNzU2OTIyN2I2ZjZhZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YmI4OWNiMDczOTQ2MDIxYTQzZmUxZGEzZDkyOGEyZmQxMDMxMzBhZjAxZTViN2VjMTQwZmQ5NmY5NGFmYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4Zjg5NDBiZDZmM2MzMjMwOTJmYmEwYzgzOGJhMDA0Y2VjNmZmZTdkNjYwNzY4ZWIxOTU0OGQ1NWE0ZDA4ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4Y2I2ZTg1N2Q1MDAwZjIyYzE0ZTNlNWRlZjhkMGJmMGY3ZjY4ZjY3Y2E5YzNhMzlkYzlkZjBkMzY5NzMxOTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2920b14667994739b396e69407e41554",
+      "statement": "A classe da origem é imutável e a autoridade de contas pertence a um sujeito e domínio, sem escolha pelo corpo da chamada.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/autoridade/mod.rs#L380-L410",
+          "version": "repo-lines-v1:sha256:c0e43076affdcb4deb97d23fd1afe7e3fdb6da34980b5aaebd37f1ca62a015d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4OWIyMGM3YTQ5NmQyMDcyYzZiZjFlZTAzOWZlZjg1MDMxYWYxMTRjZTNlNzJkODliYzc5NGQwOGI4YzhmNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxOGVlOGFmOWNlNDUyNjFkZDE2YTE1Y2IwMjRhMjNiN2MzN2IzOGNlNmZkOWIzMjgzZWNlODczNTNjZDgwODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNmViOTk5Mjc4M2EyYjYwNTEwYWQ1ODUyYmEyYWExYzM4YWVmZTc5YmU0OTAzMGNkMGQzY2UwNGQyY2FjOWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_63aa711fed9e4d8081aead5e979d25f8",
+      "statement": "A credencial da ponte é privada e não serializável: o Hub guarda só hash e identificadores, compara em tempo constante, resolve o vínculo no banco e revoga por bot, slot, sessão ou conta.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/ponte_credencial.rs#L22-L35",
+          "version": "repo-lines-v1:sha256:71601b558529c6868c63e4e75b5a791b6ac8d0cda12d24693a1984346bfb4950:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZmZiNmZhNmQzYmYzMjEzNWMzZDRmYTkwZDBjYzkyMWM4NjFiYmI1OGZmMTMzZmFjN2ExZTg5MWJkMGE0MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NTBlYWQ1MWRmZjI4MjM5ZTAwNzIxMzg2NDdiN2U1Y2JiYzllNWRiMDgyZmQ2NjdhNWQ4NWNhZTg4YTNmNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2Q4N2I2ZmRjM2QwZmZjOGNiNDY5MjcxMzEzNWY5NTEyNWM2MGRkMzE4YmVhYjhiMTRjNjQxYzA4M2VmNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZjhkMGEyNGI5YjM3MGU5YmJlYzUwMWQ5YTg2ZmNjMmU5MjI2MDM2MGRkNmNiZjIxODg1ZjU3MGMyYjVhODMifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/ponte_credencial.rs#L48-L91",
+          "version": "repo-lines-v1:sha256:a01e13123ea8f32b7bcd90be131d10fca12b8a9d439489ca397e10a571ea23c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNGIzMTM5ZjBmMTg0ZWZjM2ZjOGFjMjdkNmVjMDMwNTc2YWUwNTk2MzRhOTI4ZWZiYjVjZWQ3ZGU4OGE0MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiNjM4YjlmMWMzMDQ3MTA1YmQ0MjE2YjI2NDhjMmRiYjhhMmRhNmM3ZmRkMGY5MGQ0MWY4MzM2NzFhMjNjMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhNDdkODg4NDVhODc5MTE1MDc2NTgzODdhNzNjZTIxMTViNWNjYWZlODc0OTAxZWE4YzU1YTJiZmQ4NzUxZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_58eb88226e0345c0bc27ed276e1b1d0e",
+      "statement": "Antes de qualquer despacho a ponte confere bot e sessão contra a credencial, e o corpo nunca escolhe a identidade.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/ponte_credencial.rs#L144-L150",
+          "version": "repo-lines-v1:sha256:feae5f2a0a0fe41fb5b03f39fb328a53eea64648c1af9ff7f698a538146b3cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ4MTFjOTZjMTkxZjY4YjYzMzU4MzM4NDNjMzM2YjJlODM5NzI3YzQ5NzI5ZTY4MWU3MzgzYTUwZmVjNGY2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ0OWI5ZWZlM2Q2OGRmMWQzNDI5MGM0OWJmMWZiZDhkNmZlNGQyNzY2ZDYwYTBiODEyNjJlNmIyMWI1MDAzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzVmNmY0NjZlNTljZmMzMDcwM2M0NWY3MmFmNjVkZTU0YWMzNjNkMzU0Y2MxYTMzMzAzNTBhY2Q0NTI0MzRjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTgxNjUwYjMxNjQzODUzNDVjMjY1OTk1ZjAwNzUwYWEzMDY3Yzk1MWVmYThlYWQzODJlOGU2YzFhZWI0MTNmOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ee599d0e2764afdbd7558f445648f7a",
+      "statement": "O Guard Hub só observa e declara procedência, sem emitir permissões ou grants, e um pacote de intenção registrado não é grant de autorização.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/guard_hub/intencao.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:b3608003c79b12ceb2a99d9308b9e74023abc2579670e6767539ab139e8944e8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk3NTAyYzY0YzJiNDM4ZDk1MGM4OTllZDY0MzA3MWU2MDcxMjNmYTcxMmEwZjAxNTNkODQwOTA1Mzc1OTE5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://host/src/guard_hub/mod.rs#L1-L5",
+          "version": "repo-lines-v1:sha256:7d715f737a106b029241497d5a1119a27b12f176eb08a23f8937e0f3b751728c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDUwOGEwNjI3MjZhMzM1Yjk5MzRkZTAyODRmMDFjZmUwOWZmNTMzODFmODFmOGUxYjhiZjM2ZDNmYmRiNzRhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTVhNmVmNzU0YTE3YTdkNTdmZDBlYmE4MTgyNWE3ODJkYWE5OGNhYjFhY2U4YzNjZTdhZjNlNGRlYzZiMjEyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3c5e41103024ffea5befbbcac141b07",
+      "statement": "A origem relatada pelo app é validada por esquema, revisão, UUIDs, canal e segmentos em UTF-16; metadados inválidos viram unknown sem bloquear o envio, e o ingresso vem do chamador, não do corpo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/guard_hub/origem.rs#L39-L72",
+          "version": "repo-lines-v1:sha256:f3deccbda720215295e8075229235820b46721be31ed8ed12ab379d29cf9c52e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NzcxOTE2YWFhYjUzYmNiZjNhZjNlMWUyNTU5MzdlNjYxZWI3NzRlMDQzYzMwYWE1NWU5N2I3YjhhYTRiMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MDQ3YWY1NjgxMTBmYjBjZTI4M2QwODEyZmI4OTJiYWViYTdiYjlmNjk5NDVjNmZhYjVlODFiNGFhYjhjNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4N2UzNjRhNTBjMWYzNWU0NDllMWMwNGVhMjk4MGEzY2NhNzljMDI1ZTNmZWE3N2M3OGQxNzE1MzYzYWFhZmQifQ"
+        },
+        {
+          "resource": "repo://host/src/guard_hub/origem.rs#L75-L97",
+          "version": "repo-lines-v1:sha256:fc276a4cf4b3a44c70a8c8e7898574ff6f89dc0324138326ba216a14a7a2d9ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNWY5MDQ0NzVkNTYzN2YyOWI4MDBhYzk3MjRlNGQ0ZDY0MTA2NTUwOWFhZTk0OTY2MzgxMzgxNjFiODA1OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NmViZWNiZmI5YzBjNGYxOWFhODVjNmYyMjRhMTQzZTMxMTE0NGE2NGM1OTZjODkyNmU2YWMyMGE5NTBjYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmMmM2MDBjYmMwNjBkMDVjMjdhY2MxMmYzZGM2ZjRhMDUzYWQwYTY1MDNkNDRlNTI5OTYzNmM3NDdjMjlkMWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_61f9a985b73e42c6ae2a41915ee25518",
+      "statement": "No app o renderer não faz I/O nem regra de negócio: privilégio fica só no processo principal por IPC tipado e preload estreito, e janelas sensíveis usam sandbox, contextIsolation e nodeIntegration falso.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L59-L66",
+          "version": "repo-lines-v1:sha256:e4d4b812916c3f69b35ebd7da0bdff76e229e09c63f1d3c88af38bc011e7d0ad:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ5MWFlYTJiNDUxOGM2ODc3Nzg4NDQyNGYxYTljMTJlMDhiNGRkNzYwNjlkODNmMjE0MDdiYTNjOWVhZDhjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM2ZThjZDk3YWU3ODI4MDhkYTEwNDg4NWVmMDkwOTE1MzI5OTY4MDNlMjczYjc1YTFmNDBhZTBlMjUyNjJlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjAxMGE0NWE3NGI0YTQxMmZlZDI0MWQ0ODU2Mjk5ZWJhNDUyNTg5NjZmNTdlOTdlMjhkNGM1N2RmMTViNTY2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIyZTdmNDFjNWRjNzJmMTNmM2JkOTRjMWZjM2VhYTFjMTI3MDk3YzcyODZhMDk5YzU1MmU1NWI2ZjBlZGE0OSJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cofre-seguro/janela.ts#L252-L253",
+          "version": "repo-lines-v1:sha256:f1641ac77bb9417ff0f615d402196b5779c982cdd7c5d593a46ed69ccbf8d13a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODFiOTU1MjNjNjY1MmExNDYyYzU2MGMwZWYzOWIyODZkNzBjYWQwNDQ4MTRiYzMwMWU4ZWQwZTRjNGUwNjhlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjUzYjNiNWNmNWUxNGFiMzdmNzg2MTM5NDI4ZjdmZGRlOWFjNjdhYzBjZjBiYWQxODFhNDI1YTNlMDE5NTJjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2FiMzM1OTM4OTM0ZGQ4ZTdjYWEwOTg1Y2I3NzI4MTRmZDU4ZGExMjU2Y2FjODUyN2Y4ODEwZDM1MzRhZWE3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDhmODliNTJjZTU3Y2E2ZjNiYmNiZDUyMjdmZGQyNDhkYmJkZmRkYTNmZWUwMjJjZWRhOWEwNTlmNDdkZTBkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8909aa54ec1f44399b885b3e6e94352e",
+      "statement": "Segredos nunca entram no repositório, logs ou capturas: saem projeções sem segredo, e as exceções do detector ficam em .gitleaks.toml.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L111-L117",
+          "version": "repo-lines-v1:sha256:9c129b0ec2fef9d6e48adf0e0d1b9ad1ab97d8564099706f67e2b963fcbf376b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQwNTQ3Mzg2NzhiYWQ1NWJkNjljY2IyMWIwZjJhNzdiMDY4YTNhMWY2OTM1NGFjMDdiNDgzNjRlNDhhYTU0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRiZGRmMTVhMGI0MWE2MWE2MmFlOTNhOWJmMzIzMzJkMTE2Yjk0NzkwMzI4MGFlZWVhOGE3OWVhMDE2OGM5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjkwNGYwYTU1YzMxYWRhMGVlNjczYWNlZWRmY2IyNGE4YjFlNDkwZWZhOWQxMzFiMTQ3ZmE1OThhNDU3NjQ3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzFkZDM2N2MxNGJkMDkzM2ZiNjcxOTYzZTc5NGJkZjllZmEyYjdkODI5N2Q4MjQ2NDZiNTljMzI3OWM0MmE2MCJ9"
+        },
+        {
+          "resource": "repo://SECURITY.md#L23-L23",
+          "version": "repo-lines-v1:sha256:128d70f7ad2c7047055d5a769eb2306a73a4d7f7013b3ea17b7319904f5c9674:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI4ZDcwZjdhZDJjNzA0NzA1NWQ1YTc2OWViMjMwNmE3M2E0ZDdmNzAxM2IzZWExN2I3MzE5OTA0ZjVjOTY3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI4ZDcwZjdhZDJjNzA0NzA1NWQ1YTc2OWViMjMwNmE3M2E0ZDdmNzAxM2IzZWExN2I3MzE5OTA0ZjVjOTY3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWI0NGFlYThiN2U1NWE3NmFmNDQzZmZhZmQ3YjA4MTdkYzM4M2MxNWNkZGMwYjdhNjNkYTc2ZGRiNTg3NTk4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjAxZGViZWEzZmRlOTExNTBiMTk2ZWY1YzYxOTVmOThmNzNlNjBlMGM1NTg1YTYyNTRkZjNkNGJjYTU4MzNiMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e1653c3b576456bb21fc713d70e77ed",
+      "statement": "O contrato de sandbox do Hub tem provedor local e executor bwrap no Linux, mas nenhum bot, rotina ou ferramenta o consome ainda.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sandbox/mod.rs#L1-L3",
+          "version": "repo-lines-v1:sha256:04797a2c47f73c9bde4ce961240d0350a8be169a261acb1497faf8be9cbc6cd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDljMWE1YTlhMDZhY2MyMzBjNDUyZWU2ZDVjOTI5OWJhMTRhOWJlOTdhOTljYTMyNzE3MjZkZGE4N2RmYzJiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDcxYTJjMTI0MDlhM2U5ZDdmOWZjOWJiNzVhYmZhYmQzZmNiOTNkNGFmYTRlMzZjODEzYTljMTIyNWEwZDBkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNiNGQ5Njk4MDc1NmU3ZjE1MzZhZmVjNTJhOWExOWQxNmVmYjgwOGQ2Yjc4ZDA5ZmUxZDQ2NTNlZDZkYWZlMiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}
