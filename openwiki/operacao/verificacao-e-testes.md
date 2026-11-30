@@ -19,6 +19,10 @@ sources:
     resource: repo://host/Cargo.toml
   - id: openwiki-source-35ae216bbd9024eb8d9d4784
     resource: repo://motor/package.json
+  - id: openwiki-source-ec32f788ae0feb6fbfac70c8
+    resource: repo://tools/openwiki-evidencias.mjs
+  - id: openwiki-source-2144c2cc3f60bda747abea00
+    resource: repo://tools/ci-workflow.test.mjs
 generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 ---
 
@@ -32,7 +36,7 @@ Cada parte tem seu próprio laço: no motor, `npm ci`, `npm run typecheck` e `np
 
 O workflow de CI roda nos pull requests e publica o check `ci-ok`, que quem faz o merge confere: o GitHub não o impõe, porque um PR pode redefinir o próprio workflow. Em quais máquinas cada job roda, e como trocá-las por variáveis do repositório, está em [docs/guides/ci.md](../../docs/guides/ci.md); esta página não repete essa tabela. A seleção compara a `main` com o merge do PR e liga só os jobs afetados: rascunho e PR empilhado não ligam Hub nem Desktop.
 
-Os jobs leves rodam primeiro checagens que vêm da `main` — seleção, Gitleaks com binário de hash fixo, Semgrep com regras fixadas e executores de CI — e só depois código do PR; auditorias de dependências são aviso. O job de vazamento é o único com segredo e confere linhas, nomes e mensagens contra regras públicas e termos privados, falhando fechado se o segredo faltar. O job do Hub roda typecheck e testes do motor, formatação, Clippy com `-D warnings`, suíte com nextest de hash fixo e doctests, com `MEXERICA_EXIGIR_BWRAP=1` para exigir isolamento real. O job do Desktop garante `/usr/bin/ssh`, roda `npm ci`, typecheck, `npm test` e `test:open`. O workflow macOS e o de Release não entram no `ci-ok`: o primeiro ainda estabiliza, e o segundo cria só rascunho manual, sem publicar sozinho.
+Os jobs leves rodam primeiro checagens que vêm da `main` — seleção, Gitleaks com binário de hash fixo, Semgrep com regras fixadas e executores de CI — e só depois código do PR; auditorias de dependências são aviso. No passo de testes das ferramentas de CI, um teste confere sem rede as evidências das Claims de `openwiki/`: se um trecho citado mudou, o PR reprova até a página e a Claim serem atualizadas. O job de vazamento é o único com segredo e confere linhas, nomes e mensagens contra regras públicas e termos privados, falhando fechado se o segredo faltar. O job do Hub roda typecheck e testes do motor, formatação, Clippy com `-D warnings`, suíte com nextest de hash fixo e doctests, com `MEXERICA_EXIGIR_BWRAP=1` para exigir isolamento real. O job do Desktop garante `/usr/bin/ssh`, roda `npm ci`, typecheck, `npm test` e `test:open`. O workflow macOS e o de Release não entram no `ci-ok`: o primeiro ainda estabiliza, e o segundo cria só rascunho manual, sem publicar sozinho.
 
 ## Verificação em ambiente isolado
 
