@@ -7,7 +7,7 @@
       "statement": "Sem autoridade ou prova o código nega: conta, dispositivo pareado e autorização são condições distintas, e rede, relays e conteúdo externo não concedem autoridade do dono ou do Hub.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L93-L103",
+          "resource": "repo://AGENTS.md#L94-L104",
           "version": "repo-lines-v1:sha256:7796d01336d62fb4464dcd70f2f0992f0113e27fd740f09802e57cf079b47327:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxYzZmODI4ODY0YmJiOGY5MzRkZTkxMmUyMWE1MWFhNzk5M2ZjOWE4YTlhNWUyNDU4NzIyNzgyODlmMDNmM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMDZmNjVhMzQ4MmM2NjgwMjhjOTRhNmU3NGRjMzNkYmQzZWRjZGNkNjJiNWQ1NjliNmNlYWE4MWM1NzgzZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NzI5MWQ0MzlmNzAwNWEwYmE2N2JmNmVmZTk3YTZhMjdmMmI4ZWExNWVlNjQzNTU2MjY0ZWNmYzMwODY2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0N2M3ZWFiYzAzMGRhOTU5ZjI4OGFlYzJiMWNjM2I1YjliMmNiZmZkMTc5YzM2ZTE4MmUwZTVlNDcwZjI4ZDMifQ"
         },
         {
@@ -129,7 +129,7 @@
       "statement": "No app o renderer não faz I/O de sistema nem regra de negócio: renderiza estado, guarda estado de interface inclusive o espelho do Hub em localStorage, e privilégio fica só no processo principal por IPC tipado e preload estreito.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L60-L67",
+          "resource": "repo://AGENTS.md#L61-L68",
           "version": "repo-lines-v1:sha256:e4d4b812916c3f69b35ebd7da0bdff76e229e09c63f1d3c88af38bc011e7d0ad:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ5MWFlYTJiNDUxOGM2ODc3Nzg4NDQyNGYxYTljMTJlMDhiNGRkNzYwNjlkODNmMjE0MDdiYTNjOWVhZDhjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM2ZThjZDk3YWU3ODI4MDhkYTEwNDg4NWVmMDkwOTE1MzI5OTY4MDNlMjczYjc1YTFmNDBhZTBlMjUyNjJlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjAxMGE0NWE3NGI0YTQxMmZlZDI0MWQ0ODU2Mjk5ZWJhNDUyNTg5NjZmNTdlOTdlMjhkNGM1N2RmMTViNTY2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIyZTdmNDFjNWRjNzJmMTNmM2JkOTRjMWZjM2VhYTFjMTI3MDk3YzcyODZhMDk5YzU1MmU1NWI2ZjBlZGE0OSJ9"
         },
         {
@@ -147,7 +147,7 @@
       "statement": "Segredos nunca entram no repositório, logs ou capturas: saem projeções sem segredo, e as exceções do detector ficam em .gitleaks.toml.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L112-L118",
+          "resource": "repo://AGENTS.md#L113-L119",
           "version": "repo-lines-v1:sha256:9c129b0ec2fef9d6e48adf0e0d1b9ad1ab97d8564099706f67e2b963fcbf376b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQwNTQ3Mzg2NzhiYWQ1NWJkNjljY2IyMWIwZjJhNzdiMDY4YTNhMWY2OTM1NGFjMDdiNDgzNjRlNDhhYTU0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRiZGRmMTVhMGI0MWE2MWE2MmFlOTNhOWJmMzIzMzJkMTE2Yjk0NzkwMzI4MGFlZWVhOGE3OWVhMDE2OGM5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjkwNGYwYTU1YzMxYWRhMGVlNjczYWNlZWRmY2IyNGE4YjFlNDkwZWZhOWQxMzFiMTQ3ZmE1OThhNDU3NjQ3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzFkZDM2N2MxNGJkMDkzM2ZiNjcxOTYzZTc5NGJkZjllZmEyYjdkODI5N2Q4MjQ2NDZiNTljMzI3OWM0MmE2MCJ9"
         },
         {
