@@ -16,14 +16,14 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/dominio/bots-e-berga.md": {
-      "pageVersion": "sha256:872652cb415fb409d3aa1e73560eedd868d0cab1b92aa060548075a21d88130e",
+      "pageVersion": "sha256:1c61b3db159184c7ce3dfb91eafa6cdfb2b0fd3caab41abe95f2a58304728792",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/dominio/hubs-e-contas.md": {
-      "pageVersion": "sha256:16b2537cb2d51dd5142683648739e853be3edc00bd4fd5f9ae44656e2bb47b4d",
+      "pageVersion": "sha256:cd0ddb0033d345ad1f23263f0d49f8115116ee03b703bdbb1a1687540612dd6b",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -79,7 +79,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/persistencia-e-revisao.md": {
-      "pageVersion": "sha256:adf6eca7e3dea4771c24856a8f568f80783636df47faf33fcab1525e4363541f",
+      "pageVersion": "sha256:14fd314396ec4c357c19cc556ef9fbc959130b9013fe8fbde077eff47bf2ce5f",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -114,14 +114,14 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/operacao/verificacao-e-testes.md": {
-      "pageVersion": "sha256:4047fdb5a8add65e2c6d3e49666c9dfda9e7e24c82e82ee225df90ff25e22377",
+      "pageVersion": "sha256:20c3b840e080b2e89c77e276fbf7d6c621c91691e8c99bf048f98348fae7bf62",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/quickstart.md": {
-      "pageVersion": "sha256:a78e2f61191a9cb88afa6ee8413232d219844af52b0f0a3e915aac3317ca328c",
+      "pageVersion": "sha256:6c0807d15c548d46f64cc94a4a440edda98474c4a3fcc8a6dda7dd4596a14726",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -135,11 +135,20 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/sistemas/visao-geral.md": {
-      "pageVersion": "sha256:4b37220e1b2ef900a10cec756a780a231512a327a0c83464df29545adb6ef3b0",
+      "pageVersion": "sha256:5fca9c18d41f69b65198103d08b1128a758cc25c2b9e3fdadb294f6414cad34b",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+    },
+    "/openwiki/hub/composio.md": {
+      "pageVersion": "sha256:cdeab364fb1f37b76866431afbbe30cac4ca19774f18c35f222c4a66485e3e2a"
+    },
+    "/openwiki/hub/mail-manager-e-anexos.md": {
+      "pageVersion": "sha256:73b5e92597813ff24ecc543f48eeaded9bf84573610e86518fc418214e75473d"
+    },
+    "/openwiki/hub/sessoes-por-bot.md": {
+      "pageVersion": "sha256:50e4596bead0736626a9f1d03b26768c795df7bb07de5765c71b38086cf61e96"
     }
   }
 }

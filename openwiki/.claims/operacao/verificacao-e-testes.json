@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4047fdb5a8add65e2c6d3e49666c9dfda9e7e24c82e82ee225df90ff25e22377",
+  "pageVersion": "sha256:20c3b840e080b2e89c77e276fbf7d6c621c91691e8c99bf048f98348fae7bf62",
   "claims": [
     {
       "id": "claim_801d276ffd434075a0eabb4e66e0ba39",
       "statement": "Cada componente tem seu laço: motor e app usam npm ci, typecheck e testes; o Hub usa cargo fmt, clippy com -D warnings e cargo test com --workspace para cobrir a crate de memória e mail-read.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L17-L33",
-          "version": "repo-lines-v1:sha256:b0640061d63f3cd2f3ae15c1c2eef5bd2268038ef68464285e965904d02c3cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Nzc4OWVjZTIyNDU3Mzg0MTVmOWYyYTYyZTU5M2E4MWJkMmVkMWRjZDFkNDgyYTViNGI1MmFhZGY0NGZmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDQyNTc0M2FkZGI3YzlkYjQ3ZjMyMjFkNDBiNDMwZjQxZTVmNTMwNmIwY2U4MDU2ZTE0YmIyMGNlNjdkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM5ZTU4ZTQxZjQ2NTJiOGQ3YTUxMDBmOWQ1ZWNiMjNiMDQ4NjQ5ZGNlOGYwOTlmMDhiM2UxZTI3NTIwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWMxYjQwZTQ5ZTA3Y2FiNmExMjk2NmFmZGM1ZTI5ZDMwZTJlY2RmYjY3ZTZiMWM0NmZlYjhkZmQ2M2UxMTcifQ"
+          "resource": "repo://AGENTS.md#L17-L34",
+          "version": "repo-lines-v1:sha256:6f3f04fc36858bf7692bfba265a74c8258f4c9189cca30843ad834478b1b001b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Nzc4OWVjZTIyNDU3Mzg0MTVmOWYyYTYyZTU5M2E4MWJkMmVkMWRjZDFkNDgyYTViNGI1MmFhZGY0NGZmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDQyNTc0M2FkZGI3YzlkYjQ3ZjMyMjFkNDBiNDMwZjQxZTVmNTMwNmIwY2U4MDU2ZTE0YmIyMGNlNjdkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM5ZTU4ZTQxZjQ2NTJiOGQ3YTUxMDBmOWQ1ZWNiMjNiMDQ4NjQ5ZGNlOGYwOTlmMDhiM2UxZTI3NTIwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWMxYjQwZTQ5ZTA3Y2FiNmExMjk2NmFmZGM1ZTI5ZDMwZTJlY2RmYjY3ZTZiMWM0NmZlYjhkZmQ2M2UxMTcifQ"
         },
         {
           "resource": "repo://apps/desktop/package.json#L24-L25",
@@ -26,7 +26,7 @@
     },
     {
       "id": "claim_29e1dda8bb8d45428282c45236a7a0d0",
-      "statement": "O app acrescenta test:open para isolamento da variante Open e assinatura/processo do Hub, e testes de interface com Playwright para web e demo.",
+      "statement": "O app acrescenta test:open para isolamento da build Open e assinatura/processo do Hub, e testes de interface com Playwright para web e demo.",
       "evidence": [
         {
           "resource": "repo://apps/desktop/package.json#L34-L34",
@@ -74,7 +74,7 @@
     },
     {
       "id": "claim_66a8568ff84242778905ba59ffb52051",
-      "statement": "O CI publica o check ci-ok, mas o GitHub não o impõe porque um PR pode redefinir o próprio workflow; com o repositório privado os jobs usam Instabox e o macOS usa Namespace.",
+      "statement": "O CI publica o check ci-ok, mas o GitHub não o impõe porque um PR pode redefinir o próprio workflow; as máquinas de cada job e as variáveis que as escolhem estão em docs/guides/ci.md.",
       "evidence": [
         {
           "resource": "repo://docs/guides/ci.md#L3-L8",

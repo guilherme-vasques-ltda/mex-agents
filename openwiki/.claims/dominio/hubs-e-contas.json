@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:16b2537cb2d51dd5142683648739e853be3edc00bd4fd5f9ae44656e2bb47b4d",
+  "pageVersion": "sha256:cd0ddb0033d345ad1f23263f0d49f8115116ee03b703bdbb1a1687540612dd6b",
   "claims": [
     {
       "id": "claim_c328f7d9785c45d1a695e1500005e65a",
@@ -110,7 +110,7 @@
     },
     {
       "id": "claim_baac08653de64f4f9b962c3cdabdf5a9",
-      "statement": "A variante Open usa porta 19524, serviço e pasta pessoal próprios em ~/.mexerica-open, sem importar configurações ou credenciais de outros apps.",
+      "statement": "O build Open fixa o ambiente na compilação (CODYNC_ENV=open) e usa porta 19524, serviço e pasta pessoal próprios em ~/.mexerica-open, sem importar configurações ou credenciais de outros apps.",
       "evidence": [
         {
           "resource": "repo://docs/guides/app-mac-open.md#L27-L31",
@@ -119,6 +119,10 @@
         {
           "resource": "repo://host/src/environment.rs#L53-L65",
           "version": "repo-lines-v1:sha256:c4e1dab482cfbd626cb5088fb6954de375dd05e62604e4fb4774e2cb1a24b061:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMDM4OTgwZjYwOGZkZTUyOWVhNDE0M2RmYTlhZDRlMmNkNjJlYjhlOTIxY2UxOWVhZjVkN2VjNGZjMGI2NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZDE0ZDYyYzQ4M2QyN2MyZDgxYWExN2JlMjE0ZmYzMDg0NDRhNDRhNmM4M2UxNDM4NmQzNGUyMWY2ZTEzMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        },
+        {
+          "resource": "repo://host/src/environment.rs#L21-L32",
+          "version": "repo-lines-v1:sha256:2680a19df75e11b7505d86deac7e3ec5bc8285ad3e2ecafedff60b3b54a5ffb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYmFmYmU1Zjk4OGY1ZTVjMGUyMzc0NzA1NGVhMTg2ZjBmMTcwOTAzM2I3MDA5MTUzNTBhYjNmODc4NmEyMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMjZjY2Y1NzgwODkwZDE3YWE5ZmZjZDdhZDZjMWE3MGY2YzE1NTE5ZWNmNWFiNTFkODc0NTQ0YTU3NWIxOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3ZGMyN2NlMDJiMTE2Yjc0YjJkNjE2ZGY2NmExOWQwOTQ0NTU5YTVmMzQxZTU5NDY3ODdkYTRhNTBiNzVjYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MTc0NDg4OTgwOGQ1ZTA1MGFiZTAzOThjMThmNjJkZDZhMDZiYTVjNWQxNDJkZDY5MTI2MGM0NWQzMmJiYWYifQ"
         }
       ]
     },
@@ -139,6 +143,52 @@
         {
           "resource": "repo://docs/guides/accounts-and-ssh.md#L40-L47",
           "version": "repo-lines-v1:sha256:c3d898b4feefd52018e0adb4539f6cf43f14df3baa9ba16466403a7d41083e2b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY3YTA4NDcyNTJlM2QxY2JhOTFjNTgzMjA0ZDFjOTkxZDBkNjJjMzc4YjEwNjI4ZDM1NGRhYTMyZjk5ZjEzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmM0NjIxNTE1MDMxYzczZGJmNGYxZmUwYmU3M2Q1MjYwY2IzYmZhNzY2MDEwZmQyMGIxY2ZjMmYwMWUyMTZkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjZiMmQwYjI2NmRiMzYwMzY2ZjVhZDYxNGU4N2I5ZjY3M2E4ZGE3MmU4ZTgyOGQwNmY1ZTk0MzUzYzM2N2ZhMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3ca4f11074495ea7818acd1c1797221",
+      "statement": "A sessão de conta do desktop (token no safeStorage, OAuth no navegador do sistema) não autoriza um computador por si só; conta, dispositivo pareado e autorização são condições distintas.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/accounts-and-ssh.md#L3-L3",
+          "version": "repo-lines-v1:sha256:9c469d265b3f07c75a5ed02e986fb596662fc3ef8898da4ed880baa09b7e8e32:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM0NjlkMjY1YjNmMDdjNzVhNWVkMDJlOTg2ZmI1OTY2NjJmYzNlZjg4OThkYTRlZDg4MGJhYTA5YjdlOGUzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM0NjlkMjY1YjNmMDdjNzVhNWVkMDJlOTg2ZmI1OTY2NjJmYzNlZjg4OThkYTRlZDg4MGJhYTA5YjdlOGUzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjkwN2NkNGUxZjA3OTFlOWZjY2MzODNmN2IzNWZlZWQ3N2I5MGJjYmQzZmY0MWY0MTA4ZmI5NTE4M2M5ZmEyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTdkN2FmMzgwYzBkNmU2OGI3ZjRhOWFlYzVjMzA5M2QzMTc5YWQ2M2RkZDNiZDJiYTE1M2JlNmEwMTBlNjI2MyJ9"
+        },
+        {
+          "resource": "repo://docs/guides/accounts-and-ssh.md#L39-L39",
+          "version": "repo-lines-v1:sha256:d3c5f29d2e41998e51b8af5359559f768cddf597e84df1c60a1db4a0b40adafe:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNjNWYyOWQyZTQxOTk4ZTUxYjhhZjUzNTk1NTlmNzY4Y2RkZjU5N2U4NGRmMWM2MGExZGI0YTBiNDBhZGFmZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNjNWYyOWQyZTQxOTk4ZTUxYjhhZjUzNTk1NTlmNzY4Y2RkZjU5N2U4NGRmMWM2MGExZGI0YTBiNDBhZGFmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZkZTZjZTQ5NTgzYjBhNmExNTVjYWY2OTcyYWY2OGE1YTRkMmQzMzBiN2I3MTFhMjJmYWY5YTc3N2ExNTYyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JmNWFjMTE5NjdkMDNkMjg5YTFhOTk0MmM1YThhZTE3MzM1YjQwZjkyMDE5NzQxMDE1YjQ5MmVmNTUxZmRiNSJ9"
+        },
+        {
+          "resource": "repo://AGENTS.md#L101-L103",
+          "version": "repo-lines-v1:sha256:fac07d5aac11c6af0aeec2378fd5e9b64ae6b825d2b1a94257f99165c0dd8de3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQzYjY4ZmNiYjI1YTNhMmQ2NTA0ZGMxN2VjZDUwMmFiNGI4ZmZhNzYwZDIyOWYyNDM0N2M2YTdlNjBjMDU0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIwNmY2NWEzNDgyYzY2ODAyOGM5NGE2ZTc0ZGMzM2RiZDNlZGNkY2Q2MmI1ZDU2OWI2Y2VhYTgxYzU3ODNkMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWU3YmY2OWFlOWE5MTQwYzk4Njg4NWI4Yjg1OWVjYmQxZTVjODRjOTM0MDliNmUyZGUwNDY1NTI1MTNiMWYzMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQ3YzdlYWJjMDMwZGE5NTlmMjg4YWVjMmIxY2MzYjViOWIyY2JmZmQxNzljMzZlMTgyZTBlNWU0NzBmMjhkMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b587b5491372cf27cbd179ccdb2d32c9",
+      "statement": "O vínculo conta-Hub só é gravado por um subcomando do binário, com o Hub parado; nenhum RPC o grava, e os interruptores GRAVACAO_VINCULO_LIBERADA e NEGAR_REMOTO_SEM_VINCULO estão desligados.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessao_clerk/mod.rs#L16-L20",
+          "version": "repo-lines-v1:sha256:9577c2e4e99e3b5aa878bfab455988c6e861018a2762ecd8bf446047da533212:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjOWI2ZTdkODdmMzdlM2Y1ODI0ZDMzZWIxNzFhZDNkNDU2MmU4MjJkMGI1ZDdmZjRjNThjMTQ2ZmJmNGZlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY0ZTg1MzJmNmZkZDY5Zjg4NmFjNjg5NzcxNDUzZDliYzdjMDUzMTA3NDhjNTEzYzVkMjc3NjA4MmRiYTdkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDgyZGY3ZjYwOTVhYjBlMjFkY2EyZjgxNWYxNmMzOWFmNmNlNGY0Mjg0OGUxNjQ3NjhlMmM0YmJhNWM0YjkwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYzZDkwOTA0MjAxZWFiNzgxYjE1ZjJhYmQzMDVmNDY0Mjk1Mzc4NzdkZDFlMjgxNmMxOTRmYWFhYmIzYzI1ZSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/sessao_clerk/mod.rs#L52-L52",
+          "version": "repo-lines-v1:sha256:5d790ec5cd2224ed536a9cecac1be74aabd78ff99f9af887f755d9855e8f8e8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ3OTBlYzVjZDIyMjRlZDUzNmE5Y2VjYWMxYmU3NGFhYmQ3OGZmOTlmOWFmODg3Zjc1NWQ5ODU1ZThmOGU4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ3OTBlYzVjZDIyMjRlZDUzNmE5Y2VjYWMxYmU3NGFhYmQ3OGZmOTlmOWFmODg3Zjc1NWQ5ODU1ZThmOGU4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjk2ZTQ4ZmU4MmY5NDYzNmQ2MzIxNzM5OWYzZmI0MDUyMTk1YTY1NjNkZjA4ZWExOWVlMDFjMWJiNGRlN2ZkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFhYzQ4ZTk4YmM2M2ExZDc0MjRlNzQ5MjNhODk3YjkyNDY4M2NlOWQ0YmE1YzFiZjBmN2U1NzhjZDBiNmZjOSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/sessao_clerk/mod.rs#L58-L58",
+          "version": "repo-lines-v1:sha256:feaffd6adaf1d6727ba99b0f5285d79e948b0d7ec77af5d1f0faf25df2492ca9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVhZmZkNmFkYWYxZDY3MjdiYTk5YjBmNTI4NWQ3OWU5NDhiMGQ3ZWM3N2FmNWQxZjBmYWYyNWRmMjQ5MmNhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVhZmZkNmFkYWYxZDY3MjdiYTk5YjBmNTI4NWQ3OWU5NDhiMGQ3ZWM3N2FmNWQxZjBmYWYyNWRmMjQ5MmNhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJhYTAxMDg1YzllNTQxODUwM2I5NzY3Yzg0MGNlMDcyNjg0Zjk0ODYxMDVhZTVhYWJmZDkyY2M1NjcyODMzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ0YTRlMjJhOTBhOWUyYmQ3YzZlZjI3ZmZhOGU1OGY5N2ViYTQ0NGY5OGNmNjdhZTdlY2UyYTEzZDQ4MzEwOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1adb92ecc1dffa076bfac4e8f7984292",
+      "statement": "Identidade nunca vem do corpo do pedido: userId, orgId e role do corpo são ignorados.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessao_clerk/mod.rs#L23-L23",
+          "version": "repo-lines-v1:sha256:26d1e857aec8c40cc148238d891fc65a92612ba1a32d1ead0a10b696ffc19de8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZkMWU4NTdhZWM4YzQwY2MxNDgyMzhkODkxZmM2NWE5MjYxMmJhMWEzMmQxZWFkMGExMGI2OTZmZmMxOWRlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZkMWU4NTdhZWM4YzQwY2MxNDgyMzhkODkxZmM2NWE5MjYxMmJhMWEzMmQxZWFkMGExMGI2OTZmZmMxOWRlOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZiN2VhYjcyNjhmZjcwZjkyOTlkZjIxMDgwMGEwZjMzZGM2YmI5ZWZiYzExYWJjZmNhOTBlYTg1NjU1MzYzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTE2OWYxNmMzMjY2MzgxZjQ4MWUyNTczZTVkM2U5ZjY1YTllMzBjMDVlOGZhYmQ4NDE3MDdhZmJmYjI4Mjg3MyJ9"
         }
       ]
     }

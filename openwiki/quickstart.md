@@ -20,6 +20,16 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 Esta wiki é memória técnica para agentes de código, com afirmações ligadas a evidência do repositório. A documentação oficial para pessoas é `docs/`, e a regra do repositório é `AGENTS.md`; em caso de conflito, valem os fontes e os testes. Toda afirmação material aqui tem Claim com evidência `repo://`; o que não tem prova fica em **Lacunas** na página correspondente.
 
+## Wiki ou documentação oficial
+
+| Pergunta | Onde olhar |
+|---|---|
+| Como o código funciona, onde mudar, o que não quebrar | Esta wiki, sempre com prova no código |
+| Como uma pessoa instala e usa | [docs/usuarios](../docs/usuarios), [docs/features](../docs/features) e [docs/guides](../docs/guides) |
+| Desenho do sistema e referência técnica | [docs/architecture](../docs/architecture) e [docs/reference](../docs/reference), na aba Developers do Mintlify |
+| Como provar uma mudança | [docs/verification](../docs/verification/README.md) |
+| Regras do repositório | `AGENTS.md` |
+
 ## Entender o modelo de domínio
 - Conta, Hub, Berga, bots, computadores, dispositivos e Spaces: [Hubs e contas](dominio/hubs-e-contas.md), [Bots e Berga](dominio/bots-e-berga.md), [Spaces](dominio/spaces.md).
 
@@ -32,7 +42,8 @@ Esta wiki é memória técnica para agentes de código, com afirmações ligadas
 - Memória de longo prazo: [Memória dos bots](hub/memoria.md).
 - Modelos, custo e teto: [Modelos, roteamento e consumo](hub/roteamento-e-consumo.md).
 - Agendamento e checagem silenciosa: [Rotinas, agenda e heartbeat](hub/rotinas-e-heartbeat.md).
-- Extensões: [Conectores, MCP e skills](hub/conectores-mcp-e-skills.md).
+- Extensões: [Conectores, MCP e skills](hub/conectores-mcp-e-skills.md), [Composio](hub/composio.md).
+- E-mail, anexos e sessões: [Mail Manager e anexos](hub/mail-manager-e-anexos.md), [Sessões por bot](hub/sessoes-por-bot.md).
 
 ## Mudar clientes e motor
 - App desktop e Web local: [App desktop](apps/app-desktop.md), [Web local e clientes](apps/web-local-e-clientes.md).

@@ -59,8 +59,8 @@
       "statement": "O cache espelho é versionado por MIRROR_SCHEMA e um cache de schema anterior é descartado como runtime atual, virando Estado indisponível até o Hub responder.",
       "evidence": [
         {
-          "resource": "repo://apps/desktop/src/shared/fork-mirror-cache.ts#L109-L126",
-          "version": "repo-lines-v1:sha256:b476c176ee5597115bdbbd1879c98a368cb80c7ca4ebdf0849a2c971e3a6b608:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OGU3MmRkOWI0OTY2MjI5OWM3NTczYzQ2MTFjODEyNzhjMDVmZmIyNzU5MjJlYmNmMWM2M2U2Y2Q4NTFjMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMDg1YzYyMWZhYjY4ZGFkN2JkZGI1NDk4MjMxZmNjYjBkM2QzM2MxMmIxMzMzNjc4NWE4ZTliNDk0MWJmMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://apps/desktop/src/shared/fork-mirror-cache.ts#L109-L128",
+          "version": "repo-lines-v1:sha256:407254a93be175eb96cfda728de15d696d4870f29b85a7cc1a4c4a3ef1e1efc3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNGY3MDY1NDFlMjg5OGMzOTMyNDI5YWI4OTk4Y2ZmMzIyZjJiODdmMmRjZWI0ODIyM2RmMmNhZTIyMTliNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMDg1YzYyMWZhYjY4ZGFkN2JkZGI1NDk4MjMxZmNjYjBkM2QzM2MxMmIxMzMzNjc4NWE4ZTliNDk0MWJmMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },

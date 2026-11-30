@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cdeab364fb1f37b76866431afbbe30cac4ca19774f18c35f222c4a66485e3e2a",
+  "claims": [
+    {
+      "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
+      "statement": "A migração de retirada roda uma vez por instalação, apaga só o registro composio do cofre, remove dos bots os conectores composio-<app>-ca_<conta>, grava um aviso ao dono e a marca de conclusão numa única transação; nenhum valor secreto é lido ou escrito em log.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_retirada.rs#L1-L4",
+          "version": "repo-lines-v1:sha256:971ebe6c037fb4e44bd078cb0132d326b72b500407e1c3dd0a07dd3649debc6b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIzNTlmZGIwODAwM2QzODEzZDA0YzVjZjliNTc0YTE3MTI4YWI4ZmIzZWNhZWIyNjhjYzQ2NDAxOGQwYmJkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5ZDQ5ZjkwNjhhN2Y3NTJlOTE1MDBhMGIzZTI1YjE1Njk2MjQ4ZTY5YTM2M2RhYWY0ZjJiZDRjZDdhMjI2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTczMTlmMjk0MjYwMTQ0ZWYyMDNiZGQ1YTI1ZDkyNmY3YjhmNDgwMjQwODVjOWMwZThhMjFhNTQ4YWU0YTgwMSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/composio_retirada.rs#L30-L36",
+          "version": "repo-lines-v1:sha256:96b989b69513cdaa8d018981600e80b171f3376ad6b710b80708d631db971322:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU0MjgwY2QyZmU1ODUwM2Q3ZmQ1MWE3MjYwNDU5NDdmMzFhNDgwODM1MmZjYjkyNzg1MDNkODYyNTI1YTJiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhiZDg4ODdiMzk0YTQ0ZmUxM2Q2MDM3MzdlYjY5NDNhNjQ5ZDJiNDdlMzZlNDRhN2Q2MjhiOGU2MGY0ZjVhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjcyNWQ0N2VjOWZkNGQyNDliM2RhM2MxMDQwOTEyZmZhYjE1ZWRlNjYyNTQzYzI0NDZlYjhkYjIzNWNiMjRlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzEzYjgyNzYzNDg3NGVlNmEyNzQ2MzJkNDlkYjEyZmY4M2U1YTFhMDhjMTEyNzkwMmZkMDU2NGNkNTAwMzQ3NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d977081646fd83841ecc4af953301be6",
+      "statement": "O Hub chama a migração de retirada na partida.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/hub.rs#L275-L277",
+          "version": "repo-lines-v1:sha256:7d97a95d651db9d0be63f691a8873fa55530417b3bf57acdc4fe42e12f0a914f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhZmMwNGU0YzgzNTMwNjVkMmUwZTQwMDk1N2ZiMmM0NGI0N2U2Mjk1MDI0NmNmM2I2NTdhNmMxYjg3NDU2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTkyYWYxNDgxY2Q5ZWI0NmI1NTdkNWE1YWM2N2IyNGRlMjgxMTk1NzRiNmNlZmFlMmEyZTJiZWJmYjQyZmM2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTg5ZjY0ZmQzNTQ4NDFhODc4NDU5MWUwMDkzNjhmMmIwMTYxNTFjZDEyNjUyYmYyMTMyYzQ3ZWI4MTkxZGUxMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_38004f299277fe3b83cad52accc9e74e",
+      "statement": "Um MCP comum chamado composio-mcp não casa com o id de conta da integração antiga e continua ligado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_retirada.rs#L17-L19",
+          "version": "repo-lines-v1:sha256:66b1f93e737fa9d1bce6d89e0a7ccd5e4c27b0b26bd25b88bfb0a6b8a0978d64:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU0YmMxNjM2ODEwZmY2MTMyZWI4ZGQ4ODRkZmZmNTIxZGMyYTU5OWVjNzA1M2MzMjBjMDg5MjI1MWNmODU0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3YTEwYWU4YTdiZWQ5NjRhNjJlYTZhN2I2MDg0ZWQyZmQ4M2YyMWFjN2NlNTE0NzI2MzUzNjk4OTFiZjAxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzAzMGZhZThjMDA5ZDNlZDc5ZGE4N2U4YmFhMTcyYjEzZDFmMDcyYTlmNmMyZmY4YWM4Mjc3YjAzYTFjMTRkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQwYzYxMWRjMTMxMDI1ODE3ZGE1MjU1NTUxM2Q5ZDlhMjdjMzM5ODhkYzVkZjI3ZjNjOGU5NjRiNmVhMWYzZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca25fa67d1dafff64425a02457a446ec",
+      "statement": "O catálogo de nuvem recebe um worker por interface; o worker desligado sempre responde indisponível, e o catálogo sai com disponivel falso e sem substituições.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/mod.rs#L22-L39",
+          "version": "repo-lines-v1:sha256:aed6f17d0e58cc10011b3ddefae2e952b206878a83ab2bfaa1ff3c0705a215d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMDFiZDlkYmZjZGViN2ExNjZhMjFmM2ZmMTE3MmQxNDQyMjAzOWFlODgxZDNmZjA0NWFlOTIyNDFmMTg3OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Y2NhOGFmYmM0ZGQzNzZlMGE3ZTBmODY3MWU2MTMwNmI1ZGQyNDgzMDljZjQ3NDc3Y2JhZWNiOTEzMzI4MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMzM1N2M0MDNjM2MzNTU4NGVkYmY5NTZkZTUxZDcyYmZmZjc4YTUxNjg1MDljOTBmMWRiYzRiNGI0NjExYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/mod.rs#L43-L45",
+          "version": "repo-lines-v1:sha256:65788c60df0f3b842e44ee179695ee29a11c5940b56d1c7ee45865dc82bb93a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQwYTFhYmE5YjE2OWQwNTM0N2VlNzNmMDczZTkxZjY1MmUwOWQyOTllMWJjYTM0ODRhNWZhMTJhZmJkNGU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNlZWY3YmRiNmVmZDA0NWU0M2I0ZjIwNGNiYTAzMGM3NmRiOTk1YjZmMWU1M2FhNjQ4NWFiMDY1YjFhMGU3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWI5OTdlZWUxYzk5NmFkNTAxNDMyZWRkN2FhNDdiNDc3NTY1NDNkYTI2ODM5YjY5OTQ1ZGRhNzEyMzgxMjI5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f02806ff8f86e3db8348ee3b7aae2f5",
+      "statement": "O Hub passa o WorkerDesligado ao catálogo do mercado de contas, e o aviso da retirada diz que a conexão pelo catálogo ainda não está disponível.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/market/contas_api.rs#L185-L185",
+          "version": "repo-lines-v1:sha256:bdde2274f242fd30d03cb398c39e80d96af0b959996d5c284ab27c66fef331e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkZTIyNzRmMjQyZmQzMGQwM2NiMzk4YzM5ZTgwZDk2YWYwYjk1OTk5NmQ1YzI4NGFiMjdjNjZmZWYzMzFlMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkZTIyNzRmMjQyZmQzMGQwM2NiMzk4YzM5ZTgwZDk2YWYwYjk1OTk5NmQ1YzI4NGFiMjdjNjZmZWYzMzFlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA0OTI4NmIxYTQxZmEzMzhmODY5YjNjYWM5YjRhYjM5MTczOGUyNDBmMTE4OTFjZmJkYzE0NmE2MTI3MzNiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE1NGI3MjI4OWVkMDllZGM2NzAzMDNjYzcwODgwZDA0MDRmODBkNjg2Y2RmODk4NzE1NjRlZTcyNDA2OWQzZSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/composio_retirada.rs#L28-L28",
+          "version": "repo-lines-v1:sha256:ae01f443a0ac8934c5044c6ddd818fcb395e5eaff6dbe6e1aeefe6c23741d56b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWUwMWY0NDNhMGFjODkzNGM1MDQ0YzZkZGQ4MThmY2IzOTVlNWVhZmY2ZGJlNmUxYWVlZmU2YzIzNzQxZDU2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWUwMWY0NDNhMGFjODkzNGM1MDQ0YzZkZGQ4MThmY2IzOTVlNWVhZmY2ZGJlNmUxYWVlZmU2YzIzNzQxZDU2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjFhODdkODJkYjZhYzcwMDI1ZWU3M2Q0Yjg1MTRiOWQxZWIyZDlmYWY1MDA3ZDM3YjU0OWUwMTU1MjI0ZTUxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU3OGI5NmJlZWMxZmJhMWJjMGJhYTQyMGVhODEwNjViZTJmYTMzY2VjYmRhZTJiYWFiZjUzY2FlMGFjNGU3MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d461682bf6bdbc54d2e556e58f0f34cb",
+      "statement": "Quando houver worker, googlesuper substitui gmail, google-agenda, google-drive, google-docs e google-planilhas, e microsoft substitui outlook e microsoft-365, só para serviço gerenciado da fonte composio, conectável, com conferência vigente e sem emBreve.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/mod.rs#L48-L68",
+          "version": "repo-lines-v1:sha256:5c9ef52fa6cf8763ae34fd2df0b66d92119652b6fb7125dac410c9a742f106da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4YjYzZDg0MWUyOWE4NWZiMDkzYjI2NWE4MjRiOWNmYjBmYzgwZmRkZGMwOTc3ZTk5MDEwNDhkNThjZDYyMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYmUwNDdiNGZmNjAzNTZjM2E1ZWVjODkyNDQ2MmE2OTdlNjVlNWFkYWJkZTMzZGM1MjhmZjZiNTdlYWVkNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYTQzMDdkZjNjMTYyZjdhMzU4MTg0NTc3ZWRmMWJhODc2YmZkMzk3ODc2NmU3ZjAxMDY5ZDBmNzJjOGYyM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b1669608cd642e0f47739f27b48e70b",
+      "statement": "A API entrega composioEnrollmentChallenge e composioEnrollmentConfirm a composio_nuvem::inscricao::call depois de devices::permit, e os dois métodos constam da lista de acesso_rpc.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/mod.rs#L191-L194",
+          "version": "repo-lines-v1:sha256:3f9df2e32686230c652ba89425c243210b8adf9433f5b3a900220df2db42b04f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk3ZGVjZWE5OThmNWQ4NTc4MDhiNTczZTI1YTkxZTgyMTQwZGFiNzliN2UxZTFkZWU4M2RiYzY2Y2Q5MGZkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThiYTVkNTY5NDk0NmMwMjdkOGU4OWQxZTQ5YmIxNmFjNDQwMjZkYTdjYzBmZjk3N2UyZTRiMTc4MjUyYTYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ1ZjQzNzRhZDE3ODA3ZDJjOWNhYzRjOGRjYWMyMjgxYjllZDM4MzQwY2Q5MmQ2MjM2NDdmZjUzZjgwYzhkMSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L306-L307",
+          "version": "repo-lines-v1:sha256:328b4f7e2be4f018eaf6b13fd46c8ea419deb961fcb833f60cee72441b3676c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYyMWY4MGViNDM4YzhmYzc0ZTY3NzE1ZTgxZGVjNmQ2ZmEzNjU3YjRlYjQyOGY0N2RiNTk2YmIxN2JjNTUxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUyMDI0NmJiNzRhZWRjM2JkZTI3NmQ5NDc1NjQ1YmYyNzY3YzQ1OWVlZmMxOGY2OTNmMWYzZDdlNDZiODYxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThhZDlkMTg1NDgwZTdhOTA5YjBkZWQzNjE5YzgwNTdiOGRlYzRjZWY4YWUzYzVmNmRmOTFjNzcyYjhjNWFjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzcyNmMzZWVlZmY3M2E2M2M3MTFmYTMyMzg2NjFiZWM4Mjc5MjNmN2EwYzEwODc3OGMxNTMzNzczYzQ3NGJkMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_63200a5c5ec7d3a86d83a1943fc04aad",
+      "statement": "A janela de uma inscrição do Composio é de 120 000 ms.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao.rs#L16-L16",
+          "version": "repo-lines-v1:sha256:60f9facacf8a77b704f08b3633eb7b771210bee3616e330fddeca84ac1f072fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUzYzQ1YmFhY2EwNmU5MjMxYTljYTYwMzI0OTllMDViYzU0ZDE4OGRkOGEzYzkzN2JiNjczODc4NDUxMTk2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWZkZGYwYjllYTk0NTNkM2I1YmQ3NTM2NDQzM2NhZjc2OWFiYzliNjgxZjlhMDU1NTJiODI2YjExMmU3YjFkMiJ9"
+        }
+      ]
+    }
+  ]
+}

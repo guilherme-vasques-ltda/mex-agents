@@ -1,0 +1,29 @@
+---
+type: system
+title: Composio
+description: O que o Hub faz hoje com o Composio: a retirada da integração antiga, o catálogo de nuvem ainda desligado, a lista de serviços que ele substituiria e os métodos de inscrição.
+tags: [composio, conectores, google, microsoft, migracao]
+---
+
+# Composio
+
+Esta página descreve o que o código prova hoje. A regra de produto (Google e Microsoft passam 100% pelo Composio, com os conectores próprios congelados) aparece em **Lacunas**, porque o repositório só prova parte dela.
+
+## A integração antiga foi retirada
+
+Na partida, o Hub roda uma migração única que apaga só o registro `composio` do cofre, tira dos bots os conectores `composio-<app>-ca_<conta>` e grava um aviso para o dono. Tudo acontece numa transação, com uma marca de conclusão: se o processo cair no meio, a próxima partida repete a migração inteira. Nenhum valor secreto é lido nem escrito em log, e um MCP comum chamado `composio-mcp` não casa com o padrão e continua ligado.
+
+## O catálogo de nuvem está desligado
+
+O catálogo do Composio fala com um worker por uma interface (`Worker`). Hoje o Hub passa o `WorkerDesligado`, que sempre responde indisponível: o catálogo sai com `disponivel: false` e nenhuma substituição. O aviso da retirada diz o mesmo ao dono: a conexão pelo catálogo ainda não está disponível.
+
+Quando houver worker, o catálogo declara que o toolkit `googlesuper` substitui os conectores próprios `gmail`, `google-agenda`, `google-drive`, `google-docs` e `google-planilhas`, e que `microsoft` substitui `outlook` e `microsoft-365`. A substituição só vale para um serviço gerenciado da fonte `composio` que esteja conectável, com conferência vigente e sem marca de "em breve".
+
+## Inscrição do dispositivo
+
+A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnrollmentConfirm`. O despacho da API os entrega a `composio_nuvem::inscricao::call` depois da checagem de permissão do dispositivo, e os dois constam da lista de métodos de `acesso_rpc`. A janela de uma inscrição é de 120 segundos.
+
+## Lacunas
+
+- **Google e Microsoft 100% pelo Composio, conectores próprios congelados.** É decisão de produto. O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados.
+- **Conexão pelo catálogo.** Sem worker, nenhum serviço é conectado por aqui; o que o worker real fará não está neste repositório.
