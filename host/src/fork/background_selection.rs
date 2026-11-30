@@ -369,6 +369,8 @@ mod tests {
             "refresh_token": "renovacao-ficticia", "account_id": "conta-1"}})
         .to_string();
         std::fs::write(perfil.path().join("auth.json"), &origem).unwrap();
+        let modo = <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o600);
+        std::fs::set_permissions(perfil.path().join("auth.json"), modo).unwrap();
         let store = Store::open(Path::new(":memory:")).unwrap();
         let id = format!("ac_{}", "b".repeat(64));
         let registry = json!({"salt":uuid::Uuid::new_v4().to_string(), "accounts":[{

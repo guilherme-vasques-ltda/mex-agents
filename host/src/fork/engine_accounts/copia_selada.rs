@@ -31,6 +31,20 @@ const MARGIN_SECS: i64 = crate::fork::background_executor::TIMEOUT.as_secs().cas
 /// Idade a partir da qual uma pasta de prova ou de job é sobra de uma queda: a sondagem e o job de fundo terminam bem
 /// antes (o job tem teto de 180 s).
 pub(crate) const STALE: std::time::Duration = std::time::Duration::from_secs(600);
+/// Intervalo da varredura do Hub: um logout ou uma troca de login feitos fora do Hub, ou uma sobra de queda, tiram a
+/// cópia do disco em até um minuto depois de detectados.
+const SWEEP_EVERY: std::time::Duration = std::time::Duration::from_secs(60);
+/// Teto do `auth.json` de origem; o do Codex tem poucos KB.
+const SOURCE_LIMIT: u64 = 64 * 1024;
+
+/// Quais pastas de prova e de publicação a varredura apaga.
+#[derive(Clone, Copy)]
+enum Leftovers {
+    /// Só as mais velhas que `STALE`: uma sondagem ou uma publicação pode estar em andamento.
+    Stale,
+    /// Todas: na partida do Hub nenhuma está em andamento, porque a pasta de dados é de um Hub só.
+    All,
+}
 
 pub(crate) struct Sealed {
     /// A pasta `CODEX_HOME` da cópia, com só o `auth.json` selado.
@@ -107,7 +121,7 @@ async fn seal_in(root: &Path, store: &Store, registry: &Registry, account: &Acco
         Ok(current) => {
             {
                 let _removing = removing();
-                sweep_in(root, &current);
+                sweep_in(root, &current, Leftovers::Stale);
             }
             publish(root, store, registry, account).await
         }
@@ -119,25 +133,92 @@ async fn seal_in(root: &Path, store: &Store, registry: &Registry, account: &Acco
     sealed
 }
 
-/// Apaga a cópia das contas que deixaram de ser login conectado deste computador (logout, troca ou remoção) e as sobras
-/// de prova e de publicação que uma queda deixou.
+/// Apaga a cópia das contas que deixaram de ser login conectado deste computador (logout, troca ou remoção), a cópia
+/// que não bate mais com o login de origem (logout ou troca feitos fora do Hub, token perto de vencer) e as sobras de
+/// prova e de publicação que uma queda deixou.
 pub(crate) fn sweep(registry: &Registry) {
     let _removing = removing();
-    sweep_in(&root(), registry);
+    sweep_in(&root(), registry, Leftovers::Stale);
+}
+
+/// A varredura da partida do Hub: além do que `sweep` apaga, todas as sobras de prova e de publicação, até as novas.
+pub(crate) fn recover(registry: &Registry) {
+    let _removing = removing();
+    sweep_in(&root(), registry, Leftovers::All);
+}
+
+/// Varre a cada minuto as cópias e as pastas de job do fundo, sem esperar outra selagem ou outra gravação do cadastro.
+pub(crate) fn start(hub: &std::sync::Arc<crate::hub::Hub>) {
+    let hub = hub.clone();
+    tokio::spawn(async move {
+        let mut every = tokio::time::interval(SWEEP_EVERY);
+        loop {
+            every.tick().await;
+            if hub.routines.stopping() {
+                break;
+            }
+            let hub = hub.clone();
+            let swept = tokio::task::spawn_blocking(move || {
+                match Registry::load(&hub.store) {
+                    Ok(registry) => sweep(&registry),
+                    Err(error) => tracing::warn!(error = format!("{error:#}"), "varredura da cópia selada adiada"),
+                }
+                crate::fork::background_isolation::sweep_stale();
+            })
+            .await;
+            if let Err(error) = swept {
+                tracing::warn!(%error, "varredura da cópia selada não rodou");
+            }
+        }
+    });
 }
 
 fn removing() -> std::sync::MutexGuard<'static, ()> {
     REMOVING.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-fn kept(registry: &Registry, id: &str) -> bool {
-    registry.accounts.iter().any(|a| a.state == State::Connected && applies(a) && a.id == id)
+fn connected<'a>(registry: &'a Registry, id: &str) -> Option<&'a Account> {
+    registry.accounts.iter().find(|a| a.state == State::Connected && applies(a) && a.id == id)
 }
 
-/// Grava a cópia provada em `auth` só se o cadastro de agora ainda tem a conta conectada; senão nada fica gravado.
-fn commit(current: &Registry, id: &str, staged: &Path, auth: &Path) -> Result<()> {
-    let result =
-        if kept(current, id) { std::fs::rename(staged, auth).map_err(Into::into) } else { Err(anyhow!(UNPROVEN)) };
+fn kept(registry: &Registry, id: &str) -> bool {
+    connected(registry, id).is_some()
+}
+
+/// Lê o `auth.json` de origem com as cercas do destino: cada pasta sem link e sem escrita de terceiros, e o arquivo
+/// comum, do usuário do Hub, em 0600, sem link nem hardlink e dentro de `SOURCE_LIMIT`.
+#[cfg(unix)]
+fn read_source(directory: &Path) -> Result<zeroize::Zeroizing<Vec<u8>>> {
+    crate::fork::private_fs::read_limited(&directory.join("auth.json"), SOURCE_LIMIT)
+        .ok()
+        .flatten()
+        .map(zeroize::Zeroizing::new)
+        .ok_or_else(|| anyhow!(UNREADABLE))
+}
+
+/// A cópia ainda é a que o login de origem de agora daria: a origem existe, passa nas cercas, não vence durante a
+/// rodada e não mudou de conta nem de token.
+#[cfg(unix)]
+fn fresh(account: &Account, copy: &[u8]) -> bool {
+    let LaunchReference::CliProfile { directory, .. } = &account.launch else { return false };
+    read_source(directory)
+        .and_then(|source| sealed_bytes(&source, chrono::Utc::now().timestamp()))
+        .is_ok_and(|sealed| *sealed == *copy)
+}
+
+#[cfg(not(unix))]
+fn fresh(_: &Account, _: &[u8]) -> bool {
+    false
+}
+
+/// Grava a cópia provada em `auth` só se o cadastro de agora ainda tem a conta conectada e o login de origem de agora
+/// ainda dá a mesma cópia; senão nada fica gravado.
+fn commit(current: &Registry, id: &str, bytes: &[u8], staged: &Path, auth: &Path) -> Result<()> {
+    let result = if connected(current, id).is_some_and(|account| fresh(account, bytes)) {
+        std::fs::rename(staged, auth).map_err(Into::into)
+    } else {
+        Err(anyhow!(UNPROVEN))
+    };
     if result.is_err() {
         let _ = std::fs::remove_file(staged);
     }
@@ -159,16 +240,20 @@ fn trusted_root(root: &Path) -> bool {
     real_dir(root)
 }
 
-fn sweep_in(root: &Path, registry: &Registry) {
+fn sweep_in(root: &Path, registry: &Registry, leftovers: Leftovers) {
     if !trusted_root(root) {
         return;
     }
     let Ok(entries) = std::fs::read_dir(root) else { return };
     for entry in entries.flatten() {
         let base = entry.path();
-        if !entry.file_name().to_str().is_some_and(|id| kept(registry, id)) || !real_dir(&base) {
+        let account = entry.file_name().to_str().and_then(|id| connected(registry, id));
+        let Some(account) = account.filter(|_| real_dir(&base)) else {
             remove(&base);
             continue;
+        };
+        if real_dir(&base.join(".codex")) {
+            stale_copy(account, &base.join(".codex").join("auth.json"));
         }
         for (dir, prefix) in [(base.clone(), ".prova-"), (base.join(".codex"), ".auth-")] {
             if !real_dir(&dir) {
@@ -176,18 +261,35 @@ fn sweep_in(root: &Path, registry: &Registry) {
             }
             for leftover in std::fs::read_dir(dir).into_iter().flatten().flatten() {
                 let stale = leftover.file_name().to_str().is_some_and(|n| n.starts_with(prefix))
-                    && leftover
-                        .metadata()
-                        .ok()
-                        .and_then(|m| m.modified().ok())
-                        .and_then(|t| t.elapsed().ok())
-                        .is_some_and(|age| age > STALE);
+                    && (matches!(leftovers, Leftovers::All)
+                        || leftover
+                            .metadata()
+                            .ok()
+                            .and_then(|m| m.modified().ok())
+                            .and_then(|t| t.elapsed().ok())
+                            .is_some_and(|age| age > STALE));
                 if stale {
                     remove(&leftover.path());
                 }
             }
         }
     }
+}
+
+/// Apaga a cópia da conta conectada que não bate mais com o login de origem; a pasta da conta fica para a próxima cópia.
+#[cfg(unix)]
+fn stale_copy(account: &Account, auth: &Path) {
+    let copy = crate::fork::private_fs::read(auth).map(|copy| copy.map(zeroize::Zeroizing::new));
+    match copy {
+        Ok(None) => {}
+        Ok(Some(copy)) if fresh(account, &copy) => {}
+        _ => remove(auth),
+    }
+}
+
+#[cfg(not(unix))]
+fn stale_copy(_: &Account, auth: &Path) {
+    remove(auth);
 }
 
 fn remove(path: &Path) {
@@ -213,7 +315,7 @@ async fn publish(root: &Path, store: &Store, registry: &Registry, account: &Acco
         return Err(anyhow!(UNREADABLE));
     };
     ensure!(!crate::fork::motor_exec::configured(), SEPARATE);
-    let source = zeroize::Zeroizing::new(std::fs::read(directory.join("auth.json")).map_err(|_| anyhow!(UNREADABLE))?);
+    let source = read_source(directory)?;
     let bytes = sealed_bytes(&source, chrono::Utc::now().timestamp())?;
     let fingerprint = registry.fingerprint(Backend::Codex, "sealed", &String::from_utf8_lossy(&bytes));
     let base = root.join(&account.id);
@@ -243,7 +345,7 @@ async fn publish(root: &Path, store: &Store, registry: &Registry, account: &Acco
     let staged = home.join(format!(".auth-{}", uuid::Uuid::new_v4()));
     write_private(&staged, &bytes)?;
     let _removing = removing();
-    commit(&Registry::load(store)?, &account.id, &staged, &auth)?;
+    commit(&Registry::load(store)?, &account.id, &bytes, &staged, &auth)?;
     Ok(Sealed { home, fingerprint, bytes })
 }
 
@@ -362,6 +464,23 @@ mod tests {
         store
     }
 
+    /// Grava um login de origem em 0600, renovado agora, e devolve o conteúdo dele.
+    #[cfg(unix)]
+    fn escrever_login(pasta: &Path, exp: i64) -> Vec<u8> {
+        let mut login: Value = serde_json::from_slice(&origem(exp)).unwrap();
+        login["last_refresh"] = json!(chrono::Utc::now().to_rfc3339());
+        private_dir(pasta).unwrap();
+        let _ = std::fs::remove_file(pasta.join("auth.json"));
+        write_private(&pasta.join("auth.json"), login.to_string().as_bytes()).unwrap();
+        login.to_string().into_bytes()
+    }
+
+    /// Grava um login de origem válido e devolve a cópia que ele dá.
+    #[cfg(unix)]
+    fn gravar_login(pasta: &Path, exp: i64) -> zeroize::Zeroizing<Vec<u8>> {
+        sealed_bytes(&escrever_login(pasta, exp), chrono::Utc::now().timestamp()).unwrap()
+    }
+
     #[cfg(unix)]
     fn envelhecer(path: &Path) {
         let antes = std::time::SystemTime::now() - STALE - std::time::Duration::from_secs(60);
@@ -372,9 +491,11 @@ mod tests {
     #[test]
     fn varredura_apaga_copia_de_conta_desconectada_ou_removida_e_sobras_de_queda() {
         let raiz = temporaria("copia-selada");
+        let login = temporaria("copia-selada-login");
+        let copia = gravar_login(&login, chrono::Utc::now().timestamp() + 3_600);
         for conta in ["viva", "desconectada", "removida"] {
             private_dir(&raiz.join(conta).join(".codex")).unwrap();
-            write_private(&raiz.join(conta).join(".codex").join("auth.json"), b"copia").unwrap();
+            write_private(&raiz.join(conta).join(".codex").join("auth.json"), &copia).unwrap();
         }
         let viva = raiz.join("viva");
         for sobra in [viva.join(".prova-velha"), viva.join(".prova-nova")] {
@@ -384,7 +505,11 @@ mod tests {
         envelhecer(&viva.join(".prova-velha"));
         envelhecer(&viva.join(".codex").join(".auth-velho"));
 
-        sweep_in(&raiz, &cadastro(&[conta("viva", "connected", &raiz), conta("desconectada", "disconnected", &raiz)]));
+        sweep_in(
+            &raiz,
+            &cadastro(&[conta("viva", "connected", &login), conta("desconectada", "disconnected", &raiz)]),
+            Leftovers::Stale,
+        );
 
         assert!(viva.join(".codex").join("auth.json").exists());
         assert!(viva.join(".prova-nova").exists(), "prova em andamento fica");
@@ -392,7 +517,106 @@ mod tests {
         assert!(!viva.join(".codex").join(".auth-velho").exists());
         assert!(!raiz.join("desconectada").exists(), "logout apaga a cópia");
         assert!(!raiz.join("removida").exists(), "conta removida do cadastro apaga a cópia");
+
+        sweep_in(&raiz, &cadastro(&[conta("viva", "connected", &login)]), Leftovers::All);
+        assert!(viva.join(".codex").join("auth.json").exists());
+        assert!(!viva.join(".prova-nova").exists(), "na partida do Hub nenhuma sobra fica, nem a nova");
         std::fs::remove_dir_all(raiz).unwrap();
+        std::fs::remove_dir_all(login).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn varredura_apaga_a_copia_quando_o_login_de_origem_sai_muda_ou_vence_com_o_cadastro_ainda_conectado() {
+        let raiz = temporaria("copia-selada-origem-mudou");
+        let agora = chrono::Utc::now().timestamp();
+        let mut contas = Vec::new();
+        let mut casos = Vec::new();
+        for caso in ["igual", "saiu", "mudou", "venceu", "link", "aberta"] {
+            let login = raiz.join(format!("login-{caso}"));
+            let copia = gravar_login(&login, agora + 3_600);
+            let id = id_valido();
+            private_dir(&raiz.join("seladas").join(&id).join(".codex")).unwrap();
+            write_private(&raiz.join("seladas").join(&id).join(".codex").join("auth.json"), &copia).unwrap();
+            match caso {
+                "saiu" => std::fs::remove_file(login.join("auth.json")).unwrap(),
+                "mudou" => drop(gravar_login(&login, agora + 7_200)),
+                "venceu" => drop(escrever_login(&login, agora + MARGIN_SECS - 1)),
+                "link" => {
+                    let real = raiz.join("login-real");
+                    std::fs::rename(&login, &real).unwrap();
+                    std::os::unix::fs::symlink(&real, &login).unwrap();
+                }
+                "aberta" => {
+                    use std::os::unix::fs::PermissionsExt;
+                    std::fs::set_permissions(login.join("auth.json"), std::fs::Permissions::from_mode(0o644)).unwrap();
+                }
+                _ => {}
+            }
+            contas.push(conta(&id, "connected", &login));
+            casos.push((caso, id));
+        }
+
+        sweep_in(&raiz.join("seladas"), &cadastro(&contas), Leftovers::Stale);
+
+        for (caso, id) in casos {
+            let copia = raiz.join("seladas").join(&id).join(".codex").join("auth.json");
+            assert_eq!(
+                copia.exists(),
+                caso == "igual",
+                "{caso}: a cópia só fica se bate com o login de origem de agora"
+            );
+        }
+        std::fs::remove_dir_all(raiz).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn origem_so_e_lida_sem_link_comum_privada_do_dono_e_pequena() {
+        use std::os::unix::fs::PermissionsExt;
+        let fora = temporaria("copia-selada-leitura");
+        let agora = chrono::Utc::now().timestamp();
+        let real = fora.join("real");
+        drop(gravar_login(&real, agora + 3_600));
+        let grande = fora.join("grande");
+        private_dir(&grande).unwrap();
+        let mut login: Value = serde_json::from_slice(&origem(agora + 3_600)).unwrap();
+        login["last_refresh"] = json!(chrono::Utc::now().to_rfc3339());
+        login["sobra"] = json!("x".repeat(usize::try_from(SOURCE_LIMIT).unwrap()));
+        write_private(&grande.join("auth.json"), login.to_string().as_bytes()).unwrap();
+        let aberta = fora.join("aberta");
+        drop(gravar_login(&aberta, agora + 3_600));
+        std::fs::set_permissions(aberta.join("auth.json"), std::fs::Permissions::from_mode(0o644)).unwrap();
+        let arquivo_link = fora.join("arquivo-link");
+        private_dir(&arquivo_link).unwrap();
+        std::os::unix::fs::symlink(real.join("auth.json"), arquivo_link.join("auth.json")).unwrap();
+        let pasta_link = fora.join("pasta-link");
+        std::os::unix::fs::symlink(&real, &pasta_link).unwrap();
+        let dura = fora.join("dura");
+        drop(gravar_login(&fora.join("dura-origem"), agora + 3_600));
+        private_dir(&dura).unwrap();
+        std::fs::hard_link(fora.join("dura-origem").join("auth.json"), dura.join("auth.json")).unwrap();
+        let valida = fora.join("valida");
+        drop(gravar_login(&valida, agora + 3_600));
+
+        for (pasta, esperado) in [
+            (&arquivo_link, UNREADABLE),
+            (&pasta_link, UNREADABLE),
+            (&aberta, UNREADABLE),
+            (&grande, UNREADABLE),
+            (&dura, UNREADABLE),
+            (&valida, UNPROVEN),
+        ] {
+            let id = id_valido();
+            let conectada = conta(&id, "connected", pasta);
+            let store = guardar(std::slice::from_ref(&conectada));
+            let registry = cadastro(&[conectada]);
+            let raiz = fora.join("seladas");
+            let erro = seal_in(&raiz, &store, &registry, registry.account(&id).unwrap()).await.err().unwrap();
+            assert_eq!(erro.to_string(), esperado, "{}", pasta.display());
+            assert!(!raiz.join(&id).exists());
+        }
+        std::fs::remove_dir_all(fora).unwrap();
     }
 
     #[cfg(unix)]
@@ -400,14 +624,23 @@ mod tests {
     fn copia_provada_so_e_gravada_se_a_conta_segue_conectada_no_cadastro_de_agora() {
         let raiz = temporaria("copia-selada-gravar");
         private_dir(&raiz).unwrap();
+        let login = raiz.join("login");
+        let agora = chrono::Utc::now().timestamp();
+        let copia = gravar_login(&login, agora + 3_600);
         let (staged, auth) = (raiz.join(".auth-nova"), raiz.join("auth.json"));
-        write_private(&staged, b"copia").unwrap();
-        let erro = commit(&cadastro(&[conta("ac_saiu", "disconnected", &raiz)]), "ac_saiu", &staged, &auth);
+        write_private(&staged, &copia).unwrap();
+        let erro = commit(&cadastro(&[conta("ac_saiu", "disconnected", &login)]), "ac_saiu", &copia, &staged, &auth);
         assert_eq!(erro.unwrap_err().to_string(), UNPROVEN, "logout no meio da sondagem não grava a cópia");
         assert!(!staged.exists() && !auth.exists());
-        write_private(&staged, b"copia").unwrap();
-        commit(&cadastro(&[conta("ac_viva", "connected", &raiz)]), "ac_viva", &staged, &auth).unwrap();
-        assert_eq!(std::fs::read(&auth).unwrap(), b"copia");
+        drop(gravar_login(&login, agora + 7_200));
+        write_private(&staged, &copia).unwrap();
+        let erro = commit(&cadastro(&[conta("ac_viva", "connected", &login)]), "ac_viva", &copia, &staged, &auth);
+        assert_eq!(erro.unwrap_err().to_string(), UNPROVEN, "login trocado fora do Hub no meio da sondagem não grava");
+        assert!(!staged.exists() && !auth.exists());
+        let copia = gravar_login(&login, agora + 3_600);
+        write_private(&staged, &copia).unwrap();
+        commit(&cadastro(&[conta("ac_viva", "connected", &login)]), "ac_viva", &copia, &staged, &auth).unwrap();
+        assert_eq!(std::fs::read(&auth).unwrap(), *copia);
         std::fs::remove_dir_all(raiz).unwrap();
     }
 
@@ -419,7 +652,7 @@ mod tests {
         std::os::unix::fs::symlink(base.join("alvo"), base.join("link")).unwrap();
 
         let pelo_link = base.join("link").join("sealed");
-        sweep_in(&pelo_link, &cadastro(&[]));
+        sweep_in(&pelo_link, &cadastro(&[]), Leftovers::Stale);
         let registry = cadastro(&[conta("ac_de_outra_arvore", "connected", &base.join("sem-login"))]);
         let store = Store::open(Path::new(":memory:")).unwrap();
         assert!(seal_in(&pelo_link, &store, &registry, registry.account("ac_de_outra_arvore").unwrap()).await.is_err());
@@ -442,7 +675,11 @@ mod tests {
         std::os::unix::fs::symlink(&fora, raiz.join("ac_copia").join(".codex")).unwrap();
         std::os::unix::fs::symlink(&fora, raiz.join("ac_conta")).unwrap();
 
-        sweep_in(&raiz, &cadastro(&[conta("ac_copia", "connected", &raiz), conta("ac_conta", "connected", &raiz)]));
+        sweep_in(
+            &raiz,
+            &cadastro(&[conta("ac_copia", "connected", &raiz), conta("ac_conta", "connected", &raiz)]),
+            Leftovers::Stale,
+        );
 
         assert!(
             fora.join(".auth-velho").exists() && fora.join(".prova-velha").exists(),
@@ -471,11 +708,7 @@ mod tests {
         assert_eq!(erro, UNREADABLE);
         assert!(!raiz.join(&saiu).exists(), "logout no chat principal apaga a cópia anterior");
 
-        let agora = chrono::Utc::now();
-        let mut origem: Value = serde_json::from_slice(&origem(agora.timestamp() + 3_600)).unwrap();
-        origem["last_refresh"] = json!(agora.to_rfc3339());
-        std::fs::create_dir_all(fora.join("login")).unwrap();
-        std::fs::write(fora.join("login").join("auth.json"), origem.to_string()).unwrap();
+        drop(gravar_login(&fora.join("login"), chrono::Utc::now().timestamp() + 3_600));
         let alvo = fora.join("alvo");
         std::fs::create_dir_all(&alvo).unwrap();
         let ligada = id_valido();
@@ -504,10 +737,11 @@ mod tests {
         std::fs::create_dir_all(fora.join("sem-login")).unwrap();
         let (ligou, outra) = (id_valido(), id_valido());
         let raiz = fora.join("seladas");
+        let copia = gravar_login(&fora.join("login"), chrono::Utc::now().timestamp() + 3_600);
         private_dir(&raiz.join(&ligou).join(".codex")).unwrap();
-        write_private(&raiz.join(&ligou).join(".codex").join("auth.json"), b"copia-nova").unwrap();
+        write_private(&raiz.join(&ligou).join(".codex").join("auth.json"), &copia).unwrap();
         let agora = json!({"salt": uuid::Uuid::new_v4().to_string(), "accounts": [
-            conta(&ligou, "connected", &fora.join("sem-login")), conta(&outra, "connected", &fora.join("sem-login"))]});
+            conta(&ligou, "connected", &fora.join("login")), conta(&outra, "connected", &fora.join("sem-login"))]});
         let store = Store::open(Path::new(":memory:")).unwrap();
         store.kv_set(super::super::SLOT, &agora.to_string()).unwrap();
         let antigo =

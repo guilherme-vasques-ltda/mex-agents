@@ -296,7 +296,7 @@ impl Hub {
         crate::fork_avatars::gerador::conjuntos::limpar_orfaos(&self.store);
         // Cópia selada de login que saiu do cadastro e pastas de prova ou de job deixadas por uma queda.
         if let Ok(registry) = crate::fork::engine_accounts::Registry::load(&self.store) {
-            crate::fork::engine_accounts::copia_selada::sweep(&registry);
+            crate::fork::engine_accounts::copia_selada::recover(&registry);
         }
         crate::fork::background_isolation::sweep_stale();
         if !crate::environment::Environment::is_open() {
@@ -316,6 +316,7 @@ impl Hub {
             }
         }
         crate::fork::workspace::start(self);
+        crate::fork::engine_accounts::copia_selada::start(self);
         if crate::environment::Environment::is_open() {
             crate::routines::start(self);
             crate::fork::open_rotinas::start(self);

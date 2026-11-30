@@ -100,9 +100,17 @@ provada na própria cópia antes de o executor usá-la.
 - **Codex que entrou com chave de API:** não vira cópia; o aviso pede para conectar a
   chave em Contas de IA.
 
+O Hub só lê o `auth.json` de origem se ele for um arquivo comum da sua conta do
+sistema, com permissão só para você (0600), sem link e com no máximo 64 KB, numa pasta
+sem link e que só você pode alterar. Senão, a aba e a tarefa de fundo recusam com o
+aviso de entrar de novo pelo chat principal.
+
 A cópia some quando a conta deixa de estar conectada (logout ou troca) ou sai do
-cadastro. Sobras deixadas por uma queda do Hub são apagadas na partida e antes de cada
-tarefa de fundo, sem seguir links. Em Contas de IA, o login deste computador lista os
+cadastro. Ela também some, em até um minuto, quando deixa de bater com o login de
+origem, mesmo que Contas de IA ainda mostre a conta conectada: logout ou troca feitos
+fora do app, origem apagada, ou token a menos de 5 minutos de vencer. Sobras deixadas
+por uma queda do Hub são apagadas na partida (todas) e a cada minuto (as que passaram
+de 10 minutos), sem seguir links. Em Contas de IA, o login deste computador lista os
 bots sem conta escolhida que ele atende de fato.
 
 <Note>

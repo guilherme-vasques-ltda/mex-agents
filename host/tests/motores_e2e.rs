@@ -466,6 +466,8 @@ fn login_codex(host: &Host, dono: &str, exp: i64) -> Vec<u8> {
     .into_bytes();
     std::fs::create_dir_all(host.home.join("codex")).unwrap();
     std::fs::write(host.home.join("codex").join("auth.json"), &conteudo).unwrap();
+    std::fs::set_permissions(host.home.join("codex").join("auth.json"), std::fs::Permissions::from_mode(0o600))
+        .unwrap();
     conteudo
 }
 
