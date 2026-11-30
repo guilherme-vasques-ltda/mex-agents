@@ -29,7 +29,9 @@ final class OpenAIRealtimeEngine: VoiceEngine {
 
     /// A short-lived credential for the provider, minted by the computer that holds the key.
     private let credential: @MainActor () async throws -> String
+    private let model: String
     private let op: CallOperator
+    private let observability: VoiceAIObservability?
     private var pc: RTCPeerConnection?
     private var events: RTCDataChannel?
     private var mic: RTCAudioTrack?
@@ -44,10 +46,18 @@ final class OpenAIRealtimeEngine: VoiceEngine {
     private var rearmRequested = false
     private var needsResponse = false
     private var dropTimer: Task<Void, Never>?
+    private var activeGeneration: String?
+    /// A tool result may cause another provider response in the same voice turn.
+    private var turnTraceID: String?
+    private var awaitsFollowUpResponse = false
+    private var responseContinuesTurn = false
 
-    init(credential: @escaping @MainActor () async throws -> String, op: CallOperator) {
+    init(model: String = VoiceProvider.openAI.model, credential: @escaping @MainActor () async throws -> String,
+         op: CallOperator, observability: VoiceAIObservability? = nil) {
         self.credential = credential
+        self.model = model
         self.op = op
+        self.observability = observability
         pending = FilaParaOModelo(op: op)
     }
 
@@ -115,6 +125,13 @@ final class OpenAIRealtimeEngine: VoiceEngine {
     }
 
     func end() {
+        if let traceID = activeGeneration {
+            observability?.completeGeneration(traceID, error: "cancelled")
+            activeGeneration = nil
+        }
+        turnTraceID = nil
+        awaitsFollowUpResponse = false
+        responseContinuesTurn = false
         ended = true
         onActivityChanged?(false)
         dropTimer?.cancel()
@@ -155,11 +172,12 @@ final class OpenAIRealtimeEngine: VoiceEngine {
         let tools: [[String: Any]] = CallOperator.tools.map {
             ["type": "function", "name": $0.name, "description": $0.description, "parameters": $0.parameters]
         }
+        let instructions = op.instructions
         send([
             "type": "session.update",
             "session": [
                 "type": "realtime",
-                "instructions": op.instructions,
+                "instructions": instructions,
                 "tools": tools,
                 "audio": ["input": ["turn_detection": ["type": "semantic_vad"]]],
             ] as [String: Any],
@@ -190,12 +208,28 @@ final class OpenAIRealtimeEngine: VoiceEngine {
         case "response.done":
             responding = false
             if (msg["response"] as? [String: Any])?["status"] as? String == "failed" {
+                if let traceID = activeGeneration {
+                    observability?.completeGeneration(traceID, error: "provider_response_failed")
+                    activeGeneration = nil
+                }
+                turnTraceID = nil
+                awaitsFollowUpResponse = false
                 needsResponse = false
                 return
             }
+            if let traceID = activeGeneration {
+                observability?.completeGeneration(traceID)
+                activeGeneration = nil
+            }
+            if !awaitsFollowUpResponse { turnTraceID = nil }
             flush()
         case "response.function_call_arguments.done":
             guard let id = msg["call_id"] as? String, let name = msg["name"] as? String else { return }
+            if let traceID = activeGeneration {
+                turnTraceID = traceID
+                awaitsFollowUpResponse = true
+                observability?.captureTool(name, traceID: traceID)
+            }
             if name == "bot_updates" {
                 rearmRequested = false
                 if let previous = updateCall, previous != id {
@@ -214,7 +248,12 @@ final class OpenAIRealtimeEngine: VoiceEngine {
             flush()
         case "error":
             let error = msg["error"] as? [String: Any]
-            log.error("realtime: \(error?["message"] as? String ?? "?", privacy: .public)")
+            let message = error?["message"] as? String ?? "provider_error"
+            if let traceID = activeGeneration {
+                observability?.completeGeneration(traceID, error: message)
+                activeGeneration = nil
+            }
+            log.error("realtime: \(message, privacy: .public)")
         default: break
         }
     }
@@ -257,6 +296,8 @@ final class OpenAIRealtimeEngine: VoiceEngine {
         }
         guard needsResponse else { return }
         needsResponse = false
+        responseContinuesTurn = awaitsFollowUpResponse && turnTraceID != nil
+        awaitsFollowUpResponse = false
         responding = true
         send(["type": "response.create"])
     }
@@ -264,10 +305,31 @@ final class OpenAIRealtimeEngine: VoiceEngine {
     private func send(_ event: [String: Any]) {
         guard let events, events.readyState == .open,
               let data = try? JSONSerialization.data(withJSONObject: event) else { return }
+        if event["type"] as? String == "response.create" {
+            let continuedTraceID = responseContinuesTurn ? turnTraceID : nil
+            responseContinuesTurn = false
+            activeGeneration = observability?.beginGeneration(
+                provider: .openAI,
+                model: model,
+                operation: "realtime_response",
+                input: [["role": "system", "content": op.instructions]],
+                tools: CallOperator.tools.map(\.name),
+                stream: true,
+                traceID: continuedTraceID
+            )
+            turnTraceID = activeGeneration
+        }
         events.sendData(RTCDataBuffer(data: data, isBinary: false))
     }
 
     private func fail(_ message: String) {
+        if let traceID = activeGeneration {
+            observability?.completeGeneration(traceID, error: message)
+            activeGeneration = nil
+        }
+        turnTraceID = nil
+        awaitsFollowUpResponse = false
+        responseContinuesTurn = false
         end()
         phase = .failed(message)
     }

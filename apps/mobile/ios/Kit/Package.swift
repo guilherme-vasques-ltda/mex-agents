@@ -16,9 +16,14 @@ let package = Package(
         // Terminal emulator for agent install and sign-in. 1.19+ adds a build-tool
         // plugin every Xcode build would have to trust.
         .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", exact: "1.18.0"),
+        .package(url: "https://github.com/PostHog/posthog-ios.git", from: "3.59.3"),
     ],
     targets: [
-        .target(name: "CodyncKit", resources: [.copy("Resources/ThirdPartyNotices"), .process("Resources/ProviderIcons.xcassets"), .process("Resources/Mexeriquinhas.xcassets"), .process("Resources/Localizable.xcstrings")]),
+        .target(
+            name: "CodyncKit",
+            dependencies: [.product(name: "PostHog", package: "posthog-ios")],
+            resources: [.copy("Resources/ThirdPartyNotices"), .process("Resources/ProviderIcons.xcassets"), .process("Resources/Mexeriquinhas.xcassets"), .process("Resources/Localizable.xcstrings")]
+        ),
         .target(
             name: "CodyncUI",
             dependencies: [

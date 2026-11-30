@@ -32,6 +32,7 @@ final class GeminiLiveEngine: VoiceEngine {
     private let model: String
     private let voice: String
     private let op: CallOperator
+    private let observability: VoiceAIObservability?
     private var socket: URLSessionWebSocketTask?
     /// Setup is done on the current socket.
     private var ready = false
@@ -58,14 +59,17 @@ final class GeminiLiveEngine: VoiceEngine {
     private var userSpoke = false
     private var userSpeechTimer: Task<Void, Never>?
     private var ended = false
+    private var activeGeneration: String?
 
     private static let playFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 24000, channels: 1, interleaved: false)
 
-    init(model: String, voice: String, credential: @escaping @MainActor () async throws -> String, op: CallOperator) {
+    init(model: String, voice: String, credential: @escaping @MainActor () async throws -> String,
+         op: CallOperator, observability: VoiceAIObservability? = nil) {
         self.credential = credential
         self.model = model
         self.voice = voice
         self.op = op
+        self.observability = observability
         pending = FilaParaOModelo(op: op)
     }
 
@@ -122,6 +126,10 @@ final class GeminiLiveEngine: VoiceEngine {
     }
 
     func end() {
+        if let traceID = activeGeneration {
+            observability?.completeGeneration(traceID, error: "cancelled")
+            activeGeneration = nil
+        }
         ended = true
         clearUserSpeech()
         onActivityChanged?(false)
@@ -233,6 +241,10 @@ final class GeminiLiveEngine: VoiceEngine {
                 }
             }
             if content["turnComplete"] as? Bool == true {
+                if let traceID = activeGeneration {
+                    observability?.completeGeneration(traceID)
+                    activeGeneration = nil
+                }
                 if userSpoke {
                     clearUserSpeech()
                     rearmRequested = false
@@ -245,6 +257,7 @@ final class GeminiLiveEngine: VoiceEngine {
         if let calls = (msg["toolCall"] as? [String: Any])?["functionCalls"] as? [[String: Any]] {
             let responses: [[String: Any]] = calls.compactMap { call in
                 guard let id = call["id"] as? String, let name = call["name"] as? String else { return nil }
+                if let traceID = activeGeneration { observability?.captureTool(name, traceID: traceID) }
                 if name == "bot_updates" {
                     rearmRequested = false
                     let previous = updateCall
@@ -274,6 +287,25 @@ final class GeminiLiveEngine: VoiceEngine {
     private func send(_ message: [String: Any], on socket: URLSessionWebSocketTask? = nil) {
         guard let socket = socket ?? (ready ? self.socket : nil),
               let data = try? JSONSerialization.data(withJSONObject: message) else { return }
+        if let content = message["clientContent"] as? [String: Any] {
+            var input: [[String: Any]] = [["role": "system", "content": op.instructions]]
+            if let turns = content["turns"] as? [[String: Any]] {
+                input += turns.compactMap { turn in
+                    guard let parts = turn["parts"] as? [[String: Any]] else { return nil }
+                    let text = parts.compactMap { $0["text"] as? String }.joined(separator: "\n")
+                    guard !text.isEmpty else { return nil }
+                    return ["role": turn["role"] as? String ?? "user", "content": text]
+                }
+            }
+            activeGeneration = observability?.beginGeneration(
+                provider: .gemini,
+                model: model,
+                operation: "live_response",
+                input: input,
+                tools: CallOperator.tools.map(\.name),
+                stream: true
+            )
+        }
         socket.send(.string(String(decoding: data, as: UTF8.self))) { error in
             if let error { log.error("gemini send: \(error.localizedDescription, privacy: .public)") }
         }
@@ -390,6 +422,10 @@ final class GeminiLiveEngine: VoiceEngine {
     }
 
     private func fail(_ message: String) {
+        if let traceID = activeGeneration {
+            observability?.completeGeneration(traceID, error: message)
+            activeGeneration = nil
+        }
         end()
         phase = .failed(message)
     }

@@ -278,7 +278,16 @@ private struct ProviderVoiceSettings: View {
         run { client in
             if typed.isEmpty || !replacing && hasKey {
                 if speechMode {
-                    _ = try await client.voiceSpeak(provider, model: speechModel, voice: voice, text: "OK")
+                    let observability = VoiceAIObservability(callID: UUID())
+                    let traceID = observability.beginGeneration(provider: provider, model: speechModel,
+                                                                operation: "speech_key_check", input: [["role": "user", "content": "OK"]])
+                    do {
+                        _ = try await client.voiceSpeak(provider, model: speechModel, voice: voice, text: "OK")
+                        observability.completeGeneration(traceID)
+                    } catch {
+                        observability.completeGeneration(traceID, error: error.localizedDescription)
+                        throw error
+                    }
                 } else {
                     _ = try await client.voiceSession(provider, model: model, voice: voice)
                 }

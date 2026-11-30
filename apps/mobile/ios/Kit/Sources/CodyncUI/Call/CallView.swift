@@ -76,6 +76,7 @@ struct CallView: View {
             Task { if let status = try? await client.voiceStatus() { VoiceSettings.remember(status) } }
         }
         let op = CallOperator(model: model, botId: botId)
+        let observability = VoiceAIObservability(callID: callID)
         let engine: any VoiceEngine
         if let provider, VoiceSettings.isSpeechMode(provider) {
             let transcribe = VoiceSettings.transcribeModel(provider)
@@ -86,8 +87,29 @@ struct CallView: View {
                 return client
             }
             engine = CloudSpeechEngine(provider: provider, speech: .init(
-                transcribe: { try await VoiceSettings.inReadersScript(client().voiceTranscribe(provider, model: transcribe, wav: $0)) },
-                speak: { try await client().voiceSpeak(provider, model: speechModel, voice: voice, text: $0) },
+                transcribe: { wav in
+                    let traceID = observability.beginGeneration(provider: provider, model: transcribe, operation: "speech_to_text")
+                    do {
+                        let text = try await VoiceSettings.inReadersScript(client().voiceTranscribe(provider, model: transcribe, wav: wav))
+                        observability.completeGeneration(traceID, output: text)
+                        return text
+                    } catch {
+                        observability.completeGeneration(traceID, error: error.localizedDescription)
+                        throw error
+                    }
+                },
+                speak: { text in
+                    let traceID = observability.beginGeneration(provider: provider, model: speechModel,
+                                                                operation: "text_to_speech", input: [["role": "user", "content": text]])
+                    do {
+                        let clip = try await client().voiceSpeak(provider, model: speechModel, voice: voice, text: text)
+                        observability.completeGeneration(traceID)
+                        return clip
+                    } catch {
+                        observability.completeGeneration(traceID, error: error.localizedDescription)
+                        throw error
+                    }
+                },
                 marcar: model.marcador,
                 send: { [model, botId] in model.send($0, to: botId, marca: $1) }
             ))
@@ -100,8 +122,8 @@ struct CallView: View {
                 return try await client.voiceSession(provider, model: chosen, voice: voice)
             }
             engine = switch provider {
-            case .openAI: OpenAIRealtimeEngine(credential: credential, op: op)
-            case .gemini: GeminiLiveEngine(model: chosen, voice: voice, credential: credential, op: op)
+            case .openAI: OpenAIRealtimeEngine(model: chosen, credential: credential, op: op, observability: observability)
+            case .gemini: GeminiLiveEngine(model: chosen, voice: voice, credential: credential, op: op, observability: observability)
             }
             cloudStartedAt = .now
         } else {

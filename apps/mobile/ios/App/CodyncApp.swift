@@ -1,6 +1,7 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
 import CodyncKit
 import CodyncUI
+import PostHog
 import SwiftUI
 import Observation
 import UserNotifications
@@ -44,6 +45,7 @@ struct CodyncApp: App {
                         .tint(Palette.accent)
                 }
                 .onChange(of: app.workspaceSession, initial: true) { _, _ in
+                    app.syncPostHogIdentity()
                     app.syncAccountContext()
                 }
                 .task(id: app.workspaceRefreshKey(foreground: scenePhase == .active)) {
@@ -133,6 +135,9 @@ final class AppStore {
     var marketplace: ComputerID?
     /// Keep contexts from a partially successful logout until Start over can finish safely.
     private var resetAccountIDs = Set<String>()
+    /// The Clerk identity currently persisted in the PostHog client.
+    private var postHogUserID: String?
+    private var hasSyncedPostHogIdentity = false
 
     private init() {
         let session = AccountSession()
@@ -140,6 +145,7 @@ final class AppStore {
         SharedStore.clearLegacyAttachments()
         SharedStore.activate(storage)
         account = session
+        Analytics.shared.postHogIsConfigured = { AppDelegate.isPostHogConfigured }
         Analytics.shared.userID = { [session] in session.userID }
         Analytics.shared.foregroundState = {
             let allowed = await PushRegistrar.shared.isAllowed()
@@ -160,6 +166,23 @@ final class AppStore {
     }
 
     var storage: SharedStore.Context { accounts.storage }
+
+    /// Persists Clerk's stable user id in PostHog once its restored, signed-in session is available.
+    /// A reset prevents one account's events and errors from being attributed to the next account.
+    func syncPostHogIdentity() {
+        guard AppDelegate.isPostHogConfigured else { return }
+        let userID = account.userID
+        guard !hasSyncedPostHogIdentity || userID != postHogUserID else { return }
+
+        if postHogUserID != nil { PostHogSDK.shared.reset() }
+        if let userID {
+            var personProperties: [String: Any] = [:]
+            if let email = account.email { personProperties["email"] = email }
+            PostHogSDK.shared.identify(userID, userProperties: personProperties)
+        }
+        postHogUserID = userID
+        hasSyncedPostHogIdentity = true
+    }
 
     /// The computer the Usage tab, widgets and "open screen" links act on: the last active one.
     var currentStore: BotStore? {
@@ -193,9 +216,11 @@ final class AppStore {
         guard let userID = account.userID else { return }
         // Sent first so it still counts toward the account.
         Analytics.shared.capture(.signedOut)
+        PostHogAppLog.info("account sign-out started")
         await account.signOut()
         guard account.userID != userID, !account.accounts.contains(where: { $0.id == userID }) else { return }
         // Retire its stores first: a retiring store saves its cache one last time.
+        syncPostHogIdentity()
         syncAccountContext()
         SharedStore.eraseWorkspaceScopes(userID: userID)
         SharedStore.Context(accountID: userID).erase()
@@ -214,6 +239,7 @@ final class AppStore {
         let storage = SharedStore.Context(accountID: nil)
         UserDefaults.standard.set(false, forKey: "onboardingCompleted")
         account.showSwitcher = false
+        syncPostHogIdentity()
         appliedWorkspaceSession = workspaceSession
         replaceContext(Self.initialStorage(for: account), loadContext: false, erase: [storage])
         for id in resetAccountIDs {
@@ -235,6 +261,7 @@ final class AppStore {
         do {
             let computer = try await accounts.pair(pairing, deviceName: UIDevice.current.name, platform: "ios")
             Analytics.shared.capture(.computerPaired(via: via, computer: computer.id))
+            PostHogAppLog.info("computer paired", attributes: ["pairing_method": via.rawValue])
             return computer
         } catch {
             throw pairingFailed(error)
@@ -355,7 +382,26 @@ final class AppStore {
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    static private(set) var isPostHogConfigured = false
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        if let projectToken = Bundle.main.object(forInfoDictionaryKey: "POSTHOG_PROJECT_TOKEN") as? String,
+           !projectToken.isEmpty,
+           let host = Bundle.main.object(forInfoDictionaryKey: "POSTHOG_HOST") as? String,
+           !host.isEmpty {
+            let config = PostHogConfig(projectToken: projectToken, host: host)
+            config.errorTrackingConfig.autoCapture = true
+            config.logs.serviceName = "mexerica-ios"
+            config.logs.environment = AppEnvironment.current == .main ? "production" : "development"
+            PostHogSDK.shared.setup(config)
+            Self.isPostHogConfigured = true
+            PostHogAppLog.info("log capture configured")
+        } else {
+            #if DEBUG
+            assertionFailure("POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured")
+            #endif
+        }
+
         UNUserNotificationCenter.current().delegate = self
         let open = UNNotificationAction(identifier: "openConversation", title: "Open conversation", options: [.foreground])
         let review = UNNotificationAction(identifier: "reviewRequest", title: "Review request", options: [.foreground])
@@ -403,6 +449,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         // The chat already shows it live.
         []
+    }
+}
+
+/// Emits only purpose-written app lifecycle logs through PostHog's native iOS logger.
+@MainActor
+private enum PostHogAppLog {
+    static func info(_ message: String, attributes: [String: Any] = [:]) {
+        guard AppDelegate.isPostHogConfigured else { return }
+        PostHogSDK.shared.logger?.info(message, attributes: attributes)
     }
 }
 

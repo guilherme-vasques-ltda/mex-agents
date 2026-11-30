@@ -1,8 +1,9 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
 import CryptoKit
 import Foundation
+import PostHog
 
-/// Catálogo de eventos preservado; telemetria desativada no Donnabot.
+/// Typed catalog shared by the app's meaningful action call sites.
 /// Only the app calls it; widgets and the notification extension never do.
 @MainActor
 public final class Analytics {
@@ -49,6 +50,8 @@ public final class Analytics {
 
     /// The signed-in Codync account, read at capture time; nil = anonymous install ID.
     public var userID: @MainActor () -> String? = { nil }
+    /// The app sets this after it has initialized PostHog; without configuration captures remain no-ops.
+    public var postHogIsConfigured: @MainActor () -> Bool = { false }
     /// What `app_opened` says about this iPhone, read on each trip to the foreground; nil = unknown.
     public var foregroundState: @MainActor () async -> (notifications: AnalyticsEvent.Notifications?, widgets: Int?) = { (nil, nil) }
     private let defaults: UserDefaults
@@ -79,7 +82,18 @@ public final class Analytics {
     }
 
     public func capture(_ event: AnalyticsEvent) {
-        record(event.name, event.properties)
+        guard postHogIsConfigured() else { return }
+        PostHogSDK.shared.capture(event.name, properties: event.properties.mapValues(Self.postHogValue))
+    }
+
+    private static func postHogValue(_ value: Value) -> Any {
+        switch value {
+        case .string(let string): string
+        case .bool(let bool): bool
+        case .int(let int): int
+        case .array(let values): values.map(postHogValue)
+        case .object(let values): values.mapValues(postHogValue)
+        }
     }
 
     func record(_ name: String, _ extra: [String: Value]) {
@@ -114,14 +128,9 @@ public final class Analytics {
         SHA256.hash(data: Data("codync-analytics:\(id)".utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// `app_opened` once per trip to the foreground (`.inactive` blips don't count).
+    /// Keeps the legacy foreground bookkeeping; PostHog's lifecycle autocapture records app opens.
     public func becameActive() {
-        guard !foreground else { return }
         foreground = true
-        Task {
-            let state = await foregroundState()
-            capture(.appOpened(notifications: state.notifications, widgets: state.widgets))
-        }
     }
 
     /// Sends everything queued and returns once it's sent or failed; the app holds background time for it.
