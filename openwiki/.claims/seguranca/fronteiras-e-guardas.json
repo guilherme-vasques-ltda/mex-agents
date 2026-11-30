@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:93ff676d3f938fe9b8b8ab1a1ba860ec5b733c7d49504d71210de8b1e18817a6",
+  "pageVersion": "sha256:3884ba3d401b7ee81665e4881b11046d7acf00279e0c6a2a12ac776c74bd3b72",
   "claims": [
     {
       "id": "claim_98797b0940204dd99cb1d474670e8193",
@@ -168,7 +168,7 @@
     },
     {
       "id": "claim_42b67b0ff42fcdc0047be45cf8851ed8",
-      "statement": "No Hub local do Mac, o turno de um bot sem contexto de execução próprio recebe um aviso de que o shell e os arquivos são os do Mac do dono, que os comandos rodam no sandbox do motor e que rede, pastas de fora e outros apps pedem aprovação por cartão; em outro Hub, ou com contexto de execução próprio, o texto é vazio.",
+      "statement": "No Hub local do Mac, o turno de um bot sem contexto de execução próprio recebe um aviso que diz que o shell e os arquivos são os do Mac do dono, que os comandos rodam no sandbox do motor e que rede, pastas de fora e outros apps pedem aprovação por cartão; em outro Hub, ou com contexto de execução próprio, o texto é vazio.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/shell_do_mac.rs#L4-L10",

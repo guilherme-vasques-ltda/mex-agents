@@ -178,7 +178,7 @@
     },
     {
       "id": "claim_58525a6add41335e60b1a1ce650d3379",
-      "statement": "Fora da variante Open, o stop leva o startedAt do turno que o app via: se o turno em curso é outro, o ator não o interrompe e só cancela as mensagens da aba criadas até o instante do pedido; cliente sem startedAt para o que estiver rodando. Na variante Open, o stop chama stop_lane sem startedAt nem corte de tempo.",
+      "statement": "Para um bot fora da variante Open, o stop leva o startedAt do turno que o app via: se o turno em curso é outro, o ator não o interrompe e só cancela as mensagens da aba criadas até o instante do pedido; cliente sem startedAt para o que estiver rodando. Na variante Open o stop chama stop_lane sem startedAt nem corte de tempo, e o canal fora da Open não envia startedAt: a entrega do grupo cancela as pendências sem comparar instante.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/gaveta.rs#L141-L165",
