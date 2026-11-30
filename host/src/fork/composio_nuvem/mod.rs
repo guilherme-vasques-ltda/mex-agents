@@ -2,6 +2,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 #[cfg(test)]
+mod inscricao;
+#[cfg(test)]
 pub(crate) mod simulacao;
 
 #[derive(Serialize)]
