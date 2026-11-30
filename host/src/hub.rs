@@ -311,6 +311,8 @@ impl Hub {
             }
         }
         crate::fork::workspace::start(self);
+        #[cfg(not(test))]
+        crate::chat::fork_attachments::start_sweep(self);
         if crate::environment::Environment::is_open() {
             crate::routines::start(self);
             crate::fork::open_rotinas::start(self);

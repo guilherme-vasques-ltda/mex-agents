@@ -913,7 +913,21 @@ pub(crate) fn forget_unlocked(store: &crate::store::Store, root: &Path, ids: &[S
 /// resposta do `unlockUpload` se perdeu e o app não enviou). Apagada com a mesma regra de `forget_unlocked`.
 pub(crate) const UNSENT_TTL: std::time::Duration = std::time::Duration::from_secs(60 * 60);
 
+/// Intervalo da varredura: com o Hub aberto, a prévia sem mensagem sai em até `UNSENT_TTL + SWEEP_EVERY`.
+#[cfg(not(test))]
+const SWEEP_EVERY: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+
+/// Garantia: o `send` confere os anexos e grava a mensagem que os cita sob a leitura; a varredura escolhe e apaga sob a
+/// escrita. Assim, ela nunca apaga um anexo entre a conferência e a gravação da mensagem. Ordem: esta trava,
+/// `memory_boundary`, banco.
+static SEND_OR_SWEEP: std::sync::RwLock<()> = std::sync::RwLock::new(());
+
+pub(crate) fn sending() -> std::sync::RwLockReadGuard<'static, ()> {
+    SEND_OR_SWEEP.read().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 pub(crate) fn forget_unsent(store: &crate::store::Store, root: &Path, ttl: std::time::Duration) {
+    let _sweep = SEND_OR_SWEEP.write().unwrap_or_else(std::sync::PoisonError::into_inner);
     let Ok(dirs) = std::fs::read_dir(root) else { return };
     let stale = dirs
         .flatten()
@@ -929,6 +943,48 @@ pub(crate) fn forget_unsent(store: &crate::store::Store, root: &Path, ttl: std::
         })
         .collect::<Vec<_>>();
     forget_unlocked(store, root, &stale);
+}
+
+/// Uma passada da varredura: a prévia lida sem mensagem nas pastas dos bots vivos e a pasta de uploads de um bot
+/// excluído que nenhum bot vivo usa (a exclusão pode ter falhado ao apagá-la).
+pub(crate) fn sweep(store: &crate::store::Store) {
+    let rows = match store.bots() {
+        Ok(rows) => rows,
+        Err(error) => {
+            tracing::warn!(error = %error, "couldn't list bots to sweep unlocked attachments");
+            return;
+        }
+    };
+    let live: std::collections::HashSet<_> =
+        rows.iter().filter(|row| !row.deleted).map(|row| super::uploads::root(&row.config)).collect();
+    for root in &live {
+        forget_unsent(store, root, UNSENT_TTL);
+    }
+    for row in rows.iter().filter(|row| row.deleted && row.config.context.is_none()) {
+        let root = super::uploads::root(&row.config);
+        if !live.contains(&root)
+            && let Err(error) = std::fs::remove_dir_all(&root)
+            && error.kind() != std::io::ErrorKind::NotFound
+        {
+            tracing::warn!(error = %error, "couldn't remove a deleted bot's uploads");
+        }
+    }
+}
+
+/// Roda `sweep` na partida e a cada `SWEEP_EVERY`, mesmo sem novo upload.
+#[cfg(not(test))]
+pub(crate) fn start_sweep(hub: &std::sync::Arc<crate::hub::Hub>) {
+    let hub = std::sync::Arc::downgrade(hub);
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(SWEEP_EVERY);
+        loop {
+            tick.tick().await;
+            let Some(hub) = hub.upgrade() else { return };
+            if let Err(error) = tokio::task::spawn_blocking(move || sweep(&hub.store)).await {
+                tracing::warn!(error = %error, "unlocked attachment sweep failed");
+            }
+        }
+    });
 }
 
 /// Grava a prévia que `unlock` devolveu, no lugar da anterior, só com o bot vivo. A barreira é a mesma da exclusão do

@@ -303,6 +303,7 @@ async fn excluir_extra_apaga_o_pdf_liberado_que_so_ela_cita() {
     let shared = crate::chat::fork_attachments::test_upload(&root, true);
     let locked = crate::chat::fork_attachments::test_upload(&root, false);
     let plain = uuid::Uuid::new_v4().to_string();
+    let _cleanup = Remove(vec![root.join(&shared), root.join(&plain)]);
     std::fs::create_dir_all(root.join(&plain)).unwrap();
     std::fs::write(root.join(&plain).join("nota.txt"), b"ficticio").unwrap();
     let cite = |ids: &[&String]| json!({"text":"anexo","status":"sent","attachments":ids.iter().map(|id| json!({"id":id,"name":"extrato.pdf"})).collect::<Vec<_>>()});
@@ -321,10 +322,36 @@ async fn excluir_extra_apaga_o_pdf_liberado_que_so_ela_cita() {
     assert!(!root.join(&locked).exists());
 }
 
+struct Remove(Vec<std::path::PathBuf>);
+
+impl Drop for Remove {
+    fn drop(&mut self) {
+        for path in &self.0 {
+            let _ = std::fs::remove_dir_all(path);
+        }
+    }
+}
+
+/// Bot próprio do teste: a pasta de uploads não é dividida com outros testes do processo.
+fn own_bot(hub: &Hub) -> (String, std::path::PathBuf, Remove) {
+    let id = uuid::Uuid::new_v4().to_string();
+    let cfg: BotConfig =
+        serde_json::from_value(json!({"id": id, "name": "anexos", "backend": "claude", "cwd": "/tmp"})).unwrap();
+    hub.store.save_bot(&cfg).unwrap();
+    let root = crate::chat::uploads::root(&cfg);
+    (id, root.clone(), Remove(vec![root]))
+}
+
+fn age(root: &std::path::Path, upload: &str, by: Duration) {
+    let sidecar = root.join(upload).join(".mexerica-prepared.json");
+    let file = std::fs::File::options().write(true).open(sidecar).unwrap();
+    file.set_modified(std::time::SystemTime::now() - by).unwrap();
+}
+
 #[tokio::test]
 async fn previa_liberada_de_envio_abortado_expira() {
     let (hub, _dir) = fixture();
-    let root = crate::chat::uploads::root(&hub.store.bot("b").unwrap().unwrap().config);
+    let (_, root, _cleanup) = own_bot(&hub);
     let abandoned = crate::chat::fork_attachments::test_upload(&root, true);
     let sent = crate::chat::fork_attachments::test_upload(&root, true);
     let locked = crate::chat::fork_attachments::test_upload(&root, false);
@@ -337,6 +364,68 @@ async fn previa_liberada_de_envio_abortado_expira() {
     assert!(!root.join(&abandoned).exists(), "prévia sem mensagem depois do prazo sai");
     assert!(root.join(&sent).exists(), "prévia citada por uma mensagem fica");
     assert!(root.join(&locked).exists(), "PDF ainda trancado não tem texto em claro e fica");
+}
+
+#[tokio::test]
+async fn varredura_apaga_a_previa_vencida_sem_novo_upload() {
+    let (hub, _dir) = fixture();
+    let (_, root, _cleanup) = own_bot(&hub);
+    let (gone, _, gone_cleanup) = own_bot(&hub);
+    let old = crate::chat::fork_attachments::test_upload(&root, true);
+    let fresh = crate::chat::fork_attachments::test_upload(&root, true);
+    let sent = crate::chat::fork_attachments::test_upload(&root, true);
+    for upload in [&old, &sent] {
+        age(&root, upload, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    }
+    let data = json!({"text":"anexo","status":"sent","attachments":[{"id":sent,"name":"extrato.pdf"}]});
+    hub.store.insert_entry(&lane(&extra(&hub)), EntryKind::User, 1, &data).unwrap();
+    let leftover = crate::chat::fork_attachments::test_upload(&gone_cleanup.0[0], true);
+    hub.store.db.locked().execute("UPDATE bots SET deleted = 1 WHERE id = ?1", [&gone]).unwrap();
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!root.join(&old).exists(), "prévia vencida sai sem esperar outro upload");
+    assert!(root.join(&fresh).exists(), "prévia dentro do prazo fica");
+    assert!(root.join(&sent).exists(), "prévia citada por uma mensagem fica");
+    assert!(!gone_cleanup.0[0].join(&leftover).exists(), "uploads de bot excluído que sobraram saem");
+}
+
+#[tokio::test]
+async fn varredura_espera_o_envio_que_ja_conferiu_o_anexo() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let upload = crate::chat::fork_attachments::test_upload(&root, true);
+    let sweeper = Arc::new(std::sync::Mutex::new(None));
+    let (other, path, slot) = (hub.clone(), root.clone(), sweeper.clone());
+    let reached = crate::fork::sessoes::call_tests::interleave(&hub.store, "send_attachments", move || {
+        let done = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let flag = done.clone();
+        let (store, at) = (other.clone(), path.clone());
+        let handle = std::thread::spawn(move || {
+            crate::chat::fork_attachments::forget_unsent(&store.store, &at, Duration::ZERO);
+            flag.store(true, std::sync::atomic::Ordering::SeqCst);
+        });
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(!done.load(std::sync::atomic::Ordering::SeqCst), "a varredura espera o envio gravar a mensagem");
+        *slot.lock().unwrap() = Some(handle);
+    });
+    let nonce = uuid::Uuid::new_v4().to_string();
+    let body = json!({"botId": bot, "text": "anexo", "clientNonce": nonce, "attachments": [upload]});
+    let _ = crate::api::dispatch(&hub, &crate::api::devices::Caller::Local, "send", body).await;
+    assert!(reached.load(std::sync::atomic::Ordering::SeqCst));
+    sweeper.lock().unwrap().take().unwrap().join().unwrap();
+    assert!(hub.store.find_by_nonce(&bot, &nonce).is_some(), "a mensagem foi gravada");
+    assert!(root.join(&upload).exists(), "o anexo citado pela mensagem fica depois da varredura");
+}
+
+#[tokio::test]
+async fn envio_com_previa_ja_varrida_e_recusado() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let upload = crate::chat::fork_attachments::test_upload(&root, true);
+    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    let nonce = uuid::Uuid::new_v4().to_string();
+    let body = json!({"botId": bot, "text": "anexo", "clientNonce": nonce, "attachments": [upload]});
+    assert!(crate::api::dispatch(&hub, &crate::api::devices::Caller::Local, "send", body).await.is_err());
+    assert!(hub.store.find_by_nonce(&bot, &nonce).is_none(), "nada é enviado sem o texto lido");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
