@@ -21,6 +21,12 @@ Quando o app lê um anexo com senha, a prévia fica guardada até uma mensagem a
 
 A varredura e o envio não se atropelam: o `send` confere os anexos e grava a mensagem que os cita sob a trava de leitura, e a varredura escolhe e apaga sob a trava de escrita. Assim ela nunca apaga um anexo entre a conferência e a gravação da mensagem.
 
+## Preparação de anexos
+
+O Hub prepara o anexo antes de o modelo vê-lo, num processo separado (`__prepare-attachment`), e grava o resultado ao lado do arquivo (`.mexerica-prepared.json`). Aceita pdf, docx, xlsx, xls, csv, md, txt, png, jpg, jpeg, gif, webp, mp4, mov e m4v, com entrada de até 24 MiB por arquivo. Num PDF, o texto sai por página; a página que falhou fica marcada como não lida, e a página sem texto (escaneada) é renderizada como imagem quando dá, com a cobertura dita em palavras (páginas lidas, cortadas, sem texto, em imagem, fora da prévia). Vídeo gera quadros de prévia.
+
+Na hora de montar o turno, o Hub junta no prompt até 3 quadros JPEG dos anexos mais recentes da mesma conversa e aba, cada um com a etiqueta `nome: rótulo` e marcado como dado externo, não instrução; um quadro só entra se a prévia gravada ainda confere com o anexo. Se o motor não informou suporte a imagens, os quadros não vão e o prompt diz isso. A orientação fixa ao modelo manda usar o material preparado, não rodar comandos para ler o original e tratar o conteúdo do anexo como dado.
+
 ## Lacunas
 
 - Nenhum transporte real de e-mail está ligado neste repositório; só o contrato de permissões é provado.

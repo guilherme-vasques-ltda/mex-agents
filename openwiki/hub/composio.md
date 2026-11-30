@@ -7,7 +7,7 @@ tags: [composio, conectores, google, microsoft, migracao]
 
 # Composio
 
-Esta página descreve o que o código prova hoje. A regra de produto (Google e Microsoft passam 100% pelo Composio, com os conectores próprios congelados) aparece em **Lacunas**, porque o repositório só prova parte dela.
+Esta página descreve o que o código prova hoje. A regra de produto (Google e Microsoft passam 100% pelo Composio, com os conectores próprios congelados) aparece em **Lacunas**, porque o repositório só prova parte dela. O conector próprio de Microsoft que ainda existe no código está descrito na seção seguinte.
 
 ## A integração antiga foi retirada
 
@@ -19,6 +19,10 @@ O catálogo do Composio fala com um worker por uma interface (`Worker`). Hoje o 
 
 Quando houver worker, o catálogo declara que o toolkit `googlesuper` substitui os conectores próprios `gmail`, `google-agenda`, `google-drive`, `google-docs` e `google-planilhas`, e que `microsoft` substitui `outlook` e `microsoft-365`. A substituição só vale para um serviço gerenciado da fonte `composio` que esteja conectável, com conferência vigente e sem marca de "em breve".
 
+## O conector próprio de Microsoft continua no código
+
+O conector próprio de Microsoft (`microsoft_graph.rs`, com as fichas `outlook` e `microsoft-365`) é anterior à decisão de levar Google e Microsoft pelo Composio. Ele continua no código como caminho próprio, enquanto o Composio é o caminho principal, e não ganha escopo novo. A ficha usa um app próprio com login por código de dispositivo, e todos os escopos declarados são de leitura (`Mail.Read`, `Calendars.Read`, `Files.Read`, `Tasks.Read`, `Contacts.Read`, `Chat.Read`, `Sites.Read.All`). A ponte local que fala com o Microsoft Graph só aceita o método GET e recusa o resto, então a escrita parou. Remover o conector também revoga as sessões abertas da ponte.
+
 ## Inscrição do dispositivo
 
 A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnrollmentConfirm`. O despacho da API os entrega a `composio_nuvem::inscricao::call` depois da checagem de permissão do dispositivo, e os dois constam da lista de métodos de `acesso_rpc`. A janela de uma inscrição é de 120 segundos.
@@ -27,5 +31,5 @@ O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-
 
 ## Lacunas
 
-- **Google e Microsoft 100% pelo Composio, conectores próprios congelados.** É decisão de produto. O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados.
+- **Google e Microsoft 100% pelo Composio, conectores próprios congelados.** É decisão de produto. O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados. Para a Microsoft, o código não mostra trava nem bandeira que desligue o conector próprio: ele segue disponível, só leitura, e a regra de "congelado" é feita pela falta de escopo novo, não por uma barreira no código. Para o Google, esta página não descreve o conector próprio.
 - **Conexão pelo catálogo.** Sem worker, nenhum serviço é conectado por aqui; o que o worker real fará não está neste repositório.

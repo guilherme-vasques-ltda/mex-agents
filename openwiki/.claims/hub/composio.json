@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5c2c1aa764908aafe0170af74ef380c6253e364745f57831fd5568e94e955695",
+  "pageVersion": "sha256:e864641c16e93475a5d64ca2c2ee9147a8d5fc8d9712c7c2ed1eba95bd0e3efc",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -95,6 +95,48 @@
         {
           "resource": "repo://host/src/fork/composio_nuvem/inscricao.rs#L16-L16",
           "version": "repo-lines-v1:sha256:60f9facacf8a77b704f08b3633eb7b771210bee3616e330fddeca84ac1f072fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUzYzQ1YmFhY2EwNmU5MjMxYTljYTYwMzI0OTllMDViYzU0ZDE4OGRkOGEzYzkzN2JiNjczODc4NDUxMTk2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWZkZGYwYjllYTk0NTNkM2I1YmQ3NTM2NDQzM2NhZjc2OWFiYzliNjgxZjlhMDU1NTJiODI2YjExMmU3YjFkMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_34b0145425f725e2d58ff101d84f5ac9",
+      "statement": "O conector próprio de Microsoft segue no código com as fichas outlook e microsoft-365: app próprio com login por código de dispositivo e só escopos de leitura (Mail, Calendars, Files, Tasks, Contacts, Chat e Sites).",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/outlook.json#L29-L42",
+          "version": "repo-lines-v1:sha256:d4217ec05333322c84ae1136e3825f35f56a55a5a63fefab6221e19b9a6b971d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YjdhYTk4ZDg2ZDhlMDcxYTJjYWRlZTRhMmExNjM1ZTM3NTg3MWIyYzM4NzBmOTg2ZjI5MDBlODJjZGZhOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNDI1ZmM5YTRlNTUxZTk5OTgyYTIxZjVkYTlkNjUxMzg4MDRjNzEwMzQ4ZjRhNDU5NzM2MGVhZTQ1YjMzNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NmE4NTEzNDQ3ZmEyYzA5Y2Q0YzE2YmIyMzNiZjcxN2VjNDI1MWI2ZmQyZjRhMTYxOGZlNTYzZTE5MTI5ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMTQyN2NjZjI2NzU3MGM5YmQ2N2YwMmFlMzcyMmU0MzVmOWFhZWU4NGMzMmE1YjIwNzVjOWZjYTIwNDE1MjUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L40-L42",
+          "version": "repo-lines-v1:sha256:33d1d7af6859cd98adf45d75bc1eeac599fdebb736d0e5c98e59b8301820fb66:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgxYmI3MGMzNGU2OGZkZWU4MTNmMjhmM2IxNzNmMzVhYjliZTVmMTAzYzM3ZTMwZWEwMjdkNjVhZDk1NGE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDM0MjVmYzlhNGU1NTFlOTk5ODJhMjFmNWRhOWQ2NTEzODgwNGM3MTAzNDhmNGE0NTk3MzYwZWFlNDViMzM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU5ZWJmNjk5ODIwM2ZiMmI2ZTY3MTViMmI4MGZlNjNhZDZkNmYzMDcyM2RhZmIxNjE2MjY5OTRjYzlkNDA0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjMxNDI3Y2NmMjY3NTcwYzliZDY3ZjAyYWUzNzIyZTQzNWY5YWFlZTg0YzMyYTViMjA3NWM5ZmNhMjA0MTUyNSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L190-L192",
+          "version": "repo-lines-v1:sha256:a84a5b3610672b718e41d57fa52eb7cb602c8765d74c864e490d0d966c2f0d00:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgxYmI3MGMzNGU2OGZkZWU4MTNmMjhmM2IxNzNmMzVhYjliZTVmMTAzYzM3ZTMwZWEwMjdkNjVhZDk1NGE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDM0MjVmYzlhNGU1NTFlOTk5ODJhMjFmNWRhOWQ2NTEzODgwNGM3MTAzNDhmNGE0NTk3MzYwZWFlNDViMzM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjFiZjAyNTIxMDNhM2JjZDg1MGNlOGRhZTMzMTMzZTA3OGQ5ZmZiYmY2YWEzNWZmNWUyMjhjYTI1NzM3NjNiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDFjOTg5NDY0ZGVmYTJkYzM0OTJmNjI4ODUwMzEzODliNzdmZmE0YzEyMjYyMjM4ZGZiMjE2NjhkNDc3ODYzMiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L219-L221",
+          "version": "repo-lines-v1:sha256:1f2c26cc64969c18b89043598a9168248bfab1ce7800d2e1cc4adfed037adda2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgxYmI3MGMzNGU2OGZkZWU4MTNmMjhmM2IxNzNmMzVhYjliZTVmMTAzYzM3ZTMwZWEwMjdkNjVhZDk1NGE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDM0MjVmYzlhNGU1NTFlOTk5ODJhMjFmNWRhOWQ2NTEzODgwNGM3MTAzNDhmNGE0NTk3MzYwZWFlNDViMzM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQwNzRjNjlmZjU4YWQ5OWNjNDVhOTFmNjFhMjc0OWY0MDhhZGRlODdjOGU3NjQyMmZkOWM0NDg1Nzg0MmZhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2JlMWMxYzc4MjA4ZDZjNGQxZjU2ZTk1ZWQ0ZTIyMjA1YzU4M2NkMTcyNjYxZTk4Nzc4NTViNDQwY2UzNzA0NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba96955e4a03c8e8a3e03ab5c1922b34",
+      "statement": "A ponte local do Microsoft Graph só atende o método GET, com a chave da sessão, e responde 403 a qualquer outro pedido; não há caminho de escrita.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/microsoft_graph.rs#L122-L125",
+          "version": "repo-lines-v1:sha256:a09746d55809181e86f54768a8a05763868e416da1852cca6d7863f84bec1c09:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgzMzZlMjFkZTc1MDk3ZDFkYWRhMDBhNGUwNjliNGMwNzBiODk0ZGJjMmZjOGNiODlmMDQyM2Y1MmQ4ZDJjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5ZDQ0YmY2ZTZmZDY0YjY1NWY5NWZlNGU2MDViZDFhYjI5OTkzYzA4N2Q5OWNkNDFlMjNhNjdmMzk5NzQ3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjBkOGQzYzlmYWRmYjM1ZWVkZjFlZDc0OTA0MmUzMTZjNWY3YjVjN2VlZTIyMjVlODEyNjQ1NThiNDAzN2ZkNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b975db95983abf9a1b2e0c8da88d95f",
+      "statement": "Remover o conector revoga as sessões abertas da ponte do Microsoft Graph.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/guard_hub.rs#L156-L159",
+          "version": "repo-lines-v1:sha256:055c39f846927f6bcd841fbb0cd79aa7d0b4f49d15ac5c451be8e8691f520951:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmUwZjJmYmU0NDc2NDllMTBiOGZhYzE3NDQzNmE3OTYyMDk2OWUwMzAwOWI0OGIxMmFjNGY3NGE0Y2QyM2UxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc5YzZiNjVkZmUxODllYzY0ZjVmZDA0ODQ2MWQ0MDJiMTU3MWMzMTczN2MyMmQ5NzA2MTNjNDcyMWUxMWZjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGI4YmMwMzIxN2EwZjNkMzhiOGExNWIwZDA1MWRmYzgwNjMyMjk4ZGRiZGIxMTY2ODQzMWNjYmUyYTFmMmVjOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTA2NDNkNDc3NmFkMzBmOGRmOTIyY2FmY2MxZjdmZDBmMzU4ZmNkMWNkYjMyMzA3N2NkNzQxMTk4ZGY5ZjkxMSJ9"
         }
       ]
     }

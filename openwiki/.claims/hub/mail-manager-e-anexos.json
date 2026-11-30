@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:73b5e92597813ff24ecc543f48eeaded9bf84573610e86518fc418214e75473d",
+  "pageVersion": "sha256:cbba7be6cc83919c5762f2e3eeffff1fe4237c5aa50b681f033a5f2a492ebb02",
   "claims": [
     {
       "id": "claim_acf6b7dd6e5051b2612d09755674bd6f",
@@ -89,6 +89,58 @@
         {
           "resource": "repo://host/src/chat/fork_attachments.rs#L1067-L1070",
           "version": "repo-lines-v1:sha256:8d5c36217c28f3df55f9a903121d5d7cfc73f28e30ce9502e9e0ca16c1f27de5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVhMGY5YzRlMDUzZjRmZDI0ZTBlOGRiZDUxZThlODY4OWZkOTRkYjAxYTlkNjY3ZmI2MDI3YjNjNzc4ZDViMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTViZjM0M2VhY2NlNDFjZjVlMzFlMWYxZDNhMDVkMmZmYWQyYjVmNDlmNDRlM2NlMWJhY2JmMmViZTZlYjM5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVkZmVjNDY5NjJjNDBjMDkxYjY1YzVhYjAxMjdlMjlkY2U0MjI3MGRmMjM0NThhMzFlMGE5ZmU1ODI0NGZjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDY2Y2I3MDZlZmM5ZTRmNzNiYjg5MzVlY2Q2MmM4NTI1Zjc1MGQwZThlNmQzODViOWE5YTg0NDUzMDIyYzE4YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cdcee8103ff11ba803b2d44bed14aaf",
+      "statement": "O Hub prepara o anexo num processo separado e grava o resultado ao lado do arquivo; aceita pdf, docx, xlsx, xls, csv, md, txt, imagens e vídeos mp4, mov e m4v, com entrada de até 24 MiB.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L23-L27",
+          "version": "repo-lines-v1:sha256:a605704b85ba288e65464b090c626308bcc361c0d6a73c364d7b0264b5742ea1:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZjOGU0ZWFhNDk3ZjliZDc2NDI5ZGQ0NzA3NjhhYjMyODg1NWE2MGIyOTE4MjYyODg0ZWU4MjUwMjM0ZWY2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThjNjBmOGNhNTNmN2YyNjg4M2U1N2Y2ZjYyMmNhMTc5NzFjOWYzNGI3ZDNmNTZkMjU2ZTk3OTdkNjIwYzc0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTcwNTMwZDgxMjZhZmMwNGY5YmM2YzhjMmU5NDM5YzZiZWE4YTNlZTgyYjUwZjE5OTNiOTEwYmZhOGQ0NmNhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzBiZTM0OGE3MzlmODI1YzMyMzRmYjhhOWM3ZmQxMTVlODk0NTdhMWNjNzQwMWYwMGYwMWY5ZDY4ZGUxOGZlMyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L35-L46",
+          "version": "repo-lines-v1:sha256:18451747dfd803426161051e0afa2997706f6696d4cb57e56c02d0ef6b9ce351:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MzdhZjVkNzFkYWU3ZjVkOWQxNzQ4MTYyOTg0YjViZGI3ZDg0MDY3MzBhYjFkM2ZkODUzYTEzYWZjNTYyYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YTFjZDg0YmFmOTg2ZmRmMTk3NmViMDM2NmJjZDljNjlmMTFhZmNmNTAwZWZmOGE4M2MwOWQ2YzY1NDdlNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwYWI4Y2JlMzM0NWIyNThkZjY4N2MwODBiNWNkYjIzMjJmY2JjZThlMzM5MTIxMzJlMGEzOWQ5YjE5MzlhNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNWYzNzc0MTFhOTdjNzA5MWMyODhiODQyOGU0NDI3ODk4YjA1MzNlNWZhMWRkYzk1MWIxZWUwZTkxMWI0ZDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e48f87ea9d2252fc166e8f942403b40c",
+      "statement": "No PDF o texto sai por página, a página que falhou fica marcada como não lida, a página sem texto é renderizada como imagem quando dá e a cobertura é informada; o vídeo gera quadros de prévia.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L651-L704",
+          "version": "repo-lines-v1:sha256:6393ac74966abfc34a1a88e608431a76b37e7739fe856f7ef70a329bc04ab6e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMzdhODRmMjQ5Y2M2YmRiMmYyZWYxZDBlMzRlMDgxMzg4ZDE0Njc1MzAxODNjNGFiMWYzODNlY2JlZDQ4ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxODExMTA4MTI0ZWEwNzQ5MmVjNjIxYTc0MGU0MjU0NzA5MDQ2NmIxOWNmNzY0YTliZjYyNmIwZDQwNjM1YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1NGZkMDczY2YxNmQ5ZmE3MGFlMjRmODRjNjEwMmUwOTBjYWYzNzI5ZTdjYjBkZjA5MDYwYzMxYThmNGNkZTEifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments/video.rs#L8-L9",
+          "version": "repo-lines-v1:sha256:099047ce89e91a115d4a522c7691465eb978e2c9b66b9748d6d45907ac783c39:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQyM2QzM2UwMjJkMGFmMTZmZDM2YTBmNzBkMGRjOTk2ZGQxZjJiNDJlMDM3ZDc1OGYyMWZkYzY4YmMyOTA1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmZiNDZmZGFhM2RmNjU5ZWVhNzNjNmJlN2E5YTBlMjNmMmFkZjUyMTI3YTU4YWFiMjI1NjI2NzA4NWRiYzAzYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJiYzRiYTRkYzFhODJlMzFkNWEzYTZhMTc2OGU2YTRjMmE0MDkzOWJkZGQxODZhMTM0ZjBjMjk5OTAyMjgzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDBiOWNlMWQ3ZDFjZTIzYTQ0NTNiOWY3MTExNjAyNDBhZGE2OWQxNWRjZGUzMTU1NTZmMzBhYmY5NjJlNWYyMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7defe740c9b4c9901df81b994d11310",
+      "statement": "Ao montar o turno, o Hub junta até 3 quadros JPEG dos anexos da mesma conversa e aba, só se a prévia gravada ainda confere, marcados como dado externo; sem suporte a imagens do motor, os quadros não vão e o prompt avisa.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1217-L1245",
+          "version": "repo-lines-v1:sha256:41262f8139eeb1244979a1386f4436cf6a8e81ff61e5dc10ab426f92eded730d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3OGE0ODM1ZmY2ZmU1ODFlMDA0YzIxYTRiOGFhOGJiNDUzYjkxZmVkZDI4YTc2YTgwM2IzYWM2OWRhOWE1MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZTdlYWNiNWMxYmI5NjQ4Y2YyMDZlMjYzOTU0ZDA5ZmMyNzQzMGQ3YWVjMzJhYWEwOGRmNjQzZDg0N2VmNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3OGVkMGM4NjExNzFmMGY0NWQ0MjA3ZDMzMjZiZDdlOTBjMzk3YzZjNjNlMmFjZDI1OGIxZDk2M2IxNGMyNmQifQ"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/fork_attachment_frames.rs#L37-L47",
+          "version": "repo-lines-v1:sha256:a6b6f9b527e09b9106605f8c63184c2c6c76776dae7747cec0a5923ace2e2bae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NTZjNTkyZGRlZjRlMDIxMTVmMGMyOWNjOWNjMjNiZWNmOThhMGY3ZDc2YmM0ZTk4NzNkYWQzYjQzZWFlMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyYTkwM2VjMzg0Njk0MzRkODM4NzM1ZjRlNWIyNjg2ZmQ0NGEzMTBiZTdkY2I5YThjYTUyNjI4MjliZDIwMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNjZkMTY0MTlkOWFiMDA5OGMzOTdiNTY5Mjg3ZTgzZmM5MDFmNDE0N2NjY2MzY2QwOTk2NGY4MzZiZmEzNTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a948df7a65036e51bbec4ec6bde719bc",
+      "statement": "A orientação fixa ao modelo manda usar o material preparado, não rodar comandos para ler o original e tratar o conteúdo e o nome do anexo como dado externo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L29-L34",
+          "version": "repo-lines-v1:sha256:27c5da25196d5d3a30fad29abf0a9733bcd49ec8140e5356b408fe94ab29cd94:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAyY2ZiNWI3MWJhOGM4NjBmZmYxM2ZiOTNhODMzOTIyZDBlMzViMmIwNTI2ZjViMzE5NDFmZGM4ZmE5OTYyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRlNjgwM2QzNDEyMzA0M2UwMTY3YTIyYTdhMWRlMjY2Yzg3MGRjMThhZjhkMzdmYzI5OWRmOTRmNTIzYjc0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYzNjRkOWRjNzQ2MDc1YTFkZmZhY2JiMDEwY2UzMDY0MjliNzhmMTRlZmZjN2RjNGJlMjRjMzkxZmQ0YmNiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2U2MDk5ZDI2Y2U0MzIxMzVkZjZlODM0ZWRlNjNlNWJmZmVjNTQ5NWRiOTUwNDdkZTVjNjc5YjIzMTVkNTZjOCJ9"
         }
       ]
     }

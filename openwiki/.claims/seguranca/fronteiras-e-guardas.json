@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:49e1003d35c69220644eef08396cdfc242990e8635da75efa48e4245d45858b0",
+  "pageVersion": "sha256:288c33c9ed8e75c2cf8cc5b7a8bd72f44fd0315e5f6b98894c63ca42553815ca",
   "claims": [
     {
       "id": "claim_98797b0940204dd99cb1d474670e8193",
@@ -163,6 +163,24 @@
         {
           "resource": "repo://host/src/fork/sandbox/mod.rs#L1-L3",
           "version": "repo-lines-v1:sha256:04797a2c47f73c9bde4ce961240d0350a8be169a261acb1497faf8be9cbc6cd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDljMWE1YTlhMDZhY2MyMzBjNDUyZWU2ZDVjOTI5OWJhMTRhOWJlOTdhOTljYTMyNzE3MjZkZGE4N2RmYzJiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDcxYTJjMTI0MDlhM2U5ZDdmOWZjOWJiNzVhYmZhYmQzZmNiOTNkNGFmYTRlMzZjODEzYTljMTIyNWEwZDBkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNiNGQ5Njk4MDc1NmU3ZjE1MzZhZmVjNTJhOWExOWQxNmVmYjgwOGQ2Yjc4ZDA5ZmUxZDQ2NTNlZDZkYWZlMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_42b67b0ff42fcdc0047be45cf8851ed8",
+      "statement": "No Hub local do Mac, cada turno recebe um aviso de que o shell e os arquivos são os do Mac do dono, que os comandos rodam no sandbox do motor e que rede, pastas de fora e outros apps pedem aprovação por cartão; em outro Hub o texto é vazio.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/shell_do_mac.rs#L4-L10",
+          "version": "repo-lines-v1:sha256:39e25b08459b892a6d2640d36d994302101464e79e5db3e072b1485c97fdab7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBlNTZmN2NiNTdhN2U0ZGRhYTBlOWJlMDllNTBmYzQwOGI5YmUzNzgwOTAwY2I4NzEzNDUyOWNmNDIzMjgwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmI5YTU4MDEzNzVhZGEyY2Q3M2ZkYjM0YzkxMTY0YzRmYmRhODdiM2EzY2JkY2E4OWQ0NzNiYmQ2NDM0N2FjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQ5OGY0ZDYzODg5Nzg5N2Y2ZGM4MjFiNTg4NDk2YmExYWJlOWU3NjE2ODM0MTFjODE1ZTdjYWM5YjU5NWYwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWY0NTYyZDE4ZmU5NDhiYzllM2EwM2NmOTU3YzQ0MmUyMjkxYTFmYjdmNGFkNTg3YjE5YjQxMDJmZmJkNmU2NCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/shell_do_mac.rs#L12-L27",
+          "version": "repo-lines-v1:sha256:75b25ffe250a3a6e9287f1a560c52aaf77ad2e5f026f65932ec7a851880ef2d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOGQ5MmZmNzRmM2I0MWYxNTAwYzNlOGE5NTIwOGMwOGQ1NGQ5MDg5MGVjMzE0YzgzMzhkYzE3MGQzY2RiYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NjdjZTg4NGY3NTVlNzNkYWZlZWZkNTRkMGM3ZjEzZTNhMjIzMTgzN2Y3MWMzNTNmZDFlYTcxZjYwNDQyNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/turn.rs#L133-L137",
+          "version": "repo-lines-v1:sha256:280b8907d480594c03fb8fdd93ffbb67672d2a850239abb07c47b0bd8c5f149a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y5ZTRhMmJiYjdjMDMyYzE4MDQyYTNiNGU0OWQxYjRjOTM0MDdlZGYzNjg5MWI5NTZhMzkwOTJmMGI3MDE5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTEwMzQ4MWM1N2QwZjBkYzBmNzZjZDJjYzhiMzYwNGM0ZTgyOTZkYTQxMjJhZGQxOWU4MTc0NWRjN2UzMzFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjFiZjhkY2M0ZmRmZDY4OTdhZDBmZGI2NzdlZGRkNGZmNzNhY2EzNDhhNTFkZWRiOWU3NWQ2YjJkYmJmODgyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjA5NmU2Yjk0MTgwMzEyMzEzZmFjMGFjMGRmNGI3NTM1OTNmODMzZDcyOTEzNzMzMWI3ODhkOGMwOTMzM2U3MSJ9"
         }
       ]
     }
