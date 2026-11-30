@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:73b5e92597813ff24ecc543f48eeaded9bf84573610e86518fc418214e75473d",
+  "claims": [
+    {
+      "id": "claim_acf6b7dd6e5051b2612d09755674bd6f",
+      "statement": "As três permissões do Mail Manager (Ver, Enviar, Excluir) são independentes; responder no fio exige Ver e Enviar, e Excluir só move para a lixeira.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/mail_manager/model.rs#L31-L39",
+          "version": "repo-lines-v1:sha256:1272ee363481c484c3ca50e038d7b90e3577a94bba4047ec1d55a7a36f124466:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNmNmFjZTJiZTMwODVjMGNjMjZkZGY2MTA4NzQ0MjJjMzQzODY2ODliNjAzZjIyNGQwZTQzYmY1ZTJkYzQ0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNhNzI0MDM4ZDM2ZDk5NjFiYjI3YjVkY2RiYjgxMDY4MGY3ZjJmN2YwYTI3NjYzODg1MzIyMzY2YTNkNGQ0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg2YjY4M2I1ZTk1NmU0MThlMTc3NWRhN2RmZDEwODY0NTk1NjMwYTMxNWM4NmVhZTI0NDFmYzIwMGJkYzNlZiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/mail_manager/mod.rs#L3-L6",
+          "version": "repo-lines-v1:sha256:26d3f86f7a84fbafd9c7966904293c63a290fec67e4e03c1505693e45733b462:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY2YjE5MWVjOGNhYmRlNDA3OTU2YmY5YzdjNzM2NDI1NmRiOTlkMDU2ZDQzMmQyYTM4YjZkNzEyNGUyNjBjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVjYTczZDI0ZDg5ZTJmZTNmNjNmZmY1NzNkYTEwNTIyMmFlNmJjNjIzOGRmYjI4YjNjZTc0YjJkNGFkYzgyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWY4MDcxNWYyZjAyMDZlMTFlNzA0M2IzNGVjNGQzMzU0MmU5NDEwNzY3ZmUxZmIzMTg0NzA1N2Y4NTc0NjY1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjM0YWFjYTllOTc0NTMxM2ZiNTFmODg5MDJkNTE3YzdmZmY5MzVkYmMwNDViZWQyYWZlYmRlYzFmMTZhNzcxYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a824954d983fbc17dafa23f261959a21",
+      "statement": "Tudo é negado até alguém conceder, administrar uma caixa não dá leitura, revogar vale para a próxima operação e repetir um efeito com a mesma chave não o repete.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/mail_manager/mod.rs#L6-L8",
+          "version": "repo-lines-v1:sha256:efed88a0ae62923188c43dbc3056538cc0a0db8ceb0cbf983b21732bb1c98d73:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVjYTczZDI0ZDg5ZTJmZTNmNjNmZmY1NzNkYTEwNTIyMmFlNmJjNjIzOGRmYjI4YjNjZTc0YjJkNGFkYzgyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM5NTkwZGQyNDZjNTY4Mjg5ZTVkZWYyNDA4ZjY3NWI3MGNhYTE0ODhkMWY2MTQzYTViZDYwNjJkYTEwYTgxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFlNzBlMjE2ZmExYjU2M2I0NjJjYjRhN2NiNGY3OTE2N2FjNjU4MjQ0MGU2ZDg2NjYwMzJiMjNkOGVlNTJiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdjZDg2ZDE0NDU1NzA3YzU4MzEwOTE1ZGQ5Mzg5M2I4YWFkN2I1ZTE5YjMyZTQzODRhMWEwYjNmYTM3ODcwMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_79d5027a36a25dff9f9adb44c8e92210",
+      "statement": "Mensagens e anexos são citados por referências opacas emitidas pelo Hub e presas à caixa, sem autoridade própria.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/mail_manager/model.rs#L61-L70",
+          "version": "repo-lines-v1:sha256:0021cac6e2b71ccd96ed8b0787a5012e28f0addb83c53bc72fb84e51804b4d7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmZlODc5OWRkZTA4N2Q1ZWNiNDU1NDVhODNmNDllZWIyMTIzZWZlODM4NGY2ODQzMWViNzc5NzNkMDkzMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNjY1NjdhNmVhMzdhNGE1NGQyMzFkYjA5OGYzNmExMzFlNmU3ZDY1MWNkYmMxOTE1MTc5ZmVmNzc3ZjUxZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiNGU5Yzg0YjRiZWQzNmFhNDNjNzcxYzI3OTQ3MjM1OTAxODY4ZGI5MDk4MzU0Y2ZlNjJlZjgyNTZiMTc3YTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c9b837eeb70dafb17e9f48535844e8a",
+      "statement": "O Mail Manager não tem transporte real neste recorte: as operações falam com um MailBackend, e concessão a pessoa é recusada até o Hub ter identidade de pessoa.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/mail_manager/mod.rs#L10-L13",
+          "version": "repo-lines-v1:sha256:f8bfe4676b1618dbb77d6264542f423a3049a7bde85c8889498a12193298f2d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVjOWM3NWVkMWNlZmU5MTc1YmIxYTIwZmM2MjllMmM4YTQ0MTIwMzQwMWRkYTM4NTllNmIwM2U2Yzk2ZmI3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkxN2E5NWEzNTMyM2U1OWM1ZTA5NWY5M2UxMDc1MjhjMzkxMWM2MGI2ZDhmYzJmY2NmZDM4ZWRjMjRhN2UyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM0YWFjYTllOTc0NTMxM2ZiNTFmODg5MDJkNTE3YzdmZmY5MzVkYmMwNDViZWQyYWZlYmRlYzFmMTZhNzcxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDI3MWEyNzEzODE3YTFkYWJjYTRjMjE1OTljMjc2ZWY0MTU5MDA4YzdlNzA4NjkxNzc0OTMwMDUwNzE3OWUzNSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/mail_manager/model.rs#L6-L13",
+          "version": "repo-lines-v1:sha256:45b9c4656abbce913dfe2bde955bd1e33cc36e9c876da972d8b980f81aa3670c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZiMmI1NDdlMGEwZDMzMTM1NWFhOTlmYzcwM2U1NTY4M2RkNDYyNjM3NDkzNzIzMWY2ZTgyZGU3YjViMDczNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIxNjJmYjQzNjEzNTA1ZmYyNGJiYzU1NmRhOGIzOTUzY2RjMjY3Y2ZkMzIxODZmY2I3NmJkOTJjZDgxYTZhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU3Y2UzMWVjZGUwZGViMzlkYTMzNTljNWZlYWU4NDA1MjkyYTgzMmIzNmQ2MTZiMzFiMDk5YjFhYTE3M2RlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQxNzdkN2NmZDMzZmUzY2JiMGI0OWE0OTcxN2E5M2I4ODcwYjM3MGZkOWFkYzAwMWNiMjcyM2JlMTk2ZjgxNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_30060bf83631177d3288ab0e585154e0",
+      "statement": "Uma prévia de anexo lida com senha que nenhuma mensagem cita há mais de uma hora é tratada como envio abortado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1059-L1061",
+          "version": "repo-lines-v1:sha256:dc655f3f0b729d317494bbc7a8837ae534cdd37cfe6a77a6c5fafeaa092a7613:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA3OGZkNTBjZTJjOTU5YzY5MDNmMGM5NjYyNzNiODg1NTNhNWVkNDVlOGYyOGE2ZGExYjE5YmI5NDQ0NWUxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGZmOGY1Nzk5ZGJkOTZlMmVjMmVmYThiNDM5N2EyYzg2OTZiODY5MmIxYzYxYzhmN2JhODVhMDM0ZDY3OWIxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzVmNmY0NjZlNTljZmMzMDcwM2M0NWY3MmFmNjVkZTU0YWMzNjNkMzU0Y2MxYTMzMzAzNTBhY2Q0NTI0MzRjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTk2YTgyM2RkNWFlMjU5YzEwZTAyNmRjNTk5ODc1ZGMwMTgyNDg2MDNiMGM3MWFmNmZiOGU2MjY0NzNjYTM0ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e41044a8db19a4b11e2195645e7a623e",
+      "statement": "A varredura de prévias não enviadas roda a cada cinco minutos e na partida, apagando o texto lido nas raízes de todos os bots e nas pastas do inventário; a prévia sai em até uma hora mais cinco minutos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1063-L1065",
+          "version": "repo-lines-v1:sha256:3076bf55c667c25b44642c8ee2f490e809e370526c08f1e55c069df96a9504d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTliZjc4NzE2YTZjNDg0Y2VhNGZkM2JiNWI0NzA2OWI4ODgzMGE2ZGZjMGQxNTJlMzViZmQyZTExMjk2M2ZlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI1OGYyYjgyZmFkNTU0MWU5YTAwNDQ4NmNkZWNiYzk4NGU5Yzk4MmNlYzViMjU1M2IwODQyOWIxZGJkMzZkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTBhYzg2MDE0NTQ3YmNhYTgzNTg0Yzc1ODk4YjA5NmEwOTBlNGFiNDU5OWM5YjIyMmZmYzcwOWIyMDEyYmU0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGM4MTNjNTY5ZjQ1NzQ1MDA2ZTcwOGJjNjllOGI4NTIxZDRiNDExNmM3MjRkZmFjOTVjZGZhOTNhM2I0ZTA1ZSJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1076-L1079",
+          "version": "repo-lines-v1:sha256:26eb7e90e6050daf8e3a5bca35e7965cdd0046aaf99d559900672897f9aea118:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxOWI0OTY4ZDk3YWVjM2RjZDFmMjYwYTc2MWMwYTk3ZDE5NTQ0OTU5ZTg5MjQyNWIzNGQxMWE0NGJjMmE5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3NjM3YmQ3Njk2M2JmOGJhNDI0MTZkNzg1NTAxZWI2OGRjMzk4ZTg4NjRiZTUxNzQ2NGZlMGMxOTQ2ZDUyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmU2ZWQ0MGMwNTYwMmQ3OGRjODBhM2UxOGYzMTZjYWIxMmM1NzcxNDNiNDI5OGJhYmFmYjEwODExNjVmNGNmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTlkYjMzYjNjNmY5NjEwNzdhNDY1OTE0YWYyNmUxZDZiMTdhYmU2NWVkZmUzZDZmNDQ2ZTMwYjBhZTY5ZTA1MCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1128-L1130",
+          "version": "repo-lines-v1:sha256:a7e677b7322ff97b75fad2adaef5ef77c42a6dbaf0edddc39b473b177e1454a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdjODc1N2QxOTdmNzQxODZiZDljYWQxZmIzNjIyOGUzNDlhNjM3NmY4MWQ3YzI0ODdlODU0Y2Y5N2YzYjAxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VhZjUxZDE2M2VmNjU0M2Q1OGNjODA1ZjFmOWUxNGRiOTc0YTU5YWQxMWU3NWQzYzIyYWFjMmQzZDViYWE5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE4ODUyNTBlMTljMGQ3ZjY5YTA4ZDhlYmEyYmMwN2VlNWQyNDE1OTVmYjQ5OGFiNDk5NjlhODcwNWVlZGNiZCJ9"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L320-L320",
+          "version": "repo-lines-v1:sha256:c2d6004eb49f665b2cd9ba051892855040de1d8a8f040372c2125a1ff0b5106b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzJkNjAwNGViNDlmNjY1YjJjZDliYTA1MTg5Mjg1NTA0MGRlMWQ4YThmMDQwMzcyYzIxMjVhMWZmMGI1MTA2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzJkNjAwNGViNDlmNjY1YjJjZDliYTA1MTg5Mjg1NTA0MGRlMWQ4YThmMDQwMzcyYzIxMjVhMWZmMGI1MTA2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNhMmY0YzU4NGE4OTEzNDhlMjJhZTRkYzhlOGM5ZGIyYTFmMDUyYWRjMjRmN2U5ODQyZTZiMzI4NWY1M2RjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTRkNzE3YmM5Njk1MTZiODBjMGU2MDg3NGQ2ZjQ1OWQzMWFmZTBjYWRiNDI5NGVkMjM0NTY5ZThjZGM0ZDEzNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d414d616f0c10ebb3948be10f3cf23ba",
+      "statement": "O send confere os anexos e grava a mensagem sob a trava de leitura, e a varredura escolhe e apaga sob a trava de escrita, para nunca apagar um anexo entre a conferência e a gravação.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1067-L1070",
+          "version": "repo-lines-v1:sha256:8d5c36217c28f3df55f9a903121d5d7cfc73f28e30ce9502e9e0ca16c1f27de5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVhMGY5YzRlMDUzZjRmZDI0ZTBlOGRiZDUxZThlODY4OWZkOTRkYjAxYTlkNjY3ZmI2MDI3YjNjNzc4ZDViMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTViZjM0M2VhY2NlNDFjZjVlMzFlMWYxZDNhMDVkMmZmYWQyYjVmNDlmNDRlM2NlMWJhY2JmMmViZTZlYjM5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVkZmVjNDY5NjJjNDBjMDkxYjY1YzVhYjAxMjdlMjlkY2U0MjI3MGRmMjM0NThhMzFlMGE5ZmU1ODI0NGZjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDY2Y2I3MDZlZmM5ZTRmNzNiYjg5MzVlY2Q2MmM4NTI1Zjc1MGQwZThlNmQzODViOWE5YTg0NDUzMDIyYzE4YiJ9"
+        }
+      ]
+    }
+  ]
+}

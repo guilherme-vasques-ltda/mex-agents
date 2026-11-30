@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4b37220e1b2ef900a10cec756a780a231512a327a0c83464df29545adb6ef3b0",
+  "pageVersion": "sha256:5fca9c18d41f69b65198103d08b1128a758cc25c2b9e3fdadb294f6414cad34b",
   "claims": [
     {
       "id": "claim_ad4dd4db983a44e1bf2ba1a0c12376a9",
@@ -109,6 +109,16 @@
         {
           "resource": "repo://docs/features/motor-mexerica.md#L1-L7",
           "version": "repo-lines-v1:sha256:bde07a9fb9707a35df98d57c17edc68cf3999f5adac25337a1ab6e010233ec65:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ0NTRiNTg1ZDk3N2UxZjVhMDA3MjkwODc5ZmJiZGU4ZTU0NWZjNTZhZGNiNWIwNTg3OTZkYzgyZjVhZDE4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhZWVkNjMwMzM0YWM0NTM2M2QyMjUyMTdkNDllYTYxMDQ0NmNiNTNjMWE3Y2QzZjRlMDU1OWE2MGEzMWJlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzdhYTc4NmQxYWM2MjNiNzU0NDcxMDhhNDhhMjdjNDU0NzI4OWNmZWM5ZTBkMmZkNzMwMWM1Y2RkNjU5NTdmZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_32091126303717bedce13ba82539c53c",
+      "statement": "O AGENTS.md lista as pastas do repositório e aponta openwiki/ como memória técnica dos agentes e docs/ como documentação oficial.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L12-L23",
+          "version": "repo-lines-v1:sha256:df9d633535678df3acb93f264fa45ee6c2764e17f13f1c917b9ea31348859749:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NGNjZWY3MzQzMWI3NjM5MGIwOWZmOTE4NTdlMjg2ODExYzZhYzU2YjNjZDJlOGY0MDRlZTVkOTc5ZGM0MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMGZjOTUwZTczN2FjMjFjYTYxZGUwNDMxOWE1YTc0Yzc5NTZjMDQ0N2JlZGU3OGE5MmYxYTY0YmNkY2ExYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmN2MwNWRlNGUzY2QwNjAxN2U0NjNmNmE0ZDE3ZmJiM2JhOGNjNGFlY2UwZjM2NDliYmY3NjdhNWFkNjg5NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNGFlNDk2NjEwMTI1M2U5NTJhODI3ZGIyYjc2MzJiYWM4ZTU3MzU5MDU0ZWNlYjY5ZjUxZGFhYzkzM2RmZTQifQ"
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:adf6eca7e3dea4771c24856a8f568f80783636df47faf33fcab1525e4363541f",
+  "pageVersion": "sha256:14fd314396ec4c357c19cc556ef9fbc959130b9013fe8fbde077eff47bf2ce5f",
   "claims": [
     {
       "id": "claim_4260bc9b926a4068a09b9aa70bc617a2",
@@ -18,7 +18,7 @@
     },
     {
       "id": "claim_04ddef029cf8470b9cffe12ad1cf9159",
-      "statement": "Main, Dev e Open têm pastas de dados, portas e rótulos de serviço distintos, e nenhum ambiente reutiliza recurso de produção ou do outro.",
+      "statement": "Main, Dev e Open são ambientes fixados na compilação, com pastas de dados, portas e rótulos de serviço distintos, e nenhum reutiliza recurso de produção ou do outro.",
       "evidence": [
         {
           "resource": "repo://host/src/environment.rs#L13-L67",
@@ -118,7 +118,7 @@
     },
     {
       "id": "claim_a18a46a4610c4c938a9486e96a5b9e62",
-      "statement": "A abertura usa WAL e `secure_delete=ON` no legado, e exige `synchronous=FULL` antes da primeira escrita no nascimento D430, com verificação do pragma.",
+      "statement": "A abertura usa WAL e `secure_delete=ON` no legado, e exige `synchronous=FULL` antes da primeira escrita no nascimento do banco, com verificação do pragma.",
       "evidence": [
         {
           "resource": "repo://host/src/store/schema.rs#L200-L225",

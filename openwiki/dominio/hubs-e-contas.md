@@ -59,13 +59,20 @@ Esta página separa o que o código prova do que é regra de produto. O Hub é a
 | Caminho | Uso esperado | Engano comum |
 |---|---|---|
 | Rodar `donnabot-host serve` de novo | Reabrir o Hub da mesma pasta; a reinstalação espera o processo antigo sair e recusa se ele ainda segura os dados | Apontar `MEXERICA_HOME` para outra pasta: isso cria outra identidade e outro estado, não reabre o Hub anterior |
-| Variante Open | Teste local isolado, com porta 19524, serviço e pasta `~/.mexerica-open` próprios | Esperar que a Open compartilhe conta, Berga ou dados do app completo; ela não importa configurações nem credenciais de outros perfis |
+| Build Open | Teste local isolado: o ambiente vem da compilação (`CODYNC_ENV=open`), com porta 19524, serviço e pasta `~/.mexerica-open` próprios | Esperar que o build Open compartilhe pasta, Berga ou dados com outra instalação; o ambiente não muda em execução e ele não importa configurações nem credenciais de outros perfis |
 | Variante Dev | Desenvolvimento lado a lado, com pasta `~/.mexerica-dev` e porta 19423 | Tratar os dados de Dev como os do app principal |
 | App completo em outra máquina | Conectar ao Hub que já existe, por SSH a partir do app; um Hub novo ali só quando o dono ainda não tem nenhum | Instalar o app completo esperando "entrar" no Hub existente, ou somar mais um Hub à mesma conta: ali nasce estado e identidade próprios |
 | Conta em nuvem | Login e aprovação de dispositivo; a sessão não autoriza um computador sozinha | Presumir que a conta cria ou migra o Hub; o código deste repositório não contém o serviço de conta |
+
+## Conta no Hub
+
+Conta e Hub são coisas separadas no código. O desktop usa a API de conta, com token no `safeStorage` e OAuth no navegador do sistema, e essa sessão não autoriza um computador por si só: conta, dispositivo pareado e autorização para uma ação são condições distintas.
+
+O vínculo entre a conta e o Hub existe como mecanismo, mas está desligado. Só um subcomando do binário, com o Hub parado, grava o vínculo, e nenhum RPC o faz; o interruptor que liberaria a gravação (`GRAVACAO_VINCULO_LIBERADA`) e o que negaria o acesso remoto num Hub sem vínculo (`NEGAR_REMOTO_SEM_VINCULO`) estão em `false`. Num Hub sem vínculo, nada muda para os aparelhos pareados. Identidade nunca vem do corpo do pedido: `userId`, `orgId` e `role` do corpo são ignorados.
 
 ## Lacunas
 
 - **Uma conta tem um Hub.** Essa é a regra de produto pedida, mas o serviço de conta, o registro de computadores e a política de "um Hub por conta" vivem fora deste repositório. O código aqui prova instalações isoladas e aprovação de dispositivos, não o vínculo conta↔Hub no serviço.
 - **Vários computadores no mesmo Hub sem criar outro.** O código prova os caminhos de SSH, pareamento e Web local, mas não prova uma política de migração ou consolidação de dados quando o usuário já criou um segundo Hub por engano.
+- **Um app só.** Regra de produto: não existe "Open" e "não Open", só mudam os fluxos (dono local ou com conta), nunca as capacidades. O código ainda fixa o ambiente Open na compilação, e o guia do Open descreve uma versão só de texto; a regra não é provada aqui.
 - **Qual é o uso esperado de cada variante** é descrito nos guias (`app-mac-open`, `web-local`, `instalacao-hub-linux`), não como invariante executável pelo Hub.

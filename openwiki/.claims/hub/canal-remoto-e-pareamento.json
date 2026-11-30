@@ -113,7 +113,7 @@
       "statement": "Revogar remove o aparelho e tickets, mantém a chave bloqueada, sobe o epoch do workspace, encerra streams e canais abertos e avisa os demais canais; parear a mesma chave atualiza o registro.",
       "evidence": [
         {
-          "resource": "repo://host/src/hub.rs#L1338-L1352",
+          "resource": "repo://host/src/hub.rs#L1357-L1371",
           "version": "repo-lines-v1:sha256:95db62912e7b36b9ac661b55e3cb93533b5e060d48ca7749fb12260806899b48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MTJiZDQzYmE4OWQwMmYyYWI5YWRkNDRiYjBlNzNmNGMzOTU4ZmU1YWQwNThhMDBhNjFjYWE4M2UyY2ZkZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYjZlMDE1ODUyMjU4ODU1MGFmY2Q2OGJmNjBlMTI3MzNmMzA3ZGI4Yjc4MmJlMzFkZmQxNDBlMTQ4ODk5M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0OGIxYzdkNDM4YzFkNWI4NDA4MTc2OTU5MDczZTk2ZTU5YzAzMDIzNTgzZWRjMjdhOWI2MjRjNzY0NzQ3YmIifQ"
         },
         {
