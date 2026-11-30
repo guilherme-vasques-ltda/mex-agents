@@ -124,7 +124,7 @@
     },
     {
       "id": "claim_db2159cab271eba0d8231820dc7ccd7d",
-      "statement": "A pasta enterprise/ segue a Elastic License 2.0, com o texto em enterprise/LICENSE, e o código próprio fora dela é Apache-2.0.",
+      "statement": "A pasta enterprise/ segue a Elastic License 2.0, com o texto em enterprise/LICENSE; o código próprio fora dela é Apache-2.0, o material de terceiros segue a própria licença listada no THIRD_PARTY.md e a arte segue brand/LICENCA-DA-ARTE.md.",
       "evidence": [
         {
           "resource": "repo://enterprise/LICENSE#L1-L3",
@@ -133,20 +133,24 @@
         {
           "resource": "repo://LICENSING.md#L7-L8",
           "version": "repo-lines-v1:sha256:625ebf3d2babf35b2ecaf03a1cc97b40dba079fc6c09ef5c46f97862b3d92e0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdmZTYzNjFiMTYyYjIyNDMzMmU3ZWNmMDEzODE0NjgwYWM2OTg5ZGE5ZTJlNGZjM2YzMzAzNDc2NzE5M2NmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ5YWI5Yzg4ZjZmNjcwMjRlNDQyMWFiMjhmNmE0MGQwNzk1NTljNmNjYjE0YTMxNGNjN2UxNzdjMTUxNDQ4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGFmMGRlYzE2YTcyNjc2MmU3ZWNiMmRhZDNmZTE4ZmExNjg2NDBlODk3YjQyZTFlNzk5ZmRhYzU5YmJiZjBkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFmN2ViNTlmYTg3ZTI3OTNhNzg3MTk3MTcwMzhlYzZhNWI1ODk0OTZhY2MwN2VjMjVlMjVkNzJiZGExMzMzZiJ9"
+        },
+        {
+          "resource": "repo://LICENSING.md#L29-L30",
+          "version": "repo-lines-v1:sha256:d0d01b1c5e52303c9b9baae3c40419334f49ebe50c12b06f367b03ef69fef4f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ5YjU4YWNmOWVhNjRkYTUzZTk3ZjBhMDljNzk0MzNkNGU2NjNjODQ2ZDBjZTRmYzg2ZjllMDkzYzcxN2M1ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyOTk4OTBlODE1ZWEwNmIzNmI0Y2NlZDA0NmE3MGE4MTljMTk4OWJkNzkwODgxNDVmODU0NGJjMzRkMGIzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBiYTY3NWI1Yjk5ZmVlYWU3YTRjYjg5MzVlMDZmZjMzODVlMzA1ZWU1ZDljMzU0NzcwZjNmNzBiZTNjN2FiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2ExN2I5ZmFmODg4MzYxODBmYjFiMmQxYTAwZWJlMjU5NWFkMjE3ZDM1MzRjYTE1MmRjNjk1Zjc4ZDRlYzMyYiJ9"
         }
       ]
     },
     {
       "id": "claim_33598d5b89f6f41a8bd10d30ca112bd4",
-      "statement": "O Hub compila sem enterprise/: o build.rs só liga a cfg mexerica_enterprise quando a pasta existe, e um teste reprova arquivo do Hub que inclua algo da pasta.",
+      "statement": "O build.rs só liga a cfg mexerica_enterprise quando a pasta enterprise/ existe, e um teste estático reprova linha de arquivo do Hub que cite enterprise junto de um marcador de inclusão (#[path, include!, include_str!, include_bytes! ou path =); nenhum teste compila o Hub sem a pasta.",
       "evidence": [
         {
           "resource": "repo://host/build.rs#L6-L11",
           "version": "repo-lines-v1:sha256:84f563a6b4b6b9c2ede65a20e6b64faf65194354a96a3bb025e5ec5e3afb46bc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlmMDBlNmFmYzk0MzdmOTMzMjM2NTBjM2U3NzIwNmMzOWYzYzc0MDQ4ZjdlODMxNDZmNWNjYjBkNjU1OGJkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjFjZDRiOTY5YTc3OGUyNTU5Yjc5YTA2MGI3MTMzNTg1M2FmZGE2NTZiNjgwMmE1MmU1N2JmOTg3MmY5NWUxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjRiMTU2ZDgxMGU3NDdmNGY5ZjkzYmY5YzIxOGNjN2E4YjQ3OGRmNTQ4MTY4NmZkZGJhZWEzMzAzYmQzNWNiYiJ9"
         },
         {
-          "resource": "repo://host/src/fork/edicao/tests.rs#L158-L161",
-          "version": "repo-lines-v1:sha256:3ec1ae011957d4d165617b4751cee26238b2d1c07d851764d243042e018cec9f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYzNDNhZTgyMzc1YTY1MTMyMmY2ZjMxZTNlYWE2OWI2OTQ4Mzc1NzRjYTNjOWQyZjE3MzliYTk3YTI4ZThhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGZjOWY3ZmRhODNlNzJkNTFjOWQzODc1YWIxNjg0MjY4ZWM4NmJhZGQxYmM4YTZiNjcwODU5YmM5MmVlOWFlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjlhMDhlN2I3MDRmYjgzNTllNjUyNjExNjhjYTk2YWQ0M2ZjODRiMmI2NGJjZGYwZjhhYjUyMjdkMjZiMjY5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNjMDhmOWFhYzM3N2I4NjA2NjVlMjdkOTk2Y2QwYWFjYTVmOTk2MjFiY2I3ODgxYmMyMTgxYzU4YWQwNTU0ZCJ9"
+          "resource": "repo://host/src/fork/edicao/tests.rs#L175-L183",
+          "version": "repo-lines-v1:sha256:34900147570feecc78ac684de3ccbf106f228ba14f3526c39f5c650567fcef1b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjkzNjJjOTFkMWZiYThiMWEwZWViMjk0ZDQxMTUzZTNjMDM0ZmM5ZTEzNDI2MzJhNmU2NzhlNWNhMWU4MjFhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmYzZTM3ZjY3OWNkNjY3MDJiNzFmM2Y5OGQ3YjJiNjJlMDAwYTMzYWRiNDg5MTU0N2M2NmE5MmQ0MTI0YjE3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRjODY2ZjlkNDBkZjU3ODBmMzBlNzUxMThjMjM1NjAwZWM3MzJiZmM1NzlkYmQ5NmY3MDhlM2Y1N2U4ZDNmZSJ9"
         }
       ]
     }
