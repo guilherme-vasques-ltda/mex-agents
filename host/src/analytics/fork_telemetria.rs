@@ -70,7 +70,13 @@ impl Destino {
     /// Envia um lote; `true` quando o `PostHog` aceitou.
     pub async fn enviar(&self, lote: &[Value]) -> bool {
         let corpo = json!({"api_key": self.token, "batch": lote});
-        match crate::http().post(&self.url).json(&corpo).timeout(std::time::Duration::from_secs(10)).send().await {
+        match crate::http_fornecedor()
+            .post(&self.url)
+            .json(&corpo)
+            .timeout(std::time::Duration::from_secs(10))
+            .send()
+            .await
+        {
             Ok(r) if r.status().is_success() => true,
             Ok(r) => {
                 tracing::warn!(status = %r.status(), "a telemetria foi recusada");
@@ -143,6 +149,27 @@ pub fn permitido(event: Event, modo: Modo) -> bool {
 /// Os nomes que podem sair na mínima, para descartar da fila o que entrou antes de desligar.
 pub fn nome_minimo(nome: &str) -> bool {
     [Event::Exception, Event::CallFailed, Event::VoiceCallFailed, Event::UserActive].iter().any(|e| e.name() == nome)
+}
+
+/// Antes de enviar: sem conta a fila inteira cai, eventos de outra conta caem, e na mínima só
+/// ficam os eventos mínimos, sem o que liga o evento ao computador, à sessão ou a um perfil.
+pub fn preparar_fila(fila: &mut Vec<Value>, conta: Option<&str>, modo: Modo) {
+    let Some(conta) = conta else {
+        fila.clear();
+        return;
+    };
+    fila.retain(|e| e["distinct_id"].as_str() == Some(conta));
+    if modo == Modo::Completa {
+        return;
+    }
+    fila.retain(|e| e["event"].as_str().is_some_and(nome_minimo));
+    for e in fila.iter_mut() {
+        if let Some(p) = e["properties"].as_object_mut() {
+            p.remove("computer");
+            p.remove("$session_id");
+            p.insert("$process_person_profile".into(), false.into());
+        }
+    }
 }
 
 /// Propriedades que nunca saem, em nenhum modo e em nenhum nível do evento: conteúdo, identidade
@@ -245,12 +272,13 @@ pub fn notar_uso(hub: &Hub, event: Event) {
         return;
     }
     let agora = agora();
+    *hub.analytics.ultimo_uso.locked() = agora;
     {
-        let mut ultimo = hub.analytics.ultimo_uso.locked();
-        if agora - *ultimo < 60 * 60 {
+        let mut gravado = hub.analytics.ultimo_gravado.locked();
+        if agora - *gravado < 60 * 60 {
             return;
         }
-        *ultimo = agora;
+        *gravado = agora;
     }
     if let Err(e) = hub.store.kv_set(KV_ULTIMO_USO, &agora.to_string()) {
         tracing::warn!(error = format!("{e:#}"), "não deu para guardar o último uso");

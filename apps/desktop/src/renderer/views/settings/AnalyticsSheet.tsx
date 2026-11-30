@@ -5,7 +5,7 @@ import { Text } from '../../components/Text'
 import { useT } from '../../lib/fork-i18n/estado'
 import { Superficie } from './rotulo'
 
-/** O que a telemetria envia ligada, o que nunca envia e o que continua saindo desligada. */
+/** O que a telemetria envia ligada, o que nunca envia, o que continua saindo desligada e que sem conta nada sai. */
 export function AnalyticsSheet() {
   const t = useT()
   return (
@@ -21,6 +21,9 @@ export function AnalyticsSheet() {
         </CardSection>
         <CardSection>
           <Text size="footnote" tone="secondary">{t('ajustes.privacidade.desligada')}</Text>
+        </CardSection>
+        <CardSection>
+          <Text size="footnote" tone="secondary">{t('ajustes.privacidade.semConta')}</Text>
         </CardSection>
       </CardForm>
       </Superficie>

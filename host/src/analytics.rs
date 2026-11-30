@@ -159,6 +159,7 @@ pub struct Analytics {
     /// Sem destino (sem token), nada entra na fila nem sai.
     destino: Mutex<Option<fork_telemetria::Destino>>,
     ultimo_uso: Mutex<i64>,
+    ultimo_gravado: Mutex<i64>,
     tx: mpsc::UnboundedSender<Msg>,
     rx: Mutex<Option<mpsc::UnboundedReceiver<Msg>>>,
     session: Mutex<session::Session>,
@@ -181,8 +182,13 @@ impl Analytics {
             modo: Mutex::new(fork_telemetria::Modo::da_preferencia(
                 store.kv_get(fork_telemetria::KV_COMPLETA).as_deref(),
             )),
-            destino: Mutex::new(if cfg!(test) { None } else { fork_telemetria::Destino::do_ambiente() }),
+            destino: Mutex::new(if cfg!(test) || crate::environment::Environment::is_open() {
+                None
+            } else {
+                fork_telemetria::Destino::do_ambiente()
+            }),
             ultimo_uso: Mutex::new(fork_telemetria::ultimo_uso_salvo(store)),
+            ultimo_gravado: Mutex::new(0),
             tx,
             rx: Mutex::new(Some(rx)),
             session: Mutex::default(),
@@ -322,16 +328,11 @@ pub fn start(hub: &Arc<Hub>) {
     });
 }
 
-/// Sends what's queued; signing out drops everything, and turning the full mode off drops what
-/// only it allows.
+/// Sends what's queued; signing out drops everything, switching accounts drops the previous
+/// account's events, and turning the full mode off drops what only it allows.
 async fn flush(hub: &Hub, pending: &mut Vec<Value>) {
-    if hub.cloud.status().owner.is_none() {
-        pending.clear();
-        return;
-    }
-    if hub.analytics.modo() == fork_telemetria::Modo::Minima {
-        pending.retain(|e| e["event"].as_str().is_some_and(fork_telemetria::nome_minimo));
-    }
+    let conta = hub.cloud.status().owner.map(|o| fork_telemetria::id_com_hash(&o.user_id));
+    fork_telemetria::preparar_fila(pending, conta.as_deref(), hub.analytics.modo());
     let destino = hub.analytics.destino.locked().clone();
     let Some(destino) = destino else {
         pending.clear();

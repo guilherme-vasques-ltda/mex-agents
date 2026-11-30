@@ -56,6 +56,7 @@ export const textos = {
   'ajustes.privacidade.coleta': 'Ligada, a Mexerica envia: erros e quebras do app, falhas de chamadas de modelo e de voz, quem usa (por um código com hash, nunca nome ou e-mail), quais providers e modelos você usa e quantos tokens são processados.',
   'ajustes.privacidade.nunca': 'Nunca envia: texto de mensagem, prompt, resposta, áudio, nome de arquivo, conteúdo de ferramenta, e-mail, seu IP ou chaves.',
   'ajustes.privacidade.desligada': 'Desligada, só saem duas coisas: o código com hash dizendo se você está ativo ou não, e os erros, sem conteúdo.',
+  'ajustes.privacidade.semConta': 'Sem conta, nada sai: nem erros, nem se você está ativo.',
   'ajustes.uso.vazio': 'Ainda não há informação de uso.',
   'ajustes.uso.usado': '{percent} usado',
   'ajustes.atualizacoes.soRelease': 'As atualizações estão disponíveis nas versões publicadas.',

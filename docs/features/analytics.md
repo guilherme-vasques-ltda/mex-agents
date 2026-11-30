@@ -17,8 +17,8 @@ o que ela coleta, em linguagem de usuário, em [Telemetria](../usuarios/telemetr
   passa se for um motivo curto do Electron.
 
 O desktop leva `track` e `reportError` ao Hub (`AnalyticsQueue` e
-`main/error-reports.ts`), sem SDK nem token próprio. iOS e site não enviam. No Android, o envio
-exige ativação nas configurações e uma chave fornecida pelo build.
+`main/error-reports.ts`), sem SDK nem token próprio. iOS, Android e site não enviam nada por conta
+própria.
 
 O [catálogo herdado](../reference/analytics-events.md) descreve os nomes originais; a Mexerica só
 envia os que `permitido` libera.

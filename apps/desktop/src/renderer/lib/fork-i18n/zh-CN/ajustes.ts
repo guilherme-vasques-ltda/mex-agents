@@ -59,6 +59,7 @@ export const textos: Traducao<typeof fonte> = {
   'ajustes.privacidade.coleta': '开启时，Mexerica 会发送：错误和应用崩溃、模型与语音调用失败、谁在使用（用哈希代码表示，绝不含姓名或邮箱）、你使用的提供商和模型，以及处理的令牌数。',
   'ajustes.privacidade.nunca': '绝不发送：消息文本、提示词、回复、音频、文件名、工具内容、邮箱、你的 IP 地址或密钥。',
   'ajustes.privacidade.desligada': '关闭时只发送两类数据：表示你是否活跃的哈希代码，以及不含内容的错误。',
+  'ajustes.privacidade.semConta': '没有账户时，什么都不会发送：既不发送错误，也不发送你是否活跃。',
   'ajustes.uso.vazio': '暂无用量信息。',
   'ajustes.uso.usado': '已用 {percent}',
   'ajustes.atualizacoes.soRelease': '正式发布的版本才提供更新。',

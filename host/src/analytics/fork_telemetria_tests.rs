@@ -207,6 +207,54 @@ fn sem_conta_nada_sai_nem_erro_nem_ativo() {
 fn trocar_para_minima_descarta_o_que_so_a_completa_permite() {
     assert!(nome_minimo("$exception") && nome_minimo("user_active") && nome_minimo("call_failed"));
     assert!(!nome_minimo("tokens_processed") && !nome_minimo("$identify") && !nome_minimo("turn_finished"));
+    let hub = hub(Modo::Completa);
+    capture(&hub, Event::TokensProcessed, Map::new());
+    chamada_falhou(&hub, "model", "timeout", Map::new());
+    let mut pendentes = fila(&hub);
+    assert!(pendentes.iter().all(|e| e["properties"]["$process_person_profile"] == true));
+    preparar_fila(&mut pendentes, Some(&id_com_hash("conta-teste")), Modo::Minima);
+    assert_eq!(pendentes.len(), 1);
+    let p = &pendentes[0]["properties"];
+    assert_eq!(pendentes[0]["event"], "call_failed");
+    assert_eq!(p["$process_person_profile"], false);
+    assert!(p.get("computer").is_none() && p.get("$session_id").is_none());
+}
+
+#[test]
+fn eventos_de_outra_conta_ou_sem_conta_nao_saem() {
+    let hub = hub(Modo::Completa);
+    chamada_falhou(&hub, "model", "timeout", Map::new());
+    let pendentes = fila(&hub);
+    let mut outra = pendentes.clone();
+    preparar_fila(&mut outra, Some(&id_com_hash("outra-conta")), Modo::Completa);
+    assert!(outra.is_empty(), "evento de outra conta saiu: {outra:?}");
+    let mut sem = pendentes.clone();
+    preparar_fila(&mut sem, None, Modo::Minima);
+    assert!(sem.is_empty(), "sem conta saiu: {sem:?}");
+    let mut mesma = pendentes;
+    preparar_fila(&mut mesma, Some(&id_com_hash("conta-teste")), Modo::Completa);
+    assert_eq!(mesma.len(), 1);
+}
+
+#[test]
+fn do_app_so_sai_motivo_do_electron() {
+    let hub = hub(Modo::Minima);
+    for (valor, sai) in [("oom", "oom"), ("crashed", "crashed"), ("segredo", ""), ("meu-plano", "")] {
+        let corpo = json!({"process": "desktop-renderer", "type": "RendererGone", "mechanism": "render-process-gone", "value": valor});
+        crate::analytics::errors::report(&hub, &corpo).unwrap();
+        let eventos = fila(&hub);
+        assert_eq!(eventos[0]["properties"]["$exception_list"][0]["value"], sai, "{valor}");
+    }
+}
+
+#[test]
+fn uso_recente_conta_mesmo_sem_gravar_de_novo() {
+    let hub = hub(Modo::Completa);
+    notar_uso(&hub, Event::MessageSent);
+    *hub.analytics.ultimo_uso.locked() -= 10;
+    let antes = *hub.analytics.ultimo_uso.locked();
+    notar_uso(&hub, Event::MessageSent);
+    assert!(*hub.analytics.ultimo_uso.locked() > antes);
 }
 
 #[test]

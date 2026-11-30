@@ -31,13 +31,15 @@ export class AnalyticsQueue {
     try {
       while (this.sender && this.pending.length > 0) {
         const sender = this.sender
+        const event = this.pending[0]
         try {
-          await sender(this.pending[0])
+          await sender(event)
         } catch {
           if (this.sender === sender) this.sender = null
-          return
+          continue
         }
-        this.pending.shift()
+        const index = this.pending.indexOf(event)
+        if (index >= 0) this.pending.splice(index, 1)
       }
     } finally {
       this.sending = false
