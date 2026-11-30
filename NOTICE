@@ -11,6 +11,10 @@ segue a regra de brand/LICENCA-DA-ARTE.md: só as Mexeriquinhas e as 19 opções
 de ícone das rodadas 2 e 3 são Apache-2.0; o restante tem direitos reservados (sem licença de reuso)
 e só vale dentro da Mexerica como distribuída.
 
+A pasta enterprise/ é a única exceção à Apache-2.0: segue a Elastic License 2.0,
+com o texto em enterprise/LICENSE. O código herdado do Codync fica fora dela e
+continua Apache-2.0. O recorte está em LICENSING.md.
+
 Os nomes e serviços do projeto de origem citados abaixo identificam a base
 e suas condições; não são serviços operados ou oferecidos pela Mexerica.
 
