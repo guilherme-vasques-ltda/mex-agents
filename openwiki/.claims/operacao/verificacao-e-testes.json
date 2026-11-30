@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4047fdb5a8add65e2c6d3e49666c9dfda9e7e24c82e82ee225df90ff25e22377",
+  "claims": [
+    {
+      "id": "claim_801d276ffd434075a0eabb4e66e0ba39",
+      "statement": "Cada componente tem seu laço: motor e app usam npm ci, typecheck e testes; o Hub usa cargo fmt, clippy com -D warnings e cargo test com --workspace para cobrir a crate de memória e mail-read.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L17-L33",
+          "version": "repo-lines-v1:sha256:b0640061d63f3cd2f3ae15c1c2eef5bd2268038ef68464285e965904d02c3cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Nzc4OWVjZTIyNDU3Mzg0MTVmOWYyYTYyZTU5M2E4MWJkMmVkMWRjZDFkNDgyYTViNGI1MmFhZGY0NGZmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDQyNTc0M2FkZGI3YzlkYjQ3ZjMyMjFkNDBiNDMwZjQxZTVmNTMwNmIwY2U4MDU2ZTE0YmIyMGNlNjdkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM5ZTU4ZTQxZjQ2NTJiOGQ3YTUxMDBmOWQ1ZWNiMjNiMDQ4NjQ5ZGNlOGYwOTlmMDhiM2UxZTI3NTIwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWMxYjQwZTQ5ZTA3Y2FiNmExMjk2NmFmZGM1ZTI5ZDMwZTJlY2RmYjY3ZTZiMWM0NmZlYjhkZmQ2M2UxMTcifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/package.json#L24-L25",
+          "version": "repo-lines-v1:sha256:3ff47e05bb69de016c4ca840d9cf07ff745402f3ae29b235b3788b143d134242:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1NTdmNTNmODk0ZWJkZTkyMzMyYmQwYzM1NmE1YjZlYzhjMWNjZGUxOTQ4MTg3YmJjOWRlYTVmOTYzMzQxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMjQ2NWMwMWQwMzZjNzU1ZjA3NTM0MjI2YjFkNTM5NGIwOTdiNTI5Y2MzZmY5MDc5NWFjMWMzNjNiNmZiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODg3NGMwNmYxZjUyNTk5OWU0Y2U1M2RlODkwZmMzOTkwN2ExNWNkZDc3ZTQzM2JmMDQyZDg1ODI0NWZiMzBhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU4ODUxYzJmN2MyZTQ0M2E2N2RhY2NmZTc0NTBjZDJkNzE2NWQyODA0NThjMjVjMzFiYTZhYmM5MzZjZmFiYSJ9"
+        },
+        {
+          "resource": "repo://host/Cargo.toml#L44-L46",
+          "version": "repo-lines-v1:sha256:fdc846c8f52f2ac40310210123c8f4ee87ea2e0563ed0ed93bebdb7111063942:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBmOGU0NmRiNzU1YzcwOWM0MDI2YWQ3ZDFiZGEyOTY1Zjk4M2ExMDA5NmM5ZWJmYWEzMDAzZmExODMxM2Y5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcxMjJmNzU4YjllZDI2ZmVlNGIwODE4N2ZlZmJiNmMxMWFkNWJkMDEwMTYwYzMzYTMxYWVmYzViMGE3MmMyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjVjZTc2NjljY2FhY2ZjYWYxMmMzNjM0YTkzNDc4YjFlOWQ5NzM4MTRkZTVhZjAwODk4ZDgyMzdjOTgzOWJhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA0NjY5M2VmNTMzNTAyZTk5ODk1Mjk4OWJjYmNmNGRhYTg4MjZiM2ViYzJhMjc2MzM5MTc5OGUzNzkwM2FhZiJ9"
+        },
+        {
+          "resource": "repo://motor/package.json#L11-L13",
+          "version": "repo-lines-v1:sha256:5a667ab4f77557ab174de0a3af2d4fc2ddc19359a38bbb4e4f9091075bc0ffb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc3ZDBhYTExOTE3ZWRhZTYzNDE3NzhiNTIwNTYwNDlhYWY3NzFmYjQyNmExOGMwOWRhYjVmODg2NGIzM2E2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg5MWMyMzBkNTU5MzU1NjQ0MzFkNDIxMTZiMmExNTI4NmYxYTA5YTc1YTY4YzlhYjgwYzVkYzA0MmZjYjBjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA1MGQzZjI5ZjI3NGM1NmJlNWMzMzEwNDMzODNiM2VjYmQyMzdlOGE2YzFhNGY3NTFlODI5MmE4ZWY3MTNiNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_29e1dda8bb8d45428282c45236a7a0d0",
+      "statement": "O app acrescenta test:open para isolamento da variante Open e assinatura/processo do Hub, e testes de interface com Playwright para web e demo.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/package.json#L34-L34",
+          "version": "repo-lines-v1:sha256:0560a1b9ed2673e07d416aa525713dcfa951e25a20c5b5f0b495c82e18051e52:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU2MGExYjllZDI2NzNlMDdkNDE2YWE1MjU3MTNkY2ZhOTUxZTI1YTIwYzViNWYwYjQ5NWM4MmUxODA1MWU1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU2MGExYjllZDI2NzNlMDdkNDE2YWE1MjU3MTNkY2ZhOTUxZTI1YTIwYzViNWYwYjQ5NWM4MmUxODA1MWU1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIxMTc0OTAyYjVhZTBjOTgwMDhiMDYyZTdiZDBjYTIwMjUwYjNjNTEwMjU5YjJmMmJjN2I5YzcxNzU4OTUzMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTEwNjA0Y2MyNTc1MDNkZDZiNTE0NzAzMjNmZTc3NWY5ZDZmMjBmMTJmYjIyY2VjMGIzNTU2NWQ1MDIzMjExZiJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/package.json#L40-L41",
+          "version": "repo-lines-v1:sha256:45f7bcd085105412c9373050779046d6b2239f05826c8e5c97091570f55c17fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmJjNjczNjA2M2EyOWZlMjdmZmFjNzc1MWYzOWQ4YmJhMDQ4YzgwYjE5ZmRiN2RjOWZhZWI2ZTQ4Yjk1ODExOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJkM2IwNzU4MTU3YjcwZWZlZDM1ZjIyNWNlYjIyYzc5NTM2ZDQ5NDExM2VlMDg4MzY5NzkyZjg2ZTkzYmUxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDgxZWY0ZDYwYzgyZTBmMmFjMzI2MjEwNGY4YjQ4YzU1YTliZDA1ZDEzYjk5MDBlY2FkMTE0ZmU3NTgwNWMwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTg3YjMwM2U4M2IxYzA1NmFjYTMwM2VhMzdlMDY4MzhhYjQwYjkxZDdjODhmYzE2ODEzMWJjMGI5NmU5ZDIyMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6bcb7c13b05943b68e2a27c2ae7da659",
+      "statement": "Build e teste com mock, sozinhos, não comprovam comportamento: a verificação pede caminho pedido, caminho de falha, reinício, versão anterior e tela.",
+      "evidence": [
+        {
+          "resource": "repo://docs/verification/README.md#L1-L4",
+          "version": "repo-lines-v1:sha256:ede44e92e32b3f5dd391adfc222d2e264dfc46d805818ef71145ecdcf1dc6137:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFjYmYwZmNkZDUxNDU0YTU4MDcyMzgxMzFkMGRjYmE1NzQ4NjA4MmUyNzhmN2E2YjVjMjJhNTdjOTk5ZmY5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNlZDY4ZTdlMjE4ZTM2N2E3YWRkOTAwNDI0MmM1NDhhNTVkZWNlZTZiMzFlNmE3NDM4YWRlMzRhMDgwMDJiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjkxYWIxNjZkZTk3ZjBhN2I2MTQyMjc0NmM1YjgzMjE0ZWNmMzY1MzI0MjRiYjQ0ZDYyMzM3MjU5NWUzYjcwMCJ9"
+        },
+        {
+          "resource": "repo://docs/verification/README.md#L19-L29",
+          "version": "repo-lines-v1:sha256:c7fd2dfdffdd51ba7855f9801d8ad4646b4bdc8fff5e8066622ca4b528b88096:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNmRjNTQzOTgwOGVhOGEwNDBmZTExMzljNzYzYzA4OTA0ZTBkNGZhZmFlYWFiM2MwOGMxN2E5NTg3Zjg1N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYjE2NDc3YzA2YmNjM2VmNDA1NmIzYjBmMzc3NzFhOTI2NjY0N2JhMDg0ZWE4YzA4ODI1ODg3YTQxOGFjNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhYzQwZmE4ZmU1MTgzYTcyNzQwNjhhMTMzOTIyYjFkODcwYzQ2M2MwN2UwM2YxY2U4Njc4MWRlZWE2ODk5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExYzAyMjVkN2I3ZjExZDU4NTdmZTgyNWVjZTdkN2JjNzc3NTdiZDkwYThkMTk0MjAxOWUwMGMzZDc3MmU4NDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ae7baf34e6a41b2ae473d645bb2258e",
+      "statement": "A verificação acontece sempre em ambiente isolado, com MEXERICA_HOME temporário e porta própria sem bind, e só dados e contas fictícios.",
+      "evidence": [
+        {
+          "resource": "repo://docs/verification/README.md#L6-L17",
+          "version": "repo-lines-v1:sha256:01172f7166b7bb439b7c07e15fdaeb5093ec933b9ec3c014ad054c7c15d2e962:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZDdkY2FkZGE0OGU2ZWFiMTliNmJkNGI1NmY2MTM0NjkzNDJhZmJhMmJhMGRjNjUwYjhjZWUwMjkxYTY3MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkOGVlMjdmMmEyNTdiOTk4MzhmYjFjMzMzMGU3ZDczYTQ4Y2MwY2U2ZjAwMzA1NzNmNjNlNTRiMjgyMGY4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjNzA0ZTk2YTMzNjU1NWNlN2MzNWM1OTFmMzBlMmFhNjQ4M2JiMDBmY2IxNmQ0YjE1OTkzMmYzZWMzMzBkYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2OWE5N2I5OGM4Zjc0NzY4NGExNjlmZWU2YjhmY2IxYjNlMGJmODMzY2ZiY2YzMjkyZWU4MzJhMzhjMTQzN2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a3ea2e84b6b41a8bd470163c8361bc3",
+      "statement": "A evidência mostra só o pedaço que prova, nunca o JSON completo de informações do Hub nem o ambiente inteiro, e o PR declara o que não foi provado; ao terminar, pare o Hub de teste e apague a pasta temporária.",
+      "evidence": [
+        {
+          "resource": "repo://docs/verification/README.md#L31-L40",
+          "version": "repo-lines-v1:sha256:3357a9b0b4ab1dbb5f2c49264bc26a41ff55c1cf883aa18eb679962100cd9b94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNjcwY2Q0Y2MxNzViNDhlODk4NDA2NDA3YmQzNWNhYmY4ZjMyMDIyOTFhYTc2Njg5YzkzMDU0YWNiY2YxZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2OGUwNzY4MTkxOWUxYTVlOTc0YTM2NzkxMzY1YzM1MmI2YjhjMjAyOWI5OWY4ODUwZDI4MjJkYjMyYTdiMzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNTkwZWY0YTE4ZWQyYmQzNjkzMmMxYWM0ODFkNDNjZjkwMDEwY2RmNTZiYThjY2VkYzVlOWQ3ODYxNGZlZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66a8568ff84242778905ba59ffb52051",
+      "statement": "O CI publica o check ci-ok, mas o GitHub não o impõe porque um PR pode redefinir o próprio workflow; com o repositório privado os jobs usam Instabox e o macOS usa Namespace.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/ci.md#L3-L8",
+          "version": "repo-lines-v1:sha256:e7c4692ab9a4b747bf9ad9017d6ac01ee1b313f268974f4e2cd924ea7aff8b9d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmZjc3ZjE3ZGRlYTMyM2JmOWEyOWI2NzBlYjYyNjI1M2FjYzBmZTlkZWVkMDBiMzMxMjViOTJhNzQzNWMyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkxMjQwOGFhZGM5OTQ2YWI5ODVhNTViYjE0YjYyYWRkMmI0NzM1NGIxMjcxNGMwY2E2MTZhNTAxM2M5Yzg2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjFjMDYzYTc4ZTAyNWU1Y2JiOWMxZWUyODk4MzI3MGNkN2ZmYjllOGM4MzQ4MTIzOWIxYTE2OTA2OWRiN2I5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGVlZDQzNGY3YjZiOTcyYjllZGY1YmYxZGRjYzczYzllODQ3NDQ0MGY0YjkwOGI0ZmFiNTQ0M2Y3ZmU3ZDFjYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_26c6e25d63924aa7939ac642e69ed332",
+      "statement": "A seleção de jobs compara a main com o merge do PR, rascunho e PR empilhado não ligam Hub nem Desktop, e ubuntu-latest é recusado em favor de versões fixas.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/ci.md#L19-L29",
+          "version": "repo-lines-v1:sha256:a0ff4a8dab8323334d6cb024a2c43d6830a5221b5dc95ef5db59b406675ca68f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOTc3ZWQzM2U0YzY4N2FiNDhkYjI5NjU1ZGMzMWM0ZmIwOWI1Nzk4NThkZjA0ZmYzODg2M2NjZDdhOTYzNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViODFjYmMwMDA0ZTJhMDczMjgzMmRlYmM3MTEzNTFmNWY0MDE5MTAwNDcyZWIzNWJmMmQ3ZWJmZWI1NDJlZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiZGUwNmM5MjZjODg4NTQzMTA5YTU1NGY1OTQ1YjdjN2IyOGUzMWY0NTZmODVjYjIzOTk4MTMyNjU5MTkyNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhYzQ1OGFiMWZjZjRlMjhhYmE4ZWEzNjRkNjIxNGNjOWE5Njk1NThkYjgzODI3N2EyMjIwYzdkYTYwOGU4NGYifQ"
+        },
+        {
+          "resource": "repo://docs/guides/ci.md#L45-L57",
+          "version": "repo-lines-v1:sha256:1e55d715856aa08ae7f9a43cb834e4f2cb8a5073354d7ea26ed7f56d0b65693f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMmZjYTRmOTM0NjMzMGFjMmIzNzgxNzFmZmE2ODgwMWFiODc3ZDIwOGRmNjZkMDk0YzZlMzMyMGYyZWIyZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYmRiZjJjYTgzNjM0MzI5ZWZlNjI2NGM3ZmNmOTQ4YjM0ODg1ZjdmZTAzNjM4ZThhMjc0MDFhYzMzZDRkOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyYWUwYmQzMjQ0N2Q1YmVjN2MyYTA0MmRhN2QyZTQ3OGFjZjZlOTBlYTE2ZGVjNmE4ZWI4NTFjMjhjYjYyOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YTcxNDliNDhiMmJmNTE1MjljM2ExZGE2NzM0OTVlYmMwMDE5YmIzYmRlNjc3MTBiNDJhNWUzNzNmYTdkZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_190bc462506f4bddaa7a90bd65d1628c",
+      "statement": "Os jobs leves rodam checagens vindas da main antes do código do PR, com Gitleaks e Semgrep de hashes fixados, e o job de vazamento é o único com segredo e falha fechado se ele faltar.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/ci.md#L47-L74",
+          "version": "repo-lines-v1:sha256:0d63af7cc3eb1b0363509c6c95f5bf868431defccfab5698e840413840bfe7ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDUwZTdiMDQ2YTMwOTQyNWUyYjkxOWVmNzM4NDk1YTgxNjlhYjYwYWU1MGFkNjk2YmE0NjAzMWE1MWVkNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MTM1Yjc1NWIyNDc4YzM3MzRlM2RlYjA4NTM3YzI2OTVjYmRiYzNhNjkyZGI5MGMwN2Y2NTBlYjY0YmU2NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzOGQwNTY3NjI1NDNmZWFiNTNjN2JjNDc0YTMxNDczYmQ4NjA2MDE3MzBiZDJmNmZlNWQyZGIzM2ZhYTg4YTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMzY4MmNhNTIyNjlhYTZkOGRiODhhNjM5MjQzOThmZGIyY2E0M2VhYjJiNGMyMDliOWJlNGYzZDM5ZDI4OTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f1c750c0d06411a99c7fd9d2591f850",
+      "statement": "O job do Hub roda typecheck e testes do motor, formatação, Clippy, nextest com hash fixo e doctests, com MEXERICA_EXIGIR_BWRAP=1 para exigir isolamento real; o do Desktop exige ssh real e roda npm test e test:open.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/ci.md#L75-L80",
+          "version": "repo-lines-v1:sha256:9724bd8263954ccefb29c3673fec25b10d935b282adcfa10cd7a2a5a9b32edd5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUzZjU4MDRkNmE0NTNhMThhZjBkMDkxODgzYzE0OTMyY2U1YTQ4ZjUzMGI1NWQ5ZTc2MjZmYWM3NjZlMTJkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVkYTYxM2YzYjk5ODhkYjM2YWVjMmEyYzk2ZTc1OTlhNmQ3MGI3M2Y2YmI0OTViMDYyNjA5NGMxNDE0OTk4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzlkYTMyOGE4ZDMxMDQ0NjA1NzVlZmU1ZTU0ZDhhM2Q5M2YwODA2NmJmYjJkOWY0YjJlMzZmOWY0MmQ4NDQ2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU3YjNhNDkwNmU5OWY0M2QyMDEyMjFkMDVmODZlZGQxZmJmZDE5Y2UxMjVmNTE0ODQ1OTZlOWYzYjYyYzU4MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c2d7375534c4aea8ef551e514f1056a",
+      "statement": "Os workflows macOS e Release não entram no ci-ok: o primeiro ainda estabiliza e o segundo cria só rascunho manual, sem publicar sozinho.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/ci.md#L132-L138",
+          "version": "repo-lines-v1:sha256:abdc9acbac4cb4ae0c8b00202996e9e2c04fcc1c12cf2f93b763e7fde4e5eaa7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZjMDViNmZjODRiMGY5OTU3MDFlMjQ0MGZmZGUzY2FmMGQxMGQxZGRlNzM1YTAxZTcyYjMxODIzMDVjMDcyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJmYTQ3OTMxZTFkMGZkN2MwM2ZlOTMxN2M4ZmY1M2E1OTdiNzg2NDhkMTcyYjRmMzBiOWIwNDU0ZTg1N2VkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk3OTAzNDFmZDYwOTdkMzc4NTg1Y2RiMmNkNWNjZTIwMTZjMTE0MjAxZDFmMzlhYTFmNTI1NjYxYTI5YjJhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNjOTliYjgzM2Y1OTdlNjJhYTRkNDliMzE4YTliZGFjOTFhNzAwY2I1NzdmYjYyM2E1OTZmYmIxZjRjZjI4YiJ9"
+        },
+        {
+          "resource": "repo://docs/guides/ci.md#L82-L86",
+          "version": "repo-lines-v1:sha256:1ff8b0cb85211e4bb95891f75d245d5fdafd26f4e64ca6b484e754b3d9bc8915:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTBiY2FlNzgyOTgwYTQ2NTFjY2UyZWE2Y2NkN2E4ZTM1ZmFmY2ZiOWJmNWZmN2ZlN2VlY2YyNDc0ODA2MGE5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M5NjBhMzZlODM3MjJjYTEwODFlMDM3MWM5ZjM4ZjdjZjZmNDQ4NjQ4NjIyOWVjZmIwNzYzYTA1OTk4OTkwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmYzNzMyMDE5NWIwMWE0NWViMTgxZWQzMGEyMGFmMjE1ZmQ5NmQwZmFlNzIzM2NiMGE5NjRiMzRjMGY1N2YzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjI4YmNkM2NhMDFmN2JiZmZkYjUwMmQ3ZmYxZGQ5MzE2ZTZmZTM3YTRkYjA3MGZmZDc3MmFhYzFjMDAzZWM0ZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

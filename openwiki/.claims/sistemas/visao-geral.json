@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4b37220e1b2ef900a10cec756a780a231512a327a0c83464df29545adb6ef3b0",
+  "claims": [
+    {
+      "id": "claim_ad4dd4db983a44e1bf2ba1a0c12376a9",
+      "statement": "O Hub em Rust guarda estado, regras e roda os motores; app desktop, Web local e clientes móveis mostram conversas e enviam intenções, e o Motor baseado no Pi vendorizado executa o laço do agente preso ao Hub.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L1-L4",
+          "version": "repo-lines-v1:sha256:573a0fceba0d6d5e8640244577d37c4a9b87df305110ab9337cfbafe0ddb4c8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q3MzY2OGJkZmFkODk2YmNiYTFmOTYzODkyYjk3ZGI4MTdkOGM4NjAwYjAxNjllZTBlMGMwYzIwYjFlNzYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU1NmQ0MjM4NDgzY2RiOGFiZjA0OTM2ZmU1YzFjZTAyYjMxMjdmYWExNzdkM2VlNTk5MGM3NGNiMjVjNjU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY2ZjUyN2RmMzJhYTVkMDZmMDk5ZDc1ZTUyNTRkMzc1YjdlMWUyYzAwY2NlNGU2ZmM5NDdmMTMxOWYyODIzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2be54b8cf93472381bc47b90694b5f3",
+      "statement": "Regras, persistência, sessões, processos e acesso ao computador ficam no Hub; clientes ficam com renderização, estado de interface e o que só o dispositivo pode fazer, e recurso novo vira método ou evento do Hub.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/overview.md#L41-L58",
+          "version": "repo-lines-v1:sha256:d59d088d7b56df55ddda713ab530a79d522d4985e8166b63f9f519fd825007fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZDA4NjU4OTRmMGQzYTIyYzI1YTY0MzRhYzUwYjJkMTMwZjI3MTFlM2EyYWUwZjgwNTMzMGM5ZWZiMTJjZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3N2Q2YjM0OGFmMGI5YzE5YmIyMzg5OTdhYTQ4N2VmMzM5Zjk4M2M1OTU5MTk4MDBlM2RhMzI1MDZhMmUwMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzZTJhY2VlYmZhYTdjYTgzMGE0MzIxOWY3ZGNhOTcwMjZmZGVmZWViZThmMjg0NTBiNTA3M2Q5ODE2NzExOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YmRmNDkzYWM0Nzg3ZGEyZTQyMDI4ZTQyN2IyYzYyYTI1YmRhNTM1ZjFhNjFmMjQwMTYwOTQxYzE1OGM1ZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_11bb2830c82342069d68f97c563832f4",
+      "statement": "O repositório separa host, motor, app desktop com Web local, helpers de tela macOS e Linux, clientes móveis, empacotamento e documentação, sem conter nuvem hospedada, relay ou segredos de serviço.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L19-L39",
+          "version": "repo-lines-v1:sha256:0e08135deb139ca95e06a9858f17866aaf56b8198cd45aed9dfd15c3020598bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyOGQ5NDQ1NWZhMGVmZDNkYmIzMDBlYTIzYjZhMjUwMDEyYTdhYmRjNWZjYmIxMGE1YjA3ZTdmNzVhYTBiNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlYTA4ZDY0M2VjYjUxNDk2MDAyMmE3ZGFiYWVjZTc0MmVlYWFhN2RmZDFmZTExN2I0NmNmNTExNzM4OGE2OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkZGM0MmUzOWI3MDM3MjZlMTgyYTVkMWYwNjczMjM5MTliNTEzOTI5NTI3OTZjNGE4ZTcwODM2ODg4NjQ3MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1ab505525a94393b7d690fabe4e7df6",
+      "statement": "Clientes falam com a API do Hub em loopback HTTP com SSE, o desktop usa túnel SSH até o Hub remoto, o aparelho pareado usa canal criptografado e o Hub fala com agentes por ACP sobre stdio.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/overview.md#L5-L21",
+          "version": "repo-lines-v1:sha256:9b588272d19f2caaedac6371d7f6970f4d11eddb721705ef6e9e825dbf6a9679:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMjExMTk0NzlhN2UzODhhYWE4NmIxODFkMWQ2NzQ2NTUyYjhiZmFkYjM1ODBmYjhjN2JlNmUzZjY0OTdjMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlOWZiYmU3NjBiYmRiNDFmOGU5ZmNjNGRjNmYwMmI1ZjMyNzkxNjg3MTcyNGY0NjlmYTc0NjdjOWMyOTYwN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4NzUzZmJmNTM3MWU4MTU1MjI3MzMxYTkxMjY1OTJlMTI4ODg3NzVlYTM4NTJiNTI4ZTEwYWZkODEwMTYwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMTlmYzJkYTg0NWViNWE4MjdmZTllMzAzYWJiMzYyMTY2MzM5NmU0NTY4ZmRmNzc5N2E5MjEyMDBkNmY1Y2MifQ"
+        },
+        {
+          "resource": "repo://docs/guides/app-mac-local.md#L17-L37",
+          "version": "repo-lines-v1:sha256:82acf3e9a5cb29b0bbf675ed29d57ac9eee241b51c07739debb42e0131a0a911:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1OTNjNGJmNzU2YzA5ZjM4MDBjZGI5YTc5NTlmYTdiOGY0YTcxNzkxNmVmOTk5NjAxZTk5ZDVlNTQ0YTYwMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYmY4ZDQwNjM5ZjhmM2M2YTNmM2Y1NjMzYmVjYTM3MDhiZDg2MmE2NWUyNzkyNzRmNzRiNTUwYjA4M2M2ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlYmZiYzMyMjE1ZGEzZTRlNWU1MTkxYWUxMzA4NTYzNzgwMWYwYTNiODkxZTc4NDQxOTk5NjhjZTQ5ZDBlMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzYjE1Zjc0YThiZDhjYTBiMTJlMTUzNDA4MjZiN2Y4NTRlMDNkZTc0MzljNDcwMGUwYzRlY2I4ZTJhZjE2ZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_daf4dd3e0a4246fb94b70fc467901c9a",
+      "statement": "API e canal remoto compartilham despacho e conferência de chamador; hub.rs coordena atores e eventos, store persiste com revisão global, clientes fazem catch-up por rev e clientNonce identifica reenvios.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/overview.md#L60-L64",
+          "version": "repo-lines-v1:sha256:14a322ed537f92018441f757b83b4b0b811f345595140819fd5dba2df6534a00:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NhNjQ5YWJhYTY3NDY4MGQ4MDQyY2FhNzM2OGI5YzYwZTU4ZmRmM2E1ZDhmNmNjODBkM2FmZmE0MmNhYTI3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNmM2Y5NzkwZTliZTk0NWJiZmE0ZDkzZTE1Yzg3ZmNkMDQ5YzJiYmI5ZTg4ODdkMmEzNmFjNDI2NzNhZjA3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTE0ZjU0NzE3MGZjMjliZmM4Y2Y4MWJmNGU4OWU4NGYwM2ExNTVhYzE5ODkzMmRmZTlmNjkzNzM0MDBkYjYwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDc4OWI2MTE1NGQzMDUxMjczZDBjNmNjMzk0OTdkZmM5ODU3YzAwNDk3ZjRkNTU5MjIwM2I3Y2RhYmM0Y2Y1NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8344533625442d98bf02afaf4563572",
+      "statement": "Cada bot tem turnos serializados e um ator dono do processo ACP, com sessão principal para o chat, sessão própria por canal de grupo e sessão própria para cada rotina.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/overview.md#L64-L64",
+          "version": "repo-lines-v1:sha256:23f3f9790e9be945bbfa4d93e15c87fcd049c2bbb9e8887d2a36ac42673af07d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNmM2Y5NzkwZTliZTk0NWJiZmE0ZDkzZTE1Yzg3ZmNkMDQ5YzJiYmI5ZTg4ODdkMmEzNmFjNDI2NzNhZjA3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNmM2Y5NzkwZTliZTk0NWJiZmE0ZDkzZTE1Yzg3ZmNkMDQ5YzJiYmI5ZTg4ODdkMmEzNmFjNDI2NzNhZjA3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzQxZDAzYmFkMzE4ZGYzOTVhMTgzNWUwMmJhYWMwNmExNmRmNWQwOWJjYzMwYWYxNDRhYjA1MzlkYTUzMDU2ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDc4OWI2MTE1NGQzMDUxMjczZDBjNmNjMzk0OTdkZmM5ODU3YzAwNDk3ZjRkNTU5MjIwM2I3Y2RhYmM0Y2Y1NyJ9"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/session.rs#L17-L29",
+          "version": "repo-lines-v1:sha256:3aaf46ff713e80eba3e9cf6ec284e6a930fd4dc107b6f8e55f10490a7864226f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNzgyZTg2Y2E3YjU3Y2I4M2Y4MDA4NzViZjBkMjBhOTAzMWM3MGRiNGE2MmJhYTM1ODY0N2U3YThkNTU1MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhYjVhN2E1MDZhMWFmMTUwYmRkMzFmMzI3ZjdiNDM5OWQ4MmRlZDlkODMwNzJjNmUxMWUyZmU0MjU2YzQ1ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NDRiYWU1OTA0ODc5MGJmYmJmMGM2Y2ZjYTU1ZGRjZmYyMTk1M2YzNjQzNGRiYmEyYTdlNTliODVhYzc3NjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b69c1eba0544811b94d2c7ac204984d",
+      "statement": "Compatibilidade usa versões mínimas mútuas minApp/minHost, distintas da versão do protocolo de canal, e a cópia não tem versão publicada, instalador público ou conta pré-configurada.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L6-L17",
+          "version": "repo-lines-v1:sha256:4f9b88af70f97b5ec735339cd39d7e6ee410ffe9bef30fccf1b85289515e7213:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MzRiZWU5NzFkOTlmMTc1ZWU1Nzc2NmI1ZjVlZTZmMDIxMDQ3MmY5NDFjOWJhYTc5NzBjODA0MzMyOTU4MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4OWE3N2MzNWU2NDgwMDJlZjY1MTQ3ZjI3NTI4ZDZhMzFiZTg5NjFiNzJlZmM1MzBkMzI0NTk0ZDEzM2RjOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxYmU5YmM4ZGQzOTQzNTQ2NThhMjg0MDc5MGNjZGNiNDZlM2NkODNlMDBmMzM0ZGY3MzQ2NDVkOTVjMzM4OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmNmQxNDVjN2Y1YTQ2NTNlZDAwNDM3MDcwMWVmMTZkNWFhZjUzNmI1OTgwMjAwMWFmNWQ2ZDc4Njg3MmVmODgifQ"
+        },
+        {
+          "resource": "repo://docs/architecture/overview.md#L82-L84",
+          "version": "repo-lines-v1:sha256:c09bf408868ae4de05e41d030d86b55eb603cf34c1ca86a4af18a6ae9f7f79a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRiNjRjMmQ3NmJjMTliOTdiYTEzMzI0ZjkyNDMwYzVjZWVmMjBmNTA3MjAwNGI2ZjM3ZmZjYjg3NWRkM2NlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjFhMDdiODQ2ODI1M2YzN2Q2NjU5NjM1MzNmYjVmYzRjYmZhNjkyZGE3ZDhlMThhNDYyYWQ2ODE5MDg2OTRiZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWEyZjZkZDlmYWVkZmVmZjY3ZmY2ODgyN2I4ZGIzMDhiY2VlY2NlM2JjNTRiNjIwYTJhNTUxNTMyMDg1NzYwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDA1YzljNTIzNTA5MjE1ZjA4NThjY2M0Y2E1OTU5MDA5NzhmNDRhOTY3NzdjNjI4MWYyZTY2MjEyNzFiYjhkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4732001f09034045aa2ec44b272a9d16",
+      "statement": "Por padrão o app do Mac é só cliente do Hub, com forkFeatures.localHost desligado e o serviço do host não criado; a chave de build macLocalHub com a escolha \"Neste Mac\" é o que faz o app instalar e iniciar um Hub local, e só no macOS.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/app-mac-local.md#L17-L23",
+          "version": "repo-lines-v1:sha256:eac962a22f9a449167f7a9b8ed1d9ff5c8280b43846bb0b2a4b5f1b8befa0fc7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU5M2M0YmY3NTZjMDlmMzgwMGNkYjlhNzk1OWZhN2I4ZjRhNzE3OTE2ZWY5OTk2MDFlOTlkNWU1NDRhNjAzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODJmZGU1YjIxYWIyNDlhMDU0ZjIxMTA3ZDYyOGViNWE0OTViMjAwMmVkNTBkZmUzNTQ3Mzg2ZDQ4NzMxNGZhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWViZmJjMzIyMTVkYTNlNGU1ZTUxOTFhZTEzMDg1NjM3ODAxZjBhM2I4OTFlNzg0NDE5OTk2OGNlNDlkMGUwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYzNmJlODhjNDc4MWE4ODkzYWFjNjFhZmQxM2Y1YmIzYTc5YjcyNzk2MjNkMzU5ZmZmZGEwNzQzNjY5MzIwMSJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/shared/fork-features.ts#L11-L23",
+          "version": "repo-lines-v1:sha256:0d044430eb26c72db52025780e8727f150686f098beed176757e5d3cea832725:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyZmVmYjhhMTEwNjUwNTFlMTY1ZmViZjNhNWJjMWZjNjhkMjYzNjc0M2NiMTMzZTdiNjgzYmRjY2M2NTJhNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNDg0NTM4N2IyNTFjZDVjMWE5NWY2MmUzNDIyYTliYzA2OWQwZWFiNDBmMzQ0ODBhNGFhOGE2MmZjZGQ5YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzMzI1YTJjNmQwNTMzYWM3ZGVhYjY0NjE1NDMzMjY0ODEwNGJlOTE2Mjc3YWNmMjkzOTRkMmU1ZDM2NmI1ZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2OGE2OGUxZjg0ZDVkN2I0YWQwMWEyMmU2ZDI4OWUyODA2ZGJhNWU5Njc1ZmM1NWMxMzI5NjNkZTliY2E0ZDMifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/host-controller.ts#L32-L46",
+          "version": "repo-lines-v1:sha256:5d749412187267014794309e1d35f758d5088b99349196a605a679edbbc426e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0M2NiMTNlNzIzYzg1YzBlZDhjYWM5YzIwZGQ3NTI1ZWEzNjg4N2Q0NGI3YTBlMjNjMDQwMzY0MTY4Y2ViZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlNDdjM2JmOGE4ZjI2OTRiMTk5YjY1YzVkOGQzMWNlN2QyOTkzOTkxNmM5MGNiMTI2MTM5YTRiMjgyNWZkNzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6f36878920b4c379f041f81b60cc065",
+      "statement": "O Motor Mexerica é experimental, desligado salvo com MEXERICA_MOTOR=1, e no macOS o Hub recusa a abertura antes de iniciar o processo ou servidores MCP.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/motor-mexerica.md#L1-L7",
+          "version": "repo-lines-v1:sha256:bde07a9fb9707a35df98d57c17edc68cf3999f5adac25337a1ab6e010233ec65:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ0NTRiNTg1ZDk3N2UxZjVhMDA3MjkwODc5ZmJiZGU4ZTU0NWZjNTZhZGNiNWIwNTg3OTZkYzgyZjVhZDE4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhZWVkNjMwMzM0YWM0NTM2M2QyMjUyMTdkNDllYTYxMDQ0NmNiNTNjMWE3Y2QzZjRlMDU1OWE2MGEzMWJlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzdhYTc4NmQxYWM2MjNiNzU0NDcxMDhhNDhhMjdjNDU0NzI4OWNmZWM5ZTBkMmZkNzMwMWM1Y2RkNjU5NTdmZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}
