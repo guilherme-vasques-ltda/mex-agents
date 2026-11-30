@@ -25,6 +25,10 @@ sources:
     resource: repo://host/src/guard_hub/origem.rs
   - id: openwiki-source-3a44815832a872f4778f822b
     resource: repo://SECURITY.md
+  - id: openwiki-source-8279c7cf5ffce07fd96505a7
+    resource: repo://host/src/fork/shell_do_mac.rs
+  - id: openwiki-source-97048fc28493c2b436ef08ef
+    resource: repo://host/src/agent/bot/turn.rs
 generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 ---
 
@@ -49,6 +53,10 @@ O Guard Hub só observa e declara procedência: não emite permissões nem grant
 ## App e segredos
 
 No app, o renderer não faz I/O de sistema nem aplica regra de negócio: renderiza estado, guarda estado de interface (inclusive o espelho do Hub em `localStorage`) e envia intenções. Privilégio de sistema fica só no processo principal do Electron, atrás de IPC tipado e preload estreito; janelas sensíveis usam `sandbox`, `contextIsolation` e `nodeIntegration: false`. Segredos nunca entram no repositório, em logs ou em capturas: o que sai são projeções sem segredo, com exceções mínimas definidas em `.gitleaks.toml`. Falhas devem ser relatadas em canal privado, sem issue pública com dados sensíveis. O contrato de sandbox do Hub tem provedor local e executor bwrap no Linux, mas ainda sem consumidor no Hub.
+
+## Shell do Mac
+
+Quando o Hub é o do próprio Mac do dono, o turno de uma conversa principal do bot recebe um aviso no prompt: o shell e os arquivos do motor são os deste Mac, com o usuário do dono, e o computador não é outro computador do Hub. O aviso diz que os comandos rodam no sandbox do motor, que a pasta de trabalho segue direto e que rede, pastas de fora e outros apps pedem escalonamento, que o dono aprova ou recusa num cartão a cada pedido. O aviso não é montado quando o bot roda com contexto de execução próprio, como nas conversas adicionais, nem em qualquer outro Hub (o texto é vazio). O aviso só orienta o modelo; o repositório prova o texto e quando ele é enviado, não o isolamento do sandbox do motor nem o cartão de aprovação em si.
 
 ## Lacunas
 
