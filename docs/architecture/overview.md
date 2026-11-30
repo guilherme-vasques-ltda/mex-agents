@@ -75,7 +75,7 @@ The product currently prioritizes one computer. Existing account-scoped aggregat
 
 ## Service boundaries
 
-The managed service (cloud, accounts and push relay) is closed and is not in this repository; the app does not need it to run. Remote protocol defines wire details.
+The managed service (cloud, accounts and push relay) is closed and is not in this repository; the desktop app can run without it as local owner. The iPhone client in a release build still requires an account to connect. Remote protocol defines wire details.
 
 Remote screen uses the channel for signaling and WebRTC for media/input. Cloudflare Realtime TURN forwards encrypted media/input when a cloud connection cannot establish a direct WebRTC path. Remote screen describes the helpers and current limitations.
 
