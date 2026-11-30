@@ -792,11 +792,12 @@ pub(crate) fn save(path: &Path, received: Option<[u8; 32]>) {
 
 /// O anexo é um PDF cujo preparo parou na senha.
 pub(crate) fn needs_password(path: &Path) -> bool {
-    read_prepared(path).is_ok_and(|saved| {
-        let preview = &saved["preview"];
-        preview["readAs"] == "pdf"
-            && matches!(preview["code"].as_str(), Some("protegido_por_senha" | "senha_incorreta"))
-    })
+    read_prepared(path).is_ok_and(|saved| locked_pdf(&saved))
+}
+
+fn locked_pdf(saved: &serde_json::Value) -> bool {
+    let preview = &saved["preview"];
+    preview["readAs"] == "pdf" && matches!(preview["code"].as_str(), Some("protegido_por_senha" | "senha_incorreta"))
 }
 
 /// Conta uma tentativa de senha para `upload`: no máximo 5 a cada 10 min. O limite fica na memória deste processo e
@@ -885,19 +886,18 @@ pub(crate) fn cited_on(c: &rusqlite::Connection, filter: &str, params: impl rusq
 pub(crate) fn forget_unlocked(store: &crate::store::Store, root: &Path, ids: &[String]) {
     use crate::LockExt as _;
     let _boundary = store.memory_boundary.locked();
+    let root = match open_root(root) {
+        Ok(root) => root,
+        Err(error) if not_found(&error) => return,
+        Err(error) => {
+            tracing::warn!(error = %error, "couldn't open the uploads folder to remove unlocked attachments");
+            return;
+        }
+    };
     for id in ids {
         let Ok(id) = super::uploads::upload_id(id) else { continue };
-        if !uncited(store, &id) {
-            continue;
-        }
-        let Ok((path, _)) = super::uploads::resolve(root, &id) else { continue };
-        if !needs_password(&path) && !read_prepared(&path).is_ok_and(|saved| saved[UNLOCKED] == true) {
-            continue;
-        }
-        if let Some(dir) = path.parent()
-            && let Err(error) = std::fs::remove_dir_all(dir)
-            && error.kind() != std::io::ErrorKind::NotFound
-        {
+        let rule = |saved: &serde_json::Value| saved[UNLOCKED] == true || locked_pdf(saved);
+        if let Err(error) = forget_in(store, &root, &id, std::time::Duration::ZERO, rule) {
             tracing::warn!(error = %error, anexo = %id, "couldn't remove an unlocked attachment");
         }
     }
@@ -910,59 +910,142 @@ fn uncited(store: &crate::store::Store, id: &str) -> bool {
     matches!(cited_on(&db, "lower(json_extract(a.value, '$.id')) = ?1", [id]), Ok(still) if still.is_empty())
 }
 
-/// Pastas onde `save_unlocked` gravou texto lido, guardadas no banco: a varredura as percorre mesmo depois que a raiz
-/// de uploads do bot mudou ou o bot saiu.
-const UNLOCKED_DIRS: &str = "fork.attachments.unlocked_dirs";
-
-fn unlocked_dirs(store: &crate::store::Store) -> Vec<std::path::PathBuf> {
-    store.kv_get(UNLOCKED_DIRS).and_then(|saved| serde_json::from_str(&saved).ok()).unwrap_or_default()
+fn not_found(error: &anyhow::Error) -> bool {
+    error.downcast_ref::<std::io::Error>().is_some_and(|error| error.kind() == std::io::ErrorKind::NotFound)
 }
 
-fn set_unlocked_dirs(store: &crate::store::Store, dirs: &[std::path::PathBuf]) -> Result<()> {
-    store.kv_set(UNLOCKED_DIRS, &serde_json::to_string(dirs)?)
+#[cfg(unix)]
+type Root = crate::fork::motor_exec::fd::Directory;
+#[cfg(windows)]
+type Root = std::path::PathBuf;
+
+#[cfg(unix)]
+fn open_root(path: &Path) -> Result<Root> {
+    let root = crate::fork::motor_exec::fd::Directory::open(path)?;
+    crate::fork::motor_exec::fd::own(&root.0)?;
+    Ok(root)
 }
 
-/// Apaga, das pastas do inventário, o texto lido que nenhuma mensagem cita há mais de `ttl`; tira do inventário o que
-/// não existe mais ou não tem texto lido.
-fn forget_recorded(store: &crate::store::Store, ttl: std::time::Duration) {
-    use crate::LockExt as _;
-    let _sweep = SEND_OR_SWEEP.write().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let _boundary = store.memory_boundary.locked();
-    let mut dirs = unlocked_dirs(store);
-    let before = dirs.len();
-    dirs.retain(|dir| {
-        let Some(id) = dir.file_name().and_then(|name| name.to_str()).and_then(|id| super::uploads::upload_id(id).ok())
-        else {
-            return false;
-        };
-        let Ok(saved) = read_beside(&dir.join(SIDECAR), SIDECAR) else { return dir.exists() };
-        if saved[UNLOCKED] != true {
-            return false;
+#[cfg(windows)]
+fn open_root(path: &Path) -> Result<Root> {
+    ensure!(std::fs::symlink_metadata(path)?.is_dir(), "pasta de uploads inválida");
+    Ok(path.to_path_buf())
+}
+
+#[cfg(unix)]
+fn upload_names(root: &Root) -> Result<Vec<String>> {
+    Ok(root.names()?.into_iter().filter_map(|name| super::uploads::upload_id(name.to_str()?).ok()).collect())
+}
+
+#[cfg(windows)]
+fn upload_names(root: &Root) -> Result<Vec<String>> {
+    Ok(std::fs::read_dir(root)?
+        .flatten()
+        .filter_map(|entry| super::uploads::upload_id(entry.file_name().to_str()?).ok())
+        .collect())
+}
+
+/// Garantia: abre `id` dentro da pasta `root` já aberta, sem seguir links, lê a prévia por ela e, se a prévia tem pelo
+/// menos `ttl`, `rule` a aceita e nenhuma mensagem cita o anexo, apaga tudo pelos descritores abertos, sem resolver um
+/// caminho de novo. Devolve se ainda pode haver texto lido ali; um erro não diz nada e não autoriza esquecer a pasta.
+#[cfg(unix)]
+fn forget_in(
+    store: &crate::store::Store,
+    root: &Root,
+    id: &str,
+    ttl: std::time::Duration,
+    rule: impl FnOnce(&serde_json::Value) -> bool,
+) -> Result<bool> {
+    use crate::fork::motor_exec::fd::{Directory, name, own};
+    use std::{ffi::OsStr, os::fd::AsRawFd as _};
+    fn unlink(dir: &Directory, entry: &OsStr, flags: i32) -> Result<()> {
+        let entry = name(entry)?;
+        // SAFETY: unlinkat não segue links e opera no descritor aberto e em um único componente.
+        if unsafe { libc::unlinkat(dir.0.as_raw_fd(), entry.as_ptr(), flags) } != 0 {
+            return Err(std::io::Error::last_os_error().into());
         }
-        let old = std::fs::symlink_metadata(dir.join(SIDECAR))
-            .and_then(|meta| meta.modified())
-            .is_ok_and(|time| time.elapsed().is_ok_and(|age| age >= ttl));
-        if !old || !uncited(store, &id) {
-            return true;
-        }
-        match std::fs::remove_dir_all(dir) {
-            Ok(()) => false,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
-            Err(error) => {
-                tracing::warn!(error = %error, anexo = %id, "couldn't remove an unlocked attachment");
-                true
-            }
-        }
-    });
-    if dirs.len() != before
-        && let Err(error) = set_unlocked_dirs(store, &dirs)
-    {
-        tracing::warn!(error = %error, "couldn't update the unlocked attachment inventory");
+        Ok(())
     }
+    let dir = match root.child(OsStr::new(id), None) {
+        Ok(dir) => dir,
+        Err(error) if not_found(&error) => return Ok(false),
+        Err(error) => return Err(error),
+    };
+    own(&dir.0)?;
+    let file = match dir.file(OsStr::new(SIDECAR), libc::O_RDONLY, 0) {
+        Ok(file) => file,
+        Err(error) if not_found(&error) => return Ok(false),
+        Err(error) => return Err(error),
+    };
+    own(&file)?;
+    if file.metadata()?.modified()?.elapsed().unwrap_or_default() < ttl {
+        return Ok(true);
+    }
+    let saved: serde_json::Value = serde_json::from_slice(&limited_read(file, u64::from(MAX_OUTPUT) + 4096)?)?;
+    let unlocked = saved[UNLOCKED] == true;
+    if !rule(&saved) || !uncited(store, id) {
+        return Ok(unlocked);
+    }
+    for entry in dir.names()? {
+        unlink(&dir, &entry, 0)?;
+    }
+    unlink(root, OsStr::new(id), libc::AT_REMOVEDIR)?;
+    Ok(false)
+}
+
+#[cfg(windows)]
+fn forget_in(
+    store: &crate::store::Store,
+    root: &Root,
+    id: &str,
+    ttl: std::time::Duration,
+    rule: impl FnOnce(&serde_json::Value) -> bool,
+) -> Result<bool> {
+    let dir = root.join(id);
+    let meta = match std::fs::symlink_metadata(dir.join(SIDECAR)) {
+        Ok(meta) => meta,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    if meta.modified()?.elapsed().unwrap_or_default() < ttl {
+        return Ok(true);
+    }
+    let saved = read_beside(&dir.join(SIDECAR), SIDECAR)?;
+    let unlocked = saved[UNLOCKED] == true;
+    if !rule(&saved) || !uncited(store, id) {
+        return Ok(unlocked);
+    }
+    std::fs::remove_dir_all(&dir)?;
+    Ok(false)
+}
+
+/// Inventário das pastas onde `save_unlocked` gravou texto lido: uma chave por anexo, com a raiz de uploads como valor.
+/// A varredura as percorre mesmo depois que a raiz do bot mudou ou o bot saiu.
+const UNLOCKED_AT: &str = "fork.attachments.unlocked.";
+
+fn recorded(store: &crate::store::Store) -> Result<Vec<(String, std::path::PathBuf)>> {
+    use crate::LockExt as _;
+    let db = store.db.locked();
+    let mut statement =
+        db.prepare("SELECT substr(k, length(?1) + 1), v FROM kv WHERE substr(k, 1, length(?1)) = ?1")?;
+    let rows = statement
+        .query_map([UNLOCKED_AT], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows.into_iter().map(|(id, root)| (id, root.into())).collect())
+}
+
+fn unrecord(store: &crate::store::Store, id: &str, root: &Path) -> Result<()> {
+    use crate::LockExt as _;
+    let root = root.to_str().context("pasta de uploads sem nome válido")?;
+    store
+        .db
+        .locked()
+        .execute("DELETE FROM kv WHERE k = ?1 AND v = ?2", [format!("{UNLOCKED_AT}{id}").as_str(), root])?;
+    Ok(())
 }
 
 /// Prévia lida com a senha que nenhuma mensagem cita há mais de `UNSENT_TTL`: o envio foi abortado (por exemplo, a
-/// resposta do `unlockUpload` se perdeu e o app não enviou). Apagada com a mesma regra de `forget_unlocked`.
+/// resposta do `unlockUpload` se perdeu e o app não enviou).
 pub(crate) const UNSENT_TTL: std::time::Duration = std::time::Duration::from_secs(60 * 60);
 
 /// Intervalo da varredura: com o Hub aberto, a prévia sem mensagem sai em até `UNSENT_TTL + SWEEP_EVERY`.
@@ -970,56 +1053,67 @@ pub(crate) const UNSENT_TTL: std::time::Duration = std::time::Duration::from_sec
 const SWEEP_EVERY: std::time::Duration = std::time::Duration::from_secs(5 * 60);
 
 /// Garantia: o `send` confere os anexos e grava a mensagem que os cita sob a leitura; a varredura escolhe e apaga sob a
-/// escrita. Assim, ela nunca apaga um anexo entre a conferência e a gravação da mensagem. Ordem: esta trava,
-/// `memory_boundary`, banco.
+/// escrita. Assim, ela nunca apaga um anexo entre a conferência e a gravação da mensagem. Ordem, em todo caminho: esta
+/// trava, `memory_boundary`, banco; nenhuma delas é pega com o banco travado.
 static SEND_OR_SWEEP: std::sync::RwLock<()> = std::sync::RwLock::new(());
 
 pub(crate) fn sending() -> std::sync::RwLockReadGuard<'static, ()> {
     SEND_OR_SWEEP.read().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-pub(crate) fn forget_unsent(store: &crate::store::Store, root: &Path, ttl: std::time::Duration) {
-    let _sweep = SEND_OR_SWEEP.write().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let Ok(dirs) = std::fs::read_dir(root) else { return };
-    let stale = dirs
-        .flatten()
-        .filter_map(|dir| {
-            let id = dir.file_name().into_string().ok()?;
-            super::uploads::upload_id(&id).ok()?;
-            let age = std::fs::symlink_metadata(dir.path().join(SIDECAR)).ok()?.modified().ok()?.elapsed().ok()?;
-            (age >= ttl).then_some(id)
-        })
-        .filter(|id| {
-            super::uploads::resolve(root, id)
-                .is_ok_and(|(path, _)| read_prepared(&path).is_ok_and(|saved| saved[UNLOCKED] == true))
-        })
-        .collect::<Vec<_>>();
-    forget_unlocked(store, root, &stale);
-}
-
-/// Uma passada da varredura: a prévia lida sem mensagem nas pastas dos bots vivos e a pasta de uploads de um bot
-/// excluído que nenhum bot vivo usa (a exclusão pode ter falhado ao apagá-la).
+/// Uma passada da varredura: apaga o texto lido que nenhuma mensagem cita há mais de `UNSENT_TTL`, nas raízes de todos
+/// os bots e nas pastas do inventário. Uma pasta só sai do inventário quando não tem mais texto lido; falha de leitura
+/// mantém o registro.
 pub(crate) fn sweep(store: &crate::store::Store) {
-    let rows = match store.bots() {
-        Ok(rows) => rows,
-        Err(error) => {
-            tracing::warn!(error = %error, "couldn't list bots to sweep unlocked attachments");
-            return;
-        }
-    };
-    let live: std::collections::HashSet<_> =
-        rows.iter().filter(|row| !row.deleted).map(|row| super::uploads::root(&row.config)).collect();
-    for root in &live {
-        forget_unsent(store, root, UNSENT_TTL);
+    use crate::LockExt as _;
+    use std::collections::{BTreeMap, BTreeSet};
+    let _sweep = SEND_OR_SWEEP.write().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _boundary = store.memory_boundary.locked();
+    let recorded = recorded(store).unwrap_or_else(|error| {
+        tracing::warn!(error = %error, "couldn't read the unlocked attachment inventory");
+        Vec::new()
+    });
+    let mut roots: BTreeMap<std::path::PathBuf, BTreeSet<String>> = BTreeMap::new();
+    for (id, root) in &recorded {
+        roots.entry(root.clone()).or_default().insert(id.clone());
     }
-    forget_recorded(store, UNSENT_TTL);
-    for row in rows.iter().filter(|row| row.deleted && row.config.context.is_none()) {
-        let root = super::uploads::root(&row.config);
-        if !live.contains(&root)
-            && let Err(error) = std::fs::remove_dir_all(&root)
-            && error.kind() != std::io::ErrorKind::NotFound
-        {
-            tracing::warn!(error = %error, "couldn't remove a deleted bot's uploads");
+    match store.bots() {
+        Ok(rows) => {
+            for row in rows {
+                roots.entry(super::uploads::root(&row.config)).or_default();
+            }
+        }
+        Err(error) => tracing::warn!(error = %error, "couldn't list bots to sweep unlocked attachments"),
+    }
+    for (path, mut ids) in roots {
+        let root = match open_root(&path) {
+            Ok(root) => Some(root),
+            Err(error) if not_found(&error) => None,
+            Err(error) => {
+                tracing::warn!(error = %error, "couldn't open an uploads folder to sweep");
+                continue;
+            }
+        };
+        if let Some(root) = &root {
+            match upload_names(root) {
+                Ok(names) => ids.extend(names),
+                Err(error) => tracing::warn!(error = %error, "couldn't list an uploads folder to sweep"),
+            }
+        }
+        for id in ids {
+            let left = match &root {
+                Some(root) => forget_in(store, root, &id, UNSENT_TTL, |saved| saved[UNLOCKED] == true),
+                None => Ok(false),
+            };
+            match left {
+                Ok(false) if recorded.iter().any(|(at, root)| *at == id && *root == path) => {
+                    if let Err(error) = unrecord(store, &id, &path) {
+                        tracing::warn!(error = %error, "couldn't update the unlocked attachment inventory");
+                    }
+                }
+                Ok(_) => {}
+                Err(error) => tracing::warn!(error = %error, anexo = %id, "couldn't sweep an unlocked attachment"),
+            }
         }
     }
 }
@@ -1042,6 +1136,8 @@ pub(crate) fn start_sweep(hub: &std::sync::Arc<crate::hub::Hub>) {
 
 /// Grava a prévia que `unlock` devolveu, no lugar da anterior, só com o bot vivo. A barreira é a mesma da exclusão do
 /// bot: a gravação termina antes do commit da exclusão, e a limpeza que vem depois dele a apaga, ou não acontece.
+/// Garantia: o inventário é gravado e confirmado, com a autoridade conferida na mesma transação, antes de o texto lido
+/// ir ao disco; se ele falha, o desbloqueio falha.
 pub(crate) fn save_unlocked(
     hub: &crate::hub::Hub,
     bot: &str,
@@ -1052,16 +1148,23 @@ pub(crate) fn save_unlocked(
     use crate::LockExt as _;
     let _boundary = hub.store.memory_boundary.locked();
     let row = hub.store.bot(bot)?.filter(|row| !row.deleted).context("unknown bot")?;
-    ensure!(path.starts_with(super::uploads::root(&row.config)), "a pasta de uploads do bot mudou");
-    let dir = path.parent().context("anexo sem pasta")?.to_path_buf();
-    crate::fork::autoridade::Autoridade::no_efeito(hub, authority, || {
-        let mut dirs = unlocked_dirs(&hub.store);
-        if !dirs.contains(&dir) {
-            dirs.push(dir.clone());
-            set_unlocked_dirs(&hub.store, &dirs)?;
-        }
-        write_unlocked(path, bytes)
-    })
+    let root = super::uploads::root(&row.config);
+    let dir = path.parent().context("anexo sem pasta")?;
+    ensure!(dir.parent() == Some(root.as_path()), "a pasta de uploads do bot mudou");
+    let id = super::uploads::upload_id(dir.file_name().and_then(|id| id.to_str()).context("anexo sem pasta")?)?;
+    let at = root.to_str().context("pasta de uploads sem nome válido")?;
+    let record = |c: &rusqlite::Connection| -> Result<()> {
+        c.execute(
+            "INSERT INTO kv(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2",
+            [format!("{UNLOCKED_AT}{id}").as_str(), at],
+        )?;
+        Ok(())
+    };
+    match authority {
+        Some(authority) => authority.with_db(hub, None, record)?,
+        None => record(&hub.store.db.locked())?,
+    }
+    crate::fork::autoridade::Autoridade::no_efeito(hub, authority, || write_unlocked(path, bytes))
 }
 
 fn write_unlocked(path: &Path, bytes: &[u8]) -> Result<()> {

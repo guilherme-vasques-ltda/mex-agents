@@ -357,10 +357,12 @@ async fn previa_liberada_de_envio_abortado_expira() {
     let locked = crate::chat::fork_attachments::test_upload(&root, false);
     let data = json!({"text":"anexo","status":"sent","attachments":[{"id":sent,"name":"extrato.pdf"}]});
     hub.store.insert_entry(&lane(&extra(&hub)), EntryKind::User, 1, &data).unwrap();
-    let ttl = crate::chat::fork_attachments::UNSENT_TTL;
-    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, ttl);
+    crate::chat::fork_attachments::sweep(&hub.store);
     assert!(root.join(&abandoned).exists(), "prévia recente pode ser de um envio em curso");
-    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    for upload in [&abandoned, &sent, &locked] {
+        age(&root, upload, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    }
+    crate::chat::fork_attachments::sweep(&hub.store);
     assert!(!root.join(&abandoned).exists(), "prévia sem mensagem depois do prazo sai");
     assert!(root.join(&sent).exists(), "prévia citada por uma mensagem fica");
     assert!(root.join(&locked).exists(), "PDF ainda trancado não tem texto em claro e fica");
@@ -380,12 +382,13 @@ async fn varredura_apaga_a_previa_vencida_sem_novo_upload() {
     let data = json!({"text":"anexo","status":"sent","attachments":[{"id":sent,"name":"extrato.pdf"}]});
     hub.store.insert_entry(&lane(&extra(&hub)), EntryKind::User, 1, &data).unwrap();
     let leftover = crate::chat::fork_attachments::test_upload(&gone_cleanup.0[0], true);
+    age(&gone_cleanup.0[0], &leftover, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
     hub.store.db.locked().execute("UPDATE bots SET deleted = 1 WHERE id = ?1", [&gone]).unwrap();
     crate::chat::fork_attachments::sweep(&hub.store);
     assert!(!root.join(&old).exists(), "prévia vencida sai sem esperar outro upload");
     assert!(root.join(&fresh).exists(), "prévia dentro do prazo fica");
     assert!(root.join(&sent).exists(), "prévia citada por uma mensagem fica");
-    assert!(!gone_cleanup.0[0].join(&leftover).exists(), "uploads de bot excluído que sobraram saem");
+    assert!(!gone_cleanup.0[0].join(&leftover).exists(), "texto lido que sobrou na pasta de um bot excluído sai");
 }
 
 #[tokio::test]
@@ -393,14 +396,15 @@ async fn varredura_espera_o_envio_que_ja_conferiu_o_anexo() {
     let (hub, _dir) = fixture();
     let (bot, root, _cleanup) = own_bot(&hub);
     let upload = crate::chat::fork_attachments::test_upload(&root, true);
+    age(&root, &upload, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
     let sweeper = Arc::new(std::sync::Mutex::new(None));
-    let (other, path, slot) = (hub.clone(), root.clone(), sweeper.clone());
+    let (other, slot) = (hub.clone(), sweeper.clone());
     let reached = crate::fork::sessoes::call_tests::interleave(&hub.store, "send_attachments", move || {
         let done = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let flag = done.clone();
-        let (store, at) = (other.clone(), path.clone());
+        let store = other.clone();
         let handle = std::thread::spawn(move || {
-            crate::chat::fork_attachments::forget_unsent(&store.store, &at, Duration::ZERO);
+            crate::chat::fork_attachments::sweep(&store.store);
             flag.store(true, std::sync::atomic::Ordering::SeqCst);
         });
         std::thread::sleep(Duration::from_millis(300));
@@ -423,7 +427,8 @@ async fn referencia_em_maiusculas_protege_o_anexo_e_o_envio_grava_minusculas() {
     let old = crate::chat::fork_attachments::test_upload(&root, true);
     let data = json!({"text":"anexo","status":"sent","attachments":[{"id":old.to_uppercase(),"name":"extrato.pdf"}]});
     hub.store.insert_entry(&lane(&extra(&hub)), EntryKind::User, 1, &data).unwrap();
-    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    age(&root, &old, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    crate::chat::fork_attachments::sweep(&hub.store);
     assert!(root.join(&old).exists(), "referência antiga em maiúsculas ainda cita o anexo");
     let fresh = crate::chat::fork_attachments::test_upload(&root, true);
     let nonce = uuid::Uuid::new_v4().to_string();
@@ -431,7 +436,8 @@ async fn referencia_em_maiusculas_protege_o_anexo_e_o_envio_grava_minusculas() {
     let _ = crate::api::dispatch(&hub, &crate::api::devices::Caller::Local, "send", body).await;
     let entry = hub.store.find_by_nonce(&bot, &nonce).expect("a mensagem foi gravada");
     assert_eq!(entry.data["attachments"][0]["id"], json!(fresh), "o envio grava o id em minúsculas");
-    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    age(&root, &fresh, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    crate::chat::fork_attachments::sweep(&hub.store);
     assert!(root.join(&fresh).exists());
 }
 
@@ -476,7 +482,9 @@ async fn envio_com_previa_ja_varrida_e_recusado() {
     let (hub, _dir) = fixture();
     let (bot, root, _cleanup) = own_bot(&hub);
     let upload = crate::chat::fork_attachments::test_upload(&root, true);
-    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    age(&root, &upload, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!root.join(&upload).exists());
     let nonce = uuid::Uuid::new_v4().to_string();
     let body = json!({"botId": bot, "text": "anexo", "clientNonce": nonce, "attachments": [upload]});
     assert!(crate::api::dispatch(&hub, &crate::api::devices::Caller::Local, "send", body).await.is_err());
@@ -506,4 +514,98 @@ async fn excluir_extra_nao_segura_emit_lock_enquanto_espera_a_barreira() {
     done.await.expect("a exclusão não trava contra quem segura a barreira e pede o emit_lock").unwrap();
     holder.join().unwrap();
     assert!(!root.join(&only).exists());
+}
+
+fn locked_upload(root: &std::path::Path) -> (String, std::path::PathBuf) {
+    let upload = crate::chat::fork_attachments::test_upload(root, false);
+    let path = root.join(&upload).join("extrato.pdf");
+    (upload, path)
+}
+
+fn preview() -> Vec<u8> {
+    serde_json::to_vec(
+        &json!({"source":"extrato.pdf","unlocked":true,"preview":{"readAs":"pdf","code":"lido","text":"ficticio"}}),
+    )
+    .unwrap()
+}
+
+fn recorded(hub: &Hub, upload: &str) -> Option<String> {
+    hub.store.kv_get(&format!("fork.attachments.unlocked.{upload}"))
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn desbloqueio_com_autoridade_nao_trava_e_registra_no_inventario() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let (upload, path) = locked_upload(&root);
+    let (done, wait) = std::sync::mpsc::channel();
+    let (other, at) = (hub.clone(), path.clone());
+    std::thread::spawn(move || {
+        let saved =
+            crate::chat::fork_attachments::save_unlocked(&other, &bot, &at, &preview(), Some(&Autoridade::local()));
+        done.send(saved.map_err(|error| error.to_string())).unwrap();
+    });
+    let saved = wait.recv_timeout(Duration::from_secs(20)).expect("o desbloqueio com autoridade não trava");
+    saved.unwrap();
+    assert!(!crate::chat::fork_attachments::needs_password(&path), "o texto lido foi gravado");
+    assert_eq!(recorded(&hub, &upload).as_deref(), root.to_str());
+    age(&root, &upload, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!root.join(&upload).exists());
+    assert_eq!(recorded(&hub, &upload), None, "a pasta apagada sai do inventário");
+}
+
+#[tokio::test]
+async fn falha_ao_gravar_o_inventario_faz_o_desbloqueio_falhar() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let (upload, path) = locked_upload(&root);
+    hub.store
+        .db
+        .locked()
+        .execute_batch(
+            "CREATE TRIGGER sem_inventario BEFORE INSERT ON kv WHEN NEW.k LIKE 'fork.attachments.unlocked.%'
+             BEGIN SELECT RAISE(ABORT, 'inventário indisponível'); END;",
+        )
+        .unwrap();
+    assert!(crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), None).is_err());
+    assert!(
+        crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), Some(&Autoridade::local()))
+            .is_err()
+    );
+    assert!(crate::chat::fork_attachments::needs_password(&path), "sem inventário, o texto lido não vai ao disco");
+    assert_eq!(recorded(&hub, &upload), None);
+}
+
+#[tokio::test]
+async fn falha_de_leitura_nao_tira_a_pasta_do_inventario() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let aged = crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60);
+    let (first, path) = locked_upload(&root);
+    crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), None).unwrap();
+    age(&root, &first, aged);
+    hub.store.db.locked().execute_batch("ALTER TABLE kv RENAME TO kv_fora").unwrap();
+    crate::chat::fork_attachments::sweep(&hub.store);
+    hub.store.db.locked().execute_batch("ALTER TABLE kv_fora RENAME TO kv").unwrap();
+    assert!(recorded(&hub, &first).is_some(), "inventário ilegível não perde o registro");
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!root.join(&first).exists());
+    assert_eq!(recorded(&hub, &first), None, "a passada seguinte confirma que a pasta saiu");
+    let (upload, path) = locked_upload(&root);
+    crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), None).unwrap();
+    age(&root, &upload, aged);
+    let sidecar = root.join(&upload).join(".mexerica-prepared.json");
+    let saved = std::fs::read(&sidecar).unwrap();
+    std::fs::remove_file(&sidecar).unwrap();
+    std::fs::create_dir(&sidecar).unwrap();
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(root.join(&upload).exists());
+    assert!(recorded(&hub, &upload).is_some(), "prévia ilegível não tira a pasta do inventário");
+    std::fs::remove_dir(&sidecar).unwrap();
+    std::fs::write(&sidecar, saved).unwrap();
+    age(&root, &upload, aged);
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!root.join(&upload).exists());
+    assert_eq!(recorded(&hub, &upload), None);
 }
