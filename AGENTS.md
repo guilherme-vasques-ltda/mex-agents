@@ -20,7 +20,7 @@ usuário. Visão geral e limites desta cópia: [README.md](README.md).
 | `packaging/cua-driver/` | Fixação (`driver.json`) e verificação (`fetch.mjs`) do driver de controle de computador |
 | `docs/` | Arquitetura, guias, manual do harness e vetores de teste |
 | `brand/` | Ativos de marca |
-| `openwiki/` | Memória técnica dos agentes (wiki com Claims e evidências do código); a documentação oficial segue em `docs/` |
+| `openwiki/` | Memória técnica dos agentes (wiki com Claims e evidências do código); a documentação oficial segue em `docs/`. PR que muda código citado por uma Claim, ou um fluxo descrito no OpenWiki, atualiza o `openwiki/` no mesmo PR; a CI reprova evidência velha (conserto: `node tools/openwiki-evidencias.mjs`) |
 
 ## Construir e testar
 
