@@ -283,6 +283,31 @@ async fn conta_ligada_a_bot_nao_entra_na_custodia() {
 }
 
 #[tokio::test]
+async fn conta_em_custodia_nao_entra_em_bot_por_nenhum_caminho_nem_volta_ao_desvincular() {
+    let _server = server(search_schema()).await;
+    let (hub, mailbox) = fixture();
+    let bot = |connectors: Value| -> crate::store::BotConfig {
+        serde_json::from_value(
+            json!({"id":"bot-fixture","name":"Bot","backend":"claude","notify":false,"connectors":connectors}),
+        )
+        .unwrap()
+    };
+    hub.store.save_bot(&bot(json!([]))).unwrap();
+    link(&hub, &mailbox).await.unwrap();
+    let error = hub.store.save_bot(&bot(json!([ACCOUNT]))).unwrap_err().to_string();
+    assert!(error.contains("conta_em_custodia"), "{error}");
+    let error = hub.update_bot(&json!({"id":"bot-fixture","connectors":[ACCOUNT]})).unwrap_err().to_string();
+    assert!(error.contains("conta_em_custodia"), "{error}");
+    let error = hub.update_bot_by_user(&json!({"id":"bot-fixture","connectors":[ACCOUNT]})).unwrap_err().to_string();
+    assert!(error.contains("conta_em_custodia"), "{error}");
+    hub.store.save_bot(&bot(json!([]))).unwrap();
+    rpc(&hub, "donnaMailManagerUnlink", json!({"mailboxId":mailbox})).await.unwrap();
+    assert_eq!(hub.store.bot("bot-fixture").unwrap().unwrap().config.connectors, Vec::<String>::new());
+    hub.store.save_bot(&bot(json!([ACCOUNT]))).unwrap();
+    assert_eq!(code(&link(&hub, &mailbox).await.unwrap_err()), "invalid_request");
+}
+
+#[tokio::test]
 async fn escopo_nao_declarado_pelo_google_nao_vincula() {
     let _server = server(search_schema()).await;
     let (hub, mailbox) = hub_with(account(&json!({})));

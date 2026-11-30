@@ -57,11 +57,15 @@ pub(crate) fn save_bot(c: &Connection, cfg: &BotConfig) -> Result<i64> {
     crate::fork::donna_fixa::check_save(c, &cfg, settings.primary_bot_id.as_deref())?;
     let (profile, avatar) = crate::fork_avatars::stored(&cfg)?;
     // Conta que sai do bot leva junto o que a pessoa tinha ligado nela (ações perigosas), na mesma transação.
-    if let Some(antes) = read_on(c, &cfg.id)?.filter(|b| !b.deleted) {
-        let tiradas: Vec<String> =
-            antes.config.connectors.iter().filter(|id| !cfg.connectors.contains(id)).cloned().collect();
-        crate::market::ferramentas::esquecer_liberacoes_do_bot(c, &cfg.id, &tiradas)?;
+    let antes = read_on(c, &cfg.id)?.filter(|b| !b.deleted).map(|b| b.config.connectors).unwrap_or_default();
+    for id in cfg.connectors.iter().filter(|id| !antes.contains(id)) {
+        anyhow::ensure!(
+            !crate::fork::mail_manager::link::in_custody(c, id)?,
+            "conta_em_custodia: a conta está vinculada a uma caixa do Mail Manager."
+        );
     }
+    let tiradas: Vec<String> = antes.iter().filter(|id| !cfg.connectors.contains(id)).cloned().collect();
+    crate::market::ferramentas::esquecer_liberacoes_do_bot(c, &cfg.id, &tiradas)?;
     let rev = next_rev(c)?;
     c.execute(
         "INSERT INTO bots(id, rev, config, avatar_config) VALUES(?1, ?2, ?3, ?4)
