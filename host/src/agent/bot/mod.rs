@@ -248,6 +248,7 @@ pub enum Cmd {
     StopReply {
         space: String,
         lane: Lane,
+        visto: crate::fork::gaveta::Visto,
         reply: tokio::sync::oneshot::Sender<Result<Value>>,
     },
     /// DON-907 (D431): remover, editar, mover ou mandar agora uma mensagem da fila, com a autoridade ORIGINAL.

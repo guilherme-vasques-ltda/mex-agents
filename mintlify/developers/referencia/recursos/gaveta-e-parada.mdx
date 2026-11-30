@@ -44,12 +44,38 @@ conversa principal dele. `sessionId` sem `chatId`, um valor que não é texto ou
 que não confere devolvem `invalid_reply_selector`. Num canal, só vale a sala
 (`chatId` igual ao `botId`, sem `sessionId`), e a parada encerra a rodada dos membros nela.
 
+### Turno visto (`startedAt`)
+
+Junto do seletor, mande o `startedAt` do bot que o cliente mostrava quando o usuário
+apertou o **x** (`null` se não havia turno na tela):
+
+```json
+{"botId": "b", "chatId": "b", "sessionId": "s1", "startedAt": 1764450000000}
+```
+
+Se o turno que roda naquela aba tem outro `startedAt`, ele começou depois do que o
+usuário viu: o Hub não para esse turno e não cancela as mensagens dele. Mensagens criadas
+depois de o pedido chegar ao Hub também seguem na fila. A resposta é `{}` nos dois casos;
+o estado do bot que chega depois mostra se a resposta parou. Sem o campo, o Hub para o que
+estiver rodando na aba, como antes. Um `startedAt` que não é número nem `null` devolve
+`invalid_reply_selector`.
+
+Limites da conferência:
+
+- Vale só para bots no Hub. Num canal e na Open o campo é ignorado, e a parada vale para
+  o que estiver rodando. Sem `chatId`, a parada continua sendo a do bot inteiro.
+- O corte das mensagens é o instante em que o pedido chega ao Hub, em milissegundos: uma
+  mensagem criada no mesmo milissegundo entra no corte, e um pedido repetido pelo cliente
+  usa um corte novo.
+- Uma resposta que pausou (por exemplo, no limite da assinatura) perde o `startedAt`.
+  Um pedido que ainda trazia o valor antigo não para essa resposta; repita `stop` com
+  `startedAt: null`, como o app faz quando o estado novo chega.
+
 ### Falha ao gravar
 
 Parar uma aba também grava como `cancelled` as mensagens dela que ainda esperavam na
 fila. A parada é fail-closed: se essa gravação falhar, o Hub para a aba mesmo assim,
 tira da fila de execução as mensagens dela e só então devolve `stop_not_persisted`.
-Nenhum trabalho já autorizado daquela aba continua por causa de uma falha de gravação.
 
 As mensagens cuja parada não gravou ficam retidas em memória: seguem `queued` no banco,
 e as releituras da fila do ator e da fila da Open não as devolvem ao motor. Uma nova
