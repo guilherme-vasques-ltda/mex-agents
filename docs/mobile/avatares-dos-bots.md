@@ -21,7 +21,7 @@ Código: `apps/mobile/ios/Kit/Sources/CodyncKit/Models/BotAvatar.swift`. Desenho
 `apps/mobile/ios/Kit/Sources/CodyncKit/Resources/Mexeriquinhas.xcassets`: 22 conjuntos de feltro × 5 quadros (livre, trabalhando, dormindo, precisa de resposta, erro), 256 px, como Data Sets WebP.
 
 - Origem: os mesmos quadros WebP da [biblioteca de Mexeriquinhas do desktop](../../apps/desktop/src/renderer/lib/mexeriquinhas/), em `assets/<conjunto>/256/<quadro>.webp`. Os arquivos foram copiados sem alteração.
-- Licença: ilustrações originais do projeto, sob Apache-2.0 (veja a [licença do projeto](../../LICENSE) e o [guia de Mexeriquinhas](../../apps/desktop/src/renderer/lib/mexeriquinhas/README.md)).
+- Licença: as ilustrações são arte própria da Mexerica, com direitos reservados (© 2026 Guilherme Vasques Ltda.) e uso só dentro da Mexerica; desde 30/11/2026 não são mais Apache-2.0. O código segue Apache-2.0 (veja a [licença do projeto](../../LICENSE), a [regra da arte](../../brand/LICENCA-DA-ARTE.md) e o [guia de Mexeriquinhas](../../apps/desktop/src/renderer/lib/mexeriquinhas/README.md)).
 
 ## O que falta
 

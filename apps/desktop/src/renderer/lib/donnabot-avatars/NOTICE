@@ -1,1 +1,5 @@
-Mexerica Bot Avatars — Copyright 2026 Mexerica contributors
+Mexerica Bot Avatars — Copyright 2026 Mexerica contributors (código)
+
+O código desta pasta (.ts, .tsx, .css, .json, .html e scripts) é Apache-2.0, texto em LICENSE.
+
+As imagens desta pasta (por exemplo docs/preview-equipe.png) não são Apache-2.0: © 2026 Guilherme Vasques Ltda. Todos os direitos reservados, uso só dentro da Mexerica como distribuída, sem licença de reuso (ver brand/LICENCA-DA-ARTE.md). A partir do commit de 30/11/2026 a arte não é mais Apache-2.0.

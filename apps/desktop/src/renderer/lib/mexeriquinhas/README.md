@@ -34,7 +34,7 @@ Na aprovação, o bundle visual completo (JS/CSS/catálogo) media 44.426 bytes m
 
 ## Origem e escopo
 
-Código, prompts e ilustrações originais para Apache 2.0. A base PNG é nossa referência de geração; não é raster de um avatar em uso. Os prompts versionados e metadados de geração são procedência; não fazem chamadas de API no app.
+O código e os prompts são Apache-2.0. As imagens (`assets/`) têm direitos reservados, sem licença de reuso fora da Mexerica: a partir do commit de 30/11/2026 elas não são mais Apache-2.0 (ver `brand/LICENCA-DA-ARTE.md`). A base PNG é nossa referência de geração; não é raster de um avatar em uso. Os prompts versionados e metadados de geração são procedência; não fazem chamadas de API no app.
 
 A prévia e o servidor de geração da fase 1 permanecem no PR #600. Este diretório não inclui o protótipo de servidor nem usa chave de IA. O gerador integrado ao Hub/cofre depende da fase 2b e do SIM da Segurança.
 
