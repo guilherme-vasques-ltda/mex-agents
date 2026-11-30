@@ -312,6 +312,28 @@ mod tests {
         let sem_sessao = pedido(&hub, sem_sessao);
         let erro = chamar(&hub, &sem_sessao, &desafio, confirmar, &corpo).expect_err("aparelho sem sessão");
         assert!(erro.is::<Forbidden>());
+        {
+            let db = hub.store.db.locked();
+            db.execute_batch(
+                "PRAGMA foreign_keys = ON;
+                 CREATE TABLE teste_pai(id INTEGER PRIMARY KEY);
+                 CREATE TABLE teste_filho(id INTEGER REFERENCES teste_pai(id) DEFERRABLE INITIALLY DEFERRED);
+                 CREATE TABLE IF NOT EXISTS fork_composio_desafios_consumidos(nonce BLOB PRIMARY KEY NOT NULL CHECK(length(nonce) = 32)) STRICT;
+                 CREATE TRIGGER teste_falhar_commit AFTER INSERT ON fork_composio_desafios_consumidos
+                 BEGIN INSERT INTO teste_filho VALUES(1); END;",
+            )
+            .expect("falha diferida no commit");
+        }
+        let erro = chamar(&hub, &caller, &desafio, confirmar, &corpo).expect_err("sem prova se o commit falhar");
+        assert!(erro.is::<Forbidden>());
+        {
+            let db = hub.store.db.locked();
+            let contagem: i64 = db
+                .query_row("SELECT COUNT(*) FROM fork_composio_desafios_consumidos", [], |r| r.get(0))
+                .expect("consumo revertido");
+            assert_eq!(contagem, 0);
+            db.execute_batch("DROP TRIGGER teste_falhar_commit;").expect("restaurar escrita");
+        }
         let resposta = chamar(&hub, &caller, &desafio, confirmar, &corpo).expect("confirmação");
         let prova = crypto::unb64_n(resposta["hubSignature"].as_str().expect("prova do Hub")).expect("assinatura");
         crypto::verify(&desafio.hub, &desafio.bytes(HUB), &prova).expect("prova válida");
