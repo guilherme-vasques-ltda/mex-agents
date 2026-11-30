@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a78e2f61191a9cb88afa6ee8413232d219844af52b0f0a3e915aac3317ca328c",
+  "pageVersion": "sha256:6c0807d15c548d46f64cc94a4a440edda98474c4a3fcc8a6dda7dd4596a14726",
   "claims": [
     {
       "id": "claim_937a2b1dc7b24e429d0f19796c2f55ab",
@@ -31,8 +31,8 @@
       "statement": "As verificações de cada parte são separadas: motor e app usam npm com typecheck e testes, e o Hub usa cargo fmt, clippy e teste com workspace.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L17-L33",
-          "version": "repo-lines-v1:sha256:b0640061d63f3cd2f3ae15c1c2eef5bd2268038ef68464285e965904d02c3cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Nzc4OWVjZTIyNDU3Mzg0MTVmOWYyYTYyZTU5M2E4MWJkMmVkMWRjZDFkNDgyYTViNGI1MmFhZGY0NGZmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDQyNTc0M2FkZGI3YzlkYjQ3ZjMyMjFkNDBiNDMwZjQxZTVmNTMwNmIwY2U4MDU2ZTE0YmIyMGNlNjdkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM5ZTU4ZTQxZjQ2NTJiOGQ3YTUxMDBmOWQ1ZWNiMjNiMDQ4NjQ5ZGNlOGYwOTlmMDhiM2UxZTI3NTIwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWMxYjQwZTQ5ZTA3Y2FiNmExMjk2NmFmZGM1ZTI5ZDMwZTJlY2RmYjY3ZTZiMWM0NmZlYjhkZmQ2M2UxMTcifQ"
+          "resource": "repo://AGENTS.md#L17-L34",
+          "version": "repo-lines-v1:sha256:6f3f04fc36858bf7692bfba265a74c8258f4c9189cca30843ad834478b1b001b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Nzc4OWVjZTIyNDU3Mzg0MTVmOWYyYTYyZTU5M2E4MWJkMmVkMWRjZDFkNDgyYTViNGI1MmFhZGY0NGZmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDQyNTc0M2FkZGI3YzlkYjQ3ZjMyMjFkNDBiNDMwZjQxZTVmNTMwNmIwY2U4MDU2ZTE0YmIyMGNlNjdkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM5ZTU4ZTQxZjQ2NTJiOGQ3YTUxMDBmOWQ1ZWNiMjNiMDQ4NjQ5ZGNlOGYwOTlmMDhiM2UxZTI3NTIwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWMxYjQwZTQ5ZTA3Y2FiNmExMjk2NmFmZGM1ZTI5ZDMwZTJlY2RmYjY3ZTZiMWM0NmZlYjhkZmQ2M2UxMTcifQ"
         }
       ]
     },
@@ -57,6 +57,30 @@
         {
           "resource": "repo://README.md#L1-L4",
           "version": "repo-lines-v1:sha256:573a0fceba0d6d5e8640244577d37c4a9b87df305110ab9337cfbafe0ddb4c8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q3MzY2OGJkZmFkODk2YmNiYTFmOTYzODkyYjk3ZGI4MTdkOGM4NjAwYjAxNjllZTBlMGMwYzIwYjFlNzYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU1NmQ0MjM4NDgzY2RiOGFiZjA0OTM2ZmU1YzFjZTAyYjMxMjdmYWExNzdkM2VlNTk5MGM3NGNiMjVjNjU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY2ZjUyN2RmMzJhYTVkMDZmMDk5ZDc1ZTUyNTRkMzc1YjdlMWUyYzAwY2NlNGU2ZmM5NDdmMTMxOWYyODIzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_45d7908f416d0942f565de8fc8234489",
+      "statement": "O Mintlify organiza a documentação em duas abas, Usuários e Developers (docs/docs.json); arquitetura e referência técnica ficam na aba Developers.",
+      "evidence": [
+        {
+          "resource": "repo://docs/docs.json#L23-L23",
+          "version": "repo-lines-v1:sha256:bc121e8aa385d217ac606031f1eb463a1531eb91864eaeaea6ae18959ffae38c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmMxMjFlOGFhMzg1ZDIxN2FjNjA2MDMxZjFlYjQ2M2ExNTMxZWI5MTg2NGVhZWFlYTZhZTE4OTU5ZmZhZTM4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmMxMjFlOGFhMzg1ZDIxN2FjNjA2MDMxZjFlYjQ2M2ExNTMxZWI5MTg2NGVhZWFlYTZhZTE4OTU5ZmZhZTM4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk4MDUxZTFhZTI2ODQ5MmM5MjMzZDZmNjUwNGI4MTYyYzNjZGM1NmI1NThiNTkyZmU5ODRlN2UyMDE2NmRiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjFhNDgyOGIyMjQ0YzM0ZWM4YWQzOGRkZTZhZTgyYmQ4YTA5OWQyZTJiNTFmMjgyNWM1NmU4YmNmOWE5ZGMzNCJ9"
+        },
+        {
+          "resource": "repo://docs/docs.json#L122-L131",
+          "version": "repo-lines-v1:sha256:c8fcae1ec1e6abf58461370c51e5a6aea13e07f17b7bce19d55a0f0f1c7924aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMTkxZmQ3YTM4MzA2OGE1N2I2MDU5YzFlODE0Njk2YzlmOWYxY2VkNTIyMjkzNTlhNDM2YzUyYWJjODFhMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NzRiNTQyNGIwN2ViODM2Mzg5NDFhYjBjZTkzMzViYzVjMWFkMjVhNDhlYzcwMjI0NTZmN2E1NjNjYWIxNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjZmI4ZTFlMjNjZTIyNDBkNDMzZDVmZWI2NjdjZTkyY2ZiZTYwZTY4NWI5NmYzODFmZjA3YTE5ZmQzMmZiMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4ZTdjNTE2YTNjNzI5NDg2M2IzYjRjMWFiOTliMDYzYjJiMzJkMTNkYWNjYjVmYzMyOTQ5ZmVkZDQ2OGQ0ZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7b60d5cffcc62212e7596d5a89d18e9",
+      "statement": "O AGENTS.md lista docs/ como a documentação oficial e openwiki/ como a memória técnica dos agentes.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L21-L23",
+          "version": "repo-lines-v1:sha256:3207a72539c37c393dea915a79c09dd2596b1f1cd701ec20ee5ec3c4ae085039:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc0MTljMTYxMGU5MDdlOGE2MDhhMzMwOGYyOTZlODI0NzU5OTU2MjA0YzAxMDRmYWNlNzMyYWEyOWU2YzcyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMwZmM5NTBlNzM3YWMyMWNhNjFkZTA0MzE5YTVhNzRjNzk1NmMwNDQ3YmVkZTc4YTkyZjFhNjRiY2RjYTFhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ZhNTk3OTI5Yjk1M2I4OWY4MGM5ZWUxZjMzMDMwYWNmODY2MzA0ZWZkMDYxNjEwZDEzMWVjN2MyYTBiZmY5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE0YWU0OTY2MTAxMjUzZTk1MmE4MjdkYjJiNzYzMmJhYzhlNTczNTkwNTRlY2ViNjlmNTFkYWFjOTMzZGZlNCJ9"
         }
       ]
     }

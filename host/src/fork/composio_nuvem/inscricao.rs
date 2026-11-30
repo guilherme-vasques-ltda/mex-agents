@@ -164,29 +164,28 @@ impl Pendente {
         Ok(Self { vinculo, desafio, observado: agora, iniciado: Instant::now(), admitido: None })
     }
 
-    fn confirmar(
-        self,
+    fn conferir_confirmacao(
+        &self,
         atual: Option<&Vinculo>,
         hub: &SigningKey,
         prova_aparelho: &[u8; 64],
         agora: i64,
         decorrido_ms: u64,
-    ) -> Result<[u8; 64]> {
+    ) -> Result<()> {
         ensure!(atual == Some(&self.vinculo), "vínculo revogado ou alterado");
         let minimo = self.observado.saturating_add(i64::try_from(decorrido_ms)?);
         self.desafio.conferir(&self.vinculo, hub, self.desafio.inscricao, agora.max(minimo))?;
-        crypto::verify(&self.vinculo.aparelho, &self.desafio.bytes(APARELHO), prova_aparelho)?;
-        Ok(crypto::sign(hub, &self.desafio.bytes(HUB)))
+        crypto::verify(&self.vinculo.aparelho, &self.desafio.bytes(APARELHO), prova_aparelho)
     }
 
     fn consumir_on(
-        self,
+        &self,
         tx: &Connection,
         obter_vinculo: impl FnOnce(&Connection) -> Result<Option<Vinculo>>,
         hub: &SigningKey,
         prova_aparelho: &[u8; 64],
         agora: impl FnOnce() -> i64,
-    ) -> Result<[u8; 64]> {
+    ) -> Result<()> {
         tx.execute_batch(
             "CREATE TABLE IF NOT EXISTS fork_composio_desafios_consumidos(
                nonce BLOB PRIMARY KEY NOT NULL CHECK(length(nonce) = 32)
@@ -195,13 +194,13 @@ impl Pendente {
         let atual = obter_vinculo(tx)?;
         let nonce = self.desafio.nonce;
         let decorrido_ms = u64::try_from(self.iniciado.elapsed().as_millis())?;
-        let prova = self.confirmar(atual.as_ref(), hub, prova_aparelho, agora(), decorrido_ms)?;
+        self.conferir_confirmacao(atual.as_ref(), hub, prova_aparelho, agora(), decorrido_ms)?;
         ensure!(
             tx.execute("INSERT OR IGNORE INTO fork_composio_desafios_consumidos(nonce) VALUES(?1)", params![nonce])?
                 == 1,
             "desafio já consumido"
         );
-        Ok(prova)
+        Ok(())
     }
 
     #[cfg(test)]
@@ -214,9 +213,9 @@ impl Pendente {
         agora: impl FnOnce() -> i64,
     ) -> Result<[u8; 64]> {
         let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let prova = self.consumir_on(&tx, obter_vinculo, hub, prova_aparelho, agora)?;
+        self.consumir_on(&tx, obter_vinculo, hub, prova_aparelho, agora)?;
         tx.commit()?;
-        Ok(prova)
+        Ok(crypto::sign(hub, &self.desafio.bytes(HUB)))
     }
 
     fn confirmar_pareado(
@@ -232,6 +231,7 @@ impl Pendente {
         conferir_titular(caller, &crypto::b64(&chave), &dono)?;
         let chave_hub = obter_chave(&self.desafio.hub)?;
         let vinculo = self.vinculo.clone();
+        let autoridade = Autoridade::de_requisicao(caller).context("sem pedido pareado")?;
         Autoridade::proprio_with_db(hub, caller, |tx, geracao| {
             self.consumir_on(
                 tx,
@@ -240,7 +240,17 @@ impl Pendente {
                 prova_aparelho,
                 crate::store::now_ms,
             )
-        })
+        })?;
+        autoridade.com_saida(hub, None, || {
+            let minimo = self.observado.saturating_add(i64::try_from(self.iniciado.elapsed().as_millis())?);
+            self.desafio.conferir(
+                &self.vinculo,
+                &chave_hub,
+                self.desafio.inscricao,
+                crate::store::now_ms().max(minimo),
+            )?;
+            Ok(crypto::sign(&chave_hub, &self.desafio.bytes(HUB)))
+        })?
     }
 }
 
@@ -383,22 +393,23 @@ fn inscricao_exige_assinaturas_independentes_e_vinculo_imutavel() {
     let d = &c.desafio;
     let pendente = || c.aceitar(d.clone(), Inscricao::Criacao, 110).unwrap();
     let confirmacao = crypto::sign(&c.aparelho, &d.bytes(APARELHO));
-    let prova = pendente().confirmar(Some(&c.vinculo), &c.hub, &confirmacao, 111, 1).unwrap();
+    let mut db = Connection::open_in_memory().unwrap();
+    let prova = pendente().consumir(&mut db, |_| Ok(Some(c.vinculo.clone())), &c.hub, &confirmacao, || 111).unwrap();
     crypto::verify(&d.hub, &d.bytes(HUB), &prova).unwrap();
     assert!(crypto::verify(&d.hub, &d.bytes(APARELHO), &prova).is_err());
-    assert!(pendente().confirmar(None, &c.hub, &confirmacao, 111, 1).is_err());
+    assert!(pendente().conferir_confirmacao(None, &c.hub, &confirmacao, 111, 1).is_err());
     for outro in [
         Vinculo { epoca_pareamento: 3, ..c.vinculo.clone() },
         Vinculo { geracao_ancora: 2, ..c.vinculo.clone() },
         Vinculo { titular: "outro".into(), ..c.vinculo.clone() },
     ] {
-        assert!(pendente().confirmar(Some(&outro), &c.hub, &confirmacao, 111, 1).is_err());
+        assert!(pendente().conferir_confirmacao(Some(&outro), &c.hub, &confirmacao, 111, 1).is_err());
     }
     let sem_confirmacao = crypto::sign(&c.aparelho, &d.bytes(WORKER));
-    assert!(pendente().confirmar(Some(&c.vinculo), &c.hub, &sem_confirmacao, 111, 1).is_err());
+    assert!(pendente().conferir_confirmacao(Some(&c.vinculo), &c.hub, &sem_confirmacao, 111, 1).is_err());
     let prova_de_outra_chave = crypto::sign(&c.hub, &d.bytes(APARELHO));
-    assert!(pendente().confirmar(Some(&c.vinculo), &c.hub, &prova_de_outra_chave, 111, 1).is_err());
-    assert!(pendente().confirmar(Some(&c.vinculo), &c.hub, &confirmacao, 105, 90).is_err());
+    assert!(pendente().conferir_confirmacao(Some(&c.vinculo), &c.hub, &prova_de_outra_chave, 111, 1).is_err());
+    assert!(pendente().conferir_confirmacao(Some(&c.vinculo), &c.hub, &confirmacao, 105, 90).is_err());
 }
 
 #[test]

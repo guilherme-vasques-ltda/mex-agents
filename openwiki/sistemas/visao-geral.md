@@ -40,6 +40,10 @@ Uma intenção do cliente chega à API local com chamador autenticado; despacho 
 
 Compatibilidade cliente/Hub usa versões mínimas mútuas (`minApp`/`minHost`), distintas da versão do protocolo de canal e da configuração de contas. A cópia ainda não tem versão publicada nem instalador público, e nenhuma conta vem pré-configurada. Fluxos locais de build e instalação não validam instaladores de distribuição nem conversa com conta real: use apenas dados fictícios.
 
+## Onde está cada documentação
+
+O `AGENTS.md` do repositório lista as pastas e aponta `openwiki/` como a memória técnica dos agentes e `docs/` como a documentação oficial. Leia o `AGENTS.md` primeiro pelas regras; use esta wiki para saber como o sistema funciona e onde mudar, e confira no código antes de afirmar.
+
 ## Lacunas
 
 - O serviço de conta, a nuvem e o relay hospedados não estão neste repositório: apenas o Hub local e os clientes aqui presentes podem ser verificados por código.
