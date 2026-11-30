@@ -170,6 +170,7 @@ pub(crate) mod times;
 pub(crate) mod torre_visoes;
 pub(crate) mod usage_limits;
 pub(crate) mod uso_historico;
+#[path = "plugins/whatsapp/mod.rs"]
 pub(crate) mod whatsapp;
 pub(crate) mod workspace;
 
