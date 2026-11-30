@@ -30,13 +30,13 @@ No Hub, bot é uma configuração durável (`bots.config`) com identidade, Space
 
 O perfil guarda o `id`, o `spaceId`, o `kind` (`agent` ou `group`), nome, instruções e o motor. Bot de grupo não tem agente próprio; ele reúne membros e um líder de canal, e o Hub entrega aos bots do grupo. A permissão é `ask` ou `auto`, e o perfil registra se a escolha foi explícita do usuário (`permissionChosenByUser`).
 
-Bots criados por outro bot herdam a autonomia mais restritiva entre o criador e a configuração geral, a menos que o usuário tenha escolhido a permissão. Bots novos não recebem conectores, logins nem skills por padrão: essas escolhas são explícitas (D91/D166). O motor padrão é Codex quando disponível e com login; senão Claude, depois outro agente curado disponível.
+Bots criados por outro bot herdam a autonomia mais restritiva entre o criador e a configuração geral, a menos que o usuário tenha escolhido a permissão, e copiam as skills do criador. Bot criado pelo dono pelo app não recebe conectores, logins nem skills por padrão: essas escolhas são explícitas (D91/D166), e a criação por RPC grava `createdBy` nulo. O motor padrão é Codex quando disponível e com login; senão Claude, depois outro agente curado disponível.
 
 ## Berga em Hub novo e Hub preservado
 
 Na primeira abertura, se não há bots, entradas nem `team.settings.v1`, o Hub cria o Berga com nome fixo, base do Hub, backend Codex, permissão `ask`, `manageTeam: true` e avatar principal, grava `primaryBotId` e publica um aviso de configuração. Se o Hub já tem dados, ele grava o marcador `donna.defaultBot.v1 = "preserved"` e não cria nem reabre a escolha da principal.
 
-Num Hub preservado, o dono ainda pode escolher uma principal enquanto não existe uma principal viva; a partir daí ela fica fixa. O app não troca nem desmarca uma principal viva — a RPC `setTeamSettings` recusa, e gatilhos de SQLite repetem a recusa para qualquer caminho de escrita (RPC, editor, ferramenta de bot, rotina, nuvem ou SQL direto).
+A RPC `setTeamSettings` não escolhe uma principal nova: ela aceita a principal viva atual ou, num Hub sem principal viva, o Berga que o próprio Hub semeou — e o marcador `preserved`, gravado em Hub já usado, fica fora dessa escolha. Trocar ou desmarcar uma principal viva é recusado pela RPC e por gatilhos de SQLite que repetem a recusa em qualquer caminho de escrita (RPC, editor, ferramenta de bot, rotina, nuvem ou SQL direto).
 
 ## Três grupos de campos
 

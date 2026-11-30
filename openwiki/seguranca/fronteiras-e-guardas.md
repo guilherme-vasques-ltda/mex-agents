@@ -48,7 +48,7 @@ O Guard Hub só observa e declara procedência: não emite permissões nem grant
 
 ## App e segredos
 
-No app, o renderer não faz I/O nem aplica regra de negócio: renderiza estado e envia intenções. Privilégio de sistema fica só no processo principal do Electron, atrás de IPC tipado e preload estreito; janelas sensíveis usam `sandbox`, `contextIsolation` e `nodeIntegration: false`. Segredos nunca entram no repositório, em logs ou em capturas: o que sai são projeções sem segredo, com exceções mínimas definidas em `.gitleaks.toml`. Falhas devem ser relatadas em canal privado, sem issue pública com dados sensíveis. O contrato de sandbox do Hub tem provedor local e executor bwrap no Linux, mas ainda sem consumidor no Hub.
+No app, o renderer não faz I/O de sistema nem aplica regra de negócio: renderiza estado, guarda estado de interface (inclusive o espelho do Hub em `localStorage`) e envia intenções. Privilégio de sistema fica só no processo principal do Electron, atrás de IPC tipado e preload estreito; janelas sensíveis usam `sandbox`, `contextIsolation` e `nodeIntegration: false`. Segredos nunca entram no repositório, em logs ou em capturas: o que sai são projeções sem segredo, com exceções mínimas definidas em `.gitleaks.toml`. Falhas devem ser relatadas em canal privado, sem issue pública com dados sensíveis. O contrato de sandbox do Hub tem provedor local e executor bwrap no Linux, mas ainda sem consumidor no Hub.
 
 ## Lacunas
 

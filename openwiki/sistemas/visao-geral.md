@@ -34,7 +34,7 @@ O cliente fala com a API do Hub em loopback HTTP com eventos SSE; no desktop, o 
 
 ## Fluxo de um turno
 
-Uma intenção do cliente chega à API local com chamador autenticado; despacho e conferência de chamador são compartilhados entre API e canal remoto. `hub.rs` coordena atores e publicação de eventos, enquanto `store/` persiste cada mutação com uma revisão global: o cliente faz catch-up por `rev` e segue os eventos, com `clientNonce` identificando reenvios. Cada bot tem seus turnos serializados e um ator que dona o processo ACP; o chat e os grupos usam a sessão principal e cada rotina tem sessão própria. Ferramentas pedidas pelo agente são executadas pelo Hub, com permissões e aprovações dele. A resposta volta como entradas no banco e evento para os clientes.
+Uma intenção do cliente chega à API local com chamador autenticado; despacho e conferência de chamador são compartilhados entre API e canal remoto. `hub.rs` coordena atores e publicação de eventos, enquanto `store/` persiste cada mutação com uma revisão global: o cliente faz catch-up por `rev` e segue os eventos, com `clientNonce` identificando reenvios. Cada bot tem seus turnos serializados e um ator que dona o processo ACP; o chat usa a sessão principal, cada canal de grupo responde em sessão própria e cada rotina tem sessão própria. Ferramentas pedidas pelo agente são executadas pelo Hub, com permissões e aprovações dele. A resposta volta como entradas no banco e evento para os clientes.
 
 ## Versões e estado real
 

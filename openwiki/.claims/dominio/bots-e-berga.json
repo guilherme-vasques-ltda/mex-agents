@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e06d979d13a4fdb2368215e78f05ce70bd342eb6cb991198cd332921532980be",
+  "pageVersion": "sha256:872652cb415fb409d3aa1e73560eedd868d0cab1b92aa060548075a21d88130e",
   "claims": [
     {
       "id": "claim_541283b8abbf4d5db7ae3d940ae7bf8a",
@@ -14,7 +14,7 @@
     },
     {
       "id": "claim_e8e0a09359b04bdfab99dceb92726284",
-      "statement": "Bots novos não recebem conectores, logins ou skills por padrão, e a autonomia de um bot criado por bot é a mais restritiva entre criador e configuração geral, salvo escolha explícita do usuário.",
+      "statement": "Bot criado por outro bot herda a autonomia mais restritiva e copia as skills do criador; bot criado pelo dono pelo app não recebe conectores, logins nem skills por padrão, e a criação por RPC grava createdBy nulo.",
       "evidence": [
         {
           "resource": "repo://host/src/agent/new_bot.rs#L17-L50",
@@ -27,6 +27,14 @@
         {
           "resource": "repo://host/src/store/team.rs#L46-L47",
           "version": "repo-lines-v1:sha256:2797af89db1666d229eb1e34feeef7bad32cce8c697c0d43d735ae189d20db66:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk3YTFjYTMwOGFiY2Y0ZjFhNDc2YjAwMzcxOWE4NTYwNTAyNzc5ZGFlYTA5YWZlYzA1N2ZmNmZiYzUyYjMxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1ODRjYzE2YWEzMjg5ODg3YzdlY2EwNTk0ZWU0MDBjZGU1ZGIxNTljNTBkMjVjNWFhMTcyNGZlM2MwMTU4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjdhYTJiMTRhM2Y5ODE3MGM2YTQwNjJmZGU0MzBjZDgxYjNjODg2NDRhYTYxMmRmYzhkNDVmMzY5NGYyMjk5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk4YjUzYTdlODgzOWJiNTY2Njk4NTBlMWJkOTBhYjllZDI3Y2E3MjMyZTAxOWFiOTViNjYyZTMwZTZkYjUzNyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/manage.rs#L206-L213",
+          "version": "repo-lines-v1:sha256:7549b28fc9b94dd46c7f34409567759607d28107da54f4ee51baef13ff055f16:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1MzA1MGEzMGZiMGYyY2Q3NzI3MWEyYjAwZjY4N2QxYjg1ZDg2MmJiYmNiNmZjNzVhNTQyOTU2YjQxZGM0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZlOTgwNWM4MGRlMTRkOTliNDExOWRkZjRmZDhmYTgxYzdjYjkzNDIxM2FhODlmMWQzYTRiZWI3ZTc2ZDExZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JmNmYxMzBlZGNiODc5MzAxZjAxZTI3YjJjZTU2ZDU1MTkyMTg5OTVkOTRiMWQ2MzI3NGRjMjQyNzU1NTM0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTcyZDgxZmNkN2Y3MDUzNzhhMThhNjY0YmFiNjFmZDQ3Zjk1NWU1NDE5ZTE4Y2QyNmEzM2YyMzE4ZDk5ZjU4NiJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L200-L212",
+          "version": "repo-lines-v1:sha256:8b998e0c3d9dcd8b0b6702c037544881ee6b81d5d13ab85dc6a992158bce72d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZjczODBjOGVjM2Y0YThkNTU5YzA1ODliY2NiNTBjMWVjMWQxODM3OTUxZWUzN2Q3MTM4OGFhZmQzODY3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmQwNzk2ODIyYzljMjE0MWZiYTE4YmJhNjVlYjUyZThmNGFhNjk3NTA4MTY1M2NhNWFkNTI4MWNlZjM0YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MzMyNWEyNmUxYjc2NjY1OWNkZjQxMDQ5NThiMjUyNTZlOTAyMzk3Nzg0ZGM5ODc3YTc5ZmY4OGVmNTRkMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3MTBkYTI0OWNjYmJjN2UyZTY4MjAxZmVlN2EwZDUyOWY2YTViOGNiODY3ZWM4MGE5NTg0OTU5NDUxYzE4NWQifQ"
         }
       ]
     },
@@ -42,7 +50,7 @@
     },
     {
       "id": "claim_ecb39349b71345ffb291147e37235d9b",
-      "statement": "O app não troca nem desmarca uma principal viva; a RPC recusa e gatilhos SQLite repetem a recusa em qualquer caminho de escrita.",
+      "statement": "setTeamSettings não escolhe principal nova: aceita a principal viva atual ou, num Hub sem principal viva, o Berga semeado pelo Hub, excluindo o marcador preserved; trocar ou desmarcar a principal viva é recusado pela RPC e pelos gatilhos de SQLite.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/donna_fixa/mod.rs#L1-L9",
@@ -51,6 +59,10 @@
         {
           "resource": "repo://host/src/fork/donna_fixa/mod.rs#L274-L290",
           "version": "repo-lines-v1:sha256:783ae38314d60e81d611117f8b942d1bc1ed351e5f48d616934d59f492dada45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MTBlYjQwZGUzNGQ3N2FmOTRmNmUxN2NkZGJiMzNmNjRhMmM2NjgzMjNlNjQ2MTViODljMmY2Njc2MjNhY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlODBjMjRlNDNmODIwNGMyMTNiNzY0MzEzYWQxNTM4Nzk1YWRhYzNmN2IyOGVkZTg3YzJhOTI5MTVmZWZlYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ZDA0MjQxYjM5ZGE1OWQ1ZjMyMDliOTAwOWVkYzJhZmVkMWZlMjkwZTIyYTczZDdiZWE3Nzc1MmM3MGNlNzMifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L272-L289",
+          "version": "repo-lines-v1:sha256:4e9515050273648241b3b5f92005f4dc0b245448cfb0632c97a2fc5c9c95ed42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2YmM1M2YwYWZmYjA5YjgyNmE5MDZjMTA4NTE2NDFjMDBkODY3MmNkYjdkZDE4NDNjMGE2ZjVlZTVkYTBkOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZWU3N2QxZjVmYzYxMTllNzExOTRkM2Y1YTE0MWY4NzMwZDc5ZWYzMDA1ODFjZDA5YmQ4YjJkNjI4MzgyODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkYjRkYTc4YTdiY2YwZWNmMGQ1NDViYmZlNzAxZDlkZTcxZGQwYjMyNTY0ODZhMmZkYTQwMzEwYTU4NWI3N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMjQyZjVhMTYzOTJlN2U5M2QxZWJjZTY4ZDNkYjVmYmY5YjZlNGEwMjI2MzU4Y2IxOGEzYzBkOTBkN2MxNTkifQ"
         }
       ]
     },

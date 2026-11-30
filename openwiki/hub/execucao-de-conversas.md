@@ -30,11 +30,11 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 ## Chat e sessão
 
-O chat é um transcrito contínuo em SQLite, ordenado por `seq`; a sessão ACP por baixo pode ser retomada com `session/load` ou trocada por uma sessão nova. O chat não anuncia a troca de sessão, exceto pelo cartão de passagem de uma conversa nova. O processo do motor começa na primeira mensagem, mantém sessões carregadas entre mensagens e fecha uma sessão ociosa após 30 minutos; quando todas ficam ociosas, o agente e seu grupo de processos param. Nada é liberado no meio de um turno, de uma fila, de uma aprovação ou de um pedido pendente.
+O chat é um transcrito contínuo em SQLite, ordenado por `seq`; a sessão ACP por baixo pode ser retomada com `session/load` ou trocada por uma sessão nova. O chat não anuncia a troca de sessão, exceto pelo cartão de passagem de uma conversa nova. O processo do motor começa na primeira mensagem, mantém sessões carregadas entre mensagens e fecha uma sessão ociosa após 30 minutos; quando todas ficam ociosas, o agente e seu grupo de processos param, exceto no Windows, em agentes que não sabem carregar sessão e em agentes com trabalho destacado numa sessão própria. Nada é liberado no meio de um turno, de uma fila, de uma aprovação ou de um pedido pendente.
 
 ## Um turno por vez
 
-Cada bot tem um ator e um canal de comandos. O ator processa um turno por vez e mantém a fila; mensagens do usuário que chegam enquanto o motor trabalha saem juntas no turno seguinte, na mesma lane, sem atravessar pedido de outro bot ou outra lane, e cada uma conserva sua própria resposta. Mensagem de outro Space ou fora da admissão fica estacionada, não vira prompt da conversa principal.
+Cada bot tem um ator e um canal de comandos no ambiente completo: na variante Open nenhum ator é criado, e grupo, que é elenco e não bot comum, também não ganha ator. O ator processa um turno por vez e mantém a fila; mensagens do usuário que chegam enquanto o motor trabalha saem juntas no turno seguinte, na mesma lane, sem atravessar pedido de outro bot ou outra lane, e cada uma conserva sua própria resposta. Mensagem de outro Space ou fora da admissão fica estacionada, não vira prompt da conversa principal.
 
 A fila distingue mensagens do usuário, execuções de rotina, pedidos de outro bot, turnos de grupo e compactação. Rotina e pedido de bot não passam à frente de conversa pausada por efeito incerto; as demais lanes seguem. O `start_turn` revalida autoridade, admissão, Space e conta, aplica fallback de conta e captura o cartão da sessão antes de chamar o motor.
 

@@ -24,7 +24,7 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 ## Dono e criação
 
-Rotinas pertencem a um bot agente e são criadas pelo MCP `routines` (ou pelo app, com autorização do dono). Toda criação pelo bot — inclusive a pedido do dono — gasta a cota de 10 criações por bot em 24 horas móveis; criação direta no app não conta, cancellar não devolve crédito e a cota sobrevive ao reinício. A criação avisa o dono e abre um cartão Manter/Cancelar: silêncio mantém a rotina ativa, e o cartão não é aprovação nem fila de execução. Rotina criada a partir de conteúdo externo nasce pausada — a marca vem da sessão visível e da ACP lidas na mesma transação, nunca do texto do modelo — e só o dono a libera; o modelo recebe `routine_external_release` se tentar ligá-la. Filhas de rotina ou de pedido entre bots herdam a cadeia: até cinco níveis e 50 execuções, sem reiniciar o orçamento; sem prova persistida a criação é recusada.
+Rotinas pertencem a um bot agente e são criadas pelo MCP `routines` (ou pelo app, com autorização do dono). Toda criação pelo bot — inclusive a pedido do dono — gasta a cota de criações por bot em 24 horas móveis, 10 por padrão e ajustável pelo dono de 0 a 1000; criação direta no app não conta, cancellar não devolve crédito e a cota sobrevive ao reinício. A criação avisa o dono e abre um cartão Manter/Cancelar: silêncio mantém a rotina ativa, e o cartão não é aprovação nem fila de execução. Rotina criada a partir de conteúdo externo nasce pausada — a marca vem da sessão visível e da ACP lidas na mesma transação, nunca do texto do modelo — e só o dono a libera; o modelo recebe `routine_external_release` se tentar ligá-la. Filhas de rotina ou de pedido entre bots herdam a cadeia: até cinco níveis e 50 execuções, sem reiniciar o orçamento; sem prova persistida a criação é recusada.
 
 ## Gatilhos e execução
 
@@ -44,4 +44,5 @@ A checagem silenciosa reusa o agendador e o histórico das Rotinas — não há 
 
 - Efeitos externos de uma rotina não são garantidos exatamente uma vez: confira o histórico antes de repetir. Este repositório não prova a execução real no provedor nem a filiação da conta a um pagador.
 - A autoridade central de cadeia que habilitaria webhooks e eventos ainda não está integrada; a entrega pela nuvem e a aceitação local não provam autorização de origem.
+- O Hub ainda não tem fonte real de heartbeat ligada: o registro de fontes nasce vazio e os testes usam fontes fictícias, então uma checagem que aponta para fonte sem concessão termina como indisponível.
 - A barreira técnica contra agendamento fora das Rotinas é parcial: em alguns motores há negação de ferramentas verificada por leitura de código, mas em outros a regra é apenas instrução ao modelo. O CRC não prova o que um adaptador real aplica.

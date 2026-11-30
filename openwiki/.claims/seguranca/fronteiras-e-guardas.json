@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5624cef1f33bf6fbec0bc855fe68034a7d4e94c8d497462c279dcff7d3e6ba9d",
+  "pageVersion": "sha256:49e1003d35c69220644eef08396cdfc242990e8635da75efa48e4245d45858b0",
   "claims": [
     {
       "id": "claim_98797b0940204dd99cb1d474670e8193",
@@ -126,7 +126,7 @@
     },
     {
       "id": "claim_61f9a985b73e42c6ae2a41915ee25518",
-      "statement": "No app o renderer não faz I/O nem regra de negócio: privilégio fica só no processo principal por IPC tipado e preload estreito, e janelas sensíveis usam sandbox, contextIsolation e nodeIntegration falso.",
+      "statement": "No app o renderer não faz I/O de sistema nem regra de negócio: renderiza estado, guarda estado de interface inclusive o espelho do Hub em localStorage, e privilégio fica só no processo principal por IPC tipado e preload estreito.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md#L59-L66",
@@ -135,6 +135,10 @@
         {
           "resource": "repo://apps/desktop/src/main/fork-cofre-seguro/janela.ts#L252-L253",
           "version": "repo-lines-v1:sha256:f1641ac77bb9417ff0f615d402196b5779c982cdd7c5d593a46ed69ccbf8d13a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODFiOTU1MjNjNjY1MmExNDYyYzU2MGMwZWYzOWIyODZkNzBjYWQwNDQ4MTRiYzMwMWU4ZWQwZTRjNGUwNjhlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjUzYjNiNWNmNWUxNGFiMzdmNzg2MTM5NDI4ZjdmZGRlOWFjNjdhYzBjZjBiYWQxODFhNDI1YTNlMDE5NTJjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2FiMzM1OTM4OTM0ZGQ4ZTdjYWEwOTg1Y2I3NzI4MTRmZDU4ZGExMjU2Y2FjODUyN2Y4ODEwZDM1MzRhZWE3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDhmODliNTJjZTU3Y2E2ZjNiYmNiZDUyMjdmZGQyNDhkYmJkZmRkYTNmZWUwMjJjZWRhOWEwNTlmNDdkZTBkMSJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/renderer/store/bot-mirror.ts#L263-L277",
+          "version": "repo-lines-v1:sha256:163715ada8c15060e39aa04424d5466cc6bfd7ecef76f370c8f5b1c90109118a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZTcwZmRhMjdlYTE4ZWY5Y2M5ZjNjODUwMWU2ZjUwZGJjODk2NGNiN2FjZDA5NzY3NDk5ZjAzNTI0M2Y2YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NTYyMzA0MDRlNzlmMzViNWZlNWIwNDc4YzdmMmFjZWZiMTY5ZjYxYWY4OTEwMmVjMDMwZDZhOTkxMjdmOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YzhhOTQ4NTQ2ZjhjNDc1NjlhNjZhNjgyOTgxNGMyNDE4MzllOTQzZWMwMWYyOGNjNThmYzA4NDk5ZDRjODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1NTdmOTI2OTYwZmJhYzZlY2MxMzEyMzlhM2UyNjRjYWExMmE0N2U5ZjBhNTAwMGFlNmJmMWNiMTZlNmFjMDcifQ"
         }
       ]
     },

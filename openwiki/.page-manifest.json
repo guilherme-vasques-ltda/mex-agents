@@ -16,14 +16,14 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/dominio/bots-e-berga.md": {
-      "pageVersion": "sha256:e06d979d13a4fdb2368215e78f05ce70bd342eb6cb991198cd332921532980be",
+      "pageVersion": "sha256:872652cb415fb409d3aa1e73560eedd868d0cab1b92aa060548075a21d88130e",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/dominio/hubs-e-contas.md": {
-      "pageVersion": "sha256:fbe376d8c1f36c8836eb86469da15da86f6c04ca6143e930c0e29d9a8e595800",
+      "pageVersion": "sha256:16b2537cb2d51dd5142683648739e853be3edc00bd4fd5f9ae44656e2bb47b4d",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -37,7 +37,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/api-local-e-autorizacao.md": {
-      "pageVersion": "sha256:59ac0b37c42552f0a6ecbb129d2a46f035ef9e83034e2457921803ab9229d0a3",
+      "pageVersion": "sha256:87aec7bd449e182f5a650ff504cc557ff81ef65f6a33164aadd287006379bb9b",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -65,7 +65,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/execucao-de-conversas.md": {
-      "pageVersion": "sha256:174d5464639548c83caf36a2c35c7e133ff3642d6a90b9f1b14e150519ddfbee",
+      "pageVersion": "sha256:f73889fb367e71fc67d7d5d52af9ea38ee037da84490bef442862bccdd446c03",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -93,7 +93,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/rotinas-e-heartbeat.md": {
-      "pageVersion": "sha256:eb4e96c2d3a59a614f8f781432ebb9be67169efef3bc19165f51279cd17f0066",
+      "pageVersion": "sha256:c41ba7dff3b71e991cce32db10a00aec32682b4d432a887ad2bf3d176893ac85",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -128,14 +128,14 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/seguranca/fronteiras-e-guardas.md": {
-      "pageVersion": "sha256:5624cef1f33bf6fbec0bc855fe68034a7d4e94c8d497462c279dcff7d3e6ba9d",
+      "pageVersion": "sha256:49e1003d35c69220644eef08396cdfc242990e8635da75efa48e4245d45858b0",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/sistemas/visao-geral.md": {
-      "pageVersion": "sha256:908f81de527e34bebd65bffdd408cad2970cca2a0028532ae083fd5a806d4f3a",
+      "pageVersion": "sha256:4b37220e1b2ef900a10cec756a780a231512a327a0c83464df29545adb6ef3b0",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",

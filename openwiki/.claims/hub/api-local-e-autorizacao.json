@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:59ac0b37c42552f0a6ecbb129d2a46f035ef9e83034e2457921803ab9229d0a3",
+  "pageVersion": "sha256:87aec7bd449e182f5a650ff504cc557ff81ef65f6a33164aadd287006379bb9b",
   "claims": [
     {
       "id": "claim_408bcf326f80486db127314f193108dc",
-      "statement": "O Hub expõe POST /api/{method}, GET /events, GET /term/{id} e GET /health apenas em loopback; a credencial é classificada antes das rotas, mas não substitui as guardas de cada fronteira.",
+      "statement": "O Hub expõe POST /api/{method}, GET /events, GET /term/{id} e GET /health em loopback por padrão; serve --bind aceita endereço externo com aviso no log, e a autenticação bearer continua exigindo loopback.",
       "evidence": [
         {
           "resource": "repo://host/src/api/http.rs#L27-L56",
@@ -13,6 +13,10 @@
         {
           "resource": "repo://host/src/fork/ponte_http.rs#L16-L33",
           "version": "repo-lines-v1:sha256:8af5de7b13e35afd49f6e3984626a2fbfafbc378cec4dff2bcfed6d25f27d827:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YWM1ZDUxNzU1MTIwZTg2NGU2ZDI1NzY4NTBjYjNmMzdkOTFmNzFmMjRkZjcyMmFhZTY0NGUzYzEwMzBjMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZjBiZTk3M2YyMTNmNTcxM2E5YjgzZTFmMTQ5ODQwMzJmZDdjM2NiOTIxNTMzZjJiM2UyOTdhZjc4MzZjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxNGY5NGY3N2M1ZDQ5Y2ZlNTFjMzczMzY5ZGM2MWVmZDcxYTFjMTg5NGM4YmQ5NDJkZmMzYWM4MmVlY2FjNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3YTc5ODYzYzJmYjYxZmY1OGU0YjZmNTM3MGNlNTI0NTIxZjliNGQ0MjVjZWVhMDZiNzRlZmQwMzZlZTUwMTEifQ"
+        },
+        {
+          "resource": "repo://host/src/main.rs#L1027-L1042",
+          "version": "repo-lines-v1:sha256:09afa09eb2753b44b8fa4d2561f31f06fb38e049c579399b5779a7ec987d8e1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYTA3MjJkYmY3ODFhMTg3MDQ0YmRmYTk3ZDU3YjBiOGZiMTFmYWM2Y2VmZWRhMDlmYmE2YTM0ODVjOGYzZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmRkZjY2M2I4YmYxYTJjZTQ1MzYzZDE5YjMxZjY5MjY0NzA5ZTRhNDE5NGMwODQ4MjVhOWE5YjQ4ZDA4MDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkMGFhYjk1ZjNhY2M1Y2ViNTY2YzE5NGM3YzI2ZTEyY2M0Y2UwYzljMmVhMTViYTg2OTgyZGNhNjlmZWU3OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyOWU1YjhmYmM2YzIyODZjM2JkZGRiMDc1OTJhMzlmNThmNjAwMTdmMDM0Mzc1OTRlNmVhYmY0ZTBhOWQ1MzMifQ"
         }
       ]
     },
@@ -96,7 +100,7 @@
     },
     {
       "id": "claim_01d636d937e048058831fcca782fa4dc",
-      "statement": "GET /events aceita bearer local ou sessão Web com guarda; entrega hello, catch-up até since e eventos ao vivo, e a sessão Web é encerrada no logout, despejo ou expiração.",
+      "statement": "GET /events aceita bearer local ou sessão Web com guarda e entrega hello, o catch-up das revisões posteriores a since e os eventos ao vivo, com upsert por rev e resync em atraso.",
       "evidence": [
         {
           "resource": "repo://host/src/api/events.rs#L107-L180",
@@ -105,6 +109,10 @@
         {
           "resource": "repo://host/src/fork/ponte_credencial.rs#L213-L237",
           "version": "repo-lines-v1:sha256:b6757b977c084acd7e47102bf792d889d17173d5b24064cf1bb7979c86901229:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MDY3ZjAzZTNmNzk0MzBiN2Q0Y2Y0OGY4NmY3ZmY3M2I1NzBiYTA5Y2QwOWI5NGVkZTAxZGY2YjBkOWRlZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5NDY0MGVlOGViYjc5MmMyYmVhYTQ4YjczMmZjZTgwOTQxNTU4NjVkYzJkZDgxNjJlNmU2YTBlNzIzYjFkNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5YmI5M2ZmM2NkZDBjOGU3ODE4OTM3MDdjNjBlZTcyYjU2ZmZhZWE3NTM1Yzk4ZjUwYTgyYzYyYjUzYTUwZjcifQ"
+        },
+        {
+          "resource": "repo://host/src/store/entries.rs#L343-L358",
+          "version": "repo-lines-v1:sha256:4a09d40e1f28b211ca720fa62876175e230a3164e368e2fb7e049af2c8034e78:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZDZiMzNlNDM3Y2MyM2E3Y2U1NWU3NWRhYjE5ZGY1Yjg5ZGNiNzBiYTkwNDI0MmU2MTUzMzdkZjJiN2FiYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMWUwYjFkMjljYTEzNDljNzczMzc3NTI5ZmFhNDE5NDJlZDRiODUzMDJiZjkxMmQzMjg5M2EzZGI2MTNmOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiNjAzNTQ3MzhlYTliMDFiNWI1M2QwY2FmNWZmODE1NDcxNWYyODkyMGJlNGQ0ZjE5NzUyOGQyYWFjNWI0YTYifQ"
         }
       ]
     },
@@ -134,7 +142,7 @@
     },
     {
       "id": "claim_d4934c3b3a704a6ea2181faea786157c",
-      "statement": "Falhas viram JSON com error e code estável; desconhecido é 404 (403 na Open), permissão 403, conflito 409, JSON inválido 400, e o corpo só é lido depois da classe do método.",
+      "statement": "Falhas viram error com status HTTP e, quando o erro carrega código estável, um code aditivo; recusas anteriores ao despacho podem vir sem code. Desconhecido é 404 (403 na Open), permissão 403, conflito 409, JSON inválido 400 e corpo grande 413.",
       "evidence": [
         {
           "resource": "repo://host/src/api/http.rs#L198-L215",
@@ -147,6 +155,10 @@
         {
           "resource": "repo://host/src/api/mod.rs#L63-L103",
           "version": "repo-lines-v1:sha256:625d5e51defde2576ed11918d90a1e10f2c794645567880f7cecaf038fb6473c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjYTRiOGQ3OWQ2YWEyOTgyNjY2ZTZkZDRmNTlmMjc2NWYxODY0NjZiOGE4OGQ3ZDA4ZWNiZTAzOGVhYjFlN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMjY3MjY4YzI0MjY3MzYyYmY5OWIwZWJjYjAzZTVmYTM3MTgxNzg1NzExNTc3NmQ4ODI4MjM1MTQ2ODc1OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MmY0NDI1NGI4Mzc4ZTYxNmVmZTZkYTkzOTAyMDFkNTA2YWU0ZWFhYzM3YTkzNjBhNGQ5ZTFlOTQxM2NhOTcifQ"
+        },
+        {
+          "resource": "repo://host/src/api/mod.rs#L71-L77",
+          "version": "repo-lines-v1:sha256:73a971c80b5d08daa31cd97f3476fbac93608c93385b0448648e5625a2036704:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVmNjZkZDFmZGI4MzRkMzcxYWE2YjIwMWRlNWI0MGMxZjA2NzIyYjEzYTY4OTA3MjUwNDE0ZTgzMDBlZjMyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzYxMzIxZGQ5ZjkwYWZkM2U1ZGEzOWIzMjliZjJlOTI1YmZjYWQ4Y2M2ZjIwZTZlMTMwMTg0ZDg5YjU4ZjdkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjE0YWU3YWQ0MWQ0NTM4NGRlYWFmYmY0NGUwYjJjNzk0ODc4ZTM5NmIzMmFjMmQwMzg3ZDY0MmZmYzhkZDJjYiJ9"
         }
       ]
     }

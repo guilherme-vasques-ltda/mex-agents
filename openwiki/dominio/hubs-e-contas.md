@@ -49,7 +49,7 @@ Esta página separa o que o código prova do que é regra de produto. O Hub é a
 **Computadores usam o mesmo Hub, não criam outro.** Os caminhos suportados apontam para um Hub existente:
 
 - **App desktop por SSH:** o app abre um túnel `-L 127.0.0.1:<porta local>:127.0.0.1:<porta remota>` para o Host da outra máquina e fala com ele por loopback. É o mesmo Hub remoto, com a identidade dele.
-- **Aparelho pareado:** o aparelho troca um código de pareamento de uso único e entra pelo canal criptografado; o pedido de acesso é aprovado no Hub comparando um código de 6 dígitos. O pareamento autoriza um dispositivo, não cria um Hub.
+- **Aparelho pareado:** o aparelho resgata um código de pareamento de uso único, mostrado no computador, e entra pelo canal criptografado. O código de 6 dígitos é outro fluxo: ele acompanha um pedido de acesso pela conta e é digitado à mão na folha de aprovação do Hub. O pareamento autoriza um dispositivo, não cria um Hub.
 - **Web local:** o próprio Hub serve a interface na mesma origem `http://127.0.0.1:<porta>`; é a mesma instalação, não uma segunda cópia.
 
 **Space é contexto, não Hub.** Spaces são contextos persistidos do mesmo dono. As RPCs contextuais carregam `hubId`, conferido contra o `host_id` do Hub antes de consultar o contexto; um ID de outro Space nunca redireciona a intenção. Memória e conversas não atravessam Spaces. Um Space de trabalho pode ter seu próprio principal chamado Berga, mas continua dentro do mesmo Hub.
@@ -61,7 +61,7 @@ Esta página separa o que o código prova do que é regra de produto. O Hub é a
 | Rodar `donnabot-host serve` de novo | Reabrir o Hub da mesma pasta; a reinstalação espera o processo antigo sair e recusa se ele ainda segura os dados | Apontar `MEXERICA_HOME` para outra pasta: isso cria outra identidade e outro estado, não reabre o Hub anterior |
 | Variante Open | Teste local isolado, com porta 19524, serviço e pasta `~/.mexerica-open` próprios | Esperar que a Open compartilhe conta, Berga ou dados do app completo; ela não importa configurações nem credenciais de outros perfis |
 | Variante Dev | Desenvolvimento lado a lado, com pasta `~/.mexerica-dev` e porta 19423 | Tratar os dados de Dev como os do app principal |
-| App completo em outra máquina | Rodar um Hub naquela máquina, com estado e identidade próprios | Instalar o app completo esperando "entrar" no Hub que já existe; para usar o Hub existente, o caminho é SSH a partir do app, não um novo Host local |
+| App completo em outra máquina | Conectar ao Hub que já existe, por SSH a partir do app; um Hub novo ali só quando o dono ainda não tem nenhum | Instalar o app completo esperando "entrar" no Hub existente, ou somar mais um Hub à mesma conta: ali nasce estado e identidade próprios |
 | Conta em nuvem | Login e aprovação de dispositivo; a sessão não autoriza um computador sozinha | Presumir que a conta cria ou migra o Hub; o código deste repositório não contém o serviço de conta |
 
 ## Lacunas

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb4e96c2d3a59a614f8f781432ebb9be67169efef3bc19165f51279cd17f0066",
+  "pageVersion": "sha256:c41ba7dff3b71e991cce32db10a00aec32682b4d432a887ad2bf3d176893ac85",
   "claims": [
     {
       "id": "claim_be61bf47bfe64cf19df68854eaabfc06",
-      "statement": "Rotinas pertencem a um bot agente e são criadas pelo MCP routines ou pelo app; toda criação pelo bot gasta a cota de 10 por bot em 24 horas móveis, enquanto a criação direta do dono no app não conta, e a cota sobrevive ao reinício.",
+      "statement": "Rotinas pertencem a um bot agente e são criadas pelo MCP routines ou pelo app; toda criação pelo bot gasta a cota de criações em 24 horas móveis, 10 por padrão e ajustável pelo dono de 0 a 1000, e a criação pelo app não conta.",
       "evidence": [
         {
           "resource": "repo://docs/features/routines.md#L20-L53",
@@ -17,6 +17,14 @@
         {
           "resource": "repo://host/src/fork/routine_creation/mod.rs#L56-L73",
           "version": "repo-lines-v1:sha256:30d7da3098e2fb30c0879c3808e847a14ec197f760834e84e8b2d945d3d3a383:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxODAwNzdhZmU3MzZkMTE5YWFkNDA1ZWM1NWMwNjRmNzFkMTI2Yjg1MjhmYmZlZWU4YTBmZmJiMjIxODUxZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkNmFkMTdlYWYyNmFmNTMyNGYzMDg4N2QzMmM0NGM5YjFlMzA5Y2I5NWM5MjhlYTc2ZjM0MDdlZmQwYjNhM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ODczZjQ4ZTYxNTgzMzFjNzZmY2NhYTdjNjEzMTRmMmI5MTYxZTFjNzIxODRmYTEwOGViZmVjOTUwODAwOTkifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L20-L24",
+          "version": "repo-lines-v1:sha256:059b174dc6a8af6472948b00fd45e80727fdb2220f3cbdb590ed583f51922149:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlkZTBkYzY3OTVmNGZkNzNkODU2NTNjZGFjYzZhNTNhMjE5OTdiNmJiYTQxZGQxODIyMjQyMDgxYjNiYTA1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgwN2IzNmZkNTE4MzYwZWFiMzdjZGEyNGIxNmRjMWQ3NzU5YmZjOGI5ZWM3OGU0MjYyZDZjNDJjN2RkODIyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk3MDExODE1MjVhZmJhYWM3NTdjMjI3NWUyZGU1ZDEzMTI4OGQwNzU0MzllZDZiN2M4NDQ0NWQ3NmI3NWI4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDVhZTg4YzQ3M2U5NTFhOWRjMWQ5ZTUxZGQyNjQ1MGI0MzY3NTQ2YjdlYmQyMjUxNGQ0YzliZjVmNGNkMDMzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L56-L61",
+          "version": "repo-lines-v1:sha256:7d71cc3d1667e07421d2245e7c07dc8d2050dc6f13d3d97ae95e938d49cbd408:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjE4MDA3N2FmZTczNmQxMTlhYWQ0MDVlYzU1YzA2NGY3MWQxMjZiODUyOGZiZmVlZThhMGZmYmIyMjE4NTFlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDJmODAzMjQ2NjBhMGU0OWMyZTZlZTA1MjdjMWNmNTM4ZWNmNjJhYWRmYjIyNmMxODQ1NDdiZWY0YzllNjgyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ2YWQxN2VhZjI2YWY1MzI0ZjMwODg3ZDMyYzQ0YzliMWUzMDljYjk1YzkyOGVhNzZmMzQwN2VmZDBiM2EzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc1NWZlNjk3YzhkOGQ1NWRlODUyZjAxZTlmMDRlOGM2MTFmODUyNjYwYmQ3MDdjMzJiY2FjYjZkNzYxMWI4MiJ9"
         }
       ]
     },

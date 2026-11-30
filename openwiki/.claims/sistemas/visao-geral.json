@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:908f81de527e34bebd65bffdd408cad2970cca2a0028532ae083fd5a806d4f3a",
+  "pageVersion": "sha256:4b37220e1b2ef900a10cec756a780a231512a327a0c83464df29545adb6ef3b0",
   "claims": [
     {
       "id": "claim_ad4dd4db983a44e1bf2ba1a0c12376a9",
@@ -58,11 +58,15 @@
     },
     {
       "id": "claim_b8344533625442d98bf02afaf4563572",
-      "statement": "Cada bot tem turnos serializados e um ator dono do processo ACP, com sessão principal para chat e grupos e sessão própria para cada rotina.",
+      "statement": "Cada bot tem turnos serializados e um ator dono do processo ACP, com sessão principal para o chat, sessão própria por canal de grupo e sessão própria para cada rotina.",
       "evidence": [
         {
           "resource": "repo://docs/architecture/overview.md#L64-L64",
           "version": "repo-lines-v1:sha256:23f3f9790e9be945bbfa4d93e15c87fcd049c2bbb9e8887d2a36ac42673af07d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNmM2Y5NzkwZTliZTk0NWJiZmE0ZDkzZTE1Yzg3ZmNkMDQ5YzJiYmI5ZTg4ODdkMmEzNmFjNDI2NzNhZjA3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNmM2Y5NzkwZTliZTk0NWJiZmE0ZDkzZTE1Yzg3ZmNkMDQ5YzJiYmI5ZTg4ODdkMmEzNmFjNDI2NzNhZjA3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzQxZDAzYmFkMzE4ZGYzOTVhMTgzNWUwMmJhYWMwNmExNmRmNWQwOWJjYzMwYWYxNDRhYjA1MzlkYTUzMDU2ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDc4OWI2MTE1NGQzMDUxMjczZDBjNmNjMzk0OTdkZmM5ODU3YzAwNDk3ZjRkNTU5MjIwM2I3Y2RhYmM0Y2Y1NyJ9"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/session.rs#L17-L29",
+          "version": "repo-lines-v1:sha256:3aaf46ff713e80eba3e9cf6ec284e6a930fd4dc107b6f8e55f10490a7864226f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNzgyZTg2Y2E3YjU3Y2I4M2Y4MDA4NzViZjBkMjBhOTAzMWM3MGRiNGE2MmJhYTM1ODY0N2U3YThkNTU1MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhYjVhN2E1MDZhMWFmMTUwYmRkMzFmMzI3ZjdiNDM5OWQ4MmRlZDlkODMwNzJjNmUxMWUyZmU0MjU2YzQ1ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NDRiYWU1OTA0ODc5MGJmYmJmMGM2Y2ZjYTU1ZGRjZmYyMTk1M2YzNjQzNGRiYmEyYTdlNTliODVhYzc3NjQifQ"
         }
       ]
     },

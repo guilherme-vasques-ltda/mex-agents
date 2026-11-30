@@ -30,7 +30,7 @@ endereço de rede, credencial, plano de serviço ou nome de modelo. A geração 
 costumam virar uma só:
 
 - **O que o código prova.** Um Hub tem estado e identidade próprios, presos à pasta de dados e à
-  porta; o Berga nasce como bot principal (`primaryBotId`) e os demais bots são criados por ele;
+  porta; o Berga nasce como bot principal (`primaryBotId`), e o app também cria bots direto pela RPC, sem bot autor registrado;
   computadores se conectam ao Hub já existente por túnel SSH, por pareamento de dispositivo ou pela
   Web local servida pelo próprio Hub.
 - **O que é regra de produto e não código.** "Uma conta tem um Hub" está em **Lacunas**, não em
@@ -94,8 +94,9 @@ batem com as linhas citadas.
 ## Como repetir
 
 ```sh
-npm install -g openwiki
-openwiki integrations install <agente>   # a integração do agente que você usa
+npm install -g openwiki@0.9.0
+openwiki integrations list                # mostra o nome da integração do agente
+openwiki integrations install            # informe o nome que a lista mostrou
 openwiki --init                          # gera openwiki/
 openwiki --update                        # atualiza o que mudou
 openwiki mcp                             # serve a wiki para um agente por MCP

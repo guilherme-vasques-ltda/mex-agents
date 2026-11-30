@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fbe376d8c1f36c8836eb86469da15da86f6c04ca6143e930c0e29d9a8e595800",
+  "pageVersion": "sha256:16b2537cb2d51dd5142683648739e853be3edc00bd4fd5f9ae44656e2bb47b4d",
   "claims": [
     {
       "id": "claim_c328f7d9785c45d1a695e1500005e65a",
@@ -64,15 +64,19 @@
     },
     {
       "id": "claim_0734188569bb4231b91b0a5d39093cf2",
-      "statement": "O pareamento usa códigos de uso único com validade, e o pedido de acesso de um aparelho é aprovado no Hub pela comparação de um código de 6 dígitos; isso autoriza o dispositivo, não cria um Hub.",
+      "statement": "O pareamento resgata um código de uso único mostrado no computador; o código de 6 dígitos pertence ao pedido de acesso pela conta, digitado à mão na folha de aprovação, e o pareamento autoriza um dispositivo sem criar Hub.",
       "evidence": [
         {
           "resource": "repo://docs/guides/accounts-and-ssh.md#L74-L82",
           "version": "repo-lines-v1:sha256:6ce76df394c0597d38cff9aee1c9791e0423d6bb3fdff0bf95ab23f3b8204440:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZlMmIzYjUxNmNiODAzNWNiNGI2MjYwZTg1NmQxMTY4ZWExZTk3NjIxYmI4NjZkZTEyMzc1MDUxNWZkYjVmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZThkNzRmODA1MTllOTQ0OTExMTUzY2IxYTY3MTY2OTkwNWJkNDA3OWNkYTkxYjMzODIyNjA1MDViYzA1NDhmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzlmMGFjZmQwMzZhNWFiZmI1Nzc3MzNmNjhkZjI4ODdmZjJlMTY4YjZjMmM5OWY5ZTNkMDRiYjNkZDExMDNhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTc3ZDQzYjE1M2YxZGI0MDU2OGNlNDcxNWU2ZDA3N2Y0Yzk2MmQzN2YwZDJkNDYxZjc4YWE2N2M2M2FmZTQ3OCJ9"
         },
         {
-          "resource": "repo://host/src/api/devices.rs#L228-L280",
-          "version": "repo-lines-v1:sha256:23c427998be921f46dd470dcc08788538f74001aa14463b637cbb32358775aff:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YWIxZjU0MDM1NTgxOGJjMGM1YTgzYzk3OTczMzA2ZjJmMDg5MWVlODcxZmY5MGViOTUwMGZmYWRhZTE0YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmZjIwM2RkMTMwNTUwZWY3MDc3ZGVhZmRmYzU5MDc2YjMxODI0OTRjYzE4Zjk3YzQxNzEyZTA1NjE4YzQzYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MzM3YjZmNjVkM2VmMDAzMjliZjBjNTY0NmViODlkMjcyOGM2YWU0YWMwODVmYTAxMTEzYjMyYjE2MTY0NTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzZWJmNjZiYWZmYjE5YWFlZjJlYmJiMzU0MzA4OTQ5ODAyOWQ1ZmI0NmNiYWRkYmE0MTFhNDIxMDgyMjVmOGQifQ"
+          "resource": "repo://host/src/remote/channel.rs#L1316-L1330",
+          "version": "repo-lines-v1:sha256:75c37fe2df84733003505d59f9ac7e3285bb0debb1910cfa839a76ed94dfd422:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMDhkODUzNGUzY2I0ZTdiODNkMzhiYmY0NmJkMDI1MWRkYzBjMDlmZTc1NTI4NzU0ZTE4MmUyNDY0YmJiMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1Y2ExNjg5ZjJhM2Q0NTQ0YmE5YTc0MTY4YzgwNTQ4YmM5MWU2MDM3NTA4ZDE5NTRiYTE3ODg2ZGU2YzQzOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNzdlNWQzMjFiZTkwMjUwNDlkOGExZGMxYmRmMTVmNDdhY2I1MGZiMDhkYmI3ZDllYzRmMGRjZTcxMjFjYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ZTAwNDA5YWNiM2EzNGE0ZmJiZTBiNjFmNDIyZmEyNzk4MjI5NzJhYTBjZjg4YTIzMjJiNjQ1ZGJlZGEwODUifQ"
+        },
+        {
+          "resource": "repo://host/src/remote/channel.rs#L1331-L1352",
+          "version": "repo-lines-v1:sha256:c90f534d2ca945f63549b10e5d93b520df1416960c647581b88425397883baf5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMDIwN2JmNGYzMGZkMTgwODU2MDQzMTI5ZDQxOGYyZTQwZDU4ZjBiOWQ0MDBmOTY2ZTA2OTRjMmUzOTFlZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiYmNlNzk2YTA1M2ZkZTY5N2I0Y2EyYjk1NzRjMTRlMmQxYmE5ZThkNmJjYTFiMzFhMzFhMWEwOTgwMzk5NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2Y2MzNzc1ZTdjODg0M2EwYTRhMzQ1OTAwYmVjMGZmMGE5MDVkYTY0OGY4YTc0MGU4NjcyZjE5OTE0ODU3ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
         }
       ]
     },
