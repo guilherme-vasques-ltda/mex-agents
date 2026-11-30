@@ -75,7 +75,7 @@ The product currently prioritizes one computer. Existing account-scoped aggregat
 
 ## Service boundaries
 
-`cloud/` implements `/v1`, Clerk authentication, computer registration/claim, host-approved access, WebSocket relay and mailbox. `relay/` implements APNs registration tickets and push forwarding. Remote protocol defines wire details; Cloudflare testing distinguishes these paths during acceptance.
+The managed service (cloud, accounts and push relay) is closed and is not in this repository; the app does not need it to run. Remote protocol defines wire details.
 
 Remote screen uses the channel for signaling and WebRTC for media/input. Cloudflare Realtime TURN forwards encrypted media/input when a cloud connection cannot establish a direct WebRTC path. Remote screen describes the helpers and current limitations.
 
