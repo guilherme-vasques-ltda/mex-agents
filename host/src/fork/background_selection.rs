@@ -365,18 +365,19 @@ mod tests {
             format!("e30.{payload}.assinatura")
         };
         let perfil = tempfile::tempdir().unwrap();
+        let pasta = perfil.path().canonicalize().unwrap();
         let vencido = chrono::Utc::now().timestamp() - 1;
         let origem = json!({"OPENAI_API_KEY": null, "tokens": {"id_token": jwt(vencido), "access_token": jwt(vencido),
             "refresh_token": "renovacao-ficticia", "account_id": "conta-1"}})
         .to_string();
-        std::fs::write(perfil.path().join("auth.json"), &origem).unwrap();
+        std::fs::write(pasta.join("auth.json"), &origem).unwrap();
         let modo = <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o600);
-        std::fs::set_permissions(perfil.path().join("auth.json"), modo).unwrap();
+        std::fs::set_permissions(pasta.join("auth.json"), modo).unwrap();
         let store = Store::open(Path::new(":memory:")).unwrap();
         let id = format!("ac_{}", "b".repeat(64));
         let registry = json!({"salt":uuid::Uuid::new_v4().to_string(), "accounts":[{
             "id":id, "backend":"codex", "billing":"subscription", "state":"connected",
-            "launch":{"kind":"cli_profile", "executable":"/bin/true", "directory":perfil.path()},
+            "launch":{"kind":"cli_profile", "executable":"/bin/true", "directory":pasta},
             "scope":"owner", "quotaIdentity":id, "verifiedAt":1,
             "subscriptionProof":{"method":"codex_account_read", "plan":"pro"},
             "models":[{"id":"codex-modelo", "options":[]}]
@@ -408,6 +409,6 @@ mod tests {
         assert_eq!(selected.config.fork_editor.engine_account_id.as_deref(), Some(id.as_str()));
         let error = verify_identity(&store, &selected).await.unwrap_err();
         assert!(matches!(error.downcast_ref::<Problem>(), Some(Problem::LoginExpired)), "{error:#}");
-        assert_eq!(std::fs::read_to_string(perfil.path().join("auth.json")).unwrap(), origem);
+        assert_eq!(std::fs::read_to_string(pasta.join("auth.json")).unwrap(), origem);
     }
 }

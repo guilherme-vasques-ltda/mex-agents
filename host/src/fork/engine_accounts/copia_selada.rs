@@ -159,9 +159,8 @@ pub(crate) fn start(hub: &std::sync::Arc<crate::hub::Hub>) {
             }
             let hub = hub.clone();
             let swept = tokio::task::spawn_blocking(move || {
-                match Registry::load(&hub.store) {
-                    Ok(registry) => sweep(&registry),
-                    Err(error) => tracing::warn!(error = format!("{error:#}"), "varredura da cópia selada adiada"),
+                if let Err(error) = sweep_current(&root(), &hub.store) {
+                    tracing::warn!(error = format!("{error:#}"), "varredura da cópia selada adiada");
                 }
                 crate::fork::background_isolation::sweep_stale();
             })
@@ -171,6 +170,13 @@ pub(crate) fn start(hub: &std::sync::Arc<crate::hub::Hub>) {
             }
         }
     });
+}
+
+/// Lê o cadastro já com `REMOVING`: uma reconexão e a cópia publicada antes da varredura entram no cadastro que ela usa.
+fn sweep_current(root: &Path, store: &Store) -> Result<()> {
+    let _removing = removing();
+    sweep_in(root, &Registry::load(store)?, Leftovers::Stale);
+    Ok(())
 }
 
 fn removing() -> std::sync::MutexGuard<'static, ()> {
@@ -751,6 +757,32 @@ mod tests {
 
         assert_eq!(erro, UNREADABLE);
         assert!(raiz.join(&ligou).join(".codex").join("auth.json").exists(), "o cadastro antigo não apaga a cópia");
+        std::fs::remove_dir_all(fora).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn varredura_periodica_le_o_cadastro_ja_com_a_trava_e_mantem_a_copia_de_conta_que_reconectou() {
+        let fora = temporaria("copia-selada-periodica");
+        let (ligou, saiu) = (id_valido(), id_valido());
+        let raiz = fora.join("seladas");
+        let copia = gravar_login(&fora.join("login"), chrono::Utc::now().timestamp() + 3_600);
+        for id in [&ligou, &saiu] {
+            private_dir(&raiz.join(id).join(".codex")).unwrap();
+            write_private(&raiz.join(id).join(".codex").join("auth.json"), &copia).unwrap();
+        }
+        let store = guardar(&[
+            conta(&ligou, "connected", &fora.join("login")),
+            conta(&saiu, "disconnected", &fora.join("login")),
+        ]);
+
+        sweep_current(&raiz, &store).unwrap();
+
+        assert!(
+            raiz.join(&ligou).join(".codex").join("auth.json").exists(),
+            "a conta conectada no cadastro mantém a cópia"
+        );
+        assert!(!raiz.join(&saiu).exists(), "a conta desconectada perde a cópia");
         std::fs::remove_dir_all(fora).unwrap();
     }
 
