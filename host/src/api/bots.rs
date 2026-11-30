@@ -618,6 +618,7 @@ pub(super) async fn call(
                     b["spaceId"].as_str().unwrap_or(crate::fork::spaces::PERSONAL),
                     bot,
                     &lane,
+                    crate::fork::gaveta::visto(&b)?,
                 )
                 .await?;
                 return Ok(ControlFlow::Break(json!({})));

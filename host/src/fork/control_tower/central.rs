@@ -7,7 +7,7 @@ use crate::fork::{
     },
     sessoes::{runs_on::Place, store as sessions},
 };
-use anyhow::Result;
+use anyhow::{Context, Result};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -103,7 +103,7 @@ pub(super) fn project(
     roster: &[&str],
     conversations: &[Conversation],
 ) -> Result<Central> {
-    let sessions = open_sessions(c, roster, conversations);
+    let sessions = open_sessions(c, roster, conversations)?;
     let sessions_omitted = sessions.len().saturating_sub(SESSIONS);
     let sessions: Vec<CentralSession> = sessions.into_iter().take(SESSIONS).collect();
 
@@ -160,7 +160,7 @@ pub(super) fn project(
         if !projects.contains(&project) {
             continue;
         }
-        let Ok(entry) = serde_json::from_str::<Entry>(&row.get::<_, String>(1)?) else { continue };
+        let entry: Entry = serde_json::from_str(&row.get::<_, String>(1)?).context("project_history_invalid")?;
         if let Some(task) = &entry.task_id {
             let at = touched.entry((project.clone(), task.clone())).or_insert(entry.at);
             *at = (*at).max(entry.at);
@@ -208,17 +208,11 @@ fn task_sessions(c: &Connection, hub: &str, space: &str, project: &str) -> Resul
     .collect::<rusqlite::Result<_>>()?)
 }
 
-/// Uma conversa ilegível sai da lista sem derrubar as outras.
-fn open_sessions(c: &Connection, roster: &[&str], conversations: &[Conversation]) -> Vec<CentralSession> {
+/// Uma conversa com sessões ilegíveis torna a lista inteira indisponível: nunca uma lista parcial que pareça completa.
+fn open_sessions(c: &Connection, roster: &[&str], conversations: &[Conversation]) -> Result<Vec<CentralSession>> {
     let mut result = Vec::new();
     for conversation in conversations.iter().filter(|c| !c.closed && roster.contains(&c.bot_id.as_str())) {
-        let rows = match sessions::list(c, &conversation.id) {
-            Ok(rows) => rows,
-            Err(error) => {
-                tracing::warn!(error = format!("{error:#}"), "sessões de uma conversa indisponíveis na Central");
-                continue;
-            }
-        };
+        let rows = sessions::list(c, &conversation.id).context("sessions_invalid")?;
         result.extend(rows.into_iter().filter(|s| s.state == "open").map(|s| CentralSession {
             place: s.runs_on.as_ref().map_or(Place::Computer, |r| r.kind),
             session_id: s.id,
@@ -233,5 +227,5 @@ fn open_sessions(c: &Connection, roster: &[&str], conversations: &[Conversation]
         }));
     }
     result.sort_by(|a, b| b.last_used_at.cmp(&a.last_used_at).then_with(|| a.session_id.cmp(&b.session_id)));
-    result
+    Ok(result)
 }

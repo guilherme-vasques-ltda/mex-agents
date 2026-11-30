@@ -269,3 +269,15 @@ fn diferenca_so_nas_abas_e_reconhecida() {
     outra["recentReplies"] = json!([]);
     assert!(!super::so_abas(&principal, &outra));
 }
+
+#[test]
+fn o_turno_visto_no_stop_aceita_numero_ou_null_e_recusa_outro_tipo() {
+    use super::{Turno, visto};
+    assert_eq!(visto(&serde_json::json!({})).unwrap().turno, Turno::SemConferir);
+    assert_eq!(visto(&serde_json::json!({"startedAt": null})).unwrap().turno, Turno::Viu(None));
+    assert_eq!(visto(&serde_json::json!({"startedAt": 5})).unwrap().turno, Turno::Viu(Some(5)));
+    for ruim in [serde_json::json!("5"), serde_json::json!(1.5), serde_json::json!({})] {
+        let erro = visto(&serde_json::json!({"startedAt": ruim})).unwrap_err();
+        assert!(erro.to_string().contains("invalid_reply_selector"), "{erro}");
+    }
+}

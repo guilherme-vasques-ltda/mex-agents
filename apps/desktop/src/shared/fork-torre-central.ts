@@ -155,6 +155,11 @@ export function tasksOfThread(thread: CentralSession, tasks: readonly CentralTas
   return tasks.filter((t) => t.assigneeBotId === thread.botId && t.state !== 'done' && t.state !== 'cancelled')
 }
 
+export const childrenOf = (session: CentralSession, sessions: readonly CentralSession[]) => sessions.filter((s) => s.parentSessionId === session.sessionId)
+
+export const activityOf = (task: CentralTask, activity: readonly CentralActivity[]) =>
+  activity.filter((a) => a.projectId === task.projectId && a.taskId === task.taskId)
+
 export type FeedItem =
   | { kind: 'updates'; at: number; items: CentralActivity[]; bots: string[]; owner: boolean }
   | { kind: 'comment'; at: number; comment: TaskComment }

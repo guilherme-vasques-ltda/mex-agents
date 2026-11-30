@@ -55,13 +55,13 @@ const bots = [
   { botId: 'b1', name: 'Berga', usage: {}, runtime: observed({ status: 'working' }), pending: observed([]) },
   { botId: 'b2', name: 'Financeiro', usage: {}, runtime: observed({ status: 'idle' }), pending: observed([]) },
 ]
-const render = (central: unknown, opts: { stale?: boolean; view?: string; requests?: unknown; language?: string } = {}) => {
+const render = (central: unknown, opts: { stale?: boolean; view?: string; requests?: unknown; language?: string; open?: unknown; responder?: unknown; personalSpaceId?: string } = {}) => {
   m.idiomaPref.set(opts.language ?? 'pt-BR')
   const snapshot = m.parseTowerSnapshot({ version: 1, hubId: 'h', spaceId: 's', snapshotId: 'ss', collectedAt: NOW, bots,
     central, interBotRequests: opts.requests }, { hubId: 'h', spaceId: 's' })
   return (m.renderToStaticMarkup(m.createElement(m.TorrePage, {
     session: { snapshot, phase: { kind: 'ready' }, link: opts.stale ? 'offline' : 'live', events: 'live', stale: opts.stale ?? false, notice: null, offlineSince: opts.stale ? NOW - 5 * min : null },
-    spaceName: 'Pessoal', computerName: 'Computador', personalSpaceId: 's', initialView: opts.view, onOpenTask() {},
+    spaceName: 'Pessoal', computerName: 'Computador', personalSpaceId: opts.personalSpaceId ?? 's', initialView: opts.view, initialOpen: opts.open, responder: opts.responder, onOpenTask() {},
     onNavigate() {}, onRetry() {}, onTimes() {}, onUsage() {},
   })) as string).replace(/[\u2066-\u2069]/g, '')
 }
@@ -123,4 +123,60 @@ test('parser: código curto por Projeto, item estranho torna tudo indisponível,
   const feed = feedOf([...c.activity, { ...c.activity[0]!, at: NOW - 2 * min, author: { kind: 'owner' } }], [comment])
   assert.deepEqual(feed.map((f) => f.kind), ['updates', 'comment'])
   assert.equal(feed[0]!.kind === 'updates' && feed[0]!.items.length, 2)
+})
+
+const responder = { entry: () => null, respond() {}, answering: () => null, hostName: 'Hub', answer: () => 'n1', sendState: () => null, subscribe: () => () => {} }
+
+test('página da tarefa: abre dentro da Central com atividade, threads e subagentes ligados e a caixa para falar com o bot', () => {
+  const html = render(observed(work), { open: { kind: 'task', projectId: 'p1', taskId: 't1' }, responder })
+  assert.match(html, /data-page-task="BER-1"/)
+  assert.match(html, /Voltar à Central/)
+  assert.match(html, /Atividade/)
+  assert.match(html, /<b><bdi>Berga<\/bdi><\/b> <span dir="auto">x<\/span>/)
+  assert.match(html, /data-session="s1"/)
+  assert.match(html, /data-session="s2"/)
+  assert.match(html, /Abrir em Tarefas/)
+  assert.match(html, /Falar com Berga/)
+  assert.match(html, /<textarea/)
+  assert.doesNotMatch(html, /data-task="BER-2"/)
+})
+
+test('falar com o bot: só no Pessoal, com conexão, e só na conversa do próprio bot', () => {
+  const fora = render(observed(work), { open: { kind: 'task', projectId: 'p1', taskId: 't1' }, responder, personalSpaceId: 'outro' })
+  assert.match(fora, /Falar com Berga/)
+  assert.doesNotMatch(fora, /<textarea/)
+  const semConexao = render(observed(work), { open: { kind: 'task', projectId: 'p1', taskId: 't1' }, responder, stale: true })
+  assert.doesNotMatch(semConexao, /<textarea/)
+  const semResponder = render(observed(work), { open: { kind: 'task', projectId: 'p1', taskId: 't1' } })
+  assert.doesNotMatch(semResponder, /<textarea/)
+  const sub = render(observed(work), { open: { kind: 'session', sessionId: 's2' }, responder })
+  assert.match(sub, /data-page-session="s2"/)
+  assert.match(sub, /de Viagem a Lisboa/)
+  assert.match(sub, /Daqui só dá para escrever na conversa do bot\./)
+  assert.doesNotMatch(sub, /<textarea/)
+  const extra = { ...work, sessions: [...work.sessions, session('s3', { conversationId: 'b1', title: 'Lisboa' })] }
+  const outra = render(observed(extra), { open: { kind: 'session', sessionId: 's3' }, responder })
+  assert.match(outra, /data-page-session="s3"/)
+  assert.match(outra, /Daqui só dá para escrever na conversa do bot\./)
+  assert.doesNotMatch(outra, /<textarea/)
+  const principal = render(observed({ ...work, sessions: [...work.sessions, session('s4', { conversationId: 'b1', principal: true })] }), { open: { kind: 'session', sessionId: 's4' }, responder })
+  assert.match(principal, /<textarea/)
+})
+
+test('página da thread: tarefas e subagentes dela; página que saiu da fotografia avisa', () => {
+  const html = render(observed(work), { open: { kind: 'session', sessionId: 's1' }, responder })
+  assert.match(html, /data-page-session="s1"/)
+  assert.match(html, /data-task="BER-1"/)
+  assert.match(html, /data-session="s2"/)
+  assert.match(html, /aria-label="Abrir Comparar voos, de Berga"/)
+  assert.match(render(observed(work), { open: { kind: 'task', projectId: 'p1', taskId: 'sumiu' } }), /Isto não está mais na Central\./)
+  assert.match(render({ availability: 'unavailable' }, { open: { kind: 'session', sessionId: 's1' } }), /Tarefas, threads e subagentes não chegaram deste Hub\./)
+})
+
+test('todos os idiomas têm os textos das páginas da Central (sem chave crua)', () => {
+  for (const language of ['pt-BR', 'en', 'es', 'fr', 'zh-CN', 'ar-AE']) {
+    for (const open of [{ kind: 'task', projectId: 'p1', taskId: 't1' }, { kind: 'session', sessionId: 's2' }]) {
+      assert.doesNotMatch(render(observed(work), { language, open, responder }), /torre\.central\./, language)
+    }
+  }
 })
