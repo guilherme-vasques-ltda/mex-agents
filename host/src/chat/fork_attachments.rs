@@ -939,10 +939,13 @@ fn upload_names(root: &Root) -> Result<Vec<String>> {
 
 #[cfg(windows)]
 fn upload_names(root: &Root) -> Result<Vec<String>> {
-    Ok(std::fs::read_dir(root)?
-        .flatten()
-        .filter_map(|entry| super::uploads::upload_id(entry.file_name().to_str()?).ok())
-        .collect())
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(root)? {
+        if let Some(id) = entry?.file_name().to_str().and_then(|name| super::uploads::upload_id(name).ok()) {
+            names.push(id);
+        }
+    }
+    Ok(names)
 }
 
 /// Garantia: abre `id` dentro da pasta `root` já aberta, sem seguir links, lê a prévia por ela e, se a prévia tem pelo
@@ -986,7 +989,9 @@ fn forget_in(
     if !rule(&saved) || !uncited(store, id) {
         return Ok(unlocked);
     }
-    for entry in dir.names()? {
+    let mut entries = dir.names()?;
+    entries.sort_by_key(|entry| entry == SIDECAR);
+    for entry in entries {
         unlink(&dir, &entry, 0)?;
     }
     unlink(root, OsStr::new(id), libc::AT_REMOVEDIR)?;
@@ -1094,25 +1099,20 @@ pub(crate) fn sweep(store: &crate::store::Store) {
     }
     for (path, mut ids) in roots {
         let root = match open_root(&path) {
-            Ok(root) => Some(root),
-            Err(error) if not_found(&error) => None,
+            Ok(root) => root,
             Err(error) => {
-                tracing::warn!(error = %error, "couldn't open an uploads folder to sweep");
+                if !not_found(&error) {
+                    tracing::warn!(error = %error, "couldn't open an uploads folder to sweep");
+                }
                 continue;
             }
         };
-        if let Some(root) = &root {
-            match upload_names(root) {
-                Ok(names) => ids.extend(names),
-                Err(error) => tracing::warn!(error = %error, "couldn't list an uploads folder to sweep"),
-            }
+        match upload_names(&root) {
+            Ok(names) => ids.extend(names),
+            Err(error) => tracing::warn!(error = %error, "couldn't list an uploads folder to sweep"),
         }
         for id in ids {
-            let left = match &root {
-                Some(root) => forget_in(store, root, &id, UNSENT_TTL, |saved| saved[UNLOCKED] == true),
-                None => Ok(false),
-            };
-            match left {
+            match forget_in(store, &root, &id, UNSENT_TTL, |saved| saved[UNLOCKED] == true) {
                 Ok(false) if recorded.iter().any(|(at, root)| *at == id && *root == path) => {
                     if let Err(error) = unrecord(store, &id, &path) {
                         tracing::warn!(error = %error, "couldn't update the unlocked attachment inventory");

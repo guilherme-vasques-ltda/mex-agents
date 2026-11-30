@@ -644,3 +644,21 @@ async fn mesmo_id_em_duas_raizes_fica_com_duas_entradas_e_colisao_e_recusada() {
     assert!(crate::chat::fork_attachments::needs_password(&path), "colisão recusada não grava o texto lido");
     assert_eq!(hub.store.kv_get(&key).as_deref(), Some("/outra/raiz"), "o registro existente não é sobrescrito");
 }
+
+#[tokio::test]
+async fn pasta_de_uploads_inacessivel_mantem_o_registro() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let (upload, path) = locked_upload(&root);
+    crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), None).unwrap();
+    age(&root, &upload, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
+    let away = root.with_extension("fora");
+    let _away = Remove(vec![away.clone()]);
+    std::fs::rename(&root, &away).unwrap();
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(recorded(&hub, &root, &upload).is_some(), "pasta sumida não tira o registro");
+    std::fs::rename(&away, &root).unwrap();
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!root.join(&upload).exists(), "quando a pasta volta, a prévia vencida sai");
+    assert_eq!(recorded(&hub, &root, &upload), None);
+}
