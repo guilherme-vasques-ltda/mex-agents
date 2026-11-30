@@ -12,7 +12,7 @@ export const ComposioPropriaOrigem = createContext<{ client: HostClient | null; 
 
 export function CartaoComposioPropria() {
   const origem = useContext(ComposioPropriaOrigem)
-  return origem?.client ? <Cartao client={origem.client} spaceId={origem.spaceId} hubId={origem.hubId} /> : null
+  return origem?.client ? <Cartao key={`${origem.hubId ?? ''}\u0000${origem.spaceId ?? ''}`} client={origem.client} spaceId={origem.spaceId} hubId={origem.hubId} /> : null
 }
 
 function Cartao({ client, spaceId, hubId }: { client: HostClient; spaceId?: string; hubId: string | null }) {
