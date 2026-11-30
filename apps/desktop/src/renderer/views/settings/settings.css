@@ -301,8 +301,45 @@
   overflow: hidden;
 }
 
-/* Celular e janelas estreitas: a lateral de páginas vira uma faixa rolável no topo e a página ocupa a largura
-   toda. Lado a lado (196px + página) a página ficava com ~120px e o cartão de Conta era coberto pela lateral. */
+/* Ajustes: o traço antes de Avançado, o chip de escopo do cabeçalho e as seções empilhadas de uma aba de Avançado. */
+.settings-sep {
+  flex: none;
+  height: 1px;
+  margin: 8px 10px;
+  background: var(--line);
+}
+.settings-item-seta { display: none; margin-inline-start: auto; color: var(--text-tertiary, var(--ink-3)); }
+.settings-head-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.settings-escopo {
+  font-size: var(--text-caption);
+  color: var(--text-secondary, var(--ink-2));
+  background: var(--field);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+}
+.aj-pilha { display: flex; flex-direction: column; gap: 26px; }
+.aj-secao-titulo {
+  margin: 0 0 8px;
+  padding-inline: 14px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--text-primary, var(--ink));
+}
+.aj-sem-capacidade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--text-secondary, var(--ink-2));
+}
+.custo-uso-aba { margin-bottom: 12px; }
+
+/* Celular e janelas estreitas (≤ 640 px): a lista de grupos e a página são duas telas, como nos Ajustes de um
+   celular. Abrir um grupo mostra a página; Voltar (ou Esc) volta à lista. Nove nomes não cabem numa faixa
+   rolável: a última entrada ficava escondida. `data-lista` é o estado "nenhuma página aberta" (fork/ajustes/tela.ts). */
 @media (max-width: 640px) {
   .settings {
     flex-direction: column;
@@ -311,19 +348,19 @@
   }
   .settings-sidebar {
     width: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    padding: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    flex: 1;
+    min-height: 0;
+    padding: 8px;
   }
-  .settings-sidebar::-webkit-scrollbar { display: none; }
-  /* Os cabeçalhos de grupo não cabem numa faixa; as páginas seguem em ordem. */
-  .settings-group { display: none; }
-  .settings-item { white-space: nowrap; }
+  .settings:not([data-lista]) .settings-sidebar { display: none; }
+  .settings[data-lista] .settings-main { display: none; }
+  .settings-item { height: 48px; padding: 0 12px; font-size: var(--text-body); }
+  .settings-item-seta { display: block; }
+  .settings-item[aria-current="page"] { background: none; }
   .settings-main { flex: 1; min-height: 0; width: 100%; }
   .settings-head { padding: 16px 16px 10px; }
+  /* Quatro abas não cabem em 390 px: a barra rola por dentro em vez de passar da borda. */
+  .settings-head .tab-choice { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .settings-head .tab-choice::-webkit-scrollbar { display: none; }
   .settings-page { padding: 4px 10px 0; }
 }

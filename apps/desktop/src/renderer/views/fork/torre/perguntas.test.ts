@@ -73,10 +73,23 @@ test('B1: falha de envio devolve o campo com o texto e o aviso; tentar de novo u
   assert.equal(view.editable, true, 'campo liberado; o componente mantém o texto digitado')
   assert.equal(view.alert, 'torre.resp.naoEnviada', 'o mesmo aviso do chat')
   assert.equal(view.button, 'torre.tentarDeNovo')
-  assert.equal(r.answer('rota', 'Reserva o do centro.', origin, nonce), nonce)
+  f.entries[0]!.data.text = 'Reserva o do centro.'
+  assert.equal(r.answer('rota', '  Reserva o do centro.\n', origin, nonce), nonce, 'espaço nas bordas não muda o conteúdo enviado')
   assert.equal(f.entries.length, 1, 'a entrada falha sai antes do reenvio: uma mensagem só')
   assert.equal(f.sent[1]![2].nonce, nonce)
   assert.equal(r.sendState('rota', nonce), 'sending')
+})
+
+test('texto editado depois da falha: a falha sai e o envio é outra mensagem, com nonce novo', () => {
+  const f = fakeStore()
+  const r = responderOf(f.store, () => 'aparelho')
+  const nonce = r.answer('rota', 'Reserva o do centro.', originDraft('Reserva o do centro.', 'typed'))!
+  f.mark(nonce, 'failed')
+  const novo = r.answer('rota', 'Reserva o da praia.', originDraft('Reserva o da praia.', 'typed'), nonce)!
+  assert.notEqual(novo, nonce)
+  assert.equal(f.entries.length, 1, 'a bolha falha do texto antigo sai da conversa')
+  assert.equal(f.entries[0]!.data.text, 'Reserva o da praia.')
+  assert.equal(f.sent[1]![2].nonce, novo)
 })
 
 test('fora do Pessoal ou sem conexão, só Abrir conversa', () => {

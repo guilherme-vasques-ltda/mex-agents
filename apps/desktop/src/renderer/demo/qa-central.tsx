@@ -1,10 +1,11 @@
 // Entrada exclusiva da QA via Vite: a página real da Central do Berga com dados de exemplo no formato do Hub
 // (`donnaControlTower` com `central`). Não é importada pelo app nem usa um Hub real. ?estado=trabalho|vazio|falha|offline
+// e ?abrir=t1 (página da tarefa) ou ?abrir=s3 (página da sessão).
 import './bridge'
 import { createRoot } from 'react-dom/client'
 import { parseTowerSnapshot } from '@shared/fork-torre'
 import { TorrePage } from '../views/fork/torre/TorreView'
-import type { CentralView } from '../views/fork/torre/CentralView'
+import type { CentralOpen, CentralView } from '../views/fork/torre/CentralView'
 import { idiomaPref } from '../lib/fork-i18n/estado'
 import '../styles/tokens.css'
 import '../styles/fonts.css'
@@ -45,7 +46,13 @@ const central = trabalho ? {
     task(5, 'Escolher entre voo direto ou com escala', 'review', 'berga', 'high', 6, ['s1']),
     task(6, 'Responder o e-mail da escola', 'backlog', 'pesq', 'normal', 180),
   ],
-  tasksOmitted: 0, activity: [], activityOmitted: 0,
+  tasksOmitted: 0,
+  activity: [
+    { projectId: 'p-berga', taskId: 't1', at: agora - 40 * min, author: { kind: 'owner' }, action: 'task_created', summary: 'criou a tarefa' },
+    { projectId: 'p-berga', taskId: 't1', at: agora - 12 * min, author: { kind: 'bot', botId: 'berga' }, action: 'task_updated', summary: 'mudou para Em andamento' },
+    { projectId: 'p-berga', taskId: 't1', at: agora - 3 * min, author: { kind: 'bot', botId: 'berga' }, action: 'task_updated', summary: 'ligou a thread Viagem a Lisboa' },
+  ],
+  activityOmitted: 0,
   sessions: [
     session('s1', 'berga', 'Viagem a Lisboa', 1),
     session('s2', 'viagem', 'Hotéis em Lisboa', 3, { place: 'cloud' }),
@@ -59,13 +66,15 @@ const pedidos = estado === 'falha' || estado === 'trabalho' || estado === 'offli
   : ok({ items: [], omitted: 0 })
 const snapshot = parseTowerSnapshot({ version: 1, hubId: 'qa', spaceId: 'pessoal', snapshotId: 'qa', collectedAt: agora - min, bots, central: ok(central), interBotRequests: pedidos }, { hubId: 'qa', spaceId: 'pessoal' })
 const offline = estado === 'offline'
+const abrir = params.get('abrir')
+const open: CentralOpen | null = abrir?.startsWith('t') ? { kind: 'task', projectId: 'p-berga', taskId: abrir } : abrir ? { kind: 'session', sessionId: abrir } : null
 document.documentElement.dataset.theme = params.get('tema') ?? 'light'
 idiomaPref.set('pt-BR')
 createRoot(document.getElementById('root')!).render(
   <div className="torre-host" style={{ height: '100vh' }}>
     <TorrePage
       session={{ snapshot, phase: { kind: 'ready' }, link: offline ? 'offline' : 'live', events: 'live', stale: offline, notice: null, offlineSince: offline ? agora - 5 * min : null } as never}
-      spaceName="Pessoal" computerName="MacBook" personalSpaceId="pessoal" initialView={(params.get('vista') ?? 'all') as CentralView}
+      spaceName="Pessoal" computerName="MacBook" personalSpaceId="pessoal" initialView={(params.get('vista') ?? 'all') as CentralView} initialOpen={open}
       onNavigate={() => {}} onRetry={() => {}} onTimes={() => {}} onUsage={() => {}} onOpenTask={() => {}} onProjects={() => {}}
       responder={{ entry: () => null, respond() {}, answering: () => null, hostName: 'MacBook', answer: () => 'qa', sendState: () => null, subscribe: () => () => {} }} />
   </div>,

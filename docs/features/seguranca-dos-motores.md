@@ -450,7 +450,7 @@ a instalação e a comprovação de migração e uso real pertencem às etapas s
 No modo com UID separado, a auditoria do CODEX_HOME selecionado (inclusive no
 background) roda pelo ajudante como motor. O Hub recebe somente avisos e hashes,
 sem abrir os perfis 0700. Contas CLI legadas migradas são sondadas no perfil
-accounts/<id>/legacy e revalidam a identidade; perfis com origem compartilhada
+accounts/&lt;id&gt;/legacy e revalidam a identidade; perfis com origem compartilhada
 são reescritos por conta, preservando destinos distintos e a migração idempotente.
 
 ## Fronteira dos instaladores

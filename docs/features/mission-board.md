@@ -299,7 +299,8 @@ aparece; não há cartões de contagem nem notas explicativas na tela.
 - **Hub.** Campo aditivo `central` do snapshot (`version` continua 1), em
   `host/src/fork/control_tower/central.rs`, lido na mesma transação e com a mesma autoridade
   do snapshot. Fonte `donnaProjects+donnaBotSessions`, cobertura `authorizedSpace`; leitura que
-  falhe vira `unavailable`.
+  falhe (histórico ilegível ou falha ao listar as sessões) deixa só a `central` como `unavailable`,
+  sem derrubar o resto do snapshot nem mandar lista pela metade.
 - **Conteúdo.** `tasks` (até 500): tarefas dos Projetos ativos do Space, com Projeto, título,
   descrição, estado, prioridade, prazo, responsável, sessões e `touchedAt` (última ação do
   histórico). `activity` (até 300): o histórico das tarefas, com autor dono ou bot. `sessions`
@@ -309,10 +310,23 @@ aparece; não há cartões de contagem nem notas explicativas na tela.
   Space sai sem id (responsável nulo, autor só `bot`). Nunca envia Alma, pasta, conta, modelo ou
   papel do bot.
 - **Tela.** Tarefas agrupadas por estado (Concluída fechada), com código curto só da tela (as três
-  primeiras letras do Projeto e o número, como `BER-1`), responsável, thread e prioridade. Abrir uma
-  tarefa leva à página da tarefa dos Projetos, com comentários; **Voltar** devolve à Central.
+  primeiras letras do Projeto e o número, como `BER-1`), responsável, thread e prioridade.
   Threads são as sessões principais, com as tarefas e o número de subagentes; Subagentes são as
   sessões filhas. Sem o campo (Hub anterior): “Não informado”.
+- **Páginas dentro da Central.** Tarefa, thread e subagente abrem uma página dentro da própria
+  Central, sem sair dela. A da tarefa mostra estado, prioridade, responsável, descrição, a
+  atividade de `activity` (mudanças seguidas numa linha que abre) e as threads e subagentes
+  ligados. A da thread ou subagente mostra a thread de origem, as tarefas e as sessões filhas.
+  **Voltar à Central** devolve à seção de onde veio; **Abrir em Tarefas** leva à página completa
+  dos Projetos, e o Voltar de lá devolve à mesma página da Central. Página que saiu da fotografia
+  diz isso em vez de mostrar dado velho.
+- **Falar com o bot.** A caixa da página escreve na conversa do bot pelo mesmo `send` e a mesma
+  origem humana do composer, como a resposta a uma pergunta: não há RPC nova. Vale a mesma regra:
+  só no Pessoal, com conexão, e só na sessão principal da conversa do próprio bot (o envio não leva
+  sessão); fora disso, só **Abrir conversa**, com o motivo. Colagem que parece senha é recusada: a
+  caixa não tem o aviso do cofre do composer. O rascunho fica em memória, por Hub e Space, separado dos rascunhos de resposta.
+- **Precisa de você.** A lista continua à vista quando há lacuna de cobertura ou itens resolvidos
+  hoje, mesmo sem nada aberto.
 
 App: `src/shared/fork-torre-central.ts` e `views/fork/torre/CentralView.tsx` + `central.css`.
 Testes: `host/src/fork/control_tower/tests.rs` e `views/fork/torre/central.test.ts`.
@@ -403,7 +417,7 @@ contadores do topo e sem "atualizar agora".
 
 - **Conteúdo.** Por equipe (área do quadro): a linha da equipe (do gerente da área ou junta
   pelo computador, sem IA, marcada assim) e uma linha curta por bot. "Bots sem equipe"
-  para quem não tem área nem chefe com área. "Fora do resumo: <bot> (Codex) —
+  para quem não tem área nem chefe com área. "Fora do resumo: &lt;bot&gt; (Codex) —
   resumo só com assinatura Claude" em cartão tracejado, também para chave de API,
   outro motor ou sem assinatura Claude própria. Rodapé: "Um resumo por bot por dia, sem
   ferramentas e sem memória · não aprova nada · próximo hoje às 19:00", com o botão

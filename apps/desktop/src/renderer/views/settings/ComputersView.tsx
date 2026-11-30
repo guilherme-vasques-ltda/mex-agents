@@ -39,7 +39,8 @@ const cloudAccess = forkFeatures.cloudAccess
  * Computers this app manages (itself and SSH), with their account, relay and authorized devices;
  * SSH profiles; and the account's other computers.
  */
-export function ComputersView() {
+/** `principal`: Computadores e aparelhos. `ssh`: Avançado > Computador (Por SSH, com o editor de perfis). */
+export function ComputersView({ parte = 'principal' }: { parte?: 'principal' | 'ssh' }) {
   const app = useApp()
   const t = useT()
   const idioma = useIdioma()
@@ -57,11 +58,11 @@ export function ComputersView() {
   return (
     <div className="settings-computers idioma-superficie" {...superficieIdioma(idioma)}>
       <VStack gap={26} className="settings-computers-content">
-        {managed.map((store) => (
+        {parte === 'principal' ? managed.map((store) => (
           <ManagedComputerCard key={store.computer.id} store={store} ssh={sshState.isSSH(store.computer.id)} />
-        ))}
+        )) : null}
 
-        {cap.ssh ? <div>
+        {cap.ssh && parte === 'ssh' ? <div>
           <SectionHeader title={t('ajustes.comp.porSsh')}>
             <IconButton title={t('ajustes.comp.adicionarSsh')} icon="plus" onClick={() => {
               const bridge = window.codync
@@ -80,7 +81,7 @@ export function ComputersView() {
           ))}
         </div> : null}
 
-        {cloudAccess ? (
+        {parte !== 'principal' ? null : cloudAccess ? (
           <CloudLinkSection />
         ) : (
           <div>

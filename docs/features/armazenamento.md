@@ -1,6 +1,6 @@
 # Armazenamento
 
-Ajustes → Pessoal → Armazenamento mostra um relatório do Hub conectado, medido
+Ajustes → Avançado → Computador (seção Armazenamento) mostra um relatório do Hub conectado, medido
 quando a página abre e ao clicar em **Atualizar**. O horário é o fim da medição.
 A página só consulta. **Não exclui conversas nem libera espaço**;
 a ação de limpeza fica para uma atualização futura.

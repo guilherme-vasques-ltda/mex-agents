@@ -37,7 +37,7 @@ test('sessão mantém o pulo e o adiamento, protege a entrada remota e encaminha
           window.changeHub = (hostId) => { local.hello = { hostId }; window.remountTour(); };
           window.changeAccount = (id) => { account.user = id ? { userId: id } : null; account.sessionRevision++; window.remountTour(); };
           window.remote = (snapshot) => { app.local = null; flushSync(() => setRemote(snapshot)); };
-          window.connectAi = () => { flushSync(session.controller.connectAi); return settingsScreen.page; };
+          window.connectAi = () => { flushSync(session.controller.connectAi); return settingsScreen.grupo; };
           window.aiCapability = (enabled) => {
             settingsScreen.close(false);
             app.local = local;
@@ -135,14 +135,14 @@ test('sessão mantém o pulo e o adiamento, protege a entrada remota e encaminha
 
     await page.evaluate('aiCapability(false)')
     await page.waitForSelector('[data-ready="true"]')
-    assert.equal(await page.evaluate('connectAi()'), 'ai-accounts')
+    assert.equal(await page.evaluate('connectAi()'), 'ai')
     await page.evaluate('aiCapability(true)')
     await page.waitForSelector('[data-ready="true"]')
     assert.equal(await page.evaluate('connectAi()'), null)
     assert.equal(await page.locator('[data-show]').getAttribute('data-show'), 'true')
     await page.evaluate('disableWithLocal()')
     assert.equal(await page.locator('[data-ready]').getAttribute('data-ready'), 'true')
-    assert.equal(await page.evaluate('connectAi()'), 'ai-accounts')
+    assert.equal(await page.evaluate('connectAi()'), 'ai')
     assert.equal(await page.locator('[data-show]').getAttribute('data-show'), 'false')
   } finally {
     await browser.close()

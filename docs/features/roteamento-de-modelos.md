@@ -57,7 +57,7 @@ roteada"; recibo ilegível ou mensagem de outro bot/sessão é erro, nunca "sem 
 ícone de recibo depois da hora. Clique nele (ou Tab até ele e Enter/Espaço) para ver
 o modelo, a conta (pelo nome da lista de contas de IA; conta que saiu da lista aparece
 como "Conta removida", sem o id), o motor, o esforço e o motivo: "Fixo do bot", "Escolha
-desta conversa" ou "Fixada nesta sessão". No Fixo há o atalho "Abrir Motor de <bot>".
+desta conversa" ou "Fixada nesta sessão". No Fixo há o atalho "Abrir Motor de &lt;bot&gt;".
 Esc fecha e devolve o foco ao ícone. O nome do modelo aparece ao lado do ícone só quando
 muda em relação ao turno anterior da conversa. Resposta sem recibo não ganha ícone; o
 mesmo quadro abre por Mais ações (⋯) → "Como foi respondida", que explica que o bot usou

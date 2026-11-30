@@ -33,13 +33,15 @@ const textoAviso = (t: Tradutor, idioma: AppLanguage, a: Aviso) =>
     ? a.campo === 'minimo' ? t('contexto.ajustes.erro.minimo', { min: tokensCurtos(idioma, MINIMO_MIL * 1000) }) : t(`contexto.ajustes.erro.${a.campo}`)
     : t(`contexto.ajustes.falha.${a.falha}`)
 
-export function ContextoAjuste() {
+/** `medidor`: Conversas e voz (só o medidor). `gatilho`: Avançado > Conversa (Comprimir em, Conversas paradas, lidos do Hub). */
+export function ContextoAjuste({ parte = 'medidor' }: { parte?: 'medidor' | 'gatilho' }) {
   const idioma = useIdioma()
   const t = useT()
   const [ligado, ligar] = usePref(conversaPrefs.contextMeter)
   const app = useApp()
   const store = app.selectedStore ?? app.local
-  const medidor = <SwitchRow title={t('contexto.mostrarMedidor')} detail={t('contexto.mostrarMedidor.detalhe')} on={ligado} onChange={ligar} />
+  const medidor = parte === 'medidor' ? <SwitchRow title={t('contexto.mostrarMedidor')} detail={t('contexto.mostrarMedidor.detalhe')} on={ligado} onChange={ligar} /> : null
+  if (parte === 'medidor') return <div className="idioma-superficie" {...superficieIdioma(idioma)}><CardSection title={t('contexto.ajustes.secao')}>{medidor}</CardSection></div>
   return (
     <div className="idioma-superficie" {...superficieIdioma(idioma)}>
       {store ? <Ajustes key={store.computer.id} source={store} medidor={medidor} /> : (

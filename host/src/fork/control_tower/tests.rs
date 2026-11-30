@@ -723,3 +723,35 @@ async fn central_so_do_space_autorizado_sem_arquivados_nem_bot_de_fora() {
         assert!(!wire.contains(hidden), "não serializar {hidden}");
     }
 }
+
+#[tokio::test]
+async fn central_com_historico_ilegivel_fica_indisponivel_sem_derrubar_o_resto() {
+    let f = Fixture::new();
+    f.bot("bot", PERSONAL, "agent");
+    let at = now_ms();
+    {
+        let db = f.hub.store.db.locked();
+        let project = json!({"id":"p1","name":"Berga","objective":"","coordinatorBotId":null,"state":"active","revision":1,"createdAt":at,"updatedAt":at});
+        db.execute(
+            "INSERT INTO donna_projects(hub_id,space_id,id,project,tasks) VALUES(?1,?2,'p1',?3,'[]')",
+            rusqlite::params![f.hub.host_id, PERSONAL, project.to_string()],
+        )
+        .unwrap();
+        crate::fork::projetos::store::history_as(
+            &db,
+            (&f.hub.host_id, PERSONAL, "p1"),
+            at,
+            "owner",
+            "task_updated",
+            None,
+            "ok",
+        )
+        .unwrap();
+        db.execute("UPDATE donna_project_history SET entry='{' WHERE hub_id=?1", rusqlite::params![f.hub.host_id])
+            .unwrap();
+    }
+    let snapshot = f.read(&Caller::Local, PERSONAL).await.unwrap();
+    assert_eq!(snapshot["central"]["availability"], "unavailable");
+    assert!(snapshot["central"].get("value").is_none(), "nada parcial da Central");
+    assert!(snapshot["bots"].as_array().is_some_and(|b| !b.is_empty()), "o resto da fotografia continua");
+}

@@ -10,6 +10,8 @@ import { useModel } from '../../../lib/observable'
 import { useApp } from '../../../store/context'
 import type { BotStore } from '../../../store/bot-store'
 import { CampoRegras } from './CampoRegras'
+import { SemCapacidade } from '../ajustes/SemCapacidade'
+import { useVisaoPorSpace } from '../ajustes/use-visao'
 
 const PASSOS = [
   { icone: 'clock', titulo: 'delegacao.como.quando.titulo', texto: 'delegacao.como.quando.texto' },
@@ -22,6 +24,8 @@ export function DelegacaoPage() {
   const t = useT()
   const idioma = useIdioma()
   const store = app.selectedStore ?? app.local
+  // As regras são do Space: sem o contrato do Hub, só o Pessoal as lê (modo legado); outro Space vê o aviso.
+  const visao = useVisaoPorSpace('delegacao', store)
   const [copiado, setCopiado] = useState(false)
   const exemplo = t('delegacao.exemplo.texto')
   const copiar = () => void navigator.clipboard.writeText(exemplo).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 2000) }, () => {})
@@ -42,7 +46,7 @@ export function DelegacaoPage() {
           <pre className="delegacao-exemplo" dir="auto">{exemplo}</pre>
         </CardSection>
         {/* S1 (D370, frente Sessões): o bloco "Modelos que os ajudantes podem usar" entra aqui, acima das regras. */}
-        {store ? <Regras key={store.computer.id} source={store} /> : <Text tone="secondary">{t('delegacao.semConexao')}</Text>}
+        {!store ? <Text tone="secondary">{t('delegacao.semConexao')}</Text> : visao === 'completo' ? <Regras key={store.computer.id} source={store} /> : <SemCapacidade />}
         <div className="delegacao-limite"><b>{t('delegacao.limite.titulo')}</b> {t('delegacao.limite.texto')}</div>
       </CardForm>
     </div>

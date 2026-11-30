@@ -32,6 +32,10 @@ const bundle = await build({
     contents: `export { AccountSettingsCard } from './views/fork/account/AccountSettingsCard';
       export { SettingsView, GeneralSettings } from './views/settings/SettingsView';
       export { ComputersView } from './views/settings/ComputersView';
+      export { CustoUso } from './views/fork/custo/CustoUso';
+      export { DelegacaoPage } from './views/fork/delegacao/DelegacaoPage';
+      export { AtividadePage } from './views/fork/atividade/AtividadePage';
+      export { forkFeatures } from '@shared/fork-features';
       export { VozPage } from './views/fork/voz/VozPage';
       export { ContasIaPage } from './views/fork/contas-ia/ContasIaPage';
       export { ContaDetalhe } from './views/fork/contas-ia/ContasDoHub';
@@ -76,6 +80,10 @@ const m = module.exports as {
   SettingsView: typeof import('../../settings/SettingsView').SettingsView
   GeneralSettings: typeof import('../../settings/SettingsView').GeneralSettings
   ComputersView: typeof import('../../settings/ComputersView').ComputersView
+  CustoUso: typeof import('../custo/CustoUso').CustoUso
+  DelegacaoPage: typeof import('../delegacao/DelegacaoPage').DelegacaoPage
+  AtividadePage: typeof import('../atividade/AtividadePage').AtividadePage
+  forkFeatures: typeof import('../../../../shared/fork-features').forkFeatures
   VozPage: typeof import('../voz/VozPage').VozPage
   ContasIaPage: typeof import('../contas-ia/ContasIaPage').ContasIaPage
   ContaDetalhe: typeof import('../contas-ia/ContasDoHub').ContaDetalhe
@@ -133,25 +141,62 @@ test('Perfil: com a conta entrada, o bloco aparece no Desktop e não no Web (nem
   } finally { m.account.user = null }
 })
 
-test('Ícone do app: a página só aparece na lateral do Desktop', () => {
-  const pagina = pt['aparencia.icone.pagina']!
+const lista = { grupo: 'general', aba: null, sub: null, lista: false, onGrupo: nada, onAba: nada, onSub: nada, onIr: nada }
+
+test('a lista sem conta (cloudAccess desligado): 8 grupos e Avançado, na ordem da proposta; sem nada para mostrar, Conta e assinatura some', () => {
   aparelho('desktop')
-  assert.ok(renderiza(m.SettingsView, { page: 'general', aba: null, onPage: nada, onAba: nada }).includes(pagina), 'Desktop lista a página')
-  aparelho('web')
-  assert.ok(!renderiza(m.SettingsView, { page: 'general', aba: null, onPage: nada, onAba: nada }).includes(pagina), 'Web não lista')
-  // Abrir direto a página no Web cai em Geral (nunca numa página nativa).
-  const web = renderiza(m.SettingsView, { page: 'app-icon', aba: null, onPage: nada, onAba: nada })
-  assert.match(web, /<h2[^>]*>Geral<\/h2>/)
+  const html = renderiza(m.SettingsView, lista)
+  const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'))
+  const nomes = nav.split('<button').slice(1).map((item) => item.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/^[^>]*>/, '').trim())
+  assert.deepEqual(nomes, ['Geral', 'Aparência', 'Conversas e voz', 'Como os bots agem', 'Contas de IA e uso', 'Computadores', 'Ajuda e sobre', 'Avançado'])
+  assert.ok(!nav.includes(pt['ajustes.grupo.conta']!), 'sem Conta e assinatura')
+  assert.match(nav, /role="separator"/, 'um traço antes de Avançado')
+  assert.ok(nav.indexOf('role="separator"') < nav.indexOf('Avançado'))
 })
 
-test('Voz: a aba Chaves some no Web sem Hub, e a página abre na primeira (não vazia)', () => {
-  const props = { page: 'voice', aba: 'chaves', onPage: nada, onAba: nada }
+test('com cloudAccess, Conta e assinatura aparece primeiro e abre o cartão da conta (ninguém fica sem poder sair)', () => {
+  aparelho('desktop')
+  m.forkFeatures.cloudAccess = true
+  m.account.user = { userId: 'u1', email: 'a@b.c' } as never
+  m.account.isReady = true
+  try {
+    const html = renderiza(m.SettingsView, { ...lista, grupo: 'account' })
+    const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'))
+    assert.ok(nav.indexOf(pt['ajustes.grupo.conta']!) > 0 && nav.indexOf(pt['ajustes.grupo.conta']!) < nav.indexOf('Geral'), 'primeiro da lista')
+    assert.match(html, /<h2[^>]*>Conta e assinatura<\/h2>/)
+    assert.match(html, /account-card/, 'o cartão da conta, onde fica o Sair')
+  } finally { m.forkFeatures.cloudAccess = false; m.account.user = null }
+})
+
+test('Ícone do app: a aba só aparece em Aparência no Desktop', () => {
+  const aba = pt['aparencia.icone.pagina']!
+  const props = { ...lista, grupo: 'appearance', aba: 'tema' }
+  aparelho('desktop')
+  assert.ok(renderiza(m.SettingsView, props).includes(aba), 'Desktop tem a aba')
+  aparelho('web')
+  assert.ok(!renderiza(m.SettingsView, props).includes(aba), 'Web não tem')
+  // Abrir direto a aba no Web cai na primeira (nunca numa tela nativa).
+  const web = renderiza(m.SettingsView, { ...props, aba: 'icone' })
+  assert.match(web, /<h2[^>]*>Aparência<\/h2>/)
+  assert.ok(web.includes(pt['ajustes.aparencia.tema']!))
+})
+
+test('Contas de IA e uso: a aba Chaves some no Web sem Hub, e a página abre na primeira (não vazia)', () => {
+  const props = { ...lista, grupo: 'ai', aba: 'chaves' }
   aparelho('desktop')
   assert.ok(renderiza(m.SettingsView, props).includes(pt['ajustes.aba.chaves']!), 'Desktop tem a aba Chaves')
   aparelho('web')
   const web = renderiza(m.SettingsView, props)
   assert.ok(!web.includes(pt['ajustes.aba.chaves']!), 'Web não tem a aba Chaves')
-  assert.ok(web.includes(pt['ajustes.aba.ouvir']!), 'as demais abas seguem')
+  assert.ok(web.includes(pt['ajustes.aba.contas']!), 'as demais abas seguem')
+})
+
+test('Web: nenhum item de Mac no Geral nem nas abas (Abrir ao iniciar, ícone do app, chaves do computador)', () => {
+  aparelho('web')
+  const geral = renderiza(m.SettingsView, lista)
+  assert.ok(!geral.includes(pt['ajustes.geral.aoIniciar']!) && !geral.includes(pt['ajustes.geral.dock']!))
+  const avancado = renderiza(m.SettingsView, { ...lista, grupo: 'advanced', aba: 'computador' })
+  assert.ok(!avancado.includes(pt['ajustes.comp.porSsh']!), 'Por SSH fica fora no Web, em Avançado')
 })
 
 test('Voz > chaves do computador: o cartão só existe com o cofre do aparelho', () => {
@@ -162,15 +207,46 @@ test('Voz > chaves do computador: o cartão só existe com o cofre do aparelho',
   assert.match(renderiza(m.VozPage, { reserva: null, aba: 'ouvir' }), new RegExp(pt['voz.ajustes.vozParaTexto']!), 'o resto de Voz segue no Web')
 })
 
-test('Computadores > Por SSH: a seção e o editor só existem com SSH no aparelho', () => {
+test('Computadores > Por SSH: a seção e o editor só existem com SSH no aparelho, agora em Avançado > Computador', () => {
   aparelho('desktop')
-  const desktop = renderiza(m.ComputersView)
+  const desktop = renderiza(m.ComputersView, { parte: 'ssh' })
   assert.ok(desktop.includes(pt['ajustes.comp.porSsh']!), 'Desktop mostra Por SSH')
   assert.ok(desktop.includes(pt['ajustes.comp.adicionarSsh']!), 'e o botão de adicionar')
+  assert.ok(!renderiza(m.ComputersView).includes(pt['ajustes.comp.porSsh']!), 'a página Computadores não o repete')
   aparelho('web')
-  const web = renderiza(m.ComputersView)
+  const web = renderiza(m.ComputersView, { parte: 'ssh' })
   assert.ok(!web.includes(pt['ajustes.comp.porSsh']!), 'Web não mostra Por SSH')
   assert.ok(!web.includes(pt['ajustes.comp.adicionarSsh']!))
+})
+
+// Gates por capacidade do Hub nas telas reais (o predicado puro está em gates-capacidades.test.ts).
+const loja = (hello: Record<string, unknown>) => ({ computer: { id: 'c1' }, hello: { hostId: 'h1', ...hello }, spaces: { personalSpaceId: 'p' }, connection: { kind: 'offline' }, connectedClient: null, principalEpoch: 0, hostName: 'teste', ...observavel })
+const aberto = (spaceId: string) => ({ computerId: 'c1', hostId: 'h1', spaceId })
+
+test('Pessoal sem o contrato de uso: só os limites do plano e o aviso, sem o resumo do mês nem o seletor Por conta', () => {
+  aparelho('desktop')
+  const html = renderiza(m.CustoUso, { aba: 'conta', onAba: nada }, { selectedStore: loja({}) })
+  assert.ok(html.includes(pt['ajustes.semCapacidade']!), 'o aviso único')
+  assert.ok(!html.includes(pt['conversa.custo.resumo']!), 'sem o resumo do mês (soma de todos os Spaces)')
+  assert.ok(!html.includes(pt['ajustes.aba.uso.modelo']!), 'sem Por modelo')
+})
+
+test('Uso fora do Pessoal, sem o contrato: segue como na main (o painel inteiro), sem o aviso de versão reduzida', () => {
+  aparelho('desktop')
+  const outro = renderiza(m.CustoUso, { aba: 'conta', onAba: nada }, { selectedStore: loja({}), spaceMirrors: { active: aberto('s2'), root: () => undefined } })
+  assert.ok(!outro.includes(pt['ajustes.semCapacidade']!), 'sem o aviso')
+  assert.ok(outro.includes(pt['ajustes.aba.uso.modelo']!), 'com o seletor Por conta / Por modelo / Por bot')
+})
+
+test('Delegação: outro Space sem o contrato mostra o aviso e não as regras; o Pessoal segue como hoje', () => {
+  aparelho('desktop')
+  const outro = renderiza(m.DelegacaoPage, {}, { selectedStore: loja({}), spaceMirrors: { active: aberto('s2'), root: () => undefined } })
+  assert.ok(outro.includes(pt['ajustes.semCapacidade']!))
+  assert.ok(!outro.includes(pt['delegacao.regras.titulo']!))
+  const pessoal = renderiza(m.DelegacaoPage, {}, { selectedStore: loja({}), spaceMirrors: { active: aberto('p'), root: () => undefined } })
+  assert.ok(!pessoal.includes(pt['ajustes.semCapacidade']!), 'Pessoal: modo legado, sem aviso')
+  const comContrato = renderiza(m.DelegacaoPage, {}, { selectedStore: loja({ spaceDelegationContract: 1 }), spaceMirrors: { active: aberto('s2'), root: () => undefined } })
+  assert.ok(!comContrato.includes(pt['ajustes.semCapacidade']!), 'com o contrato anunciado, o Space vê as regras')
 })
 
 test('Abrir ao iniciar a sessão e cartão Sistema: Desktop mostra; Web esconde o item e o cartão vazio', () => {
@@ -249,17 +325,22 @@ test('Spark CLI ausente não deixa linha nem botão nos ajustes', () => {
   assert.match(render('1.4.3'), /<button[^>]*>Atualizar<\/button>/)
 })
 
-test('Open: Ajustes mostra as páginas locais e esconde só Voz e Acesso ao computador', () => {
+test('Open: Ajustes mostra os grupos locais e esconde só Voz e Acesso ao computador', () => {
   aparelho('desktop', { appScheme: 'mexerica-open' })
-  const props = { page: 'voice', aba: null, onPage: nada, onAba: nada }
+  const props = { grupo: 'general', aba: null, sub: null, lista: false, onGrupo: nada, onAba: nada, onSub: nada, onIr: nada }
   const html = renderiza(m.SettingsView, props)
   assert.match(html, /<h2[^>]*>Geral<\/h2>/)
-  for (const key of ['ajustes.pagina.voz', 'ajustes.pagina.acesso']) {
-    assert.ok(!html.includes(pt[key]!), key)
-  }
-  for (const key of ['ajustes.pagina.aparencia', 'ajustes.pagina.barraLateral', 'ajustes.pagina.conversa', 'ajustes.pagina.contasIa', 'ajustes.pagina.botDeFundo', 'ajustes.pagina.computadoresCurto', 'ajustes.pagina.lugares', 'ajustes.pagina.armazenamento', 'ajustes.pagina.uso']) {
+  for (const key of ['ajustes.grupo.conta']) assert.ok(!html.includes(pt[key]!), key)
+  for (const key of ['ajustes.pagina.aparencia', 'ajustes.grupo.conversasVoz', 'ajustes.grupo.botsAgem', 'ajustes.grupo.contasUso', 'ajustes.pagina.computadoresCurto', 'ajustes.grupo.ajuda', 'ajustes.grupo.avancado']) {
     assert.ok(html.includes(pt[key]!), key)
   }
+  const conversas = renderiza(m.SettingsView, { ...props, grupo: 'chat', aba: 'ouvir' })
+  assert.match(conversas, /<h2[^>]*>Conversas e voz<\/h2>/)
+  for (const key of ['ajustes.aba.ouvir', 'ajustes.aba.vivo']) assert.ok(!conversas.includes(pt[key]!), key)
+  const computadores = renderiza(m.SettingsView, { ...props, grupo: 'computers', aba: 'acesso' })
+  assert.ok(!computadores.includes(pt['ajustes.pagina.acesso']!.replace(/^/, '>') + '<'), 'sem a aba Acesso ao computador')
+  const contas = renderiza(m.SettingsView, { ...props, grupo: 'ai', aba: 'chaves' })
+  for (const key of ['ajustes.aba.chaves', 'ajustes.aba.motores']) assert.ok(!contas.includes(pt[key]!), key)
 })
 
 test('Catálogo somente de leitura conserva a ficha e não oferece ações de conexão', () => {
@@ -379,4 +460,20 @@ test('Ajustes do bot na Open: mostra todas as abas e abre a pedida, Motor inclu�
   for (const aba of ['identity', 'behaviour', 'tools', 'whatsapp', 'voice', 'memory']) assert.match(open, new RegExp(`id="bot-settings-tab-${aba}"`), aba)
   aparelho('desktop')
   assert.match(render(), /id="bot-settings-tab-engine"[^>]*aria-selected="true"/)
+})
+
+test('Últimos trabalhos: sem o contrato (Space de bots ou Pessoal) não lista histórico, só o estado "sem recurso"; com o contrato, lê o Space', () => {
+  aparelho('desktop')
+  const comHub = (hello: Record<string, unknown>, spaceId: string) => {
+    const store = { ...loja(hello), bots: new Map(), backgroundEpoch: 0 }
+    return renderiza(m.AtividadePage, { openBackground: nada }, { selectedStore: store, store: () => store, computers: [{ id: 'c1', name: 'Teste' }], spaceMirrors: { active: aberto(spaceId), root: () => undefined, current: () => store } })
+  }
+  for (const space of ['s2', 'p']) {
+    const html = comHub({}, space)
+    assert.ok(html.includes(pt['fundo.erro.semRecurso']!), `${space}: estado sem recurso`)
+    assert.ok(!html.includes(pt['fundo.atividade.lendo']!) && !html.includes(pt['fundo.atividade.titulo']!), `${space}: sem lista nem leitura`)
+  }
+  const com = comHub({ spaceBackgroundContract: 1 }, 's2')
+  assert.ok(!com.includes(pt['fundo.erro.semRecurso']!), 'com o contrato, sem o aviso')
+  assert.ok(com.includes(pt['fundo.atividade.titulo']!) || com.includes(pt['fundo.atividade.lendo']!), 'com o contrato, a lista (lendo)')
 })

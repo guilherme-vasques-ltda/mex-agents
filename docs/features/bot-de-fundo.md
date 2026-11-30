@@ -1,5 +1,7 @@
 # Bot de fundo — painel de configurações
 
+> **Nome na interface:** a página "Bot de fundo" agora é **Trabalhos automáticos** e a "Atividade" é **Últimos trabalhos**. As duas ficam em **Ajustes → Avançado → Bots e trabalhos**. O desenho abaixo mantém o nome original; o código e as chaves de texto (fundo.*) não mudaram.
+
 A página começa dizendo o que é o Bot de fundo e agrupa as funções
 pelo campo `consumer` que o Hub já manda: **Em uso** (`background_worker`: Memória e
 Títulos), **Em preparo** (`awaiting_implementation`: a escolha fica guardada; recolhido atrás de "Ver N em preparo") e **Voz**
@@ -82,7 +84,7 @@ assinatura, cota ou catálogo disponível. Uma assinatura com prova do plano, ma
 sem identidade de cota, data de verificação e modelos, continua indisponível.
 As guardas de política local/MDM, espaço, conta, identidade, cota, origem,
 ferramentas e hooks permanecem. Também permanece o limite aceito para políticas
-remotas do Claude, descrito no [manual do harness](manual-do-harness.md).
+remotas do Claude, descrito no manual do harness.
 Fixtures comprovam o contrato enviado pelo Hub; não comprovam o motor real,
 políticas empresariais nem funcionamento de uma instalação.
 
@@ -103,7 +105,9 @@ Conta desconectada, com login por confirmar, indisponível, sem modelo informado
 (Memória e Títulos) sem assinatura confirmada fica apagada na linha Conta, com o estado
 em palavras e a ação que já existe (Conectar, Confirmar login), e nunca vem escolhida.
 O motor que a função não aceita fica no trilho, apagado, com o motivo: Memória e Títulos
-só rodam no Claude (`background_selection::resolve` recusa Codex e chave de API).
+só rodam no Claude ou no login do Codex deste computador em macOS e Linux, pela
+[cópia selada](contas-de-motor.md#login-do-codex-deste-computador-em-abas-novas-e-no-fundo)
+(`background_selection::resolve` recusa outra conta Codex e chave de API).
 “Automático” é o modelo vazio (receita do catálogo do Hub). A frase de resumo usa valores
 do código (uma rodada por bot por dia, bot parado há 30 min — `memory_auto/sleep.rs`) e
 o rodapé diz “Vale a partir da próxima rodada. Nada muda nas conversas.” Só o Space ativo

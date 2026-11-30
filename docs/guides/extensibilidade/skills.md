@@ -252,7 +252,7 @@ São textos passivos: nenhuma ferramenta, execução, escrita de catálogo ou
 autoridade adicional. As regras de conteúdo externo e de aprovação continuam no Hub.
 
 O painel concentra cinco perspectivas numa resposta, cada uma 0–20 (total
-0–100). <70: refazer/descartar; 70–84: revisar a principal objeção e conferir
+0–100). &lt;70: refazer/descartar; 70–84: revisar a principal objeção e conferir
 novamente; >=85: candidato para apresentar ao dono. Até três rodadas, sem
 bots ou subchamadas pagos e sem publicar automaticamente. A nota é heurística
 editorial, sem comprovar conversão, qualidade, segurança ou decisão humana.

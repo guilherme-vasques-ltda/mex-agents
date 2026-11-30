@@ -83,7 +83,7 @@ export class ContratoSpace {
     const spaceId = store.spaceId ?? pessoal
     if (this.encerrado || !root || !pessoal || !spaceId || !store.hello?.hostId || !store.connectedClient
       || app.spaceMirrors.current(store.computer.id) !== store
-      || (ativo && (ativo.computerId !== store.computer.id || ativo.hostId !== store.hello.hostId || ativo.spaceId !== spaceId))
+      || (ativo && ativo.computerId === store.computer.id && (ativo.hostId !== store.hello.hostId || ativo.spaceId !== spaceId))
       || (app.selection && app.selection.computerId !== store.computer.id)) return null
     return { spaceId, pessoal, hostId: store.hello.hostId, client: store.connectedClient, epoch: store.principalEpoch, geracao: this.geracao, geracaoSpace: app.spaceMirrors.spaceEpoch }
   }

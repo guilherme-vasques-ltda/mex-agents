@@ -19,14 +19,14 @@ always equal). There is no separate protocol number.
 On every (re)connect the client reads `hello` and decides, in this order:
 
 1. its own version is below `minApp` → **Update this app**;
-2. the host's `version` is below its `minHost` → **Update Codync on <computer>**;
+2. the host's `version` is below its `minHost` → **Update Codync on &lt;computer&gt;**;
 3. otherwise it syncs normally.
 
 Versions compare as `major.minor.patch` (a leading `v` and any `-pre`/`+build` suffix are
 ignored), with one rule across lines: major `0` is the Mexerica line and comes after every
 inherited Codync `2.x`, so `0.1.0` is newer than `2.20.3` and the `2.20.1` floors keep their
 meaning. Leaving major `0` needs this rule revisited. Clients built before the rule (installed
-2.x apps) still read a `0.x` host as older and show *Update Codync on <computer>* until they
+2.x apps) still read a `0.x` host as older and show *Update Codync on &lt;computer&gt;* until they
 get it.
 
 No desktop, versões ausentes ou ilegíveis do app, do Hub ou de `minApp` bloqueiam o
@@ -114,7 +114,7 @@ trails them (App Store review), so nudging a computer from it would only be nois
 | Client | This app is behind |
 |---|---|
 | iPhone | Card at the top of the bot list (App Store version from the lookup), *Update* opens the App Store |
-| Desktop | *Update to <version>*, then *Restart to update*, on the update card, in the menu bar's Settings → Updates and on the Settings Updates page |
+| Desktop | *Update to &lt;version&gt;*, then *Restart to update*, on the update card, in the menu bar's Settings → Updates and on the Settings Updates page |
 | Terminal client | — (it is the host binary) |
 
 ### Wire shape snapshot
