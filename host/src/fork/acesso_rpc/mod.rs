@@ -55,6 +55,8 @@ pub(crate) const FORA_DA_TABELA: &[(&str, &str)] = &[
     ("hello", "remote/channel.rs"),
     ("bootstrap.challenge", "remote/channel.rs"),
     ("bootstrap.prove", "remote/channel.rs"),
+    ("composioEnrollmentIdentity", "remote/channel.rs"),
+    ("sessionAuthenticate", "remote/channel.rs"),
     ("hello", "fork/personal_bootstrap/probe.rs"),
     ("donnaPersonalSessionProof", "fork/personal_bootstrap/probe.rs"),
     ("session.open", "fork/autoridade/personal_channel.rs"),
@@ -71,6 +73,8 @@ pub(crate) const PELA_TABELA: &[(&str, &str)] = &[
     ("browserStreamAck", "remote/channel.rs"),
     ("browserStreamControl", "remote/channel.rs"),
     ("browserStreamTarget", "remote/channel.rs"),
+    ("composioEnrollmentChallenge", "remote/channel.rs"),
+    ("composioEnrollmentConfirm", "remote/channel.rs"),
     ("send", "remote/relay.rs"),
 ];
 
@@ -79,7 +83,7 @@ pub(crate) const PELA_TABELA: &[(&str, &str)] = &[
 /// leitura nova reprova até ser declarada.
 #[cfg(test)]
 pub(crate) const LEITURAS_DO_NOME: &[(&str, usize)] = &[
-    ("remote/channel.rs", 5),
+    ("remote/channel.rs", 7),
     ("remote/relay.rs", 3),
     ("fork/personal_bootstrap/probe.rs", 1),
     ("fork/personal_bootstrap/relay.rs", 1),

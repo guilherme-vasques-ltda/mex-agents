@@ -2,7 +2,7 @@
 
 This is the map of the current repository. Paths below are repository-relative. Start with the [architecture overview](overview.md) for runtime relationships.
 
-O site da Mexerica fica em repositório separado. A antiga pasta `web/` foi removida.
+O site mexerica.app fica no repositório [mexerica-web](https://github.com/guilherme-vasques-ltda/mexerica-web). A antiga pasta `web/` foi removida. Veja [onde fica cada parte](onde-fica-cada-parte.md).
 
 ## Top-level layout
 
