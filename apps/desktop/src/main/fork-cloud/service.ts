@@ -17,7 +17,7 @@ import { deviceSigner } from './device-keys'
 import { b64url, computerIdOf, unb64url, verifyEd25519 } from './crypto'
 import { Enrollment, type EnrollmentEffect } from './enroll'
 import { Connection } from './connection'
-import { readPin, reconcilePin } from './pins'
+import { prepareOfficialPin, reconcilePin } from './pins'
 import type { bindOfficialPairing } from './fork-official-pairing'
 import type { BootstrapService } from './bootstrap-service'
 import { managedAction } from './managed-connection'
@@ -367,7 +367,7 @@ export class ForkCloudService {
   }
   private async createAttempt(p: Principal, target: Directory, local?: CapturedSSHLocal) {
     if (!p.current() || (local && !local.current())) return
-    const attempt = new Enrollment(p, target.computerId, target.signKey, local)
+    const attempt = new Enrollment(p, target.computerId, target.signKey, local, !!this.bindPairing)
     this.attempt = attempt
     this.attemptPrincipal = p
     const result = await attempt.start()
@@ -657,7 +657,17 @@ export class ForkCloudService {
           if (!(await this.bound(p)) || !p.current()) { if (p.current()) this.set('needsLink'); return this.output() }
           const entries = this.foundEpoch === p.seal.epoch && this.foundBinding === JSON.stringify(this.account.verifiedDeviceBinding(p.seal)) ? this.found.filter(row => row.computerId === intent.computerId) : []
           if (entries.length !== 1) { this.set('needsLink'); return this.output() }
-          if (this.bindPairing && (await readPin(p, intent.computerId) || !p.current())) return this.reject()
+          if (this.bindPairing) {
+            try {
+              if (!(await prepareOfficialPin(p, intent.computerId, entries[0].signKey, new AccountApi(p)))) return this.reject()
+            } catch (error) {
+              if ((error as NodeJS.ErrnoException).code !== 'PIN_PUBLICATION_PENDING' || !p.current()) throw error
+              this.remember(p, { kind: 'enrollment', phase: 'publication', computerId: intent.computerId, operationId: freshId() })
+              this.set('unknown', '', intent.computerId)
+              return this.output()
+            }
+          }
+          if (!p.current()) return this.reject()
           await this.createAttempt(p, entries[0])
         }
       } else if (intent.kind === 'check' || intent.kind === 'confirm') {
@@ -677,17 +687,17 @@ export class ForkCloudService {
           if (p.current() && this.attempt === attempt) await this.takeState(p, attempt, result)
           return this.output()
         }
-        if (this.bindPairing) return this.reject()
+        if (this.bindPairing && (uncertainty?.phase !== 'publication' || uncertainty.computerId !== intent.computerId)) return this.reject()
         const write = this.beginWrite(p, { kind: 'enrollment', computerId: intent.computerId, operationId: uncertainty?.operationId ?? freshId(), phase: 'publication', publicationId: uncertainty?.publicationId, publicationHash: uncertainty?.publicationHash })
         const expected = write.value.publicationId && write.value.publicationHash ? { attemptId: write.value.publicationId, sha256: write.value.publicationHash } : undefined
         const pin = await reconcilePin(p, intent.computerId, expected, (identity) => {
           write.value.publicationId = identity.attemptId; write.value.publicationHash = identity.sha256
-        })
+        }, !!this.bindPairing)
         if (!p.current()) { this.finishWrite(write, true); return this.output() }
         if (!pin || uncertainty && !pin.reconciled) { this.finishWrite(write, !!uncertainty); return this.reject() }
         this.finishWrite(write, false)
         this.uncertainties.delete(p.namespace)
-        this.set('linked', '', intent.computerId)
+        this.set(this.bindPairing ? 'unknown' : 'linked', '', intent.computerId)
       } else if (intent.kind === 'connect') {
         if (this.connection || this.attempt && this.state.kind !== 'linked') return this.reject()
         if (!(await this.bound(p)) || !p.current()) return this.reject()

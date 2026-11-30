@@ -16,6 +16,7 @@ export async function fixture() {
   const hostSigner = wire.signerFromSeed(new Uint8Array(32).fill(41))
   const host = hostSigner.publicKey
   const signer = wire.signerFromSeed(new Uint8Array(32).fill(42))
+  let pinSigner = signer
   const cid = wire.computerIdOf(host)
   const nh = wire.b64url(new Uint8Array(32).fill(43))
   const deadline = Date.now() + 60_000
@@ -31,7 +32,7 @@ export async function fixture() {
   } } }
   const pins = loadMainModule<typeof import('../../main/fork-cloud/pins.ts')>('fork-cloud/pins', {
     'node:crypto': crypto, 'node:fs': fixtureFS, 'node:path': path, electron, './crypto': wire,
-    './device-keys': { deviceSigner: async () => signer },
+    './device-keys': { deviceSigner: async () => pinSigner },
   }, { Buffer, process })
   let owner: string | null = principal.seal.userId
   const replies = new Map<string, () => Promise<FixtureReply>>()
@@ -72,6 +73,7 @@ export async function fixture() {
       throw new Error('Unexpected Local fixture intent')
     } }
   return { dir, host, signer, cid, principal, pins, mod, local, api,
+    replacePinSigner: () => { pinSigner = wire.signerFromSeed(new Uint8Array(32).fill(70)) },
     replyOnce: (kind: string, next: () => Promise<FixtureReply>) => replies.set(kind, next),
     apiCalls: (kind: string) => apiCalls.filter(x => x === kind).length,
     afterPublicationUnlink: (callback: () => Promise<void>) => { afterUnlink = callback },
@@ -79,4 +81,3 @@ export async function fixture() {
     localFailure: (intent: string, kind: 'notSent' | 'unknown') => { localFault = { intent, kind } }, approve: () => { approved = true }, failPublication: () => { failUnlink = true }, stop: () => { live = false }, decisions: () => decisions, writes: () => writes,
     clear: () => fs.promises.rm(dir, { recursive: true, force: true }) }
 }
-

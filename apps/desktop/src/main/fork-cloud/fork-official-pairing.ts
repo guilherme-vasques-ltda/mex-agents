@@ -16,7 +16,7 @@ export async function bindOfficialPairing(account: AccountService, principal: Pr
   const current = () => operationCurrent() && principal.current() && account.verifiedDeviceBinding(principal.seal) === same
   try {
     const pin = await readPin(principal, computerId)
-    if (!current() || pin?.source !== 'A2' || pin.grantId !== grantId) return false
+    if (!current() || pin?.officialA2 !== true || pin.grantId !== grantId) return false
     const hostSignPub = unb64url(pin.signKey, 32)
     if (!hostSignPub) return false
     const signer = await deviceSigner(principal, 'read')

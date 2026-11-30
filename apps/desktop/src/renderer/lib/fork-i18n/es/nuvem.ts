@@ -23,6 +23,7 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.verificando": "Verificando…",
   "nuvem.verificarRegistro": "Verificar registro",
   "nuvem.hubs.titulo": "Hubs de tu cuenta",
+  "nuvem.hubs.tituloPareamento": "Hub de tu cuenta",
   "nuvem.hubs.detalhe.mac": "Conectar usa el vínculo que este Mac ya tiene. La primera vez, pide acceso: el dueño comprueba un código de 6 dígitos.",
   "nuvem.hubs.detalhe.pc": "Conectar usa el vínculo que este equipo ya tiene. La primera vez, pide acceso: el dueño comprueba un código de 6 dígitos.",
   "nuvem.hubs.detalhePareamento": "Solicita acceso y comprueba el código de 6 dígitos con el propietario del Hub.",

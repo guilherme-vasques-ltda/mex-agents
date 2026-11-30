@@ -203,9 +203,10 @@ export class AccountService extends EventEmitter {
     const c = this.config
     return c.kind === 'configured' ? { origin: c.cloudOrigin, issuer: c.issuer, deploymentId: c.deploymentId, manifestHash: c.manifestHash } : null
   }
-  private get storage() { return new AccountStorage(app.getPath('userData'), this.namespace, sealed => {
+  private get storage() { return this.accountStorage() }
+  private accountStorage(explicitExit = false) { return new AccountStorage(app.getPath('userData'), this.namespace, sealed => {
     if (!this.encryptionAvailable()) throw new KeychainBlocked('unavailable')
-    this.validateStoredPlaintext(this.recoveryDecrypt(sealed))
+    this.validateStoredPlaintext(this.recoveryDecrypt(sealed), explicitExit)
   }) }
   private get passwordStore() { return new PasswordAttemptStore(app.getPath('userData'), this.namespace) }
   private get namespace() {
@@ -444,19 +445,28 @@ export class AccountService extends EventEmitter {
   }
 
   /** Validate before destructive cleanup too: successful CBC decryption is not integrity. */
-  private validateStoredPlaintext(plaintext: string): void {
+  private validateStoredPlaintext(plaintext: string, explicitExit = false): boolean {
     let value: { version?: unknown; token?: unknown; credential?: unknown; binding?: DeviceBinding; principal?: { userId?: unknown; sessionId?: unknown } }
     try { value = JSON.parse(plaintext) }
     catch {
-      if (!/^[\s]*[\[{]/.test(plaintext) && validNativeCredential(plaintext)) return // legacy opaque credential
+      if (!/^[\s]*[\[{]/.test(plaintext) && validNativeCredential(plaintext)) return true // legacy opaque credential
       throw new InvalidStoredAnchor()
     }
     if (!value || typeof value !== 'object' || Array.isArray(value) || (value.version !== 1 && value.version !== 2 && value.version !== 3)) throw new InvalidStoredAnchor()
     if ('token' in value ? value.token !== null && !validNativeCredential(value.token) : !validNativeCredential(value.credential)) throw new InvalidStoredAnchor()
     const p = value.principal, b = value.binding
     if (p && (typeof p !== 'object' || typeof p.userId !== 'string' || !p.userId || typeof p.sessionId !== 'string' || !p.sessionId)) throw new InvalidStoredAnchor()
-    if (b && !this.bindingMatches(b, { epoch: this.epoch, userId: b.userId, sessionId: b.sessionId })) throw new InvalidStoredAnchor()
     if (b && p && (b.userId !== p.userId || b.sessionId !== p.sessionId)) throw new InvalidStoredAnchor()
+    if (b && !this.bindingMatches(b, { epoch: this.epoch, userId: b.userId, sessionId: b.sessionId })) {
+      if (!explicitExit || !officialDesktop || !p || b.version !== 1 ||
+        ![b.origin, b.issuer].every(value => typeof value === 'string' && value.startsWith('https://') && new URL(value).origin === value) ||
+        typeof b.deploymentId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(b.deploymentId) ||
+        typeof b.manifestHash !== 'string' || !/^[a-f0-9]{64}$/.test(b.manifestHash) ||
+        typeof b.deviceId !== 'string' || !/^dev_[A-Za-z0-9_-]+$/.test(b.deviceId) ||
+        typeof b.deviceKey !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(b.deviceKey)) throw new InvalidStoredAnchor()
+      return false
+    }
+    return true
   }
 
   private async persist(token: string | null, epoch: number, _unknown = false, binding = this.deviceBinding ?? this.unverifiedBinding): Promise<void> {
@@ -572,6 +582,7 @@ export class AccountService extends EventEmitter {
     const seal = this.captureCloudSession()
     const binding = this.identityResetTarget ?? this.deviceBinding ?? this.unverifiedBinding
     let storageReadable = false
+    let storedScopeCurrent = true
     let identityResetSucceeded = !this.identityResetter
     let revoke: CapturedRevoker | null = null
     try { revoke = seal ? this.deviceRevoker?.(seal, binding) ?? null : null } catch { diag('background_exit', 'failed') }
@@ -594,19 +605,24 @@ export class AccountService extends EventEmitter {
         if (saved.kind !== 'empty' && saved.sealed) {
           if (!this.encryptionAvailable()) throw new KeychainBlocked('unavailable')
           const plain = this.recoveryDecrypt(saved.sealed)
-          this.validateStoredPlaintext(plain)
-          try {
-            const decoded = JSON.parse(plain) as { binding?: DeviceBinding; pending?: { binding?: DeviceBinding } }
-            const candidate = decoded.binding ?? decoded.pending?.binding
-            if (!this.identityResetTarget && this.identityResetter && candidate && typeof candidate.userId === 'string' && !!candidate.userId && typeof candidate.sessionId === 'string' && !!candidate.sessionId && this.bindingMatches(candidate, { epoch, userId: candidate.userId, sessionId: candidate.sessionId })) this.identityResetTarget = Object.freeze({ ...candidate })
-            targets.push(...this.legacyTargets(decoded).map(t => ({ ...t, all })))
+          storedScopeCurrent = this.validateStoredPlaintext(plain, explicitExit)
+          if (!storedScopeCurrent) {
+            targets.length = 0
+            revoke = null
+          } else {
+            try {
+              const decoded = JSON.parse(plain) as { binding?: DeviceBinding; pending?: { binding?: DeviceBinding } }
+              const candidate = decoded.binding ?? decoded.pending?.binding
+              if (!this.identityResetTarget && this.identityResetter && candidate && typeof candidate.userId === 'string' && !!candidate.userId && typeof candidate.sessionId === 'string' && !!candidate.sessionId && this.bindingMatches(candidate, { epoch, userId: candidate.userId, sessionId: candidate.sessionId })) this.identityResetTarget = Object.freeze({ ...candidate })
+              targets.push(...this.legacyTargets(decoded).map(t => ({ ...t, all })))
+            }
+            catch { if (validNativeCredential(plain)) targets.push({ credential: plain, all }) }
           }
-          catch { if (validNativeCredential(plain)) targets.push({ credential: plain, all }) }
         }
       } catch { diag('account_load', 'failed'); throw new KeychainBlocked('unavailable') }
       try {
         const attempt = await (explicitExit ? this.passwordStore.loadForExit() : this.passwordStore.load()); this.current(epoch)
-        if (attempt?.credential) targets.push({ credential: attempt.credential, attemptId: attempt.id ?? undefined, all })
+        if (storedScopeCurrent && attempt?.credential) targets.push({ credential: attempt.credential, attemptId: attempt.id ?? undefined, all })
       } catch { diag('password_load', 'failed'); throw new KeychainBlocked('unavailable') }
       storageReadable = true
       // Identity cleanup is allowed only after both stores were readable.
@@ -620,7 +636,7 @@ export class AccountService extends EventEmitter {
       }
       // Local identity I/O joins the existing cleanup barrier. Remote completion
       // never invokes this callback or touches a later generation.
-      const results = await Promise.allSettled([this.storage.clear('blocked', explicitExit), this.passwordStore.clear(() => this.current(epoch), explicitExit)])
+      const results = await Promise.allSettled([this.accountStorage(explicitExit).clear('blocked', explicitExit), this.passwordStore.clear(() => this.current(epoch), explicitExit)])
       this.current(epoch)
       if (results.some(r => r.status === 'rejected')) throw new Error('Local cleanup failed.')
       await resetIdentity()

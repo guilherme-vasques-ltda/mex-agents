@@ -524,7 +524,11 @@ async fn handshake(
     } else {
         use autoridade::RecusaHello::{Codigo, SemLinha};
         match autoridade::autenticar_hello(hub, &dk) {
-            Ok(d) if matches!(kind, ChannelKind::DirectBrowser { .. }) && d.0.platform != "web" => {
+            Ok(d)
+                if (matches!(kind, ChannelKind::DirectBrowser { .. }) && d.0.platform != "web")
+                    || (d.0.scopes.contains(&Scope::A2Session)
+                        && !matches!(kind, ChannelKind::Relay { pair: false, .. })) =>
+            {
                 recusa_generica = true;
                 None
             }
@@ -828,7 +832,8 @@ impl Channel {
                 return Err(protocol);
             }
             self.recheck().await?;
-            if !matches!(self.caller.as_ref(), Caller::Device { scopes, autoridade: Some(_), .. } if scopes.contains(&Scope::Control))
+            if !matches!(self.caller.as_ref(), Caller::Device { scopes, autoridade: Some(a), .. }
+                if scopes.contains(&Scope::Control) || self.relay && a.inscricao_a2())
                 || !matches!(
                     crate::fork::sessao_clerk::exigencia(&self.hub),
                     crate::fork::sessao_clerk::Exigencia::Sessao(_)
@@ -841,6 +846,9 @@ impl Channel {
             return Ok(());
         }
         if self.via == Via::Inicial {
+            if matches!(self.caller.as_ref(), Caller::Device { scopes, .. } if scopes.contains(&Scope::A2Session)) {
+                return Err(protocol);
+            }
             self.via = Via::Geral;
         }
         if self.via == Via::InscricaoComposio
@@ -949,7 +957,7 @@ impl Channel {
                 self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
                 return Ok(None);
             };
-            let conta_composio = self.relay && self.via == Via::InscricaoComposio && original.outro_aparelho();
+            let conta_composio = self.relay && self.via == Via::InscricaoComposio && original.inscricao_a2();
             if self.via == Via::InscricaoComposio && !conta_composio && v["b"].get("grantId").is_some() {
                 self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
                 return Ok(None);
@@ -974,7 +982,7 @@ impl Channel {
             return Ok(None);
         }
         if self.via == Via::InscricaoComposio
-            && matches!(self.caller.as_ref(), Caller::Device { autoridade: Some(a), .. } if a.outro_aparelho())
+            && matches!(self.caller.as_ref(), Caller::Device { autoridade: Some(a), .. } if a.inscricao_a2())
         {
             self.send(sessao::erro_canal(id, sessao::Recusa::RoleInsufficient)).await;
             return Ok(None);

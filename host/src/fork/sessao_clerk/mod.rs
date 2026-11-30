@@ -307,7 +307,7 @@ fn registrar_na_prova(
             return Ok(Err(Recusa::AuthInvalid));
         }
         if canal.conta_composio {
-            if !canal.original.outro_aparelho()
+            if !canal.original.inscricao_a2()
                 || vinculo.kind() != "personal"
                 || papel != Some(Papel::Dono)
                 || dono != Some(afirmacoes.sub.as_str())

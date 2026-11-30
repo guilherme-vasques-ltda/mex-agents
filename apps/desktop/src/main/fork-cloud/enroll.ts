@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { constants, promises as fs } from 'node:fs'
 import { dirname } from 'node:path'
 import { safeStorage } from 'electron'
-import { b64url, computerIdOf, random, sasCode, sasCommit, unb64url } from './crypto'
+import { b64url, computerIdOf, officialA2Commit, random, sasCode, sasCommit, unb64url } from './crypto'
 import { deviceSigner } from './device-keys'
 import { AccountApi } from './account-api'
 import { pinMessage, pinPath, readPin, readPinBytes, securePinsAvailable, verifyPin, type PinReceipt, type StoredPin } from './pins'
@@ -39,9 +39,9 @@ export class Enrollment {
   private publication: { value: StoredPin; bytes: Buffer } | null = null
   private effect: EnrollmentEffect['phase'] | null = null
 
-  constructor(private readonly principal: Principal, readonly computerId: string, signKey: string, private readonly local?: CapturedSSHLocal) {
+  constructor(private readonly principal: Principal, readonly computerId: string, signKey: string, private readonly local?: CapturedSSHLocal, private readonly officialA2 = false) {
     const key = unb64url(signKey, 32)
-    if (!key || computerIdOf(key) !== computerId || !principal.current() || (local && (!local.current() || local.computerId !== computerId || local.signKey !== signKey))) throw new Error('Invalid directory identity.')
+    if (!key || computerIdOf(key) !== computerId || !principal.current() || (local && (officialA2 || !local.current() || local.computerId !== computerId || local.signKey !== signKey))) throw new Error('Invalid directory identity.')
     this.hostKey = new Uint8Array(key)
     this.api = new AccountApi(principal)
     this.epoch = principal.seal.epoch
@@ -78,7 +78,8 @@ export class Enrollment {
       if (!this.current()) return this.state('error')
       this.deviceKey = deviceKey
       this.effect = 'request'
-      const response = await this.api.execute({ kind: 'requestAccess', computerId: this.computerId, commit: b64url(sasCommit(deviceKey, this.deviceNonce)) })
+      const commit = (this.officialA2 ? officialA2Commit : sasCommit)(deviceKey, this.deviceNonce)
+      const response = await this.api.execute({ kind: 'requestAccess', computerId: this.computerId, commit: b64url(commit) })
       if (response.kind === 'notSent' || response.kind === 'unavailable' || response.kind === 'refused') this.effect = null
       if (!this.current() || response.kind !== 'ok' || !(await this.sameDevice())) { this.cancel(); return this.state(this.effect ? 'unknown' : response.kind === 'notSent' ? 'notSent' : 'error') }
       const { requestId, expiresAt } = response.value
@@ -190,10 +191,11 @@ export class Enrollment {
     const existing = await readPin(this.principal, this.computerId)
     this.requireCurrent()
     if (existing) {
-      if (existing.signKey !== b64url(this.hostKey)) throw new Error('Existing pin differs.')
+      if (existing.signKey !== b64url(this.hostKey) || this.officialA2) throw new Error('Existing pin differs.')
       this.phase = 'linked'; this.effect = null; return this.state('linked')
     }
-    const receipt: PinReceipt = Object.freeze({ version: 2, namespace: this.principal.namespace, computerId: this.computerId, signKey: b64url(this.hostKey), source: this.local ? 'A1' : 'A2', deviceKey: b64url(this.deviceKey), requestId: this.requestId, grantId: this.approvedGrant, attemptId: this.id, deviceNonce: b64url(this.deviceNonce), hostNonce: this.hostNonce, commit: b64url(sasCommit(this.deviceKey, this.deviceNonce)), code: this.code, deadline: this.deadline, confirmedAt: this.comparisonAt, localTranscript: this.localTranscript })
+    const commit = (this.officialA2 ? officialA2Commit : sasCommit)(this.deviceKey, this.deviceNonce)
+    const receipt: PinReceipt = Object.freeze({ version: 2, namespace: this.principal.namespace, computerId: this.computerId, signKey: b64url(this.hostKey), source: this.local ? 'A1' : 'A2', deviceKey: b64url(this.deviceKey), requestId: this.requestId, grantId: this.approvedGrant, attemptId: this.id, deviceNonce: b64url(this.deviceNonce), hostNonce: this.hostNonce, commit: b64url(commit), code: this.code, deadline: this.deadline, confirmedAt: this.comparisonAt, localTranscript: this.localTranscript })
     const signer = await deviceSigner(this.principal, 'read')
     this.requireCurrent()
     if (b64url(signer.publicKey) !== receipt.deviceKey) throw new Error('Device changed.')

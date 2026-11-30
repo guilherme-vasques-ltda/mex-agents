@@ -48,5 +48,5 @@ iOS e Android usam o mesmo fixture de vetores do relay que o Hub; mudar vetores,
 
 ## Lacunas
 
-- O README do app desktop diz que a busca por computadores da conta pela nuvem não foi portada ao desktop; os clientes móveis dependem de fluxos de nuvem e relay que vivem fora deste repositório.
+- Um artefato oficial do desktop pode buscar o Hub da conta para pedir pareamento A2 quando tem configuração completa de relay. Isso não habilita uma conexão de uso geral nem altera os caminhos da Web local ou dos clientes móveis.
 - A configuração de conta, push e Clerk é exercida por builds e testes locais, mas o estado real desses serviços não é provado pelo código deste repositório.

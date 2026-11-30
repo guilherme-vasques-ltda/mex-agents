@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import { test } from 'node:test'
-import { accountBrowserURL, accountConfig } from '../main/fork-account/config.ts'
+import { accountBrowserURL, accountConfig, officialRelayConfig } from '../main/fork-account/config.ts'
 import { deferred, loadMainModule } from './test-support/main-module.ts'
 
 test('official session requires live provider proof and closes on offline, expiry and logout', async () => {
@@ -20,13 +20,15 @@ test('official session requires live provider proof and closes on offline, expir
   const timers = new Map<number, () => Promise<void>>()
   const deadlines = new Map<number, number>()
   const config = { clerkFrontendOrigin: 'https://clerk.example.invalid', clerkProxyOrigin: 'https://auth.example.invalid', clerkTokenOrigin: 'https://app.example.invalid' }
-  const setup = (configured: boolean) => loadMainModule<typeof import('../main/account.ts')>('account', {
+  const setup = (configured: boolean, manifestHash?: string) => loadMainModule<typeof import('../main/account.ts')>('account', {
     'node:events': { EventEmitter }, 'node:crypto': { randomBytes },
     electron: { app: { getPath: () => '/fixture', getVersion: () => 'fixture' }, ipcMain: {}, safeStorage: { isEncryptionAvailable: () => true, encryptString: (value: string) => Buffer.from(value), decryptString: (value: Buffer) => value.toString() } },
-    './environment': { identity: { appId: 'app.fixture' }, buildConfig: {}, officialLoginConfig: configured ? config : null },
+    './environment': { identity: { appId: 'app.fixture' }, buildConfig: {}, officialLoginConfig: configured ? { ...config, ...(manifestHash ? { cloudURL: 'https://relay.example.invalid', deploymentId: 'fixture', manifestHash } : {}) } : null },
     '../shared/fork-features': { forkFeatures: { cloudAccess: false }, officialDesktop: true },
-    './auth': { authenticate: async () => callback, AuthenticationEnded: class extends Error {} }, './fork-account/config': { accountConfig, accountBrowserURL },
+    './auth': { authenticate: async () => callback, AuthenticationEnded: class extends Error {} }, './fork-account/config': { accountConfig, accountBrowserURL, officialRelayConfig },
     './fork-account/storage': { AccountStorage: class {
+      readonly validate: (stored: Buffer) => void
+      constructor(_dir: string, _namespace: string, validate: (stored: Buffer) => void) { this.validate = validate }
       async hasArchives() { return false }
       async load() { return stored ? { kind: 'active', sealed: stored } : { kind: 'empty' } }
       async retain(data: Buffer, _state: string, current: () => void) {
@@ -37,7 +39,7 @@ test('official session requires live provider proof and closes on offline, expir
         }
         stored = data
       }
-      async clear() { stored = null }
+      async clear() { if (stored) this.validate(stored); stored = null }
     } },
     './fork-account/password-attempt': { PasswordAttemptStore: class { async load() { return null } async loadForExit() { return null } async clear() {} } },
   }, {
@@ -191,4 +193,17 @@ test('official session requires live provider proof and closes on offline, expir
   await timers.get(nextTimer - 1)!()
   assert.equal(restored.officialSessionCurrent(), false)
   assert.equal(stored, null)
+  const previous = { userId: 'old-user', sessionId: 'old-session' }
+  stored = Buffer.from(JSON.stringify({ version: 1, token: 'fixture-native-client', principal: previous, binding: {
+    ...previous, version: 1, origin: 'https://relay.example.invalid', issuer: config.clerkFrontendOrigin, deploymentId: 'fixture',
+    manifestHash: 'a'.repeat(64), deviceId: 'dev_fixture', deviceKey: 'A'.repeat(43),
+  } }))
+  const updated = new (setup(true, 'b'.repeat(64)).AccountService)()
+  await restore(updated)
+  assert.equal(updated.officialSessionCurrent(), false)
+  assert.ok(stored)
+  await updated.signOut()
+  assert.equal(stored, null)
+  assert.equal(updated.reconciliationState().kind, 'none')
+  assert.ok(removed.every(path => !path.includes('/old-session/')))
 })

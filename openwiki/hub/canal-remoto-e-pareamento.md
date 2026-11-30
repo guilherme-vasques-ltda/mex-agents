@@ -36,7 +36,7 @@ Depois do `welcome`, cada pedido volta a conferir o aparelho antes de executar; 
 
 ### Modo restrito de inscrição
 
-Um aparelho pareado com controle pode pedir `composioEnrollmentIdentity` na primeira mensagem cifrada a um Hub vinculado. A resposta traz o `hostId` para `sessionAuthenticate`, que exige o mesmo identificador e prova de posse do canal. No A2 do desktop oficial, o código é comparado antes da gravação do pin, e a sessão prova a mesma chave e o grant desse recibo ao Hub. A transação amarra o titular verificado à geração vigente, sem conceder acesso geral. No caminho A2 de conta, o Hub não aceita desafio nem confirmação; no caminho anterior, o modo continua limitado à sessão, ao desafio e à confirmação. Outros métodos, assinaturas e cancelamentos fecham o canal.
+Um aparelho pareado com controle, ou com escopo de sessão A2 pelo relay, pode pedir `composioEnrollmentIdentity` na primeira mensagem cifrada a um Hub vinculado. A resposta traz o `hostId` para `sessionAuthenticate`, que exige o mesmo identificador e prova de posse do canal. O compromisso do A2 oficial é distinto do legado: só após conferir a revelação o Hub pode aprovar o pedido, gravando apenas o escopo de sessão A2. O desktop compara o código antes de gravar o pin; a sessão prova a mesma chave e o grant desse recibo ao Hub. A transação associa o titular verificado à geração vigente, sem conceder acesso geral. No A2 oficial, o Hub não aceita desafio nem confirmação; no caminho anterior, o modo continua limitado à sessão, ao desafio e à confirmação. Outros métodos, assinaturas e cancelamentos fecham o canal.
 
 ## Autorização de aparelho
 

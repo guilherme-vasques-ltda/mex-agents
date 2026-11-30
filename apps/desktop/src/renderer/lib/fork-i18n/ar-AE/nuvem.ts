@@ -23,6 +23,7 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.verificando": "جارٍ التحقق…",
   "nuvem.verificarRegistro": "التحقق من التسجيل",
   "nuvem.hubs.titulo": "أجهزة Hub في حسابك",
+  "nuvem.hubs.tituloPareamento": "جهاز Hub في حسابك",
   "nuvem.hubs.detalhe.mac": "يستخدم الاتصال الربط الموجود لدى جهاز Mac هذا. في المرة الأولى، اطلب الوصول: يتحقق المالك من رمز مكوّن من 6 أرقام.",
   "nuvem.hubs.detalhe.pc": "يستخدم الاتصال الربط الموجود لدى هذا الكمبيوتر. في المرة الأولى، اطلب الوصول: يتحقق المالك من رمز مكوّن من 6 أرقام.",
   "nuvem.hubs.detalhePareamento": "اطلب الوصول وتحقق من الرمز المكوّن من 6 أرقام مع مالك الـ Hub.",

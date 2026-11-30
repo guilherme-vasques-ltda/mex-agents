@@ -107,7 +107,7 @@ async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
         platform: "macos".into(),
         source: DeviceSource::Account,
         grant_id: Some("grt_teste".into()),
-        scopes: vec![Scope::Control],
+        scopes: vec![Scope::A2Session],
         lease_until: Some(now_ms() + 120_000),
         created_at: now_ms(),
         last_seen_at: None,
@@ -118,6 +118,10 @@ async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
     });
     hub.cloud_synced.store(true, std::sync::atomic::Ordering::Release);
 
+    assert!(matches!(devices::authorize(&hub, &dk), Err(RejectCode::Unauthorized)));
+    let mut sem_config_geral = conectado_via(&hub, key.clone(), Via::Relay).await;
+    sem_config_geral.send(json!({"id": 1, "m": "hello", "b": {}})).await;
+    assert_eq!(fim(&mut sem_config_geral).await, (close::PROTOCOL, Value::Null));
     let mut sem_config = conectado_via(&hub, key.clone(), Via::Relay).await;
     sem_config.send(json!({"id": 1, "m": "composioEnrollmentIdentity", "b": {}})).await;
     assert_eq!(fim(&mut sem_config).await, (close::PROTOCOL, Value::Null));
@@ -135,12 +139,8 @@ async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
     };
     let corpo =
         |sub| json!({"hostId": hub.host_id, "grantId": "grt_teste", sessao::CAMPO_TOKEN: token(&afirmacoes(sub))});
-    let mut direto = conectado_via(&hub, key.clone(), Via::Direto).await;
-    assert!(direto.call(1, "composioEnrollmentIdentity", json!({})).await["ok"].is_object());
-    assert_eq!(
-        codigo(&com_posse(&mut direto, &hub, 2, sessao::METODO, corpo(DONO)).await),
-        (&json!(401), &json!("device_unpaired"))
-    );
+    let mut direto = Phone::direct(&hub, key.clone());
+    assert!(matches!(direto.hello(&hub, false).await, Out::Msg(v) if v["code"] == "unauthorized"));
     let mut relay = conectado_via(&hub, key.clone(), Via::Relay).await;
     assert_eq!(relay.call(1, "composioEnrollmentIdentity", json!({})).await["ok"]["hostId"], hub.host_id);
     assert_eq!(
@@ -159,18 +159,16 @@ async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
     }
 
     let mut geral = conectado_via(&hub, key.clone(), Via::Relay).await;
-    assert_eq!(
-        codigo(&autenticar(&mut geral, &hub, 1, &token(&afirmacoes(DONO))).await),
-        (&json!(401), &json!("device_unpaired"))
-    );
+    geral.send(envelope(&geral, &hub, sessao::METODO, corpo(DONO))).await;
+    assert_eq!(fim(&mut geral).await, (close::PROTOCOL, Value::Null));
 
     device.grant_id = Some("grt_trocado".into());
-    hub.store.put_device(&device).unwrap();
-    let mut reenviar = envelope(&relay, &hub, sessao::METODO, corpo(DONO));
-    reenviar["id"] = 4.into();
-    relay.send(reenviar).await;
+    assert!(hub.store.put_device(&device).is_err());
+    assert!(vinculado());
+    assert!(hub.revoke_device(&dk).unwrap());
     assert_eq!(fim(&mut relay).await.0, RejectCode::Revoked.close_code());
     assert!(!vinculado());
+    hub.store.put_device(&device).unwrap();
 
     let mut novo = conectado_via(&hub, key, Via::Relay).await;
     assert!(novo.call(1, "composioEnrollmentIdentity", json!({})).await["ok"].is_object());

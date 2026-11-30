@@ -172,7 +172,7 @@ function HubsCard({ cloud, status }: { cloud: ForkCloudModel; status: Line | nul
   const firstUnlisted = first && !cloud.computers.some((c) => c.computerId === first) ? first : null
   return (
     <Card busy={discovering}>
-      <CardHeader title={t('nuvem.hubs.titulo')} detail={officialDesktop ? t('nuvem.hubs.detalhePareamento') : t(`nuvem.hubs.detalhe.${aparelho}`)}>
+      <CardHeader title={t(officialDesktop ? 'nuvem.hubs.tituloPareamento' : 'nuvem.hubs.titulo')} detail={officialDesktop ? t('nuvem.hubs.detalhePareamento') : t(`nuvem.hubs.detalhe.${aparelho}`)}>
         <Button kind="secondary" onClick={() => void cloud.discover()} disabled={cloud.busy !== null}>
           {discovering ? t('nuvem.hubs.procurando') : t('nuvem.hubs.procurar')}
         </Button>
@@ -311,7 +311,7 @@ function EnrollmentCard({ cloud }: { cloud: ForkCloudModel }) {
       {body}
       {s.kind === 'linked' ? null : attempt ? (
         <HStack>
-          <Button kind="secondary" onClick={() => void cloud.cancel()} disabled={cloud.busy === 'cancel' || cloud.busy === 'disconnect'}>{t('nuvem.vinculo.cancelarPedido')}</Button>
+          <Button kind="secondary" onClick={() => void cloud.cancel()} disabled={officialDesktop ? busy : cloud.busy === 'cancel' || cloud.busy === 'disconnect'}>{t('nuvem.vinculo.cancelarPedido')}</Button>
         </HStack>
       ) : (
         // Antes de o pedido existir só há o que este Mac começou: parar não muda nada no Hub.

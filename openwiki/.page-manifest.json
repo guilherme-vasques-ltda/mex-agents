@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/apps/app-desktop.md": {
-      "pageVersion": "sha256:05f739eb6e3f9c3c83bc86e5b8a8cf5c46badd6839e6340606cb3a4473df4350",
+      "pageVersion": "sha256:1c47ca9e1416fcf5f64651550ecd4b8188073badacc489821549d7ba78cf9522",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/apps/web-local-e-clientes.md": {
-      "pageVersion": "sha256:c93ac871dda5b66ed6815501acc93951f51ae3ab8c5f086e29163001d32346af",
+      "pageVersion": "sha256:c7d0e9f4e8759182c3bfe0cf3271a8e6ff3c6bab70ea78a45315a59c6fc1b5f5",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -23,7 +23,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/dominio/hubs-e-contas.md": {
-      "pageVersion": "sha256:cd0ddb0033d345ad1f23263f0d49f8115116ee03b703bdbb1a1687540612dd6b",
+      "pageVersion": "sha256:ddac77f6016f356e54048b7028892875de990e0f6b68d01d1d389ce0d6c9f235",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -51,7 +51,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/canal-remoto-e-pareamento.md": {
-      "pageVersion": "sha256:0df953a7e263790885ebfa7c8af80e82718c26fe795b1195921b8ffede358e77",
+      "pageVersion": "sha256:accb9e5f9845d9eac47762b169e2c16c09f918188e7a5a0b1a7687033272ef13",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -107,7 +107,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/operacao/empacotamento-e-atualizacao.md": {
-      "pageVersion": "sha256:3aa905f553c2e26ad389e12dade14812c166190c1bba6e4c170b2bea76caa07f",
+      "pageVersion": "sha256:a2a849f0a3c9eae6265efeb985a6c000de9cedfe7f30a57b4a651527d01ebb7d",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -142,7 +142,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/composio.md": {
-      "pageVersion": "sha256:ac41ac510f3f4e3338d0a31fad49b2d93c40f018690698705b2eeb52db0f9e18"
+      "pageVersion": "sha256:c023d5f92d717cf3024d70ec8d65dce96330ff06456a3c210005af10291a6d56"
     },
     "/openwiki/hub/mail-manager-e-anexos.md": {
       "pageVersion": "sha256:4d4645e5204a02bfa2bfe6a4fccafbca2c35d332b73125db8be890740a245c6d"

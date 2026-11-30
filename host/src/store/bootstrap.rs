@@ -749,8 +749,11 @@ impl Store {
                 Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
             })?;
         let scopes: Vec<Scope> = serde_json::from_str(&row.2)?;
-        let allowed: Vec<Scope> =
-            scopes.iter().copied().filter(|s| *s != Scope::OwnerDevices && *s != Scope::Executor).collect();
+        let allowed: Vec<Scope> = scopes
+            .iter()
+            .copied()
+            .filter(|s| !matches!(s, Scope::OwnerDevices | Scope::Executor | Scope::A2Session))
+            .collect();
         ensure!(
             row.0 == "account"
                 && row.1.as_deref() == Some(decider_grant)
@@ -759,7 +762,8 @@ impl Store {
                 && !allowed.is_empty()
                 && allowed == expected_scopes
                 && device.source == DeviceSource::Account
-                && device.scopes == allowed
+                && (device.scopes == allowed
+                    || allowed.contains(&Scope::Control) && device.scopes == [Scope::A2Session])
                 && device.grant_id.is_some(),
             "deciding grant changed"
         );

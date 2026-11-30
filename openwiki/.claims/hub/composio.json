@@ -207,8 +207,8 @@
       "statement": "O vínculo A2 do desktop oficial não faz a inscrição no Composio: a via do aparelho de conta recusa desafio e confirmação.",
       "evidence": [
         {
-          "resource": "repo://host/src/remote/channel.rs#L976-L981",
-          "version": "repo-lines-v1:sha256:97c0cc8c083b63ada852bb38fef826f002854706a5c56aa4310d23a628b329d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ2ZjNkOGI5YjQ0N2Y0NzIzNGZhMmVjZGU1Yzc2YTEyNmJhOTVkYzM3NGMzODViZmZiYjJjYTI3YTBhZTc0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTUzYTA3Zjc4OWIxYWI3YWJiMDE0NGQxMWU1M2ZkMGJiZjI0OTM2ZjUyMTg5ZTY4NTc0YjA1OWMzMjY1MjNmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWYyMWZkNTBmYTI1NWYwZmQ0ZDlmN2FhN2UyNzJiN2M5NmZhZWY5ODRhOTU4Njg0YTc3ZjY5ZmRiMGNmZjBmMCJ9"
+          "resource": "repo://host/src/remote/channel.rs#L984-L989",
+          "version": "repo-lines-v1:sha256:9ff50ff1420e309afdba96cae8544eaeeefe2363e69595a5d859109681927242:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ2ZjNkOGI5YjQ0N2Y0NzIzNGZhMmVjZGU1Yzc2YTEyNmJhOTVkYzM3NGMzODViZmZiYjJjYTI3YTBhZTc0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTUzYTA3Zjc4OWIxYWI3YWJiMDE0NGQxMWU1M2ZkMGJiZjI0OTM2ZjUyMTg5ZTY4NTc0YjA1OWMzMjY1MjNmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWYyMWZkNTBmYTI1NWYwZmQ0ZDlmN2FhN2UyNzJiN2M5NmZhZWY5ODRhOTU4Njg0YTc3ZjY5ZmRiMGNmZjBmMCJ9"
         },
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L40-L44",

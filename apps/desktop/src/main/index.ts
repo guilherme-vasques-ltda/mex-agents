@@ -463,7 +463,7 @@ if (yieldsToInstall()) {
     // SSH usa a captura com guardas do túnel (nunca o anexo cru); nuvem/relay não entra.
     registrarCofreSeguro({ pai: () => chat, gerais: generalWindows, hubs: { local: () => host.local, ssh: (computerId, current) => localSSH.captureRequest(computerId, current) }, url: rendererURL('cofre-seguro') })
     if (officialDesktop) {
-      const factory = registerForkCloud(account)
+      const factory = officialLoginConfig?.cloudURL ? registerForkCloud(account) : null
       if (factory) registerForkCloudService(account, factory, { captureLocal: () => null }, () => chat ? [chat] : [], [rendererURL('chat')], undefined, async (...args) => {
         const { bindOfficialPairing } = await import('./fork-cloud/fork-official-pairing')
         return bindOfficialPairing(...args)
