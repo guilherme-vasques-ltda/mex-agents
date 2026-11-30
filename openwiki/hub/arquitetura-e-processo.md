@@ -28,6 +28,8 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 `serve` valida o bind e o escopo, exige porta e pasta de dados próprias, toma o `host.lock` antes de qualquer acesso a dados, confere coordenação de atualização interrompida e recusa iniciar quando a candidata não é compatível. O modo de desktop privado exige `ThisMacOnly`, sem Web local, e usa socket Unix; a Web local só é aceita sem esse modo.
 
+Depois de validar a porta e a pasta de dados, `serve` decide a edição (`host/src/fork/edicao/`): sem a pasta `enterprise/` no build, sem chave, com chave inválida ou vencida, fica a edição aberta, sem gravar nem apagar nada. Hoje não há chave pública no código, então é sempre a aberta.
+
 O banco é aberto, o token é gravado, a identidade é carregada e só então nasce o `Hub`. O Hub chama `start()`, que classifica trabalho gravado antes do roteamento, reinicia bindings, garante o Pessoal, migra dados antigos, recupera trabalho interrompido e sobe rotinas, tarefas, analytics, WhatsApp e um ator por bot não apagado. Em seguida o servidor HTTP e o socket do desktop começam a atender.
 
 ## Hub compartilhado

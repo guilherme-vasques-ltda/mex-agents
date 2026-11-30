@@ -21,8 +21,8 @@ Os recursos ainda não estão publicados: esta pasta só define a licença. O qu
 
 ## Chave de licença
 
-O Hub verifica a chave offline, por assinatura Ed25519, e só liga o recurso que a chave lista e
-enquanto ela não vence. Sem a pasta, sem chave ou com chave inválida ou vencida, o Hub roda a edição
+Quando a chave pública for publicada, o Hub vai verificar a chave offline, por assinatura Ed25519,
+e só ligar o recurso que a chave lista e enquanto ela não vence. Hoje ele recusa qualquer chave. Sem a pasta, sem chave ou com chave inválida ou vencida, o Hub roda a edição
 aberta, sem perder dados. A chave vai na variável `MEXERICA_LICENSE_KEY` ou no arquivo
 `license.key` da pasta de dados do Hub.
 

@@ -4,8 +4,8 @@ O repositório tem duas licenças, separadas por pasta:
 
 | Onde | Licença | Em resumo |
 |---|---|---|
-| Tudo fora de `enterprise/` | [Apache License 2.0](LICENSE) | Livre para usar, mudar, redistribuir e usar em produção, inclusive comercialmente, mantendo os avisos de [NOTICE](NOTICE). |
-| `enterprise/` | [Elastic License 2.0](enterprise/LICENSE) | Pode ler, testar e mudar. Não pode oferecer como serviço hospedado para terceiros nem contornar a chave de licença. Recurso enterprise em uso só liga com uma chave válida. |
+| O código fora de `enterprise/` | [Apache License 2.0](LICENSE) | Livre para usar, mudar, redistribuir e usar em produção, inclusive comercialmente, mantendo os avisos de [NOTICE](NOTICE). |
+| `enterprise/` | [Elastic License 2.0](enterprise/LICENSE) | Pode ler, testar e mudar. Não pode oferecer a terceiros como serviço hospedado com uma parte substancial dos recursos, nem contornar a chave de licença. Os recursos, quando publicados, só ligam com uma chave válida. |
 
 ## O que fica em cada parte
 
@@ -26,6 +26,6 @@ ficam desligados.
 Contribuição fora de `enterprise/` entra sob Apache-2.0, como diz o [CONTRIBUTING.md](CONTRIBUTING.md).
 Contribuição dentro de `enterprise/` entra sob a Elastic License 2.0.
 
-Material de terceiros segue a própria licença, listada em [THIRD_PARTY.md](THIRD_PARTY.md). A arte segue
+Fora do código, material de terceiros segue a própria licença, listada em [THIRD_PARTY.md](THIRD_PARTY.md). A arte segue
 [brand/LICENCA-DA-ARTE.md](brand/LICENCA-DA-ARTE.md) e as marcas, [TRADEMARK.md](TRADEMARK.md).
 Nenhum advogado leu este texto.

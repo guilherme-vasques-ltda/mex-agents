@@ -9,18 +9,18 @@ A Mexerica tem duas licenças, separadas por pasta. Quase tudo é **Apache-2.0**
 
 | | Apache-2.0 | Elastic License 2.0 |
 |---|---|---|
-| **Onde** | Tudo fora de `enterprise/` | Só a pasta `enterprise/` |
+| **Onde** | O código fora de `enterprise/` | Só a pasta `enterprise/` |
 | **O que tem** | O app completo de uma pessoa: Hub, app, Web local, celular, motor, bots, Tangas, times do usuário, Composio e chave própria de modelo | Recursos de organização: login SSO da empresa, admin de organização com vários membros, assentos, auditoria, teto de gasto por organização e marca branca |
 | **Pode usar em produção?** | Sim, de graça, inclusive comercialmente | Só com uma chave de licença válida |
-| **Pode mudar e redistribuir?** | Sim, mantendo os avisos do `NOTICE` | Pode ler, testar e mudar, mas não pode oferecer como serviço hospedado para terceiros nem contornar a chave |
+| **Pode mudar e redistribuir?** | Sim, mantendo os avisos do `NOTICE` | Pode ler, testar e mudar, mas não pode oferecer a terceiros como serviço hospedado que dê acesso a uma parte substancial dos recursos, nem contornar a chave |
 
-O código que veio do Codync continua Apache-2.0, com a atribuição preservada.
+O código que veio do Codync continua Apache-2.0, com a atribuição preservada. A arte e as marcas da Mexerica e o material de terceiros têm regras próprias (`brand/LICENCA-DA-ARTE.md`, `TRADEMARK.md` e `THIRD_PARTY.md`).
 
 ## Sem chave, nada se perde
 
 O Hub compila e roda sem a pasta `enterprise/`. Ele roda a **edição aberta** quando:
 
-- a pasta `enterprise/` não existe;
+- a pasta `enterprise/` (com o `enterprise/LICENSE`) não existia quando o Hub foi compilado;
 - não há chave de licença;
 - a assinatura da chave não confere;
 - a licença venceu.
@@ -31,10 +31,10 @@ Na edição aberta, nada some do app de uma pessoa e nenhum dado é apagado. Só
 
 A chave é verificada no próprio Hub, sem internet: ela tem uma assinatura Ed25519 e o Hub guarda só a chave pública. Cada chave lista quais recursos libera e até quando. Um recurso que a chave não lista, ou que o Hub não conhece, fica desligado.
 
-Para usar uma chave, coloque-a na variável de ambiente `MEXERICA_LICENSE_KEY` ou no arquivo `license.key` dentro da pasta de dados do Hub, e reinicie o Hub.
+Para usar uma chave, coloque-a na variável de ambiente `MEXERICA_LICENSE_KEY` ou no arquivo `license.key` dentro da pasta de dados do Hub, e reinicie o Hub. Se a variável existir, ela vale e o arquivo é ignorado, mesmo com a variável vazia. Um arquivo maior que 8 KiB é recusado.
 
 <Note>
-Os recursos de organização ainda não foram publicados e ainda não há chaves emitidas. Hoje todo Hub roda a edição aberta.
+Os recursos de organização ainda não foram publicados e ainda não há chaves emitidas: o Hub ainda não traz a chave pública, então recusa qualquer chave antes de verificar. Hoje todo Hub roda a edição aberta.
 </Note>
 
 Para pedir uma chave, escreva para `support@mexerica.app`.
