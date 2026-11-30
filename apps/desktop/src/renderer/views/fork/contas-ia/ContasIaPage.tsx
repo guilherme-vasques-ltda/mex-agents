@@ -1,12 +1,13 @@
 import { CardForm } from '../../../components/Controls'
 import { Text } from '../../../components/Text'
-import { StoreContext, useApp } from '../../../store/context'
+import { StoreContext, useApp, useStore } from '../../../store/context'
 import { ApiDireta } from './ApiDireta'
 import { ContasDoHub } from './ContasDoHub'
 import { EntrarComChatGPT } from './EntrarComChatGPT'
 import { MotoresDoHub } from './MotoresDoHub'
 import { useTextosContas } from './use-textos'
 import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
+import { useVisaoPorSpace } from '../ajustes/use-visao'
 import './falha-de-conta.css'
 
 /**
@@ -40,7 +41,7 @@ export function ContasIaPage({ aba = null }: { aba?: 'contas' | 'motores' | null
       {stores.length === 0 ? <Text tone="secondary">{textos.hubDesconectado}</Text> : null}
       {stores.map((store) => (
         <StoreContext.Provider key={store.computer.id} value={store}>
-          {open || aba !== 'motores' ? <ContasDoHub /> : null}
+          {open || aba !== 'motores' ? <ContasDaPagina /> : null}
           {open || aba !== 'motores' ? <ApiDireta /> : null}
           {open || aba !== 'motores' ? <EntrarComChatGPT /> : null}
           {!open && aba !== 'contas' ? <MotoresDoHub /> : null}
@@ -48,4 +49,14 @@ export function ContasIaPage({ aba = null }: { aba?: 'contas' | 'motores' | null
       ))}
     </CardForm>
   )
+}
+
+/**
+ * As contas do Hub. No Pessoal sem o contrato (`spaceEngineAccountsContract`) a lista vem sem "em uso por" (o `botIds` do
+ * Hub soma todos os Spaces); fora do Pessoal fica como sempre foi.
+ */
+function ContasDaPagina() {
+  const store = useStore()
+  const visao = useVisaoPorSpace('contas', store)
+  return <ContasDoHub semUsoPorBot={visao === 'restrito'} />
 }

@@ -12,8 +12,8 @@ test('só a página ativa fica no DOM: sem cache de visitadas nem página escond
   assert.doesNotMatch(source, /visitadas/)
   assert.doesNotMatch(source, /abasLembradas/)
   assert.doesNotMatch(source, /display: 'none'/)
-  assert.match(source, /<div key=\{page\} ref=\{paginaRef\} className="settings-page"/)
-  assert.match(source, /<PageContent page=\{page\} aba=\{aba\} onPage=\{onPage\} \/>/)
+  assert.match(source, /<div key=\{pagina\} ref=\{paginaRef\} className="settings-page"/)
+  assert.match(source, /<PageContent grupo=\{grupo\} aba=\{aba\} /)
 })
 
 test('a flag de ativa sai das páginas: cada uma só existe montada', () => {
@@ -22,6 +22,6 @@ test('a flag de ativa sai das páginas: cada uma só existe montada', () => {
 })
 
 test('o scroll da página é guardado no pai ao rolar e restaurado ao montar', () => {
-  assert.match(source, /onScroll=\{\(e\) => \{ rolagens\.current\[page\] = e\.currentTarget\.scrollTop \}\}/)
-  assert.match(source, /useLayoutEffect\(\(\) => \{ if \(paginaRef\.current\) paginaRef\.current\.scrollTop = rolagens\.current\[page\] \?\? 0 \}, \[page\]\)/)
+  assert.match(source, /onScroll=\{\(e\) => \{ rolagens\.current\[pagina\] = e\.currentTarget\.scrollTop \}\}/)
+  assert.match(source, /useLayoutEffect\(\(\) => \{ if \(paginaRef\.current\) paginaRef\.current\.scrollTop = rolagens\.current\[pagina\] \?\? 0 \}, \[pagina\]\)/)
 })

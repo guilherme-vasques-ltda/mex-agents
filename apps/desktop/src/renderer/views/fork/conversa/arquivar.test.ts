@@ -103,7 +103,7 @@ test('ligação: encerrada troca o compositor pelo aviso; encerrar fica no menu 
   assert.match(thread, /openRow\?\.state === 'closed' && extras \? \(\s*<ConversaEncerrada /)
   assert.match(thread, /onTabMenu=\{encerrar\.abrir\}/)
   assert.match(fonte('../abas/ChatTabs.tsx'), /onContextMenu=\{onTabMenu \?/)
-  assert.match(fonte('./ConversaSettings.tsx'), /<LimitesDeUsoSection \/>[\s\S]*<ArquivarSozinhoSection \/>[\s\S]*<ContextoAjuste \/>/)
+  assert.match(fonte('./ConversaSettings.tsx'), /<LimitesDeUsoSection \/>[\s\S]*<ArquivarSozinhoSection \/>[\s\S]*<ContextoAjuste parte="medidor" \/>/)
   // Encerrar só para extra aberta, com `close` anunciado; a principal fica fora.
   assert.match(fonte('./arquivar/Encerrada.tsx'), /controller\.archive\(confirmar\)/)
 })

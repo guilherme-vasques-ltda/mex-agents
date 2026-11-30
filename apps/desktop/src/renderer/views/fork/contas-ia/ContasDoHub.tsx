@@ -23,7 +23,7 @@ import { NovaConta } from './NovaConta'
 import { SeEstaContaAcabar } from './SeEstaContaAcabar'
 import { accountKind, accountView, viaProgramaOficial, botNames, engineName, engineRegistry, errorMessage, rowActions, testResult, validLabel, whenText, type AccountAction } from './regras'
 import { useTextosContas } from './use-textos'
-import { superficieIdioma, useIdioma } from '../../../lib/fork-i18n/estado'
+import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { formatarNumero, traduzir } from '../../../lib/fork-i18n/index.ts'
 import './contas-ia.css'
 
@@ -40,10 +40,12 @@ type Route =
   | { kind: 'details'; id: string }
 
 /** Contas de IA de um Hub: listar, adicionar, conectar, reconectar, renomear, desconectar e remover. */
-export function ContasDoHub({ forBot, onChanged }: {
+export function ContasDoHub({ forBot, onChanged, semUsoPorBot = false }: {
   /** Aberto pelo Motor de um bot: depois de conectar, oferece usar a conta nele. */
   forBot?: { name: string; engine?: Engine; use: (accountId: string) => void }
   onChanged?: () => void
+  /** Sem o contrato de Space (Ajustes): `botIds` soma todos os Spaces, então "em uso por" não aparece. */
+  semUsoPorBot?: boolean
 }) {
   const textos = useTextosContas()
   const idioma = useIdioma()
@@ -54,7 +56,8 @@ export function ContasDoHub({ forBot, onChanged }: {
   const online = store.connection.kind === 'online' && !store.mismatch
   // O Hub decide a capacidade; a rota de rede não concede autoridade.
   const local = store.canManageEngineAccounts
-  const accounts = contas.accounts ?? []
+  const semBots = (a: ManagedAccount): ManagedAccount => semUsoPorBot ? { ...a, botIds: [] } : a
+  const accounts = (contas.accounts ?? []).map(semBots)
 
   useEffect(() => {
     if (online) void contas.load()
@@ -72,7 +75,8 @@ export function ContasDoHub({ forBot, onChanged }: {
     else if (action === 'key' && store.isLoopback) setRoute({ kind: 'key', id: account.id })
     else setRoute({ kind: 'connect', id: account.id, reconnect: action === 'reconnect' })
   }
-  const routed = route && route.kind !== 'new' && route.kind !== 'pick' ? contas.account(route.id) : null
+  const routed0 = route && route.kind !== 'new' && route.kind !== 'pick' ? contas.account(route.id) : null
+  const routed = routed0 ? semBots(routed0) : null
 
   return (
     // A lista inteira declara o idioma (lang/dir) sem mudar o layout de quem a contém.
@@ -116,7 +120,7 @@ export function ContasDoHub({ forBot, onChanged }: {
         ) : route?.kind === 'key' && routed ? (
           <ChaveDeApi key={routed.id} contas={contas} account={routed} onClose={close} />
         ) : route?.kind === 'details' && routed ? (
-          <ContaDetalhe key={routed.id} store={store} contas={contas} account={routed} local={local} onAction={(action) => run(routed, action)} onClose={close} />
+          <ContaDetalhe key={routed.id} store={store} contas={contas} account={routed} local={local} semUsoPorBot={semUsoPorBot} onAction={(action) => run(routed, action)} onClose={close} />
         ) : null}
       </FormSheet>
     </div>
@@ -252,14 +256,16 @@ function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged
 }
 
 /** Tudo de uma conta: estado e prova, cobrança, bots que a usam, uso e as ações de gestão. */
-export function ContaDetalhe({ store, contas, account, local, onAction, onClose }: {
+export function ContaDetalhe({ store, contas, account, local, semUsoPorBot = false, onAction, onClose }: {
   store: BotStore
   contas: ContasStore
   account: ManagedAccount
   local: boolean
+  semUsoPorBot?: boolean
   onAction: (action: AccountAction) => void
   onClose: () => void
 }) {
+  const t = useT()
   const textos = useTextosContas()
   const idioma = useIdioma()
   const kind = accountKind(account, contas.kindOf(account.id))
@@ -497,7 +503,7 @@ export function ContaDetalhe({ store, contas, account, local, onAction, onClose 
       <Dialog
         open={confirm === 'remove'}
         title={textos.removerTitulo(account.label)}
-        message={textos.removerMensagem}
+        message={semUsoPorBot ? `${textos.removerMensagem} ${t('ajustes.contas.removerAviso')}` : textos.removerMensagem}
         cancel={textos.cancelar}
         language={superficieIdioma(idioma)}
         onClose={() => setConfirm(null)}

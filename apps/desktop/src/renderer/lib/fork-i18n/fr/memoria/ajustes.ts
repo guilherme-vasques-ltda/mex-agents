@@ -36,7 +36,7 @@ export const textos: Traducao<typeof fonte> = {
   'memoria.modelo.erro': "Impossible de lire le modèle de la mémoire sur cet ordinateur.",
   'memoria.modelo.conflito': "Le modèle a changé ailleurs ou n'a pas été enregistré. Rechargez avant de réessayer.",
   'memoria.modelo.recarregar': "Recharger",
-  'memoria.modelo.indisponivel': "Ce choix n'est pas disponible pour l'instant. Voir les détails dans Bot d'arrière-plan.",
+  'memoria.modelo.indisponivel': "Ce choix n'est pas disponible pour l'instant. Voir les détails dans Tâches automatiques.",
   'memoria.modelo.indisponivel.codex': "La mémoire ne peut pas encore utiliser ce compte, d'après le Hub. Voir les détails dans le bot en arrière-plan.",
   'memoria.modelo.indisponivel.api': "La mémoire ne fonctionne pas encore avec les comptes par clé d'API. Choisissez un compte Claude avec abonnement.",
   'memoria.modelo.salvoSemUso': "Choix enregistré, mais la mémoire ne peut pas encore l'utiliser.",

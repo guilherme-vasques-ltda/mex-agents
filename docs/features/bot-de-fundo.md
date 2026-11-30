@@ -1,5 +1,7 @@
 # Bot de fundo — painel de configurações
 
+> **Nome na interface:** a página "Bot de fundo" agora é **Trabalhos automáticos** e a "Atividade" é **Últimos trabalhos**. As duas ficam em **Ajustes → Avançado → Bots e trabalhos**. O desenho abaixo mantém o nome original; o código e as chaves de texto (fundo.*) não mudaram.
+
 A página começa dizendo o que é o Bot de fundo e agrupa as funções
 pelo campo `consumer` que o Hub já manda: **Em uso** (`background_worker`: Memória e
 Títulos), **Em preparo** (`awaiting_implementation`: a escolha fica guardada; recolhido atrás de "Ver N em preparo") e **Voz**

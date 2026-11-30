@@ -1066,9 +1066,9 @@ test('MX-9 (R1-01 do #523): a página Ícone do app é um radiogroup do manifest
   const desktop = new URL('../../', import.meta.url)
   const read = (file: string) => readFileSync(new URL(file, desktop), 'utf8')
   const settings = read('src/renderer/views/settings/SettingsView.tsx')
-  // D454 (fatia 4): toda página leva só a chave do catálogo.
-  assert.match(settings, /\{ id: 'app-icon', chave: 'aparencia\.icone\.pagina'/)
-  assert.match(settings, /case 'app-icon':\s*return <IconeApp \/>/)
+  // D454 (fatia 4): toda aba leva só a chave do catálogo (Ajustes: o Ícone do app é uma aba de Aparência, em mapa.ts).
+  assert.match(read('src/renderer/views/fork/ajustes/mapa.ts'), /\{ id: 'icone', chave: 'aparencia\.icone\.pagina' \}/)
+  assert.match(settings, /case 'appearance\/icone':\s*return <IconeApp \/>/)
   assert.doesNotMatch(settings, /LogoEditor/)
   const page = read('src/renderer/views/fork/icone-app/IconeApp.tsx').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')
   // A grade vem do manifesto compartilhado; o renderer só envia o `id` e nunca caminho, bytes ou setIcon.

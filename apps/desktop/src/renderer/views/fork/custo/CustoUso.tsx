@@ -4,27 +4,44 @@
 import { HStack } from '../../../components/Stack'
 import { useEstadoDaPagina } from '../../settings/estado-pagina'
 import { useModel } from '../../../lib/observable'
-import { superficieIdioma, useIdioma } from '../../../lib/fork-i18n/estado'
+import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { useApp } from '../../../store/context'
 import type { BotStore } from '../../../store/bot-store'
 import { ComputerBadge } from '../../ComputerBadge'
-import { mesDe, type AbaUso } from './modelo'
-import { PainelUso, type LimitesItem } from './PainelUso'
+import { ABAS_USO, mesDe, type AbaUso } from './modelo'
+import { LimitesDoPlano, PainelUso, type LimitesItem } from './PainelUso'
+import { SemCapacidade } from '../ajustes/SemCapacidade'
+import { useVisaoPorSpace } from '../ajustes/use-visao'
+import { SegmentedChoice } from '../../../components/Controls'
 import { useCusto } from './useCusto'
 import { useHistorico } from './useHistorico'
 import type { FaixaHistorico } from './historico'
 import { useCadastroContas } from './useCadastroContas'
 import './custo.css'
 
-export function CustoUso({ aba }: { aba: AbaUso }) {
+/**
+ * Contas de IA e uso > Uso. `aba` (Por conta / Por modelo / Por bot) é um seletor aqui dentro, no lugar das abas do
+ * cabeçalho. Sem o contrato de uso do Hub (`spaceUsageContract`) o total do mês soma todos os Spaces: ficam só os
+ * limites do plano (globais) e o aviso, e a leitura do custo nem é pedida.
+ */
+export function CustoUso({ aba, onAba }: { aba: AbaUso; onAba: (aba: AbaUso) => void }) {
   const app = useApp()
   const store = app.selectedStore ?? app.local
   const idioma = useIdioma()
+  const t = useT()
+  const visao = useVisaoPorSpace('uso', store)
+  if (visao !== 'completo') return <div className="idioma-superficie custo-uso" {...superficieIdioma(idioma)}><SoLimites /></div>
   return (
     <div className="idioma-superficie custo-uso" {...superficieIdioma(idioma)}>
+      <div className="custo-uso-aba"><SegmentedChoice selection={aba} options={ABAS_USO.map((id) => ({ id, label: t(`ajustes.aba.uso.${id}`) }))} onChange={onAba} /></div>
       {store ? <Painel key={store.computer.id} source={store} aba={aba} /> : <SemComputador aba={aba} />}
     </div>
   )
+}
+
+function SoLimites() {
+  const limites = useLimites()
+  return <><SemCapacidade /><LimitesDoPlano itens={limites} /></>
 }
 
 /** Os limites de todos os computadores conhecidos, com o último `usage` de cada um (como a lista de antes). */

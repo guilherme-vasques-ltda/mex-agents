@@ -32,11 +32,12 @@ import { MemoriaPage } from '../fork/memoria-ajustes/MemoriaPage'
 import { CustoUso } from '../fork/custo/CustoUso'
 import { abaDoUso } from '../fork/custo/modelo'
 import type { BotStore, TeamSettings } from '../../store/bot-store'
-import { abasDe, nomeDoSpaceAtivo, type SettingsPage } from '../fork/ajustes/tela'
+import { abasDe, nomeDoSpaceAtivo, type GrupoId, type SettingsPage } from '../fork/ajustes/tela'
+import { GRUPOS, GRUPO_AVANCADO, escopoDe, grupoDe, type Escopo } from '../fork/ajustes/mapa'
 import { RodapeCurto } from '../fork/ajustes/RodapeCurto'
 import { ModoUsoAjuste } from '../fork/ajustes/ModoUsoAjuste'
 import { AUTONOMIA_COMPLETO, AUTONOMIA_RESUMO } from '../fork/ajustes/textos'
-import { ArmazenamentoPage } from '../fork/armazenamento/ArmazenamentoPage'
+import { ArmazenamentoPage, EspacoUsado } from '../fork/armazenamento/ArmazenamentoPage'
 import { DelegacaoPage } from '../fork/delegacao/DelegacaoPage'
 import { AtividadePage } from '../fork/atividade/AtividadePage'
 import { superficieIdioma, useIdioma, useT } from '../../lib/fork-i18n/estado'
@@ -45,116 +46,114 @@ import { formatarData, type ChaveTexto } from '../../lib/fork-i18n/index.ts'
 import { semParametros, Superficie } from './rotulo'
 import { ltr } from '@shared/bidi'
 import { capacidades } from '@shared/fork-capacidades'
-import { abasVisiveis, paginaDisponivel, paginaDisponivelNaOpen } from '../fork/ajustes/gates-capacidades'
+import { abasVisiveis, grupoDisponivel, type ContextoGates } from '../fork/ajustes/gates-capacidades'
 
 import { NuncaFazerPagina } from '../fork/nunca-fazer/NuncaFazer'
 import { InstrucoesPage } from '../fork/instrucoes/InstrucoesPage'
 export type { SettingsPage }
 
+// Ajustes: a lista lateral tem 8 grupos e Avançado (fork/ajustes/mapa.ts); cada grupo tem abas, que antes eram páginas.
 // TRAD-1 (D164/D165); D454 (fatia 4): a lateral de Ajustes no idioma escolhido, pelo catálogo (`ajustes.*`).
 const thisComputer: ChaveTexto = isMac ? 'ajustes.grupo.esteMac' : 'ajustes.grupo.esteComputador'
-const personal: ChaveTexto = 'ajustes.grupo.pessoal'
-const pages: { id: SettingsPage; chave: ChaveTexto; /** O nome curto na lateral, quando o título é longo. */ curta?: ChaveTexto; group: ChaveTexto; icon: string }[] = [
-  { id: 'general', chave: 'ajustes.pagina.geral', group: personal, icon: 'gearshape' },
-  // D165: tema, destaque, fundo e vidro (docs/reference/redesenho/personalizacao.md).
-  { id: 'appearance', chave: 'ajustes.pagina.aparencia', group: personal, icon: 'paintpalette' },
-  // D165 fase C: ordem e visibilidade das seções da barra lateral.
-  { id: 'sidebar', chave: 'ajustes.pagina.barraLateral', group: personal, icon: 'sidebar.left' },
-  // DON-907: atalho de envio, menu / e o que mais for da conversa (fork/conversa).
-  { id: 'conversation', chave: 'ajustes.pagina.conversa', group: personal, icon: 'bubble.left.and.bubble.right' },
-  // D389: o modelo da memória (a mesma seleção do Bot de fundo) e o que os bots aprendem (fork/memoria-ajustes).
-  { id: 'memory', chave: 'memoria.pagina', group: personal, icon: 'brain' },
-  // MX-111 (fase 1): a lista Nunca fazer de cada Space, que todo bot dele lê (só orientação).
-  { id: 'never-do', chave: 'nuncaFazer.pagina', group: personal, icon: 'hand.raised.slash' },
-  // Instruções do dono: "Para todos os meus bots" e "Neste Space", somadas às instruções de cada bot.
-  { id: 'instructions', chave: 'instrucoes.pagina', group: personal, icon: 'text.alignleft' },
-  // D164: contas Codex/Claude/API do Hub, separadas da conta do app.
-  { id: 'ai-accounts', chave: 'ajustes.pagina.contasIa', group: personal, icon: 'key' },
-  // D371: regras de delegação do dono (fork/delegacao); a lista de modelos da S1 (D370) entra na mesma página.
-  { id: 'delegation', chave: 'delegacao.pagina', group: personal, icon: 'arrow.triangle.branch' },
-  { id: 'background', chave: 'ajustes.pagina.botDeFundo', group: personal, icon: 'sparkles' },
-  // Entrega 4 (MX-7): o que o Bot de fundo fez, fora da página dele (fork/atividade).
-  { id: 'activity', chave: 'ajustes.pagina.atividade', group: personal, icon: 'clock' },
-  { id: 'workplaces', chave: 'ajustes.pagina.lugares', group: personal, icon: 'server.rack' },
-  { id: 'computers', chave: 'ajustes.pagina.computadores', curta: 'ajustes.pagina.computadoresCurto', group: thisComputer, icon: 'desktopcomputer' },
-  { id: 'access', chave: 'ajustes.pagina.acesso', group: thisComputer, icon: 'hand.raised' },
-  // D457: só mostra o ícone da Mexerica (sem seletor; o D169 saiu).
-  { id: 'app-icon', chave: 'aparencia.icone.pagina', group: thisComputer, icon: 'photo' },
-  // voz-03 (D237): as escolhas de voz deste aparelho; as chaves de cada Hub local ou do túnel aparecem nela.
-  { id: 'voice', chave: 'ajustes.pagina.voz', group: personal, icon: 'waveform' },
-  // Plugins (WhatsApp) saiu daqui: é a quarta página de Extensões (revisão do app, Entrega 2; fork/extensoes).
-  { id: 'usage', chave: 'ajustes.pagina.uso', group: personal, icon: 'gauge.with.dots.needle.33percent' },
-  // DON-905 (C6): o espaço do Hub, só leitura e só do dono.
-  { id: 'storage', chave: 'ajustes.pagina.armazenamento', group: personal, icon: 'internaldrive' },
-  { id: 'updates', chave: 'ajustes.pagina.atualizacoes', group: thisComputer, icon: 'arrow.down.circle' },
-]
 
-/** Each page as `screen_viewed` names it; Computer access and Voice chat report themselves. */
-const pageScreens: Record<SettingsPage, Screen | null> = { general: 'settings', appearance: 'settings', sidebar: 'settings', conversation: 'settings', memory: 'settings', 'never-do': 'settings', instructions: 'settings', 'ai-accounts': null, delegation: 'settings', background: 'settings', activity: 'settings', workplaces: null, updates: 'settings', computers: 'computers', usage: 'usage', storage: 'settings', access: null, voice: null, 'app-icon': 'settings' }
+/** Each group's tab as `screen_viewed` names it; Computer access, Voice, Accounts and Workplaces report themselves. */
+function telaVista(grupo: GrupoId, aba: string | null): Screen | null {
+  switch (grupo) {
+    case 'computers': return aba === 'acesso' ? null : 'computers'
+    case 'ai': return aba === 'uso' ? 'usage' : null
+    case 'chat': return aba === 'conversa' ? 'settings' : null
+    default: return 'settings'
+  }
+}
+
+interface Props {
+  grupo: GrupoId
+  aba: string | null
+  /** O sub-seletor do Uso. */
+  sub: string | null
+  /** Celular: a lista de grupos aberta, sem página (o CSS só a usa em tela estreita). */
+  lista: boolean
+  onGrupo: (grupo: GrupoId) => void
+  onAba: (aba: string) => void
+  onSub: (sub: string) => void
+  /** Os links entre páginas, pelos ids antigos (`voice`, `activity`...). */
+  onIr: (page: SettingsPage | GrupoId, aba?: string) => void
+}
 
 /**
- * The chat window's Settings: pages in a sidebar, ChatGPT's settings layout. ajustes-tela-01: the body of the
- * Ajustes screen (fork/ajustes/AjustesTela), which owns the page and tab; long pages show tabs above the
- * page, and only the page scrolls.
+ * The chat window's Settings: groups in a sidebar, ChatGPT's settings layout. ajustes-tela-01: the body of the
+ * Ajustes screen (fork/ajustes/AjustesTela), which owns the group and tab; groups with several parts show tabs above
+ * the page, and only the page scrolls.
  */
-export function SettingsView({ page: requested, aba: abaPedida, onPage, onAba }: { page: SettingsPage; aba: string | null; onPage: (page: SettingsPage) => void; onAba: (aba: string) => void }) {
+export function SettingsView({ grupo: requested, aba: abaPedida, sub, lista, onGrupo, onAba, onSub, onIr }: Props) {
   const app = useApp()
-  // Fork: páginas cortadas (Updates; Computer access sem host local, D76) não aparecem nem abrem: caem em Geral.
   const cap = capacidades(window.codync)
+  // Gates do aparelho e do build: o que ele não tem, a lista e as abas não mostram (cortados caem em Geral).
   const open = window.codync.appScheme === 'mexerica-open'
-  const shownPages = pages.filter((p) => (open ? paginaDisponivelNaOpen(p.id) : p.id !== 'access' || showsComputerAccess(app.host.state)) &&
-    (p.id !== 'updates' || forkFeatures.updates) && paginaDisponivel(p.id, cap))
-  const page = shownPages.some((p) => p.id === requested) ? requested : 'general'
+  const gates: ContextoGates = { cap, open, hubs: app.managedStores.length, acessoAoComputador: showsComputerAccess(app.host.state), contaEAssinatura: !open && showsAccountControls() }
+  const shown = GRUPOS.filter((g) => grupoDisponivel(g.id, gates))
+  const grupo = shown.some((g) => g.id === requested) ? requested : 'general'
   const t = useT()
   const idioma = useIdioma()
   const tx = semParametros(t)
-  const titulo = (p: (typeof pages)[number]) => tx(p.chave)
-  const current = pages.find((p) => p.id === page)!
-  const abas = page === 'ai-accounts' && open
-    ? undefined : abasVisiveis(page, abasDe[page], cap, app.managedStores.length)
+  const current = grupoDe(grupo)
+  const abas = abasVisiveis(grupo, abasDe[grupo], gates)
   // Uma aba que este aparelho não mostra (ex.: Chaves na Web) cai na primeira, nunca numa página vazia.
-  const aba = abas && abaPedida && !abas.some((a) => a.id === abaPedida) ? abas[0].id : abaPedida
-  // O cabeçalho do primeiro grupo é o Space ativo; "Pessoal" só quando ele é o ativo (nenhum Space aberto).
+  const aba = abas ? (abas.some((a) => a.id === abaPedida) ? abaPedida : abas[0]!.id) : null
+  // O cabeçalho do chip é o Space ativo; "Pessoal" só quando nenhum Space está aberto.
   const ativo = app.spaceMirrors.active
   const nomeDoSpace = nomeDoSpaceAtivo(ativo, ativo ? app.spaceMirrors.root(ativo.computerId)?.spaces?.spaces : undefined)
+  const computador = (app.selectedStore ?? app.local)?.hostName
+  const escopo = (e: Escopo) => {
+    switch (e) {
+      case 'conta': return t('ajustes.escopo.conta')
+      case 'space': return t('ajustes.escopo.space', { nome: nomeDoSpace ?? t('ajustes.grupo.pessoal') })
+      case 'aparelho': return t('ajustes.escopo.aparelho')
+      case 'computador': return computador ? t('ajustes.escopo.computador', { nome: computador }) : tx(thisComputer)
+    }
+  }
   // Só a página ativa fica montada: trocar de página desmonta a anterior, e o DOM de Ajustes não cresce com as
-  // visitadas. A aba de cada página já fica na AjustesTela. O scroll fica aqui, porque a página sai do DOM e
+  // visitadas. A aba de cada grupo já fica na AjustesTela. O scroll fica aqui, porque a página sai do DOM e
   // Chromium só o guardava enquanto ela ficava escondida; ao montar, volta à posição que tinha.
   // Rascunhos e escolhas das páginas (estado-pagina.ts): o mapa vive enquanto Ajustes está aberto.
   const [guardado] = useState<EstadoGuardado>(() => new Map())
-  const rolagens = useRef<Partial<Record<SettingsPage, number>>>({})
+  const rolagens = useRef<Partial<Record<string, number>>>({})
   const paginaRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => { if (paginaRef.current) paginaRef.current.scrollTop = rolagens.current[page] ?? 0 }, [page])
+  const pagina = `${grupo}/${aba ?? ''}`
+  useLayoutEffect(() => { if (paginaRef.current) paginaRef.current.scrollTop = rolagens.current[pagina] ?? 0 }, [pagina])
   const abaAtual = abas?.find((a) => a.id === aba)
-  useScreenViewed(pageScreens[page])
+  useScreenViewed(telaVista(grupo, aba))
+  const nomeDe = (g: (typeof GRUPOS)[number]) => tx(g.curta ?? g.chave)
   return (
-    <div className={`settings${page === 'appearance' ? ' settings-appearance' : ''}`}>
+    <div className={`settings${grupo === 'appearance' ? ' settings-appearance' : ''}`} data-lista={lista ? 'sim' : undefined}>
       <nav className="settings-sidebar idioma-superficie" {...superficieIdioma(idioma)} aria-label={t('ajustes.paginas')}>
-        {[personal, thisComputer].filter((group) => shownPages.some((p) => p.group === group)).map((group) => (
-          <Fragment key={group}>
-            <div className="settings-group">{group === personal && nomeDoSpace ? nomeDoSpace : tx(group)}</div>
-            {shownPages.filter((p) => p.group === group).map((item) => (
-              <button key={item.id} className={`settings-item ${item.id === page ? 'selected' : ''}`} aria-current={item.id === page ? 'page' : undefined} onClick={() => onPage(item.id)}>
-                <IconSlot width={18} tone="secondary">
-                  <Icon name={item.icon} size={13} />
-                </IconSlot>
-                <Text truncate grow>{item.curta ? tx(item.curta) : titulo(item)}</Text>
-                {item.id === 'computers' && app.approvals.length > 0 ? (
-                  <Text size="caption" weight="semibold" tone="secondary">{app.approvals.length}</Text>
-                ) : null}
-              </button>
-            ))}
+        {shown.map((item) => (
+          <Fragment key={item.id}>
+            {item.id === GRUPO_AVANCADO ? <div className="settings-sep" role="separator" /> : null}
+            <button className={`settings-item ${item.id === grupo ? 'selected' : ''}`} aria-current={item.id === grupo ? 'page' : undefined} onClick={() => onGrupo(item.id)}>
+              <IconSlot width={18} tone="secondary">
+                <Icon name={item.icon} size={13} />
+              </IconSlot>
+              <Text truncate grow>{nomeDe(item)}</Text>
+              {item.id === 'computers' && app.approvals.length > 0 ? (
+                <Text size="caption" weight="semibold" tone="secondary">{app.approvals.length}</Text>
+              ) : null}
+              <Icon name="chevron.right" size={10} weight="semibold" className="settings-item-seta" />
+            </button>
           </Fragment>
         ))}
       </nav>
       <section className="settings-main" aria-labelledby="settings-title">
         <div className="settings-head idioma-superficie" {...superficieIdioma(idioma)}>
-          <h2 id="settings-title" className="settings-title">{titulo(current)}</h2>
-          {abas && aba ? <TabChoice label={t('ajustes.partesDe', { pagina: titulo(current) })} selection={aba} options={abas.map((a) => ({ id: a.id, label: tx(a.chave) }))} onChange={onAba} /> : null}
+          <div className="settings-head-linha">
+            <h2 id="settings-title" className="settings-title">{tx(current.chave)}</h2>
+            <span className="settings-escopo">{escopo(escopoDe(current, aba))}</span>
+          </div>
+          {abas && abas.length > 1 && aba ? <TabChoice label={t('ajustes.partesDe', { pagina: tx(current.chave) })} selection={aba} options={abas.map((a) => ({ id: a.id, label: tx(a.chave) }))} onChange={onAba} /> : null}
         </div>
-        <div key={page} ref={paginaRef} className="settings-page" role={abas ? 'tabpanel' : undefined} aria-label={abaAtual ? tx(abaAtual.chave) : undefined} onScroll={(e) => { rolagens.current[page] = e.currentTarget.scrollTop }}>
+        <div key={pagina} ref={paginaRef} className="settings-page" role={abas && abas.length > 1 ? 'tabpanel' : undefined} aria-label={abaAtual && abas && abas.length > 1 ? tx(abaAtual.chave) : undefined} onScroll={(e) => { rolagens.current[pagina] = e.currentTarget.scrollTop }}>
           <EstadoPaginas.Provider value={guardado}>
-            <PageContent page={page} aba={aba} onPage={onPage} />
+            <PageContent grupo={grupo} aba={aba} sub={sub} onSub={onSub} onIr={onIr} rolar={(id) => paginaRef.current?.querySelector(`#${id}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })} />
           </EstadoPaginas.Provider>
         </div>
       </section>
@@ -162,58 +161,79 @@ export function SettingsView({ page: requested, aba: abaPedida, onPage, onAba }:
   )
 }
 
-function PageContent({ page, aba, onPage }: { page: SettingsPage; aba: string | null; onPage: (page: SettingsPage) => void }) {
+function PageContent({ grupo, aba, sub, onSub, onIr, rolar }: { grupo: GrupoId; aba: string | null; sub: string | null; onSub: (sub: string) => void; onIr: Props['onIr']; rolar: (id: string) => void }) {
   const app = useApp()
-  const openVoice = window.codync.appScheme === 'mexerica-open' ? undefined : () => onPage('voice')
-  switch (page) {
-    case 'access':
-      return <ComputerAccessView />
-    case 'general':
+  const t = useT()
+  const open = window.codync.appScheme === 'mexerica-open'
+  switch (`${grupo}/${aba ?? ''}`) {
+    case 'account/':
+      return <CardForm><AccountSettingsCard /></CardForm>
+    case 'general/':
       return <GeneralSettings />
-    case 'appearance':
+    case 'appearance/tema':
       return <AppearanceSettings />
-    case 'sidebar':
+    case 'appearance/barra':
       return <SidebarSettings />
-    case 'conversation':
+    case 'appearance/icone':
+      return <IconeApp />
+    case 'chat/conversa':
       return <ConversaSettings />
-    case 'memory':
+    case 'chat/ouvir':
+    case 'chat/vivo':
+      return <VozPage reserva={app.selectedStore} aba={aba as 'ouvir' | 'vivo'} />
+    case 'bots/autonomia':
+      return <AutonomiaPage />
+    case 'bots/memoria':
       return <MemoriaPage />
-    case 'never-do':
+    case 'bots/nunca':
       return <NuncaFazerPagina />
-    case 'instructions':
+    case 'bots/instrucoes':
       return <InstrucoesPage />
-    case 'ai-accounts':
-      return <ContasIaPage aba={aba === 'contas' || aba === 'motores' ? aba : null} />
-    case 'delegation':
-      return <DelegacaoPage />
-    case 'background':
-      return <BotDeFundoPage openVoice={openVoice} openActivity={() => onPage('activity')} />
-    case 'activity':
-      return <AtividadePage openBackground={() => onPage('background')} />
-    case 'workplaces':
-      return <LugaresPage />
-    case 'computers':
-      return <ComputersView />
-    case 'voice':
-      return <VozPage reserva={app.selectedStore} aba={aba === 'ouvir' || aba === 'vivo' || aba === 'chaves' ? aba : null} />
-    case 'usage':
+    case 'ai/contas':
+    case 'ai/motores':
+      return <ContasIaPage aba={open ? null : (aba as 'contas' | 'motores')} />
+    case 'ai/uso':
       return (
         <CardForm>
-          <CustoUso aba={abaDoUso(aba)} />
+          <CustoUso aba={abaDoUso(sub)} onAba={onSub} />
         </CardForm>
       )
-    case 'app-icon':
-      return <IconeApp />
-    case 'storage':
-      return <ArmazenamentoPage />
-    case 'updates':
-      return <UpdateSettings />
+    case 'ai/chaves':
+      return <VozPage reserva={app.selectedStore} aba="chaves" />
+    case 'computers/computadores':
+      return <ComputersView />
+    case 'computers/acesso':
+      return <ComputerAccessView />
+    case 'help/':
+      return <AjudaESobre />
+    // Avançado: o que era página própria vira seção da aba; a ordem é a do desenho (README, seção 2).
+    case 'advanced/bots':
+      return (
+        <div className="aj-pilha">
+          <section aria-labelledby="aj-delegacao"><h3 id="aj-delegacao" className="aj-secao-titulo">{t('delegacao.pagina')}</h3><DelegacaoPage /></section>
+          <section aria-labelledby="aj-trabalhos-automaticos"><h3 id="aj-trabalhos-automaticos" className="aj-secao-titulo">{t('ajustes.pagina.botDeFundo')}</h3><BotDeFundoPage openVoice={open ? undefined : () => onIr('voice')} openActivity={() => rolar('aj-ultimos-trabalhos')} /></section>
+          <section aria-labelledby="aj-ultimos-trabalhos"><h3 id="aj-ultimos-trabalhos" className="aj-secao-titulo">{t('ajustes.pagina.atividade')}</h3><AtividadePage openBackground={() => rolar('aj-trabalhos-automaticos')} /></section>
+        </div>
+      )
+    case 'advanced/conversa':
+      return <ConversaSettings parte="avancada" />
+    case 'advanced/aparencia':
+      return <SidebarSettings parte="cores" />
+    case 'advanced/computador':
+      return (
+        <div className="aj-pilha">
+          <section aria-labelledby="aj-lugares"><h3 id="aj-lugares" className="aj-secao-titulo">{t('ajustes.pagina.lugares')}</h3><LugaresPage /></section>
+          <ComputersView parte="ssh" />
+          <section aria-labelledby="aj-armazenamento"><h3 id="aj-armazenamento" className="aj-secao-titulo">{t('ajustes.pagina.armazenamento')}</h3><ArmazenamentoPage /></section>
+        </div>
+      )
+    default:
+      return null
   }
 }
 
 /** Account, window and app preferences. */
 export function GeneralSettings() {
-  const app = useApp()
   const t = useT()
   const cap = capacidades(window.codync)
   const open = window.codync.appScheme === 'mexerica-open'
@@ -228,10 +248,7 @@ export function GeneralSettings() {
 
   return (
     <CardForm>
-      {/* D171 (Clerk 6): conta e saída não confirmada em views/fork/account. */}
-      {!open && showsAccountControls() && <AccountSettingsCard />}
       <ModoUsoAjuste />
-      {!open && app.managedStores.map((store) => <TeamAutonomy key={store.computer.id} store={store} />)}
       <IdiomaAjuste />
       <Superficie>
       {!open && <AtalhoBerga />}
@@ -250,9 +267,36 @@ export function GeneralSettings() {
       </CardSection> : null}
       </Superficie>
       <AtualizacaoAjuste />
+    </CardForm>
+  )
+}
+
+/** Ajuda e sobre: a versão do app (só leitura) e o espaço usado; Atualizações e Privacidade só com o recurso ligado. */
+function AjudaESobre() {
+  const app = useApp()
+  const t = useT()
+  const open = window.codync.appScheme === 'mexerica-open'
+  const store = app.selectedStore ?? app.local
+  return (
+    <CardForm>
+      {forkFeatures.updates ? <UpdateSettings /> : (
+        <Superficie>
+          <CardSection title={t('marca.ajustes.secaoApp')}>
+            <ValueRow label={t('ajustes.atualizacoes.versao')}><span className="bidi-isolado" dir="ltr">{window.codync.appVersion}</span></ValueRow>
+          </CardSection>
+        </Superficie>
+      )}
+      {store ? <Superficie><EspacoUsado source={store} /></Superficie> : null}
       {!open && forkFeatures.analytics && <PrivacySettings />}
     </CardForm>
   )
+}
+
+/** Como os bots agem > Autonomia: um cartão, o do computador do Space ativo (antes um por computador). */
+function AutonomiaPage() {
+  const app = useApp()
+  const store = app.managedStores.find((s) => s === app.selectedStore) ?? app.managedStores[0]
+  return <CardForm>{store ? <TeamAutonomy key={store.computer.id} store={store} /> : null}</CardForm>
 }
 
 /** A autonomia geral é uma escolha do usuário no host, inclusive por túnel SSH. */

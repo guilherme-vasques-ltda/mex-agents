@@ -69,7 +69,7 @@ test('D529b: prévia e controles são irmãos, e a navegação não ganha direç
   assert.ok(html.indexOf('appearance-preview') < html.indexOf('appearance-controls'))
   assert.doesNotMatch(html.slice(html.indexOf('appearance-visualization'), html.indexOf('appearance-controls')), /<button|<input|\btabindex=/, 'prévia fora da navegação por teclado')
   const root = /<div className=\{`settings\$\{[^>]+>/.exec(read('../views/settings/SettingsView.tsx'))![0]
-  assert.match(root, /page === 'appearance' \? ' settings-appearance' : ''/)
+  assert.match(root, /grupo === 'appearance' \? ' settings-appearance' : ''/)
   assert.doesNotMatch(root, /superficieIdioma|idioma-superficie|\bdir=/)
 })
 

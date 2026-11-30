@@ -933,7 +933,7 @@ function ChatSplitView() {
         onSkills={() => openMarketplaceAt('skills')}
         onConnectors={() => openMarketplaceAt('connectors')}
         onUsage={() => settingsScreen.show('usage')}
-        onSettings={() => settingsScreen.show('general')}
+        onSettings={() => settingsScreen.show()}
         approvals={app.approvals.length}
         onApprovals={() => app.reviewApprovals()}
         extensionsAvailable={onlineStores.length > 0}
@@ -1032,7 +1032,7 @@ function ChatSplitView() {
           }}
           onSettings={() => {
             setShowAccount(false)
-            settingsScreen.show('general')
+            settingsScreen.show()
           }}
         />, document.body,
       ) : null}

@@ -17,7 +17,8 @@ import { semParametros } from './rotulo'
 // handle, or focus + ⌥↑/⌥↓) and which show; a hidden section leaves the sidebar without losing anything.
 // Barra04 (dono, 05/11/2026): Canais, Equipes e Agentes, e as Cores das etiquetas por nível (padrão Grafite).
 
-export function SidebarSettings() {
+/** `secoes`: Aparência > Barra lateral (mostrar e ordenar). `cores`: Avançado > Aparência (cores por nível). */
+export function SidebarSettings({ parte = 'secoes' }: { parte?: 'secoes' | 'cores' }) {
   const t = useT()
   const tx = semParametros(t)
   const idioma = useIdioma()
@@ -55,7 +56,8 @@ export function SidebarSettings() {
   return (
     <div className="idioma-superficie" {...superficieIdioma(idioma)} style={{ display: 'contents' }}>
     <CardForm>
-      <CardSection title={t('ajustes.barra.secoes')} footer={isMac ? t('ajustes.barra.secoesRodapeMac') : t('ajustes.barra.secoesRodape')}>
+      {parte === 'secoes' ? (
+        <CardSection title={t('ajustes.barra.secoes')} footer={isMac ? t('ajustes.barra.secoesRodapeMac') : t('ajustes.barra.secoesRodape')}>
         {order.map((id, index) => (
           <div key={id} className={`sidebar-order-row${dragging === id ? ' dragging' : ''}`} data-sidebar-section={id}>
             <button
@@ -92,6 +94,7 @@ export function SidebarSettings() {
           </div>
         ))}
       </CardSection>
+      ) : (
       <CardSection title={t('ajustes.barra.cores')} footer={t('ajustes.barra.coresRodape')}>
         {TAG_SLOTS.map((slot) => (
           <div key={slot.id} className="sidebar-tag-row">
@@ -108,6 +111,7 @@ export function SidebarSettings() {
           </div>
         ))}
       </CardSection>
+      )}
     </CardForm>
     </div>
   )

@@ -9,6 +9,8 @@ import { useApp } from '../../../store/context'
 import type { BotStore } from '../../../store/bot-store'
 import { ComputerBadge } from '../../ComputerBadge'
 import { bancoUsado, detalheConversas, fracoes, horaMedida, lerRelatorio, ordenarBots, tamanho, textoDaFalha, type BotArmazenamento, type RelatorioArmazenamento } from './modelo'
+import { SemCapacidade } from '../ajustes/SemCapacidade'
+import { useVisaoPorSpace } from '../ajustes/use-visao'
 import './armazenamento.css'
 
 // DON-905 (C6, docs/reference/design/don-905-c6/README.md): Ajustes → Armazenamento, só leitura. O Hub selecionado (senão o
@@ -17,11 +19,16 @@ import './armazenamento.css'
 // para o mirror. Limpar por idade fica para a C7. Contrato e limitações: docs/features/armazenamento.md. O WhatsApp é
 // só texto: a main ainda não tem o ajuste de prazo (PR #414), então nada de link para ele.
 
+/**
+ * Avançado > Computador. Sem o contrato de Space do Hub (`spaceStorageContract`), a lista por bot soma todos os Spaces:
+ * fica só o total do computador e o aviso (README da reorganização, seção 4).
+ */
 export function ArmazenamentoPage() {
   const t = useT()
   const idioma = useIdioma()
   const app = useApp()
   const store = app.selectedStore ?? app.local
+  const visao = useVisaoPorSpace('armazenamento', store)
   return (
     <div {...superficieIdioma(idioma)} className="idioma-superficie" style={{ display: 'contents' }}><CardForm>
       {store && app.computers.length > 1 ? (
@@ -30,7 +37,7 @@ export function ArmazenamentoPage() {
           {store.hostName}
         </HStack>
       ) : null}
-      {store ? <Relatorio key={store.computer.id} source={store} /> : <Text tone="secondary">{t('armazenamento.semConexao')}</Text>}
+      {store ? <Relatorio key={store.computer.id} source={store} bots={visao === 'completo'} /> : <Text tone="secondary">{t('armazenamento.semConexao')}</Text>}
     </CardForm></div>
   )
 }
@@ -38,9 +45,8 @@ export function ArmazenamentoPage() {
 
 type Estado = { kind: 'medindo' } | { kind: 'pronto'; relatorio: RelatorioArmazenamento } | { kind: 'falha'; erro: unknown }
 
-function Relatorio({ source }: { source: BotStore }) {
-  const t = useT()
-  const idioma = useIdioma()
+/** A leitura do Hub (`donnaStorageReport`), a mesma para a página e para "Espaço usado" em Ajuda e sobre. */
+export function useRelatorio(source: BotStore) {
   const store = useModel(source)
   const client = store.connection.kind === 'online' ? store.connectedClient : null
   const origem = `${store.hello?.hostId ?? ''}|${store.principalEpoch}`
@@ -61,6 +67,24 @@ function Relatorio({ source }: { source: BotStore }) {
   // Outro Hub ou outro principal: começa do zero. Abrir a página ou voltar a conexão mede de novo.
   useEffect(() => { leitura.current++; setEstado({ kind: 'medindo' }); setMedindo(false) }, [origem])
   useEffect(() => { medir(); return () => { leitura.current++ } }, [medir, origem])
+  return { estado, medir, medindo, client }
+}
+
+/**
+ * "Espaço usado" em Ajuda e sobre: o total do computador (banco e log), sem a lista por bot. A fonte é a do Armazenamento;
+ * sem leitura (sem conexão, Hub antigo, não é o dono), a linha não aparece, para nunca inventar um número.
+ */
+export function EspacoUsado({ source }: { source: BotStore }) {
+  const t = useT()
+  const { estado } = useRelatorio(source)
+  if (estado.kind !== 'pronto') return null
+  return <CardSection><ValueRow label={t('ajustes.ajuda.espacoUsado')} detail={t('ajustes.ajuda.espacoUsadoDetalhe')}><Valor bytes={bancoUsado(estado.relatorio.total)} /></ValueRow></CardSection>
+}
+
+function Relatorio({ source, bots: comBots }: { source: BotStore; bots: boolean }) {
+  const t = useT()
+  const idioma = useIdioma()
+  const { estado, medir, medindo, client } = useRelatorio(source)
 
   if (estado.kind !== 'pronto') {
     if (!client) return <Text tone="secondary">{t('armazenamento.semConexao')}</Text>
@@ -87,7 +111,9 @@ function Relatorio({ source }: { source: BotStore }) {
         <ValueRow label={t('armazenamento.livreBanco')} detail={t('armazenamento.livreBancoDetalhe')}><Valor bytes={total.databaseFreeBytes} /></ValueRow>
         <ValueRow label={t('armazenamento.livreDisco')}><Valor bytes={total.diskFreeBytes} /></ValueRow>
       </CardSection>
-      {relatorio.bots === null ? (
+      {!comBots ? (
+        <SemCapacidade />
+      ) : relatorio.bots === null ? (
         <CardSection title={t('armazenamento.botsTitulo')}><Text tone="secondary" className="armazenamento-nota">{t('armazenamento.botsIndisponivel')}</Text></CardSection>
       ) : relatorio.bots.length === 0 ? (
         <CardSection title={t('armazenamento.botsTitulo')}><Text tone="secondary" className="armazenamento-nota">{t('armazenamento.botsVazio')}</Text></CardSection>
