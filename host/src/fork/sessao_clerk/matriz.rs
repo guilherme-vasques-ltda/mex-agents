@@ -12,6 +12,7 @@ use super::vinculo::Papel;
 pub(crate) enum Minimo {
     Membro,
     Admin,
+    Dono,
     Nenhum,
     /// Negado para todos num Hub com vínculo até o efeito ter cerca própria: a guarda da sessão
     /// ainda não chega ao consumidor (ator, `spawn_blocking`, PTY legado) nem à Tx de cada mutação.
@@ -21,6 +22,8 @@ pub(crate) enum Minimo {
 use Minimo::{Admin, Membro, Nenhum, SemCerca};
 
 pub(crate) const MATRIZ: &[(&str, Minimo)] = &[
+    ("composioEnrollmentChallenge", Minimo::Dono),
+    ("composioEnrollmentConfirm", Minimo::Dono),
     // member: leitura, conversa e preferências próprias.
     ("donnaBrowserStatus", Membro),
     ("donnaBrowserLocalConsent", Nenhum),
@@ -429,6 +432,7 @@ pub(crate) fn permitido(papel: Papel, metodo: &str) -> bool {
     match minimo(metodo) {
         Some(Membro) => true,
         Some(Admin) => papel != Papel::Membro,
+        Some(Minimo::Dono) => papel == Papel::Dono,
         Some(Nenhum | SemCerca) | None => false,
     }
 }

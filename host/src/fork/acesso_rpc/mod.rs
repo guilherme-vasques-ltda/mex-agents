@@ -303,6 +303,8 @@ pub(crate) const EXECUTOR: &[&str] =
     &["executorAudit", "executorBye", "executorHello", "executorPoll", "executorResult", "executorUpdate"];
 
 pub(crate) const CONTROLE: &[&str] = &[
+    "composioEnrollmentChallenge",
+    "composioEnrollmentConfirm",
     "agentAuth",
     "agentAuthenticate",
     "agentModels",

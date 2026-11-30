@@ -5,6 +5,9 @@ use rusqlite::{Connection, params};
 use std::time::Instant;
 use zeroize::Zeroizing;
 
+mod canal;
+pub(crate) use canal::call;
+
 const WORKER: &str = "mexerica-composio-enroll-worker-v2";
 const APARELHO: &str = "mexerica-composio-enroll-device-v2";
 const HUB: &str = "mexerica-composio-enroll-hub-v2";
@@ -222,24 +225,11 @@ impl Pendente {
         caller: &crate::api::devices::Caller,
         prova_aparelho: &[u8; 64],
     ) -> Result<[u8; 64]> {
-        use crate::api::devices::Caller;
-        use crate::fork::{autoridade::Autoridade, sessao_clerk::vinculo::Papel};
-        use crate::store::Scope;
+        use crate::fork::autoridade::Autoridade;
 
         let (chave, dono) = self.admitido.context("sem registro independente")?;
-        let chave_pareada = crypto::b64(&chave);
-        let autoridade = Autoridade::de_requisicao(caller).context("sem pedido pareado")?;
-        let sessao = autoridade.sessao().context("sem sessão do titular")?;
-        ensure!(
-            matches!(caller, Caller::Device { scopes, .. } if scopes.contains(&Scope::Control))
-                && caller.device_key() == chave_pareada
-                && sessao.papel() == Papel::Dono
-                && crypto::sha256(&[b"mexerica-composio-owner-v2\0", sessao.sub().as_bytes()]) == dono,
-            "titular ou aparelho divergente"
-        );
-        let entry = keyring::Entry::new("app.mexerica.hub.composio-enrollment", &hub.identity.computer_id())
-            .map_err(|_| anyhow::anyhow!("chave de inscrição indisponível"))?;
-        let chave_hub = chave_do_hub(&entry, &self.desafio.hub)?;
+        conferir_titular(caller, &crypto::b64(&chave), &dono)?;
+        let chave_hub = chave_local(hub, &self.desafio.hub)?;
         let vinculo = self.vinculo.clone();
         Autoridade::proprio_with_db(hub, caller, |tx, geracao| {
             self.consumir_on(
@@ -251,6 +241,29 @@ impl Pendente {
             )
         })
     }
+}
+
+fn conferir_titular(caller: &crate::api::devices::Caller, chave_pareada: &str, dono: &[u8; 32]) -> Result<()> {
+    use crate::api::devices::Caller;
+    use crate::fork::{autoridade::Autoridade, sessao_clerk::vinculo::Papel};
+    use crate::store::Scope;
+
+    let autoridade = Autoridade::de_requisicao(caller).context("sem pedido pareado")?;
+    let sessao = autoridade.sessao().context("sem sessão do titular")?;
+    ensure!(
+        matches!(caller, Caller::Device { scopes, .. } if scopes.contains(&Scope::Control))
+            && caller.device_key() == chave_pareada
+            && sessao.papel() == Papel::Dono
+            && &crypto::sha256(&[b"mexerica-composio-owner-v2\0", sessao.sub().as_bytes()]) == dono,
+        "titular ou aparelho divergente"
+    );
+    Ok(())
+}
+
+fn chave_local(hub: &crate::hub::Hub, esperada: &[u8; 32]) -> Result<SigningKey> {
+    let entry = keyring::Entry::new("app.mexerica.hub.composio-enrollment", &hub.identity.computer_id())
+        .map_err(|_| anyhow::anyhow!("chave de inscrição indisponível"))?;
+    chave_do_hub(&entry, esperada)
 }
 
 struct RegistroAparelho {

@@ -1,8 +1,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
-#[expect(dead_code, reason = "inscrição sem transporte até existir provisionamento confiável")]
-mod inscricao;
+pub(crate) mod inscricao;
 #[cfg(test)]
 pub(crate) mod simulacao;
 

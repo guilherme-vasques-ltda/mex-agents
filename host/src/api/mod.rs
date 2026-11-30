@@ -189,6 +189,9 @@ async fn dispatch_pedido(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         crate::fork::engine_setup::require_legacy_setup(caller, b["backend"].as_str().unwrap_or_default())?;
     }
     devices::permit(caller, method)?;
+    if matches!(method, "composioEnrollmentChallenge" | "composioEnrollmentConfirm") {
+        return crate::fork::composio_nuvem::inscricao::call(hub, caller, method, &b);
+    }
     if method == "teamSettings" && !matches!(caller, Caller::Local) {
         crate::fork::engine_setup::access::require(hub, caller)?;
     }

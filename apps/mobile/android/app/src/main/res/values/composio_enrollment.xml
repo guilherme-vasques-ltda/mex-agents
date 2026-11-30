@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composio_enrollment_confirm">Confirm enrollment for Hub %1$s</string>
+    <string name="composio_enrollment_replace">Confirm switching to Hub %1$s</string>
+    <string name="composio_enrollment_key">Create a confirmation key for managed connections</string>
+</resources>
