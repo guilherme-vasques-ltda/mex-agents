@@ -287,7 +287,7 @@ next deadlines and run records are saved in SQLite (`routines.v1`). Due triggers
 are coalesced into one run per routine; only one routine per bot is dispatched at a
 time. Bot actors serialize routine work with ordinary conversation work.
 
-Uma execução fala no chat do bot: o aviso “Routine · <nome>”, o rastro e a
+Uma execução fala no chat do bot: o aviso “Routine · &lt;nome&gt;”, o rastro e a
 resposta ficam no turno reservado pelo aviso; uma mensagem recebida depois fica
 no próximo turno. Ela usa uma sessão própria (`routines::session_slot`), gravada
 em `lane.session.<bot>@<bot>/routine-<run>` e esquecida após salvar o desfecho.

@@ -1,0 +1,246 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Mexerica",
+  "description": "Documentação da Mexerica para usuários e developers.",
+  "colors": {
+    "primary": "#F58A1F",
+    "light": "#F58A1F",
+    "dark": "#F58A1F"
+  },
+  "logo": {
+    "light": "/logo-claro.svg",
+    "dark": "/logo-escuro.svg",
+    "href": "https://mexerica.app"
+  },
+  "favicon": "/favicon.ico",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Usuários",
+        "groups": [
+          {
+            "group": "Começar",
+            "pages": [
+              "index",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Instalar",
+            "pages": [
+              "guides/app-mac-local",
+              "mobile/avatares-dos-bots"
+            ]
+          },
+          {
+            "group": "Recursos",
+            "pages": [
+              {
+                "group": "Bots e conversas",
+                "pages": [
+                  "features/bots-nativos",
+                  "features/criar-bot",
+                  "features/editar-bot",
+                  "features/donna-central",
+                  "features/donna-fixa",
+                  "features/grupos-de-bots",
+                  "features/times",
+                  "features/spaces",
+                  "features/groups-and-replies",
+                  "features/chat-messages",
+                  "features/file-attachments",
+                  "features/bot-collaboration",
+                  "features/bot-workspaces",
+                  "features/bot-de-fundo",
+                  "features/context-and-memory",
+                  "features/ui-generativa-chat",
+                  "features/computer-order"
+                ]
+              },
+              {
+                "group": "Tarefas e rotinas",
+                "pages": [
+                  "features/routines",
+                  "features/heartbeat-rotinas",
+                  "features/agenda",
+                  "features/projetos",
+                  "features/delegacao",
+                  "features/mission-board",
+                  "features/torre-controle"
+                ]
+              },
+              {
+                "group": "Modelos e custos",
+                "pages": [
+                  "features/modelos-por-funcao",
+                  "features/roteamento-de-modelos",
+                  "features/custo-estimado",
+                  "features/teto-de-gasto",
+                  "features/uso-historico",
+                  "features/assinatura-aguardando",
+                  "features/contas-de-motor",
+                  "features/conexoes-de-ia-tela",
+                  "features/setup-provedores",
+                  "features/planos-de-codigo",
+                  "features/motor-mexerica",
+                  "features/motor-mexerica-api-direta",
+                  "features/skills-e-motores"
+                ]
+              },
+              {
+                "group": "Segurança e controle",
+                "pages": [
+                  "features/regras-e-aprovacoes",
+                  "features/senha-colada",
+                  "features/marketplace",
+                  "features/marketplace-acoes-perigosas",
+                  "features/seguranca-dos-motores",
+                  "features/guard-hub",
+                  "features/autoridade-de-transporte",
+                  "features/connector-credentials",
+                  "features/navegador-integrado",
+                  "features/computer-use",
+                  "features/tela-por-computador",
+                  "features/remote-screen"
+                ]
+              },
+              {
+                "group": "O app",
+                "pages": [
+                  "features/aparencia",
+                  "features/analytics",
+                  "features/armazenamento",
+                  "features/compositor",
+                  "features/menu-sessoes",
+                  "features/excluir-sessao",
+                  "features/janela-do-mac",
+                  "features/notch-island",
+                  "features/voice-call",
+                  "features/whatsapp"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Guias",
+            "pages": [
+              "guides/executor-de-planilha",
+              "guides/spaces",
+              "guides/idiomas",
+              "guides/icone-local"
+            ]
+          },
+          {
+            "group": "FAQ",
+            "pages": [
+              "faq"
+            ]
+          },
+          {
+            "group": "Privacidade",
+            "pages": [
+              "privacidade"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "groups": [
+          {
+            "group": "Arquitetura",
+            "pages": [
+              "architecture/overview",
+              "architecture/conversation-runtime",
+              "architecture/desktop-app",
+              "architecture/file-structure"
+            ]
+          },
+          {
+            "group": "Referência",
+            "pages": [
+              "reference/compatibility",
+              "reference/spaces",
+              "reference/sandbox-provider",
+              "reference/catalogo-skills",
+              "reference/analytics-events",
+              "reference/memoria/bot-memory",
+              "reference/ui/ui-conventions",
+              "features/manual-do-harness"
+            ]
+          },
+          {
+            "group": "API e MCP",
+            "pages": [
+              "api-e-mcp/index",
+              "guides/extensibilidade/mcp",
+              "guides/extensibilidade/plugins",
+              "guides/extensibilidade/skills",
+              "guides/extensibilidade/fontes",
+              "guides/extensibilidade/seguranca"
+            ]
+          },
+          {
+            "group": "Contribuir",
+            "pages": [
+              "guides/development",
+              "guides/ci",
+              "guides/clean-code",
+              "guides/composer",
+              "guides/desktop-styles",
+              "guides/dev-app",
+              "guides/windows-testing",
+              "guides/release",
+              "guides/app-mac-open",
+              "guides/marca"
+            ]
+          },
+          {
+            "group": "Self-hosted",
+            "pages": [
+              "self-hosted/index",
+              "guides/web-local",
+              "guides/instalacao-hub-linux",
+              "guides/linux-servers",
+              "guides/accounts-and-ssh",
+              "guides/mexerica-recursos"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Site",
+        "href": "https://mexerica.app"
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/guilherme-vasques-ltda/mexerica-agents"
+    },
+    "links": [
+      {
+        "header": "Mexerica",
+        "items": [
+          {
+            "label": "Site",
+            "href": "https://mexerica.app"
+          },
+          {
+            "label": "Política de privacidade",
+            "href": "https://mexerica.app/privacy/"
+          },
+          {
+            "label": "Termos de uso",
+            "href": "https://mexerica.app/terms/"
+          }
+        ]
+      }
+    ]
+  }
+}

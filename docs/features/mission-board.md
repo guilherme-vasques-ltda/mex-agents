@@ -417,7 +417,7 @@ contadores do topo e sem "atualizar agora".
 
 - **Conteúdo.** Por equipe (área do quadro): a linha da equipe (do gerente da área ou junta
   pelo computador, sem IA, marcada assim) e uma linha curta por bot. "Bots sem equipe"
-  para quem não tem área nem chefe com área. "Fora do resumo: <bot> (Codex) —
+  para quem não tem área nem chefe com área. "Fora do resumo: &lt;bot&gt; (Codex) —
   resumo só com assinatura Claude" em cartão tracejado, também para chave de API,
   outro motor ou sem assinatura Claude própria. Rodapé: "Um resumo por bot por dia, sem
   ferramentas e sem memória · não aprova nada · próximo hoje às 19:00", com o botão

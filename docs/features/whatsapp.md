@@ -529,7 +529,7 @@ dono, como os outros ajustes). A tela mostra isso em Ajustes → Plugins (veja "
   número o risco de bloqueio é seu" — recomendação, não bloqueio.
 - **Número**: cada bot mostra o estado do número (sem número, conectando, conectado,
   caiu e tentando voltar, parado, precisa conectar de novo, wacli não instalado). Conectado,
-  o editor diz em que computador ("Conectado neste computador: <nome>").
+  o editor diz em que computador ("Conectado neste computador: &lt;nome&gt;").
   "O que o bot pode" depende do número: com uma opção ligada e sem número conectado, a tela
   diz "Conecte o número para o bot ver" (o bot não recebe nada sem número).
 - **wacli**: Ajustes → Plugins mostra "Baixando o wacli…", "pronto", "falhou" com o motivo
@@ -569,7 +569,7 @@ dono, como os outros ajustes). A tela mostra isso em Ajustes → Plugins (veja "
   **Abrir marca como lida** (`donnaWhatsappMarkRead`); a página
   de mensagens anteriores carrega ao rolar para cima.
 - **Expandir / Recolher**: o botão Expandir abre a tela grande no centro (lista e conversa lado a
-  lado; topo "<bot> › WhatsApp", estado, Configurações, Recolher). Recolher (ou **Esc**)
+  lado; topo "&lt;bot&gt; › WhatsApp", estado, Configurações, Recolher). Recolher (ou **Esc**)
   volta ao painel **na mesma conversa** e sempre **fixo**; **⌘1** recolhe e volta à conversa do bot.
 - **Estados**: sem conversas ("Nenhuma mensagem ainda"); número desconectado (lista esmaecida e a
   faixa para reconectar em Configurações do bot → WhatsApp); "Ver conversas" e "Ver grupos"
