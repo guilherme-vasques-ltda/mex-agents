@@ -25,6 +25,7 @@ async fn api() -> (String, Arc<AtomicUsize>) {
             assert_eq!(req.uri().path(), "/connected_accounts");
             let chave = req.headers().get("x-api-key").and_then(|v| v.to_str().ok()).unwrap_or_default().to_owned();
             let consulta = req.uri().query().unwrap_or_default().to_owned();
+            assert!(consulta.contains("account_type=ALL"), "sem account_type a API v3.1 devolve só as conexões privadas");
             let corpo = match chave.as_str() {
                 VALIDA if consulta.contains("cursor=p2") => json!({"items": [
                     {"id": "ca_4", "toolkit": {"slug": "google_calendar"}, "status": "ACTIVE"}

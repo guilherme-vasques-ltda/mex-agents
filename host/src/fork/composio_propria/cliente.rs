@@ -74,7 +74,7 @@ pub(super) async fn apps(chave: &str) -> Result<Vec<App>, Falha> {
     let mut contas = Vec::new();
     let mut cursor: Option<String> = None;
     for _ in 0..MAX_PAGINAS {
-        let mut consulta = vec![("limit", "200".to_owned())];
+        let mut consulta = vec![("limit", "200".to_owned()), ("account_type", "ALL".to_owned())];
         if let Some(cursor) = &cursor {
             consulta.push(("cursor", cursor.clone()));
         }
