@@ -106,10 +106,12 @@ aviso de entrar de novo pelo chat principal.
 A cópia some quando a conta deixa de estar conectada (logout ou troca) ou sai do
 cadastro. Ela também some, em até um minuto, quando deixa de bater com o login de
 origem, mesmo que Contas de IA ainda mostre a conta conectada: logout ou troca feitos
-fora do app, origem apagada, ou token a menos de 5 minutos de vencer. Sobras deixadas
-por uma queda do Hub são apagadas na partida (todas) e a cada minuto (as que passaram
-de 10 minutos), sem seguir links. Em Contas de IA, o login deste computador lista os
-bots sem conta escolhida que ele atende de fato.
+fora do app, origem apagada, ou token a menos de 5 minutos de vencer. Sobras de prova e
+de publicação da cópia deixadas por uma queda do Hub são apagadas na partida (todas) e a
+cada minuto (as que passaram de 10 minutos). A pasta de uma tarefa de fundo interrompida,
+com a cópia dentro, só é apagada depois de 10 minutos: na partida, a cada minuto ou ao
+preparar outra tarefa. Nenhuma dessas limpezas segue links. Em Contas de IA, o login
+deste computador lista os bots sem conta escolhida que ele atende de fato.
 
 > **Nota:** a cópia selada só existe em macOS e Linux, onde o dono, o modo (pasta 0700,
 > arquivo 0600) e os links da pasta são conferidos. Nos demais sistemas a aba nova não
