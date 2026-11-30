@@ -96,6 +96,94 @@ async fn inscricao_composio_exige_identidade_do_canal_e_nega_outros_metodos() {
     }
 }
 
+#[tokio::test]
+async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
+    let hub = temp_hub();
+    let key = SigningKey::from_bytes(&crypto::random());
+    let dk = crypto::b64(key.verifying_key().as_bytes());
+    let mut device = Device {
+        key: dk.clone(),
+        name: "Aparelho fictício".into(),
+        platform: "macos".into(),
+        source: DeviceSource::Account,
+        grant_id: Some("grt_teste".into()),
+        scopes: vec![Scope::Control],
+        lease_until: Some(now_ms() + 120_000),
+        created_at: now_ms(),
+        last_seen_at: None,
+    };
+    hub.store.put_device(&device).unwrap();
+    crate::remote::cloud::update_status(&hub, |s| {
+        s.owner = Some(crate::remote::cloud::Owner { user_id: DONO.into(), email: None });
+    });
+    hub.cloud_synced.store(true, std::sync::atomic::Ordering::Release);
+
+    let mut sem_config = conectado_via(&hub, key.clone(), Via::Relay).await;
+    sem_config.send(json!({"id": 1, "m": "composioEnrollmentIdentity", "b": {}})).await;
+    assert_eq!(fim(&mut sem_config).await, (close::PROTOCOL, Value::Null));
+
+    vincular(&hub, &vinculo_pessoal());
+    let vinculado = || {
+        let db = hub.store.db.locked();
+        let geracao = autoridade::Autoridade::geracao_atual(&db, &dk);
+        db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM fork_sessao_aparelho_usuario WHERE key=?1 AND user_id=?2 AND geracao=?3)",
+            rusqlite::params![dk, DONO, geracao],
+            |r| r.get::<_, bool>(0),
+        )
+        .unwrap()
+    };
+    let corpo =
+        |sub| json!({"hostId": hub.host_id, "grantId": "grt_teste", sessao::CAMPO_TOKEN: token(&afirmacoes(sub))});
+    let mut direto = conectado_via(&hub, key.clone(), Via::Direto).await;
+    assert!(direto.call(1, "composioEnrollmentIdentity", json!({})).await["ok"].is_object());
+    assert_eq!(
+        codigo(&com_posse(&mut direto, &hub, 2, sessao::METODO, corpo(DONO)).await),
+        (&json!(401), &json!("device_unpaired"))
+    );
+    let mut relay = conectado_via(&hub, key.clone(), Via::Relay).await;
+    assert_eq!(relay.call(1, "composioEnrollmentIdentity", json!({})).await["ok"]["hostId"], hub.host_id);
+    assert_eq!(
+        codigo(&com_posse(&mut relay, &hub, 2, sessao::METODO, corpo(OUTRO)).await),
+        (&json!(403), &json!("workspace_forbidden"))
+    );
+    assert!(!vinculado());
+    assert_eq!(com_posse(&mut relay, &hub, 3, sessao::METODO, corpo(DONO)).await["ok"]["userId"], DONO);
+    assert!(vinculado());
+    assert_eq!(hub.store.device(&dk).unwrap().grant_id, device.grant_id);
+    for metodo in ["composioEnrollmentChallenge", "composioEnrollmentConfirm"] {
+        assert_eq!(
+            codigo(&com_posse(&mut relay, &hub, 9, metodo, json!({})).await),
+            (&json!(403), &json!("role_insufficient"))
+        );
+    }
+
+    let mut geral = conectado_via(&hub, key.clone(), Via::Relay).await;
+    assert_eq!(
+        codigo(&autenticar(&mut geral, &hub, 1, &token(&afirmacoes(DONO))).await),
+        (&json!(401), &json!("device_unpaired"))
+    );
+
+    device.grant_id = Some("grt_trocado".into());
+    hub.store.put_device(&device).unwrap();
+    let mut reenviar = envelope(&relay, &hub, sessao::METODO, corpo(DONO));
+    reenviar["id"] = 4.into();
+    relay.send(reenviar).await;
+    assert_eq!(fim(&mut relay).await.0, RejectCode::Revoked.close_code());
+    assert!(!vinculado());
+
+    let mut novo = conectado_via(&hub, key, Via::Relay).await;
+    assert!(novo.call(1, "composioEnrollmentIdentity", json!({})).await["ok"].is_object());
+    assert_eq!(
+        codigo(&com_posse(&mut novo, &hub, 2, sessao::METODO, corpo(DONO)).await),
+        (&json!(401), &json!("device_unpaired"))
+    );
+    assert!(!vinculado());
+    assert!(hub.revoke_device(&dk).unwrap());
+    assert_eq!(fim(&mut novo).await.0, RejectCode::Revoked.close_code());
+    assert!(!vinculado());
+}
+
 async fn assinar_eventos(p: &mut Phone, hub: &Hub, id: u64) {
     let b = com_epoch(hub, "sub:events", json!({"since": hub.store.current_rev()}));
     let pop_sub = pop(&p.key, &hub.host_id, &p.th, "sub:events");

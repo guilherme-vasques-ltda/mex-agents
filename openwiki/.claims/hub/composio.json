@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ac41ac510f3f4e3338d0a31fad49b2d93c40f018690698705b2eeb52db0f9e18",
+  "pageVersion": "sha256:c023d5f92d717cf3024d70ec8d65dce96330ff06456a3c210005af10291a6d56",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -199,6 +199,20 @@
         {
           "resource": "repo://host/src/market/microsoft_device.rs#L184-L192",
           "version": "repo-lines-v1:sha256:6d12913c7f6d1ec423eed25b84300cfd8fc1498b7a1cafdc484095e8fc0ceab8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQyNjVkZjZmYmQxNzMyMzJiMjYwYmU5YzI5OGY2M2JiYmIwOTI1Nzc3NDA5MmU0ZDY1OWE2Y2UwNTc5YjBiOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWM1Y2JlNjk3M2IwM2ZkNTlkMjllMzA1NzQ0YWU1YmE4NDZkN2VlYmZkYzM3ZTE5NTE4ZjYxYTUzZTFkYmYwYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d0799bfdd4a41219ddf05387e2fd73f",
+      "statement": "O vínculo A2 do desktop oficial não faz a inscrição no Composio: a via do aparelho de conta recusa desafio e confirmação.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/remote/channel.rs#L976-L981",
+          "version": "repo-lines-v1:sha256:97c0cc8c083b63ada852bb38fef826f002854706a5c56aa4310d23a628b329d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ2ZjNkOGI5YjQ0N2Y0NzIzNGZhMmVjZGU1Yzc2YTEyNmJhOTVkYzM3NGMzODViZmZiYjJjYTI3YTBhZTc0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTUzYTA3Zjc4OWIxYWI3YWJiMDE0NGQxMWU1M2ZkMGJiZjI0OTM2ZjUyMTg5ZTY4NTc0YjA1OWMzMjY1MjNmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWYyMWZkNTBmYTI1NWYwZmQ0ZDlmN2FhN2UyNzJiN2M5NmZhZWY5ODRhOTU4Njg0YTc3ZjY5ZmRiMGNmZjBmMCJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L40-L44",
+          "version": "repo-lines-v1:sha256:3cf0277bc5328be39463e08a8890ca3d94332ba20e50f3c3859e93bffb90b228:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE2YWI0NmI0OTkwYjQwYjllMWFmZTExYzAxZTE5Y2ZhYmJlOTA0YjhkMGE5ZDdjZDhjNGI2ZDI5OWU4MzA3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M4NjA1MWI4OGU1NjY0MWNkNTExODAyNDhkYTg5NjI1MGY5MDgzNTFmYmY1YTE0NTZjZDk3MzZlMmJmN2JjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBjMGUyNmJhMTMwZWJhNzU2YmVlY2U2YzJhNTg1OTRhMzI5YjUyOTgyNjBkNDAyODJjMzUwZWNlY2YwMjZiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDdiYzI3ZWI4ZTgwN2Q0NmY1Y2IyYjI1ODQxNzk3MTg2ZDlmNzUyNmUyZDVjNWM4ZWEwMzA4YWUyNjgyMDgzMSJ9"
         }
       ]
     }

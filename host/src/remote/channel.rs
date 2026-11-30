@@ -359,6 +359,7 @@ pub async fn run(hub: Arc<Hub>, t: Transport, kind: ChannelKind) {
         browser: None,
         sessao: None,
         via: Via::Inicial,
+        relay: matches!(kind, ChannelKind::Relay { pair: false, .. }),
         prazo,
         th: hs.th,
         epoch,
@@ -678,6 +679,7 @@ struct Channel {
     /// Sessão Clerk verificada (Hub com vínculo).
     sessao: Option<crate::fork::sessao_clerk::Sessao>,
     via: Via,
+    relay: bool,
     /// Fim da sessão, lido pela barreira do escritor e pelas assinaturas.
     prazo: tokio::sync::watch::Sender<Option<crate::fork::sessao_clerk::Limite>>,
     th: [u8; 32],
@@ -947,7 +949,12 @@ impl Channel {
                 self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
                 return Ok(None);
             };
-            let canal = sessao::Canal { chave: &self.key, original, epoch: self.epoch };
+            let conta_composio = self.relay && self.via == Via::InscricaoComposio && original.outro_aparelho();
+            if self.via == Via::InscricaoComposio && !conta_composio && v["b"].get("grantId").is_some() {
+                self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
+                return Ok(None);
+            }
+            let canal = sessao::Canal { chave: &self.key, original, epoch: self.epoch, conta_composio };
             let posse = Posse { th: &self.th, nonces: &mut self.nonces };
             let resposta = match sessao::autenticar(&self.hub, &vinculo, &canal, posse, self.sessao.as_ref(), v).await {
                 Ok(nova) => {
@@ -964,6 +971,12 @@ impl Channel {
                 Err(recusa) => sessao::erro_canal(id, recusa),
             };
             self.send(resposta).await;
+            return Ok(None);
+        }
+        if self.via == Via::InscricaoComposio
+            && matches!(self.caller.as_ref(), Caller::Device { autoridade: Some(a), .. } if a.outro_aparelho())
+        {
+            self.send(sessao::erro_canal(id, sessao::Recusa::RoleInsufficient)).await;
             return Ok(None);
         }
         let posse = Posse { th: &self.th, nonces: &mut self.nonces };

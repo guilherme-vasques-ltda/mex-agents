@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7625d1e607a5a05bc959eba2c3247db3d0e26a973a44193cfb41f77e3e1ba24d",
+  "pageVersion": "sha256:88f12c4f166bb792298422de578aaa0aa4b70c11f71778fae6d8e63fe6a60271",
   "claims": [
     {
       "id": "claim_881541880bfc4075978de79634d2e751",
@@ -47,7 +47,7 @@
           "version": "repo-lines-v1:sha256:690accd456bbb9fd281cbaecffc1f6732ed4c49fa93bce8dd9f8edc6705cd9c0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQxNTI3ZDI0MGU3ODNkYmQ3ZTVmNTY1YzZlMjcxYmI5ZDM5M2ZhZGEwZjEwMTY3YzM1MjVhZjVlMWRhZDM5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJiNjgzYzAxYzc2MTM3ZDM2MDk1OTlkNWUxMmVkMzk3ZDVkOWVhMDZlYjg4YjA0MWNiZTgzZGI5NWQwNTM0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGZmZTk4MzNmYWJlMDJiOTJiNTJhMGNiZjYxYmNjZmJmYmI4YjQwODRlYWEyMTdhYjEyY2NlZTU3ODRkNDBiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTk0OGVmNDFhMGYxZmRiMGI0MjY3YjAyY2Q0MzMzNmVlYjM2YWEyNDgwNTE3MmFkY2VmZWEyMTE3ZjBjYzg4NyJ9"
         },
         {
-          "resource": "repo://host/src/remote/channel.rs#L431-L617",
+          "resource": "repo://host/src/remote/channel.rs#L432-L618",
           "version": "repo-lines-v1:sha256:c9ab2457e87c744641fc4e0f2fd354301a38071cf67a9e7c0cd00b11bf9ef900:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMWYzNjVmYTRkYzJjNmFmNDcyZWQ1MTlhODcxNmZhYTViZWNmZjdiYWQ2MzIyNjIwOTdjY2FiZmMwNTU5YThiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0Y2ExNWMxZWNiZjEwMWNkZTEyNzI2ODU1YzI3OTViMTAwOTgxMTAxYTIwZjZiZjUyMjY0N2I4YmIyMTkwMWQ4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkZTExMTkwZTBjOWVmMTA2NzMwZjhlNGYwZjUxMGNjZWI0NDMwNjBiYTllYjY2MDg0YzgyNzA5YzJiNGFmNTFlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2Mzc5ZDdhMGI1YzBhMjE3NWFjZGU5MzBiMDA0ODU5NGFmOWI2MTYzYzIwYzI3ZDVjMzdiMWE0YThiNmZhYjljIn0"
         }
       ]
@@ -85,7 +85,7 @@
       "statement": "O canal de pareamento aceita exatamente um pair, responde e fecha; exige nome de até 100 caracteres, plataforma ios/macos/android (web só com sessão) e código válido; QR nasce local, sem nuvem recebe Control e Screen, Web recebe só WebChat com 24h.",
       "evidence": [
         {
-          "resource": "repo://host/src/remote/channel.rs#L1290-L1415",
+          "resource": "repo://host/src/remote/channel.rs#L1303-L1428",
           "version": "repo-lines-v1:sha256:e5b30889a61ab95ff4039b9e4ba8a363647ea88146eb4452087353f79b689faa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNDc5ODY1MzkxYTJhMjNmOGZmYzdiNGFkNDQ2ZTI3NzY3ZGJhMDI1MjlhN2RkMzE0YTM1ZThkYjQ2YjBkNzVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhODQ5YTIwNGMxYjcxNjgyN2I2NmY0NWVlYzdkOGVkNmEwZDI3YzNiZjU3NzIwY2EzMjI4NmIxZmUwY2ViMzE3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZGM3NDM5MmJjZjViY2MxZGY3MjZmYzFiNzIxZTQ2MTNkZWQzNDQxNjU4MjVlMTUyMzVmNDQ4NzNkMDg1NjJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNWM3Y2MyMDAwMDY0NWIxOWY4MGIwNDE0YjhmYWUxZmFhZTM3ZDM2NGUxN2E5MDQ1ZTFhZmJhYzMwMjEzYjQ5In0"
         }
       ]
@@ -99,7 +99,7 @@
           "version": "repo-lines-v1:sha256:b8ba5cdf49842ee484ab30a23ab861eb4e67d63ab12e8b9f134fdb59ce487e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYWRlYmZmNGM2MTI4NmE1YmU0ODNmYjE5MzdjMzU5MzA4NWNiMWU0MTIxYmE1ZmY5NTk4MTAwMTZlODZiZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMTEzY2E3MTAyNGVhNjQzNDViYmYyZTI4N2FlZDhiZGQ1NmIyZjEzZmFiMmZiOTE1NjJhY2I4MTRmYWJhZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwZWNiMjNmNTRkNzQ1OWZmMTJjNjJlNTY3ZTMwYjNlYjM0NTU3ZDE1OGYzODIyY2IyZjkxYzlkNWYyNmMzYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
         },
         {
-          "resource": "repo://host/src/remote/channel.rs#L517-L525",
+          "resource": "repo://host/src/remote/channel.rs#L518-L526",
           "version": "repo-lines-v1:sha256:903ede8420ed72d8a6bb59a673ae73eade97076489c51ec6ea5ac6f67d9fb89c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FhODA3YTg1YWY5MGUyM2RkODU4OGE4YTdhZWY4NWVmYzRjYTk2YWYyMzY4MTQ1NWI1NmUzZTVjYmY3ZjBiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTc1MGEzYmE5NzFmNDUzZTczN2RlOWI0MzU2MDI0OTM4MTQwMjJlZTcyYzFmNzMzMGJlNGVkMjFkOTc2YTY1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWEyZDZjMzMxMDE5NTVjZTc4NmZkOTlhMTg1NWJjZjJiMmVlMWFhYzA4MzhlOWU4YzZlZjBhMjljNWUwZTk3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ1MDc2ODVlNzA5Nzk0ZDU5YjRiMzJlNmY3NWVlMWZkY2M2ZDJhY2VhZDI3NTMwNzgwZjBkMDNlYjU4OTU3MCJ9"
         },
         {
@@ -119,6 +119,24 @@
         {
           "resource": "repo://host/src/store/devices.rs#L118-L124",
           "version": "repo-lines-v1:sha256:ea7ef688687dc9dc82ae8035c7d89da14b5fc361623220490a5d2ee927eff8e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzYmY5MzhlN2NkMjFhZTQwYjIwMzFjNDc0YmJiMTRiMTRmZWNmNjkzMTg5MWQ5YWRmYjNkZWE2MWQ1NGZjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU1YjJkYjgxYWJiYTU2ZTkyNDdiYjYwOGRmYjk5ODk0MjhhZGNkODBjNzcwNGRiZTc2NWU4M2ZlMTU5NTUwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQ0OWFiZTA0MTRlNGJmNGQ0YzBlNjZjZWFiZGU0MWQ2MTI3Y2QyN2JmYmFlZTgzNmQ4M2ExOTI1OGQwY2IyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzBlZmJkYWZjZTYwZDg2MmVlOTcwNDc5MmU2M2MyN2I3ZjE2MGIwZGNlYmZhZjM4ZGUxZDRhMjVhZjk3YmM1NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c9a4cbc6d7f4e8085ef7707234e0469",
+      "statement": "O A2 do app oficial conserva a chave fixada e o grant do recibo; no relay cifrado, o Hub reconfere autoridade, vínculo pessoal e titular para gravar a ligação na geração atual, sem substituir a concessão.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L18-L44",
+          "version": "repo-lines-v1:sha256:13aeb413b8f83d15231a36ae09089565adaaa7d08a51a7b2a001f93c07fbda13:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NTZlOTliYjZhZTRkNjUxMjJlYTFkYjBlYjFkMmZmMGNkMDM2MWJkZGZhYzcwN2E4MDIwMGEzODhhYWIwMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjODYwNTFiODhlNTY2NDFjZDUxMTgwMjQ4ZGE4OTYyNTBmOTA4MzUxZmJmNWExNDU2Y2Q5NzM2ZTJiZjdiYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMmRlNzA3MTJjZDUyOTNmYWVkYWExZTJjY2NlM2I2MmJlY2UxMmJhZmJmYmU2ODE4M2I2ZDgzZmQwYTJkODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YmMyN2ViOGU4MDdkNDZmNWNiMmIyNTg0MTc5NzE4NmQ5Zjc1MjZlMmQ1YzVjOGVhMDMwOGFlMjY4MjA4MzEifQ"
+        },
+        {
+          "resource": "repo://host/src/remote/channel.rs#L952-L959",
+          "version": "repo-lines-v1:sha256:c60988616689769cbe9b53ef3bc80d35582ff22dc92f9766837cab35b8cebea4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDUwNDU1Yjk2MGNiMWNmNGM3ZmM5NDFiZDE3YjEzN2NiNWNjODQ5OWMxMDczZWU4MmVkMDc1MTJhZDE5MmU3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA1NTY1MGZhYmU2ODgyZGEzMjAzNDhkZmM0NzFkNTA5MzY2YmY1Yjk3ZmI0ZTRkZDNjNTFmZDc3OTc0YTVlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE1NGMxOWJmM2JhMDJlOTcwN2FkYTg3YzdlN2RjZmUxNTcyZTc4ZDQ2ZWU5ZjU1ZjdmYzc3MjZjNTE3NTJmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA1NTZjM2JmZDFmMjI3YjBiYmRiMGRjMTM1Zjg0NDgwMWI1ZGIxZjM5Njk2MWJmNWE2NGI5MzA5MjhjMDcwZSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/sessao_clerk/mod.rs#L295-L345",
+          "version": "repo-lines-v1:sha256:7b8a56c88e1de32834200fc9fce5795b273091e11c83831bcc28fbf7a262379c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYmQzYmVjM2FmMThjZTdiNGU3Zjc5ZGM1NmY0ZGRlYWJkNzBkODU3NWExM2E3YjY2MTc2MmEyMDRjMTk3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNzZiYzQ5MDVkOWQ3OTNmZTAzNjcwMTZiZDNlM2EzZjZmYjE4MDM0Nzk4NjIwOTkyMGM1Y2QyYzcwMTU1ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3ZmZhNGE1OTBmYjMwMThmNTk2Zjc0OGJjZGRlNTEwOGMyYTY4NDY5YTQ3OGM5YTQ2NTg5Y2RjMzg4OWQxZGUifQ"
         }
       ]
     }

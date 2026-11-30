@@ -33,7 +33,7 @@ pub(crate) mod vinculo;
 use crate::LockExt;
 use crate::api::devices::{Caller, RejectCode};
 use crate::hub::Hub;
-use crate::store::{Device, now_ms};
+use crate::store::{Device, DeviceSource, now_ms};
 use anyhow::{Context as _, Result, ensure};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde_json::{Value, json};
@@ -187,6 +187,7 @@ impl Limite {
 pub(crate) struct Sessao {
     sub: String,
     papel: Papel,
+    origem: DeviceSource,
     pub(crate) limite: Limite,
 }
 
@@ -256,14 +257,20 @@ pub(crate) async fn autenticar(
 ) -> Result<Sessao, Recusa> {
     posse.conferir(hub, canal.chave, METODO, &pedido["pop"])?;
     let Verificado { afirmacoes, papel, limite } = verificar(hub, v, &pedido["b"]).await?;
-    registrar_na_prova(hub, canal, &v.workspace_id(), &afirmacoes, papel.ok(), limite)?;
+    let origem = if canal.conta_composio { DeviceSource::Account } else { DeviceSource::Local };
+    if canal.conta_composio
+        && atual.is_some_and(|s| s.limite.vencido() || s.sub != afirmacoes.sub || Ok(s.papel) != papel)
+    {
+        return Err(Recusa::AuthInvalid);
+    }
+    registrar_na_prova(hub, canal, v, &afirmacoes, papel.ok(), limite, pedido["b"]["grantId"].as_str())?;
     let papel = papel?;
     if let Some(atual) = atual
         && (atual.limite.vencido() || atual.sub != afirmacoes.sub || atual.papel != papel)
     {
         return Err(Recusa::AuthInvalid);
     }
-    Ok(Sessao { sub: afirmacoes.sub, papel, limite })
+    Ok(Sessao { sub: afirmacoes.sub, papel, origem, limite })
 }
 
 /// O canal que apresenta a sessão: a chave do aparelho, a autoridade original do transporte e o
@@ -272,32 +279,69 @@ pub(crate) struct Canal<'a> {
     pub(crate) chave: &'a str,
     pub(crate) original: &'a crate::fork::autoridade::Autoridade,
     pub(crate) epoch: u64,
+    pub(crate) conta_composio: bool,
 }
 
 /// A Tx da prova: reconfere tudo o que a admitiu e grava o papel no mesmo commit.
 fn registrar_na_prova(
     hub: &Hub,
     canal: &Canal<'_>,
-    workspace_id: &str,
+    vinculo: &Vinculo,
     afirmacoes: &Afirmacoes,
     papel: Option<Papel>,
     limite: Limite,
+    grant_do_pin: Option<&str>,
 ) -> Result<(), Recusa> {
     let feito = hub.cloud.with_transport_owner(|dono, geracao_dono| {
         let mut db = hub.store.db.locked();
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let sincronizacao = hub.cloud_synced.congelar();
         let sincronizado = hub.cloud_synced.load(std::sync::atomic::Ordering::Acquire);
-        if canal.original.conferir(&tx, dono, geracao_dono, sincronizacao.epoca(), sincronizado).is_err()
-            || usuario_do_aparelho_on(&tx, canal.chave)?.as_deref() != Some(afirmacoes.sub.as_str())
-        {
+        if canal.original.conferir(&tx, dono, geracao_dono, sincronizacao.epoca(), sincronizado).is_err() {
             return Ok(Err(Recusa::DeviceUnpaired));
         }
         if limite.vencido()
-            || !vinculo_igual(hub, &tx, workspace_id)
+            || !vinculo_igual(hub, &tx, &vinculo.workspace_id())
             || crate::fork::workspace::epoch_on(&tx)? != canal.epoch
         {
             return Ok(Err(Recusa::AuthInvalid));
+        }
+        if canal.conta_composio {
+            if !canal.original.outro_aparelho()
+                || vinculo.kind() != "personal"
+                || papel != Some(Papel::Dono)
+                || dono != Some(afirmacoes.sub.as_str())
+                || !matches!(vinculo::ler_on(&tx), vinculo::Estado::Vinculado(v) if v.versao == vinculo.versao)
+            {
+                return Ok(Err(Recusa::WorkspaceForbidden));
+            }
+            let Some(grant) = crate::store::device_on(&tx, canal.chave)?
+                .filter(|d| d.source == DeviceSource::Account)
+                .and_then(|d| d.grant_id)
+            else {
+                return Ok(Err(Recusa::DeviceUnpaired));
+            };
+            if grant_do_pin != Some(grant.as_str())
+                || crate::fork::workspace::bloqueado_on(&tx, canal.chave, Some(&grant))?
+            {
+                return Ok(Err(Recusa::DeviceUnpaired));
+            }
+            let geracao = canal.original.geracao_capturada().context("integridade: geração da concessão ausente")?;
+            tx.execute(
+                "INSERT INTO fork_sessao_aparelho_usuario(key, user_id, geracao) VALUES(?1, ?2, ?3)
+                 ON CONFLICT(key) DO UPDATE SET user_id = excluded.user_id, geracao = excluded.geracao
+                 WHERE fork_sessao_aparelho_usuario.geracao <> excluded.geracao",
+                params![canal.chave, afirmacoes.sub, geracao],
+            )?;
+            if usuario_do_aparelho_on(&tx, canal.chave, DeviceSource::Account)?.as_deref()
+                != Some(afirmacoes.sub.as_str())
+            {
+                return Ok(Err(Recusa::DeviceUnpaired));
+            }
+        } else if usuario_do_aparelho_on(&tx, canal.chave, DeviceSource::Local)?.as_deref()
+            != Some(afirmacoes.sub.as_str())
+        {
+            return Ok(Err(Recusa::DeviceUnpaired));
         }
         let mudou = match registrar_papel_on(&tx, &afirmacoes.sub, afirmacoes.iat, papel) {
             Ok(mudou) => mudou,
@@ -388,7 +432,7 @@ pub(crate) fn conferir_pedido(
 ) -> Result<(), Recusa> {
     let sessao = sessao.filter(|s| !s.limite.vencido()).ok_or(Recusa::AuthInvalid)?;
     posse.conferir(hub, dk, metodo, pop)?;
-    if usuario_do_aparelho(hub, dk).as_deref() != Some(sessao.sub()) {
+    if usuario_do_aparelho(hub, dk, sessao.origem).as_deref() != Some(sessao.sub()) {
         return Err(Recusa::DeviceUnpaired);
     }
     let registrado = papel_on(&hub.store.db.locked(), &sessao.sub).ok().flatten().and_then(|(_, p)| p);
@@ -416,6 +460,7 @@ pub(crate) enum Prazo {
 pub(crate) struct Guarda {
     hub: Weak<Hub>,
     chave: String,
+    origem: DeviceSource,
     sub: String,
     papel: Papel,
     epoch: u64,
@@ -428,6 +473,7 @@ impl Guarda {
         Self {
             hub: Arc::downgrade(hub),
             chave: chave.to_owned(),
+            origem: sessao.origem,
             sub: sessao.sub.clone(),
             papel: sessao.papel,
             epoch,
@@ -456,7 +502,7 @@ impl Guarda {
         ensure!(papel_on(db, &self.sub)?.and_then(|(_, p)| p) == Some(self.papel), "not_allowed: papel mudou");
         ensure!(vinculo_igual(&hub, db, &self.workspace_id), "not_allowed: vínculo mudou");
         ensure!(
-            usuario_do_aparelho_on(db, &self.chave)?.as_deref() == Some(self.sub.as_str()),
+            usuario_do_aparelho_on(db, &self.chave, self.origem)?.as_deref() == Some(self.sub.as_str()),
             "not_allowed: aparelho desligado do usuário"
         );
         Ok(())
@@ -590,23 +636,22 @@ fn registrar_papel(hub: &Hub, sub: &str, iat: i64, papel: Option<Papel>) -> Resu
     confirmar_papel(hub, tx, mudou, papel).map_err(|_| Recusa::AuthInvalid)
 }
 
-/// O `userId` que pareou a chave: só aparelho Local pareado por código num Hub com vínculo, ainda
-/// na geração de concessão gravada no pareamento (qualquer mudança do aparelho a encerra).
-fn usuario_do_aparelho_on(db: &Connection, dk: &str) -> Result<Option<String>> {
+/// O `userId` ligado à chave na geração atual da concessão, apenas para a origem da sessão.
+fn usuario_do_aparelho_on(db: &Connection, dk: &str, origem: DeviceSource) -> Result<Option<String>> {
     let Some(geracao) = crate::fork::autoridade::Autoridade::geracao_atual(db, dk) else { return Ok(None) };
     Ok(db
         .query_row(
             "SELECT l.user_id FROM fork_sessao_aparelho_usuario l JOIN devices d ON d.key = l.key
-              WHERE l.key = ?1 AND d.source = 'local' AND l.geracao = ?2",
-            params![dk, geracao],
+              WHERE l.key = ?1 AND d.source = ?2 AND l.geracao = ?3",
+            params![dk, serde_json::to_value(origem)?.as_str(), geracao],
             |r| r.get(0),
         )
         .optional()?)
 }
 
 /// Erro de leitura conta como sem `userId`.
-fn usuario_do_aparelho(hub: &Hub, dk: &str) -> Option<String> {
-    usuario_do_aparelho_on(&hub.store.db.locked(), dk).ok().flatten()
+fn usuario_do_aparelho(hub: &Hub, dk: &str, origem: DeviceSource) -> Option<String> {
+    usuario_do_aparelho_on(&hub.store.db.locked(), dk, origem).ok().flatten()
 }
 
 /// Desfaz a ligação da chave com o `userId` (revogação, repareamento sem vínculo).

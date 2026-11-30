@@ -116,16 +116,31 @@ vigente e escopo de controle pode pedir `composioEnrollmentIdentity` a um Hub
 vinculado. A resposta identifica o Hub no mesmo canal cuja chave foi conferida
 no handshake. O identificador não vem do relay e não é o ID do computador.
 
-O pedido reserva o canal para a sessão, a leitura do desafio e a confirmação
-da inscrição. Outros métodos, assinaturas de eventos e cancelamentos fecham o
-canal. A abertura da sessão exige o identificador exato, a prova de posse
-daquele canal e uma sessão válida ligada ao dispositivo. O cliente compara o
-identificador devolvido após a abertura da sessão antes de aceitar as respostas
-de inscrição. Consultar a identidade não autoriza nenhuma assinatura.
+O pedido reserva o canal para a inscrição. Outros métodos, assinaturas de
+eventos e cancelamentos fecham o canal. A abertura da sessão exige o
+identificador exato e a prova de posse daquele canal. Consultar a identidade
+não autoriza nenhuma assinatura.
+
+No desktop oficial, **Ajustes → Computadores** permite pedir acesso a um Hub
+da conta e conferir o código de seis dígitos com o titular (pareamento A2).
+Depois da gravação do recibo, o app usa a chave do Hub desse recibo no
+handshake cifrado e envia o `grantId` junto da prova de posse e da sessão
+Clerk. O Hub exige origem de conta com controle, relay vigente, a mesma
+concessão e geração, vínculo pessoal e o mesmo titular na nuvem e na sessão.
+Reconfere isso antes de gravar o titular na geração atual, sem trocar chave
+nem concessão. O desktop só mostra o vínculo concluído após receber e conferir
+a resposta. Se a resposta se perder, conserva o recibo e não reenvia a prova.
+
+Para disponibilizar esse fluxo, o artefato oficial de conta precisa trazer
+`cloudURL` (origem HTTPS), `deploymentId` e `manifestHash` (64 caracteres
+hexadecimais minúsculos) juntos. O empacotamento inclui os três no hash
+compilado. Sem os três campos, um artefato válido só de login continua a
+permitir login, mas não oferece pareamento. O health do relay só confere os
+valores já fixados no artefato; não altera a configuração.
 
 Se a confirmação não responder a tempo, o resultado é desconhecido. Fechar o
 canal não desfaz o consumo do desafio e a confirmação não deve ser reenviada.
 
-Isso não disponibiliza a inscrição no app oficial. Uma concessão do relay,
-mesmo com uma chave do Hub verificada, não substitui a ligação do dispositivo
-ao titular que o Hub exige para abrir a sessão.
+O pareamento não libera acesso geral ao Hub nem a inscrição no Composio.
+Nesta via de conta, o Hub recusa o desafio e a confirmação; o desktop não
+envia nenhum dos dois. O caminho existente dos aparelhos locais não muda.

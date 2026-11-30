@@ -17,7 +17,7 @@ import { b64url, computerIdOf, sasCode, sasCommit, unb64url, verifyEd25519 } fro
 import { deviceSigner } from './device-keys'
 import type { Principal } from './principal'
 
-export interface HubPin { readonly computerId: string; readonly signKey: string; readonly source: 'A1' | 'A2' | 'ACS4' }
+export interface HubPin { readonly computerId: string; readonly signKey: string; readonly source: 'A1' | 'A2' | 'ACS4'; readonly grantId?: string }
 /** Historical receipt issued only by Enrollment after its closed ceremony. It is
  * not a cloud grant and never authorizes the Hub handshake by itself. */
 export interface PinReceipt extends HubPin {
@@ -59,7 +59,7 @@ export async function verifyPin(principal: Principal, computerId: string, value:
   const signer = await deviceSigner(principal, 'read')
   check(principal)
   if (b64url(signer.publicKey) !== r.deviceKey) throw new Error('Different device generation.')
-  return Object.freeze({ computerId, signKey: r.signKey, source: r.source })
+  return Object.freeze({ computerId, signKey: r.signKey, source: r.source, grantId: r.grantId })
 }
 /** O_NOFOLLOW and handle metadata keep a symbolic link out of the pin store.
  * This does not defend against the same OS account controlling the whole app. */

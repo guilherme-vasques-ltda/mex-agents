@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { ForkBootstrapPhase, ForkBootstrapState, ForkCloudComputer } from '@shared/fork-cloud'
+import { officialDesktop } from '@shared/fork-features'
 import type { SSHAttachment } from '@shared/ssh'
 import { Button } from '../../../components/Controls'
 import { Icon } from '../../../components/Icon'
@@ -37,7 +38,7 @@ const avisoChave = (n: Notice) => (n === 'notSent' ? (`nuvem.aviso.notSent.${apa
  * o que a pessoa clicou.
  */
 export function CloudLinkSection() {
-  const cloud = useForkCloud()
+  const cloud = useForkCloud(true)
   const t = useT()
   if (!cloud) return null
   return (
@@ -154,7 +155,7 @@ function IdleCards({ cloud }: { cloud: ForkCloudModel }) {
   return (
     <VStack gap={12}>
       <HubsCard cloud={cloud} status={status} />
-      {local.length > 0 ? <LocalCard cloud={cloud} attachments={local} /> : null}
+      {!officialDesktop && local.length > 0 ? <LocalCard cloud={cloud} attachments={local} /> : null}
       {cloud.bootstrap?.phase === 'available' ? <BootstrapOfferCard cloud={cloud} bootstrap={cloud.bootstrap} /> : null}
       {cloud.bootstrap && cloud.bootstrapOpen && !cloud.bootstrapBlocks ? <BootstrapCard cloud={cloud} bootstrap={cloud.bootstrap} /> : null}
       {cloud.bootstrap && cloud.bootstrapClosed && !cloud.bootstrapBlocks ? <BootstrapClosedCard cloud={cloud} bootstrap={cloud.bootstrap} /> : null}
@@ -171,7 +172,7 @@ function HubsCard({ cloud, status }: { cloud: ForkCloudModel; status: Line | nul
   const firstUnlisted = first && !cloud.computers.some((c) => c.computerId === first) ? first : null
   return (
     <Card busy={discovering}>
-      <CardHeader title={t('nuvem.hubs.titulo')} detail={t(`nuvem.hubs.detalhe.${aparelho}`)}>
+      <CardHeader title={t('nuvem.hubs.titulo')} detail={officialDesktop ? t('nuvem.hubs.detalhePareamento') : t(`nuvem.hubs.detalhe.${aparelho}`)}>
         <Button kind="secondary" onClick={() => void cloud.discover()} disabled={cloud.busy !== null}>
           {discovering ? t('nuvem.hubs.procurando') : t('nuvem.hubs.procurar')}
         </Button>
@@ -194,10 +195,10 @@ function HubRow({ cloud, computer }: { cloud: ForkCloudModel; computer: ForkClou
       <ComputerBadge computer={hubBadge(computer.computerId, computer.name)} size={22} />
       <VStack grow className="settings-stack">
         <Text size="callout" weight="medium" truncate><bdi>{computer.name}</bdi></Text>
-        <Text size="caption" tone="secondary">{direct ? t(`nuvem.hubs.direto.${aparelho}`) : t('nuvem.hubs.naConta')}</Text>
+        <Text size="caption" tone="secondary">{!officialDesktop && direct ? t(`nuvem.hubs.direto.${aparelho}`) : t('nuvem.hubs.naConta')}</Text>
       </VStack>
       <Button kind="secondary" onClick={() => void cloud.startRemote(computer)} disabled={busy}>{t('nuvem.hubs.pedirAcesso')}</Button>
-      <Button onClick={() => void cloud.connect(computer.computerId, computer.name)} disabled={busy}>{t('nuvem.conectar')}</Button>
+      {!officialDesktop ? <Button onClick={() => void cloud.connect(computer.computerId, computer.name)} disabled={busy}>{t('nuvem.conectar')}</Button> : null}
     </div>
   )
 }
@@ -281,11 +282,11 @@ function EnrollmentCard({ cloud }: { cloud: ForkCloudModel }) {
     body = (
       <>
         <StatusText line={{ text: t(`nuvem.vinculo.gravado.${aparelho}`, { nome }), tone: 'secondary' }} />
-        <HStack>
+        {officialDesktop ? null : <HStack>
           <Button onClick={() => s.computerId && void cloud.connect(s.computerId, cloud.nameOf(s.computerId))} disabled={busy || !s.computerId}>
             {cloud.busy === 'connect' ? t('nuvem.conectando') : t('nuvem.conectar')}
           </Button>
-        </HStack>
+        </HStack>}
       </>
     )
   } else if (s.kind === 'waitingOwnerApproval' && attempt && s.code) {

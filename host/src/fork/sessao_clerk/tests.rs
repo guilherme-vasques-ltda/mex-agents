@@ -58,7 +58,7 @@ fn aparelho(key: &str) -> Device {
         key: key.into(),
         name: "Telefone fictício".into(),
         platform: "ios".into(),
-        source: crate::store::DeviceSource::Local,
+        source: DeviceSource::Local,
         grant_id: None,
         scopes: vec![crate::store::Scope::Control],
         lease_until: None,
@@ -841,10 +841,10 @@ fn prova_e_papel_na_mesma_tx_reconferem_prazo_vinculo_epoch_e_aparelho() {
     let (_, caller) = crate::fork::autoridade::autenticar(&hub, "fone").unwrap();
     let Caller::Device { autoridade: Some(original), .. } = caller else { panic!("sem autoridade") };
     let afirmacoes = |sub: &str, iat| Afirmacoes { sub: sub.into(), exp: agora() + 60, iat, org: None };
-    let canal = |epoch| Canal { chave: "fone", original: &original, epoch };
+    let canal = |epoch| Canal { chave: "fone", original: &original, epoch, conta_composio: false };
     let e = epoch_gravado(&hub);
     let registrar = |canal: &Canal<'_>, sub: &str, iat, limite| {
-        registrar_na_prova(&hub, canal, &v.workspace_id(), &afirmacoes(sub, iat), Some(Papel::Admin), limite)
+        registrar_na_prova(&hub, canal, &v, &afirmacoes(sub, iat), Some(Papel::Admin), limite, None)
     };
     let vencido = Limite { exp_ms: now_ms() + 60_000, ate: tokio::time::Instant::now() };
     assert_eq!(registrar(&canal(e), DONO, 200, vencido), Err(Recusa::AuthInvalid), "prazo vencido na Tx");
@@ -864,7 +864,7 @@ fn prova_e_papel_na_mesma_tx_reconferem_prazo_vinculo_epoch_e_aparelho() {
     readmitir_vinculado(&hub, &aparelho("fone"), &par).unwrap().unwrap();
     let (_, caller) = crate::fork::autoridade::autenticar(&hub, "fone").unwrap();
     let Caller::Device { autoridade: Some(original), .. } = caller else { panic!("sem autoridade") };
-    let canal = Canal { chave: "fone", original: &original, epoch: epoch_gravado(&hub) };
+    let canal = Canal { chave: "fone", original: &original, epoch: epoch_gravado(&hub), conta_composio: false };
     assert_eq!(registrar(&canal, DONO, 200, Limite::em(60_000)), Ok(()));
     assert_eq!((papel_de(&hub, DONO), epoch_gravado(&hub)), (Some(Papel::Admin), canal.epoch + 1));
 }

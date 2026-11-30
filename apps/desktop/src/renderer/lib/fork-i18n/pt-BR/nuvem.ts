@@ -22,6 +22,7 @@ export const textos = {
   "nuvem.hubs.titulo": "Hubs da sua conta",
   "nuvem.hubs.detalhe.mac": "Conectar usa o vínculo que este Mac já tem. Na primeira vez, peça acesso: o dono confere um código de 6 dígitos.",
   "nuvem.hubs.detalhe.pc": "Conectar usa o vínculo que este computador já tem. Na primeira vez, peça acesso: o dono confere um código de 6 dígitos.",
+  "nuvem.hubs.detalhePareamento": "Peça acesso e confira o código de 6 dígitos com o dono do Hub.",
   "nuvem.hubs.procurando": "Procurando…",
   "nuvem.hubs.procurar": "Procurar",
   "nuvem.hubs.direto.mac": "Já conectado direto a este Mac; essa conexão tem prioridade.",

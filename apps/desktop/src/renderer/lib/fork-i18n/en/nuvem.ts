@@ -25,6 +25,7 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.hubs.titulo": "Hubs in your account",
   "nuvem.hubs.detalhe.mac": "Connecting uses the link this Mac already has. The first time, ask for access: the owner checks a 6-digit code.",
   "nuvem.hubs.detalhe.pc": "Connecting uses the link this computer already has. The first time, ask for access: the owner checks a 6-digit code.",
+  "nuvem.hubs.detalhePareamento": "Ask for access and check the 6-digit code with the Hub owner.",
   "nuvem.hubs.procurando": "Searching…",
   "nuvem.hubs.procurar": "Search",
   "nuvem.hubs.direto.mac": "Already connected directly to this Mac; that connection takes priority.",

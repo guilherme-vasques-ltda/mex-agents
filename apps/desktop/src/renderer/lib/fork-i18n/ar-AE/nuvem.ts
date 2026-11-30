@@ -25,6 +25,7 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.hubs.titulo": "أجهزة Hub في حسابك",
   "nuvem.hubs.detalhe.mac": "يستخدم الاتصال الربط الموجود لدى جهاز Mac هذا. في المرة الأولى، اطلب الوصول: يتحقق المالك من رمز مكوّن من 6 أرقام.",
   "nuvem.hubs.detalhe.pc": "يستخدم الاتصال الربط الموجود لدى هذا الكمبيوتر. في المرة الأولى، اطلب الوصول: يتحقق المالك من رمز مكوّن من 6 أرقام.",
+  "nuvem.hubs.detalhePareamento": "اطلب الوصول وتحقق من الرمز المكوّن من 6 أرقام مع مالك الـ Hub.",
   "nuvem.hubs.procurando": "جارٍ البحث…",
   "nuvem.hubs.procurar": "بحث",
   "nuvem.hubs.direto.mac": "متصل مباشرةً بـ جهاز Mac هذا بالفعل؛ ولهذا الاتصال الأولوية.",

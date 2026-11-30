@@ -8,7 +8,7 @@ import type { AccountState, AccountPendingStep, AccountReconciliationState as Re
 import { forkFeatures, officialDesktop } from '../../shared/fork-features'
 import { authenticate, AuthenticationEnded } from '../auth'
 import { buildConfig, identity, isRc, officialLoginConfig } from '../environment'
-import { accountConfig, accountBrowserURL } from './config'
+import { accountConfig, accountBrowserURL, officialRelayConfig } from './config'
 import { AccountStorage } from './storage'
 import { accountCallback } from './callback'
 import { recoveryDiagnostic as diag, recoveryStatus, type RecoveryStage } from './recovery-diagnostic'
@@ -125,7 +125,7 @@ interface ExitTarget { credential: string; sessionId?: string; attemptId?: strin
 type CapturedRevoker = (jwt: string, current: () => boolean) => Promise<DeviceRevocation>
 
 export class AccountService extends EventEmitter {
-  private config = accountConfig(buildConfig)
+  private config = officialDesktop ? officialRelayConfig(officialLoginConfig) : accountConfig(buildConfig)
   browserURL(value: string): string {
     if (officialDesktop && officialLoginConfig) return accountBrowserURL(value, { kind: 'configured', frontendOrigin: officialLoginConfig.clerkFrontendOrigin, proxyOrigin: officialLoginConfig.clerkProxyOrigin })
     return accountBrowserURL(value, this.config)

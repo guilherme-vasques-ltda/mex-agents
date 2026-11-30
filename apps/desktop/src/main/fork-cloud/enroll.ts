@@ -61,6 +61,7 @@ export class Enrollment {
     return this.effect ? { attemptId: this.id, computerId: this.computerId, phase: this.effect, ...(this.effect === 'publication' && this.publication ? { publicationHash: createHash('sha256').update(this.publication.bytes).digest('hex') } : {}) } : null
   }
   get ended(): boolean { return this.stopped && this.effect === null }
+  get publishedA2Grant(): string | null { return !this.local && this.phase === 'linked' ? this.approvedGrant : null }
   private readUnavailable(): ForkCloudState {
     return this.state(this.phase === 'revealed' ? 'waitingOwnerApproval' : 'linking', {
       ...(this.phase === 'revealed' && this.code ? { code: this.code } : {}),
