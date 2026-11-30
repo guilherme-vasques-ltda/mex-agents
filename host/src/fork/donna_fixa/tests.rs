@@ -1119,6 +1119,8 @@ async fn revogacao_antes_da_gravacao_em_todo_metodo_do_dono() {
         // Sem espera de limite aberta aqui; a revogação na espera está em `usage_limits::tests`.
         ("donnaUsageWaitCancel", json!({"botId":"donna","chatId":"donna","entryId":"x","waitId":"w"}), false),
         ("donnaUsageWaitResume", json!({"botId":"donna","chatId":"donna","entryId":"x","waitId":"w"}), false),
+        // Sem sessão vinculada, recusa antes da escrita. O handler Composio testa a revogação com sessão válida.
+        ("composioEnrollmentConfirm", json!({}), false),
         ("connectorSignIn", json!({"id":"$conector"}), false),
         ("donnaEngineAccountCreate", json!({"backend":"codex","label":"X","kind":"cli","clientRequestId":"c"}), false),
         ("donnaEngineAccountDisconnect", json!({"engineAccountId":"x","expectedRevision":1}), false),
