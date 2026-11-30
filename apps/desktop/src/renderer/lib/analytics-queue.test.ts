@@ -6,7 +6,7 @@ import { AnalyticsQueue } from './analytics-queue.ts'
 
 const settle = () => new Promise((r) => setImmediate(r))
 
-test('eventos são descartados antes e depois de conectar o host', async () => {
+test('eventos esperam o Hub e saem na ordem quando ele responde', async () => {
   const queue = new AnalyticsQueue()
   const sent: AnalyticsEvent[] = []
   queue.track({ event: 'app_opened', at_login: false })
@@ -15,9 +15,24 @@ test('eventos são descartados antes e depois de conectar o host', async () => {
   await settle()
   queue.connect(null)
   queue.track({ event: 'signed_out' })
+  await settle()
+  assert.deepEqual(sent, [{ event: 'app_opened', at_login: false }, { event: 'screen_viewed', screen: 'chat' }])
   queue.connect(async (e) => void sent.push(e))
   await settle()
-  assert.deepEqual(sent, [])
+  assert.deepEqual(sent.at(-1), { event: 'signed_out' })
+})
+
+test('Hub fora do ar: o evento fica para a próxima conexão; a fila tem limite', async () => {
+  const queue = new AnalyticsQueue(2)
+  queue.connect(async () => { throw new Error('offline') })
+  queue.track({ event: 'window_opened' })
+  queue.track({ event: 'signed_out' })
+  queue.track({ event: 'voice_call_failed', engine: 'openai' })
+  await settle()
+  const sent: AnalyticsEvent[] = []
+  queue.connect(async (e) => void sent.push(e))
+  await settle()
+  assert.deepEqual(sent, [{ event: 'signed_out' }, { event: 'voice_call_failed', engine: 'openai' }])
 })
 
 test('track sends the event name and its properties, from the desktop app', () => {

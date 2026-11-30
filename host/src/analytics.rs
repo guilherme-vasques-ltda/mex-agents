@@ -1,5 +1,6 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
-//! Catálogo local de eventos. Telemetria desativada em todos os builds do Donnabot.
+//! Telemetria do Hub: o catálogo de eventos, a fila e o envio ao `PostHog`. O que pode sair em
+//! cada modo fica em `fork_telemetria`.
 
 use crate::LockExt as _;
 use crate::hub::Hub;
@@ -13,6 +14,7 @@ use std::time::{Duration, SystemTime};
 use tokio::sync::{mpsc, oneshot};
 
 pub mod errors;
+pub mod fork_telemetria;
 mod lifecycle;
 mod observe;
 pub mod reported;
@@ -24,10 +26,8 @@ pub use observe::{answered, observe_call};
 pub use reported::track;
 pub use turns::{TurnOutcome, TurnSource, turn_finished};
 
-const KV_ENABLED: &str = "analytics_enabled";
-/// The account the install id was last merged into (one `$identify` per account).
-const KV_IDENTIFIED: &str = "analytics_identified";
 const FLUSH_EVERY: Duration = Duration::from_secs(30);
+const ACTIVE_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 /// Unsent events kept while offline; the oldest go first.
 const MAX_PENDING: usize = 500;
 
@@ -85,10 +85,18 @@ pub enum Event {
     HostUpdateInstalled,
     /// Error tracking (`errors`): a panic or an uncaught error.
     Exception,
+    /// Uma chamada de modelo ou de voz falhou (`fork_telemetria::chamada_falhou`).
+    CallFailed,
+    /// Uma chamada de voz do app caiu.
+    VoiceCallFailed,
+    /// O usuário, por hash, e se usou o app nas últimas 24 horas.
+    UserActive,
+    /// Tokens que o motor informou ao fim de um turno, com agente, provider e modelo.
+    TokensProcessed,
 }
 
 impl Event {
-    fn name(self) -> &'static str {
+    pub fn name(self) -> &'static str {
         match self {
             Self::AppOpened => "app_opened",
             Self::WindowOpened => "window_opened",
@@ -138,12 +146,19 @@ impl Event {
             Self::SettingChanged => "setting_changed",
             Self::HostUpdateInstalled => "host_update_installed",
             Self::Exception => "$exception",
+            Self::CallFailed => "call_failed",
+            Self::VoiceCallFailed => "voice_call_failed",
+            Self::UserActive => "user_active",
+            Self::TokensProcessed => "tokens_processed",
         }
     }
 }
 
 pub struct Analytics {
-    enabled: Mutex<bool>,
+    modo: Mutex<fork_telemetria::Modo>,
+    /// Sem destino (sem token), nada entra na fila nem sai.
+    destino: Mutex<Option<fork_telemetria::Destino>>,
+    ultimo_uso: Mutex<i64>,
     tx: mpsc::UnboundedSender<Msg>,
     rx: Mutex<Option<mpsc::UnboundedReceiver<Msg>>>,
     session: Mutex<session::Session>,
@@ -160,10 +175,14 @@ enum Msg {
 }
 
 impl Analytics {
-    pub fn load(_store: &Store) -> Self {
+    pub fn load(store: &Store) -> Self {
         let (tx, rx) = mpsc::unbounded_channel();
         Self {
-            enabled: Mutex::new(false),
+            modo: Mutex::new(fork_telemetria::Modo::da_preferencia(
+                store.kv_get(fork_telemetria::KV_COMPLETA).as_deref(),
+            )),
+            destino: Mutex::new(if cfg!(test) { None } else { fork_telemetria::Destino::do_ambiente() }),
+            ultimo_uso: Mutex::new(fork_telemetria::ultimo_uso_salvo(store)),
             tx,
             rx: Mutex::new(Some(rx)),
             session: Mutex::default(),
@@ -171,14 +190,29 @@ impl Analytics {
         }
     }
 
+    /// O interruptor: telemetria completa ligada.
     pub fn state(&self) -> bool {
-        *self.enabled.locked()
+        self.modo() == fork_telemetria::Modo::Completa
     }
 
-    pub fn set_enabled(&self, store: &Store, _on: bool) -> Result<()> {
-        store.kv_set(KV_ENABLED, "0")?;
-        *self.enabled.locked() = false;
+    pub fn modo(&self) -> fork_telemetria::Modo {
+        *self.modo.locked()
+    }
+
+    /// Há token: os eventos permitidos entram na fila e saem.
+    fn ligada(&self) -> bool {
+        self.destino.locked().is_some()
+    }
+
+    pub fn set_enabled(&self, store: &Store, on: bool) -> Result<()> {
+        store.kv_set(fork_telemetria::KV_COMPLETA, if on { "1" } else { "0" })?;
+        *self.modo.locked() = if on { fork_telemetria::Modo::Completa } else { fork_telemetria::Modo::Minima };
         Ok(())
+    }
+
+    #[cfg(test)]
+    pub fn set_destino(&self, destino: Option<fork_telemetria::Destino>) {
+        *self.destino.locked() = destino;
     }
 }
 
@@ -197,39 +231,41 @@ fn platform_of(hub: &Hub, key: &str) -> &'static str {
     platform(hub.store.device(key).as_ref().map_or("", |d| d.platform.as_str()))
 }
 
-/// Queues one event unless the owner turned analytics off. Signed in to a Codync account,
-/// events are linked to that account; otherwise to this install's random id. Both get a
-/// person profile.
-pub fn capture(hub: &Hub, event: Event, mut properties: Map<String, Value>) {
-    if !hub.analytics.state() {
+/// Queues one event when there is a token, the Hub is signed in to an account and the event may
+/// leave in the owner's mode. Without an account (local owner) nothing leaves at all. Events are
+/// linked to a hash of the account's id; only the full mode keeps person profiles.
+pub fn capture(hub: &Hub, event: Event, properties: Map<String, Value>) {
+    if !hub.analytics.ligada() {
         return;
     }
-    let account = hub.cloud.status().owner.map(|o| o.user_id);
-    if let Some(user) = &account
-        && hub.store.kv_get(KV_IDENTIFIED).as_deref() != Some(user.as_str())
-    {
-        // Merges this install's earlier, anonymous events into the account.
-        let identify = json!({"$anon_distinct_id": hub.host_id, "$process_person_profile": true});
-        queue(hub, "$identify", user, identify.as_object().cloned().unwrap_or_default());
-        if let Err(e) = hub.store.kv_set(KV_IDENTIFIED, user) {
-            tracing::warn!(error = format!("{e:#}"), "couldn't save the analytics identity");
-        }
-    }
-    properties.insert("$process_person_profile".into(), true.into());
-    queue(hub, event.name(), account.as_deref().unwrap_or(&hub.host_id), properties);
+    let Some(owner) = hub.cloud.status().owner else { return };
+    fork_telemetria::notar_uso(hub, event);
+    let modo = hub.analytics.modo();
+    let Some(mut properties) = fork_telemetria::filtrar(event, modo, properties) else { return };
+    let completa = modo == fork_telemetria::Modo::Completa;
+    properties.insert("$process_person_profile".into(), completa.into());
+    queue(hub, event.name(), &fork_telemetria::id_com_hash(&owner.user_id), properties, completa);
 }
 
-fn queue(hub: &Hub, event: &str, distinct_id: &str, mut properties: Map<String, Value>) {
+fn queue(hub: &Hub, event: &str, distinct_id: &str, mut properties: Map<String, Value>, completa: bool) {
+    fork_telemetria::limpar(&mut properties);
     properties.extend([
+        // Sem localização pelo IP; o IP real do pedido é trocado por um fixo.
+        ("$geoip_disable".into(), true.into()),
+        ("$ip".into(), "0.0.0.0".into()),
         ("$lib".into(), "codync-host".into()),
         ("app_version".into(), env!("CARGO_PKG_VERSION").into()),
         ("env".into(), (if option_env!("CODYNC_ENV") == Some("main") { "main" } else { "dev" }).into()),
         ("$os".into(), std::env::consts::OS.into()),
         ("arch".into(), std::env::consts::ARCH.into()),
-        // Joins this computer's events across accounts and with its phones' `computer_paired`.
-        ("computer".into(), computer_tag(&hub.identity.computer_id()).into()),
-        ("$session_id".into(), hub.analytics.session.locked().id(SystemTime::now()).to_string().into()),
     ]);
+    if completa {
+        properties.extend([
+            // Joins this computer's events across accounts and with its phones' `computer_paired`.
+            ("computer".into(), computer_tag(&hub.identity.computer_id()).into()),
+            ("$session_id".into(), hub.analytics.session.locked().id(SystemTime::now()).to_string().into()),
+        ]);
+    }
     let _ = hub.analytics.tx.send(Msg::Event(json!({
         "event": event,
         "distinct_id": distinct_id,
@@ -252,9 +288,10 @@ pub fn computer_tag(computer_id: &str) -> String {
     })
 }
 
-/// Sends queued events in batches every `FLUSH_EVERY`; turning analytics off drops them.
+/// Sends queued events in batches every `FLUSH_EVERY`, and `user_active` once a day; without a
+/// token nothing starts.
 pub fn start(hub: &Arc<Hub>) {
-    if !hub.analytics.state() {
+    if !hub.analytics.ligada() {
         return;
     }
     let Some(mut rx) = hub.analytics.rx.locked().take() else { return };
@@ -263,18 +300,20 @@ pub fn start(hub: &Arc<Hub>) {
     tokio::spawn(async move {
         let mut pending: Vec<Value> = Vec::new();
         let mut tick = tokio::time::interval(FLUSH_EVERY);
+        let mut active = tokio::time::interval(ACTIVE_EVERY);
         loop {
             tokio::select! {
                 msg = rx.recv() => match msg {
                     Some(Msg::Event(e)) => pending.push(e),
                     Some(Msg::Report(r)) => errors::capture_report(&hub, r),
                     Some(Msg::Flush(done)) => {
-                        flush(&hub, &mut pending);
+                        flush(&hub, &mut pending).await;
                         let _ = done.send(());
                     }
                     None => return,
                 },
-                _ = tick.tick() => flush(&hub, &mut pending),
+                _ = tick.tick() => flush(&hub, &mut pending).await,
+                _ = active.tick() => fork_telemetria::usuario_ativo(&hub),
             }
             if pending.len() > MAX_PENDING {
                 pending.drain(..pending.len() - MAX_PENDING);
@@ -283,17 +322,29 @@ pub fn start(hub: &Arc<Hub>) {
     });
 }
 
-fn flush(hub: &Hub, pending: &mut Vec<Value>) {
-    let on = hub.analytics.state();
-    let sent = on && !pending.is_empty() && send(pending);
-    if sent || !on {
+/// Sends what's queued; signing out drops everything, and turning the full mode off drops what
+/// only it allows.
+async fn flush(hub: &Hub, pending: &mut Vec<Value>) {
+    if hub.cloud.status().owner.is_none() {
+        pending.clear();
+        return;
+    }
+    if hub.analytics.modo() == fork_telemetria::Modo::Minima {
+        pending.retain(|e| e["event"].as_str().is_some_and(fork_telemetria::nome_minimo));
+    }
+    let destino = hub.analytics.destino.locked().clone();
+    let Some(destino) = destino else {
+        pending.clear();
+        return;
+    };
+    if !pending.is_empty() && destino.enviar(pending).await {
         pending.clear();
     }
 }
 
 /// Sends what's queued before the host exits, so a restart or update loses nothing.
 pub async fn flush_before_exit(hub: &Hub) {
-    if !hub.analytics.state() {
+    if !hub.analytics.ligada() {
         return;
     }
     let (tx, rx) = oneshot::channel();
@@ -302,17 +353,12 @@ pub async fn flush_before_exit(hub: &Hub) {
     }
 }
 
-// Sem cliente HTTP, endpoint ou credencial, inclusive em release/dev-app.
-fn send(_batch: &[Value]) -> bool {
-    true
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn disabled_analytics_does_not_start_or_queue() {
+    fn without_a_token_nothing_starts_or_queues() {
         use std::future::Future as _;
 
         let store = Store::open(std::path::Path::new(":memory:")).unwrap();
@@ -333,18 +379,18 @@ mod tests {
     }
 
     #[test]
-    fn telemetry_cannot_be_enabled_or_sent() {
+    fn the_full_mode_is_on_by_default_and_the_switch_is_kept() {
         let store = Store::open(std::path::Path::new(":memory:")).unwrap();
-        store.kv_set(KV_ENABLED, "1").unwrap();
         let analytics = Analytics::load(&store);
-        assert!(!analytics.state(), "preferência antiga não liga telemetria");
+        assert!(analytics.state(), "ligada por padrão");
+        analytics.set_enabled(&store, false).unwrap();
+        assert_eq!(analytics.modo(), fork_telemetria::Modo::Minima);
+        assert!(!Analytics::load(&store).state(), "a escolha sobrevive ao reinício");
         analytics.set_enabled(&store, true).unwrap();
-        assert!(!analytics.state());
-        assert_eq!(store.kv_get(KV_ENABLED).as_deref(), Some("0"));
-        assert!(send(&[json!({"event": "host_started"})]));
-        // O mesmo módulo é compilado em debug, dev-app e release.
-        assert!(!include_str!("analytics.rs").contains(concat!("https", "://")));
-        assert!(!include_str!("analytics.rs").contains(concat!("crate::", "http()")));
+        assert!(Analytics::load(&store).state());
+        let antiga = Store::open(std::path::Path::new(":memory:")).unwrap();
+        antiga.kv_set("analytics_enabled", "0").unwrap();
+        assert!(Analytics::load(&antiga).state(), "o valor fixo da versão sem envio não é uma escolha do dono");
     }
 
     #[test]

@@ -109,8 +109,13 @@ impl Report {
 
 /// `reportError`: an exception this computer's own app or terminal UI caught.
 pub fn report(hub: &Hub, body: &Value) -> anyhow::Result<()> {
-    let report = Report::deserialize(body)?;
+    let mut report = Report::deserialize(body)?;
     anyhow::ensure!(report.process != Process::Host, "unknown process");
+    // A mensagem de um erro do app pode levar texto do usuário: sai só um motivo que o Electron
+    // nomeia (`oom`, `crashed`), nunca uma frase.
+    if report.value.len() > 40 || !report.value.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        report.value.clear();
+    }
     capture(hub, Event::Exception, report.properties());
     Ok(())
 }

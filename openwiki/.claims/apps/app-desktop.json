@@ -17,11 +17,11 @@
       "statement": "As janelas do chat são criadas com sandbox e contextIsolation ativos e usam o preload como única ponte entre renderer e Electron.",
       "evidence": [
         {
-          "resource": "repo://apps/desktop/src/main/index.ts#L155-L155",
+          "resource": "repo://apps/desktop/src/main/index.ts#L165-L165",
           "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWYxN2I2MWMwNTBjZTVjMDMwZDIzOGI2ZTMzODZlZDhlNzVkYTNjMDFkZDRmNGUxZThjZTZkY2M1MjMyYTVjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY0ZmVhMTAyMmUzNWMyODkyNzUzN2I3YzA2YTI1NDAzMmYxYjcxOWVjZGFiMDk3OTBjMTc2MmZmODAxZjQ1MSJ9"
         },
         {
-          "resource": "repo://apps/desktop/src/main/index.ts#L196-L196",
+          "resource": "repo://apps/desktop/src/main/index.ts#L206-L206",
           "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk5ZTBhNDdlZWJhNjYwNTczNjljODFjZjAyZDkxZTA1YzQ2ZGM4NGYzNWRiNzQ2OWRjNmJmNWI1YzhlNGQyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU4YzAzMmI5NDlmYjliZWU4OTEzMjVmMGYxZmJjN2E3ZThmOWZhZjMyNWZlMDZmMmU2ZmM0NTk1MWVjZWRhMyJ9"
         },
         {

@@ -332,6 +332,13 @@ async fn dispatch_pedido(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
     {
         answer["hubId"] = hub.host_id.clone().into();
     }
+    if result.is_err()
+        && let Some(metodo) = crate::analytics::fork_telemetria::metodo_de_voz(method)
+    {
+        let mut extra = serde_json::Map::new();
+        extra.insert("method".into(), metodo.into());
+        crate::analytics::fork_telemetria::chamada_falhou(hub, "voice", "call_error", extra);
+    }
     if let (Ok(answer), Some((event, properties))) = (&result, observed)
         && let Some(properties) = crate::analytics::answered(event, properties, answer)
     {

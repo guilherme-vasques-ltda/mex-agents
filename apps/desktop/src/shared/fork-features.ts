@@ -10,7 +10,7 @@ export const bundledMacLocalHub = typeof __MEXERICA_MAC_LOCAL_HUB__ !== 'undefin
 /** Nenhuma preferência ou variável de ambiente do app reativa estes cortes. */
 export const forkFeatures = {
   updates: false,
-  analytics: false,
+  analytics: true,
   cloud: false,
   cloudAccess: typeof __DONNA_DEV_CLOUD_ACCESS__ !== 'undefined' && __DONNA_DEV_CLOUD_ACCESS__,
   /** Instalar/iniciar um host neste computador sem a escolha do usuário (tela "Acesso ao computador"); a D76 deixou de valer, ver `macLocalHub`. */

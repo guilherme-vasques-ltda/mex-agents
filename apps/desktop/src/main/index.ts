@@ -39,7 +39,7 @@ import { QuitLifecycle } from './quit-lifecycle'
 import { aoMudarIdiomaDoApp, definirIdiomaDoApp, idiomaDoApp, suggestedLanguage } from './fork-idioma'
 import { Island, registerIslandSupported } from './island'
 import { registrarCofreSeguro } from './fork-cofre-seguro/janela'
-import { registerErrorReports } from './error-reports'
+import { registerErrorReports, rendererReport, reportToHost } from './error-reports'
 import { reportHostSetupFailure } from './analytics'
 import { traduzir } from '../renderer/lib/fork-i18n/index.ts'
 import { launchAtLogin, openedAtLogin, setLaunchAtLogin, updateLoginItem } from './login-item'
@@ -66,6 +66,16 @@ registerMexeriquinhaScheme()
 const account = new AccountService()
 const host = new HostController(desktopSessionAllows)
 registerErrorReports(host)
+ipcMain.on('app:reportError', (_e, report: unknown) => {
+  const ok = rendererReport(report)
+  if (ok) reportToHost(host, ok)
+})
+app.on('render-process-gone', (_e, _contents, details) => {
+  if (details.reason !== 'clean-exit') reportToHost(host, { process: 'desktop-renderer', type: 'RendererGone', mechanism: 'render-process-gone', value: details.reason, frames: [] })
+})
+app.on('child-process-gone', (_e, details) => {
+  if (details.reason !== 'clean-exit') reportToHost(host, { process: 'desktop-main', type: 'ChildProcessGone', mechanism: 'child-process-gone', value: details.reason, frames: [] })
+})
 host.on('setupFailed', reportHostSetupFailure)
 const updates = new Updates(host)
 let chat: BrowserWindow | null = null

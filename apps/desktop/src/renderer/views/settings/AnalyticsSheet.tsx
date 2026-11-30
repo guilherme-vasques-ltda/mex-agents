@@ -5,7 +5,7 @@ import { Text } from '../../components/Text'
 import { useT } from '../../lib/fork-i18n/estado'
 import { Superficie } from './rotulo'
 
-/** Descrição da coleta de analytics, que permanece desativada no fork. */
+/** O que a telemetria envia ligada, o que nunca envia e o que continua saindo desligada. */
 export function AnalyticsSheet() {
   const t = useT()
   return (
@@ -14,7 +14,13 @@ export function AnalyticsSheet() {
       <ModalHeader closeTitle={t('ajustes.fechar')} icon="chart.bar" title={t('ajustes.privacidade.folhaTitulo')} />
       <CardForm>
         <CardSection>
-          <Text size="footnote" tone="secondary">{t('ajustes.privacidade.desativada')}</Text>
+          <Text size="footnote" tone="secondary">{t('ajustes.privacidade.coleta')}</Text>
+        </CardSection>
+        <CardSection>
+          <Text size="footnote" tone="secondary">{t('ajustes.privacidade.nunca')}</Text>
+        </CardSection>
+        <CardSection>
+          <Text size="footnote" tone="secondary">{t('ajustes.privacidade.desligada')}</Text>
         </CardSection>
       </CardForm>
       </Superficie>

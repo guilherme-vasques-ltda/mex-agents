@@ -1,0 +1,49 @@
+---
+title: "Telemetria"
+description: "O que a Mexerica envia para medir uso e erros, o que nunca envia e como desligar."
+---
+
+A Mexerica mede o básico para saber se o app funciona: erros, quebras, quem está usando, quais providers e modelos e quantos tokens. Nunca o conteúdo das suas conversas. Quem decide o que sai é o Hub do seu computador; o app só mostra o interruptor.
+
+São três casos:
+
+| Situação | O que sai |
+|---|---|
+| Sem conta (dono local, sem login) | Nada. Nem erros, nem se você está ativo. |
+| Com conta e telemetria completa ligada | O básico de uso e os erros (abaixo). |
+| Com conta e telemetria completa desligada | Só se você está ativo (por um código com hash) e os erros. |
+
+## Sem conta
+
+Usando o app sem entrar numa conta, o Hub não envia nenhum evento, em nenhum modo. Se você sair da conta, o que ainda estava na fila é descartado.
+
+## Com conta, ligada (padrão)
+
+Com a telemetria completa ligada, o Hub envia:
+
+- erros e quebras do Hub e do app de desktop, com o tipo do erro e a pilha de chamadas (sem a mensagem do erro e sem caminhos do seu computador);
+- falhas de chamadas de modelo e de voz, só pela categoria da falha;
+- quem está usando, por um código com hash da conta, nunca o nome, o e-mail ou o id original;
+- abertura do app, início do Hub, chamadas de voz começadas e terminadas, entrada e saída da conta e aparelhos pareados;
+- ao fim de cada resposta: o agente, o provider, o modelo e a quantidade de tokens (entrada, saída e cache).
+
+## Com conta, desligada
+
+Em **Ajustes → Ajuda e sobre → Privacidade**, desligue **Telemetria completa**. Daí em diante só saem duas coisas:
+
+- uma vez por dia, o código com hash dizendo se você usou o app nas últimas 24 horas;
+- os erros, sem conteúdo.
+
+O que já estava na fila e não é permitido no modo desligado é descartado antes do envio.
+
+## O que nunca sai
+
+Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, nome, telefone, chaves, senhas e o seu IP. O Hub apaga esses campos de todo evento antes de enviar e pede ao PostHog para não localizar ninguém pelo IP.
+
+## Sem token, nada sai
+
+O envio só existe quando o Hub recebe um token de projeto do PostHog pela variável `POSTHOG_PROJECT_TOKEN` (no ambiente ou no build). Sem ela, nada entra na fila e nada sai. O token nunca fica no repositório. `POSTHOG_HOST` troca o servidor e só aceita `https`.
+
+## Celular
+
+O app do iPhone não envia nada por conta própria. O que o celular faz pelo Hub (parear, conectar) conta como evento do Hub, com as mesmas regras.
