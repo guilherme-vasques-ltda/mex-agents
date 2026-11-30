@@ -1,6 +1,6 @@
 # Development and validation
 
-O site fica em repositório separado. A demo do desktop é gerada com `cd apps/desktop && npm run build:demo` em `apps/desktop/dist/demo`, ignorada pelo Git; pode ser consumida pelo repositório do site depois, sem publicação neste fluxo.
+O site fica no repositório [mexerica-web](https://github.com/guilherme-vasques-ltda/mexerica-web). A demo do desktop é gerada com `cd apps/desktop && npm run build:demo` em `apps/desktop/dist/demo`, ignorada pelo Git; pode ser consumida pelo repositório do site depois, sem publicação neste fluxo.
 
 Run commands from the repository root unless a block changes directory. See [file structure](../architecture/file-structure.md) for ownership.
 

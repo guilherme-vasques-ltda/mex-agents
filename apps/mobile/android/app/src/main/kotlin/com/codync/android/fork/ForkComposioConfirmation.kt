@@ -7,11 +7,16 @@ import android.os.CancellationSignal
 import android.os.SystemClock
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.system.Os
+import android.system.OsConstants
 import android.util.AtomicFile
 import com.codync.android.R
 import com.codync.android.core.fork.ForkComposioEnrollment as Enrollment
 import java.io.DataInputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -48,13 +53,8 @@ internal object ForkComposioConfirmation {
         val key = KeyStore.getInstance(keystore).apply { load(null) }.getKey(alias, null) as? SecretKey
             ?: error("Confirmation key unavailable")
         val file = storage(activity, alias)
-        val sealed = ByteArray(ivSize + 32 + 16)
-        DataInputStream(file.openRead()).use { input ->
-            input.readFully(sealed)
-            require(input.read() == -1)
-        }
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed.copyOfRange(0, ivSize)))
+        val sealed = file.readSealed()
+        val cipher = decrypt(key, sealed)
         val reason = if (c.operation == "create") R.string.composio_enrollment_confirm else R.string.composio_enrollment_replace
         authenticate(activity, reason, Enrollment.fingerprint(c), cipher)
         ensureActive()
@@ -75,7 +75,24 @@ internal object ForkComposioConfirmation {
                 val alias = alias(environment, ownerRef)
                 val store = KeyStore.getInstance(keystore).apply { load(null) }
                 val file = storage(activity, alias)
-                require(!store.containsAlias(alias) && !file.baseFile.exists())
+                val staged = File(file.baseFile.path + ".new")
+                val backup = File(file.baseFile.path + ".bak")
+                val committed = file.baseFile.present() || backup.present()
+                if (committed || staged.present() || store.containsAlias(alias)) {
+                    val key = store.getKey(alias, null) as? SecretKey ?: error("Confirmation key unavailable")
+                    check(committed || staged.present()) { "Confirmation key recovery requires reauthorization" }
+                    val sealed = if (committed) file.readSealed() else staged.inputStream().use(::readSealed)
+                    val cipher = decrypt(key, sealed)
+                    authenticate(activity, R.string.composio_enrollment_key, "", cipher)
+                    ensureActive()
+                    val seed = cipher.doFinal(sealed, ivSize, sealed.size - ivSize)
+                    try {
+                        if (committed) syncCommitted(file, sealed) else publish(staged, file, sealed)
+                        return@withLock Enrollment.publicKey(seed)
+                    } finally {
+                        seed.fill(0)
+                    }
+                }
                 val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, keystore)
                 val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                     .setKeySize(256)
@@ -96,27 +113,67 @@ internal object ForkComposioConfirmation {
                     val seed = ByteArray(32).also(SecureRandom()::nextBytes)
                     try {
                         val publicKey = Enrollment.publicKey(seed)
-                        val sealed = cipher.doFinal(seed)
+                        val encrypted = cipher.doFinal(seed)
                         require(cipher.iv.size == ivSize)
-                        val write = file.startWrite()
-                        try {
-                            write.write(cipher.iv)
+                        val sealed = cipher.iv + encrypted
+                        check(staged.createNewFile())
+                        FileOutputStream(staged).use { write ->
                             write.write(sealed)
-                            file.finishWrite(write)
-                        } catch (error: Exception) {
-                            file.failWrite(write)
-                            throw error
+                            write.fd.sync()
                         }
+                        publish(staged, file, sealed)
                         publicKey
                     } finally {
                         seed.fill(0)
                     }
                 } catch (error: Exception) {
-                    store.deleteEntry(alias)
+                    if (!staged.present() && !file.baseFile.present() && !backup.present()) {
+                        store.deleteEntry(alias)
+                    }
                     throw error
                 }
             }
         }
+
+    private fun AtomicFile.readSealed() = openRead().use(::readSealed)
+
+    private fun readSealed(stream: java.io.InputStream): ByteArray {
+        val sealed = ByteArray(ivSize + 32 + 16)
+        val input = DataInputStream(stream)
+        input.readFully(sealed)
+        require(input.read() == -1)
+        return sealed
+    }
+
+    private fun decrypt(key: SecretKey, sealed: ByteArray): Cipher =
+        Cipher.getInstance("AES/GCM/NoPadding").apply {
+            init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed.copyOfRange(0, ivSize)))
+        }
+
+    private fun publish(staged: File, file: AtomicFile, sealed: ByteArray) {
+        FileOutputStream(staged, true).use { it.fd.sync() }
+        Files.move(staged.toPath(), file.baseFile.toPath(), StandardCopyOption.ATOMIC_MOVE)
+        syncCommitted(file, sealed)
+    }
+
+    private fun syncCommitted(file: AtomicFile, sealed: ByteArray) {
+        val fd = Os.open(file.baseFile.path, OsConstants.O_RDONLY, 0)
+        try {
+            Os.fsync(fd)
+        } finally {
+            Os.close(fd)
+        }
+        val directory = Os.open(requireNotNull(file.baseFile.parent), OsConstants.O_RDONLY, 0)
+        try {
+            check(OsConstants.S_ISDIR(Os.fstat(directory).st_mode))
+            Os.fsync(directory)
+        } finally {
+            Os.close(directory)
+        }
+        check(file.readSealed().contentEquals(sealed))
+    }
+
+    private fun File.present() = !Files.notExists(toPath())
 
     private suspend fun authenticate(activity: Activity, reason: Int, fingerprint: String, cipher: Cipher) {
         require(!activity.isFinishing && !activity.isDestroyed)

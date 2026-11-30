@@ -358,6 +358,7 @@ pub async fn run(hub: Arc<Hub>, t: Transport, kind: ChannelKind) {
         quadros: hs.quadros,
         browser: None,
         sessao: None,
+        via: Via::Inicial,
         prazo,
         th: hs.th,
         epoch,
@@ -654,6 +655,13 @@ struct BrowserConn {
     _guarda: browser_canal::GuardaSessao,
 }
 
+#[derive(PartialEq, Eq)]
+enum Via {
+    Inicial,
+    Geral,
+    InscricaoComposio,
+}
+
 struct Channel {
     porta: Porta,
     hub: Arc<Hub>,
@@ -669,6 +677,7 @@ struct Channel {
     browser: Option<BrowserConn>,
     /// Sessão Clerk verificada (Hub com vínculo).
     sessao: Option<crate::fork::sessao_clerk::Sessao>,
+    via: Via,
     /// Fim da sessão, lido pela barreira do escritor e pelas assinaturas.
     prazo: tokio::sync::watch::Sender<Option<crate::fork::sessao_clerk::Limite>>,
     th: [u8; 32],
@@ -809,6 +818,39 @@ impl Channel {
         }
         let v: Value = serde_json::from_slice(bytes).map_err(|_| protocol)?;
         let id = v["id"].as_u64().filter(|id| u32::try_from(*id).is_ok()).ok_or(protocol)?;
+        if v["m"] == "composioEnrollmentIdentity" {
+            if self.via != Via::Inicial
+                || v.as_object().is_none_or(|obj| obj.len() != 3)
+                || v["b"].as_object().is_none_or(|obj| !obj.is_empty())
+            {
+                return Err(protocol);
+            }
+            self.recheck().await?;
+            if !matches!(self.caller.as_ref(), Caller::Device { scopes, autoridade: Some(_), .. } if scopes.contains(&Scope::Control))
+                || !matches!(
+                    crate::fork::sessao_clerk::exigencia(&self.hub),
+                    crate::fork::sessao_clerk::Exigencia::Sessao(_)
+                )
+            {
+                return Err(protocol);
+            }
+            self.via = Via::InscricaoComposio;
+            self.send(json!({"id": id, "ok": {"hostId": self.hub.host_id}})).await;
+            return Ok(());
+        }
+        if self.via == Via::Inicial {
+            self.via = Via::Geral;
+        }
+        if self.via == Via::InscricaoComposio
+            && (v.get("cancel").is_some()
+                || v.get("sub").is_some()
+                || !matches!(
+                    v["m"].as_str(),
+                    Some("sessionAuthenticate" | "composioEnrollmentChallenge" | "composioEnrollmentConfirm")
+                ))
+        {
+            return Err(protocol);
+        }
         // Antes de sessão e prova: só encerra uma assinatura deste mesmo canal (`jobs` é do canal).
         if v["cancel"] == true {
             self.cancel(id).await;
@@ -879,7 +921,7 @@ impl Channel {
         use crate::fork::sessao_clerk::{self as sessao, Exigencia, Guarda, Posse, Prazo};
         let web = matches!(self.caller.as_ref(), Caller::Device { scopes, .. } if scopes == &[Scope::WebChat]);
         let vinculo = match sessao::exigencia(&self.hub) {
-            Exigencia::Livre if !web => return Ok(Some(self.caller.clone())),
+            Exigencia::Livre if !web && self.via != Via::InscricaoComposio => return Ok(Some(self.caller.clone())),
             Exigencia::Livre => {
                 self.send(sessao::erro_canal(id, sessao::Recusa::WorkspaceForbidden)).await;
                 return Ok(None);
@@ -897,6 +939,10 @@ impl Channel {
             _ => return Err((close::PROTOCOL, "protocolError")),
         };
         if metodo == sessao::METODO {
+            if self.via == Via::InscricaoComposio && v["b"]["hostId"].as_str() != Some(self.hub.host_id.as_str()) {
+                self.send(sessao::erro_canal(id, sessao::Recusa::AuthInvalid)).await;
+                return Ok(None);
+            }
             let Caller::Device { autoridade: Some(original), .. } = self.caller.as_ref() else {
                 self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
                 return Ok(None);
@@ -905,7 +951,11 @@ impl Channel {
             let posse = Posse { th: &self.th, nonces: &mut self.nonces };
             let resposta = match sessao::autenticar(&self.hub, &vinculo, &canal, posse, self.sessao.as_ref(), v).await {
                 Ok(nova) => {
-                    let ok = json!({"userId": nova.sub(), "role": nova.papel().nome(), "expiresAt": nova.limite.expira_em_ms()});
+                    let mut ok = json!({"userId": nova.sub(), "role": nova.papel().nome(), "expiresAt": nova.limite.expira_em_ms()});
+                    if self.via == Via::InscricaoComposio {
+                        ok["hostId"] = self.hub.host_id.clone().into();
+                        ok["workspaceEpoch"] = self.epoch.into();
+                    }
                     self.prazo.send_replace(Some(nova.limite));
                     let resposta = json!({"id": id, "ok": ok});
                     self.sessao = Some(nova);

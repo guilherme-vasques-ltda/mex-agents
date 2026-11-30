@@ -23,6 +23,8 @@ Quando houver worker, o catálogo declara que o toolkit `googlesuper` substitui 
 
 A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnrollmentConfirm`. O despacho da API os entrega a `composio_nuvem::inscricao::call` depois da checagem de permissão do dispositivo, e os dois constam da lista de métodos de `acesso_rpc`. A janela de uma inscrição é de 120 segundos.
 
+O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. A confirmação no app oficial continua indisponível.
+
 ## Lacunas
 
 - **Google e Microsoft 100% pelo Composio, conectores próprios congelados.** É decisão de produto. O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados.

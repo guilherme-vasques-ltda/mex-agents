@@ -50,7 +50,7 @@ O que muda e quando:
 - **Não mudam:** nomes técnicos (pacotes, appId/bundle, pasta de dados, item do Chaveiro,
   esquema `donnabot://`, variáveis `DONNABOT_*`, nome do aparelho na nuvem, identidade "Donnabot Local"), nomes de
   arquivos de docs e ativos (`donnabot-*.svg`, `Donnabot.icns`), copyrights e docs históricas. A atribuição ao Codync
-  em `LICENSE` e `NOTICE` fica intacta. O site fica em repositório separado; o nome do cliente OAuth só muda com OK do dono.
+  em `LICENSE` e `NOTICE` fica intacta. O site fica no repositório mexerica-web; o nome do cliente OAuth só muda com OK do dono.
 
 ## A marca
 
@@ -229,8 +229,7 @@ foto de perfil com o mascote ou com a mexerica plana (1080 × 1080), capa de com
 - **Build de distribuição:** `apps/desktop/resources/AppIcon.icon` (Icon Composer) tem fundo laranja sólido
   (`srgb:0.976, 0.40, 0`) e uma única camada de imagem, sem vidro nem translucidez.
 
-Fora do app de desktop: Android e o site, em repositório separado; o mobile vem depois. O ícone do iPhone
-está fora deste repositório.
+Fora do app de desktop: o site fica no repositório mexerica-web; os clientes móveis ficam em `apps/mobile/`.
 
 ## Pacote da marca
 
