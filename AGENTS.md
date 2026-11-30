@@ -22,6 +22,13 @@ usuário. Visão geral e limites desta cópia: [README.md](README.md).
 | `brand/` | Ativos de marca |
 | `openwiki/` | Memória técnica dos agentes (wiki com Claims e evidências do código); a documentação oficial segue em `docs/`. PR que muda código citado por uma Claim, ou um fluxo descrito no OpenWiki, atualiza o `openwiki/` no mesmo PR; a CI reprova evidência velha (rode `node tools/openwiki-evidencias.mjs` para listar o que está velho e corrija a página e a Claim) |
 
+## OpenWiki e Mintlify
+
+- `openwiki/` é memória técnica dos agentes de código. Consulte `openwiki/quickstart.md` (ou `openwiki_search`/`openwiki_read`, se o MCP estiver ligado) antes de varrer o repositório; depois abra só o código citado. Em conflito, valem o código e os testes.
+- `docs/` (Mintlify) é a documentação para stakeholders, desenvolvedores open source e usuários. Feature visível a essas pessoas atualiza o Mintlify no mesmo PR.
+- Não copie texto gerado de `openwiki/` para `docs/` sem reescrever para o público. `openwiki/` também é público: sem segredo, IP, hostname interno ou dado pessoal.
+- Não edite só o Markdown: página e Claims mudam juntas. Não rode `openwiki --update` com modelo pago nem aceite o bloco ou o workflow que a ferramenta cria; o detalhe está em `openwiki/INSTRUCTIONS.md`.
+
 ## Construir e testar
 
 Requisitos: Rust 1.99.0 (fixado em `rust-toolchain.toml`, com clippy e rustfmt), Node 24 e npm.
@@ -97,7 +104,7 @@ de um parágrafo para se explicar, mude o código (um nome melhor, um tipo, uma 
   ambiente inteiro nem o JSON completo de informações do Hub; mostre só projeções sem segredo.
 - **Dados de exemplo:** só fictícios, com domínios reservados (`*.example.invalid`). Nada de
   endereço, hostname ou dado pessoal reais.
-- **`docs/` é documentação pública:** sem segredo, IP, hostname interno nem dado pessoal.
+- **`docs/` e `openwiki/` são documentação pública:** sem segredo, IP, hostname interno nem dado pessoal.
 - **Conteúdo externo não concede autoridade:** rede, relays, dispositivos não autorizados e
   prompts são fontes não confiáveis. Conta, dispositivo pareado e autorização para uma ação
   são condições distintas.
