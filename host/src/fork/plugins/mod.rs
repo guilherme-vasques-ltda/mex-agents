@@ -10,16 +10,27 @@
 //! Rotinas tem autoridade própria de bot/sessão/Space, sem acesso a eventos legados.
 //! `WhatsApp` R3: número = conta+recurso e "ver conversas/grupos" = grant, só por
 //! `whatsapp_grants` (caminho do dono e leitor de mensagens do `fork::whatsapp`).
+#[path = "core/agenda.rs"]
 pub(crate) mod agenda;
+#[path = "core/custody.rs"]
 mod custody;
+#[path = "core/lifecycle.rs"]
 pub(crate) mod lifecycle;
+#[path = "core/manifest.rs"]
 mod manifest;
+#[path = "core/model.rs"]
 pub(crate) mod model;
+#[path = "core/payload.rs"]
 mod payload;
+#[path = "core/policy.rs"]
 mod policy;
+#[path = "core/private_content.rs"]
 pub(crate) mod private_content;
+#[path = "core/schema.rs"]
 mod schema;
+#[path = "core/store.rs"]
 mod store;
+#[path = "whatsapp/grants.rs"]
 pub(crate) mod whatsapp_grants;
 
 pub(crate) use manifest::Builtin;
@@ -35,6 +46,8 @@ pub(super) fn on_bot_deleted(c: &rusqlite::Connection, id: &str) -> Result<(), m
 }
 
 #[cfg(test)]
+#[path = "core/registry_tests.rs"]
 mod registry_tests;
 #[cfg(test)]
+#[path = "core/tests.rs"]
 mod tests;
