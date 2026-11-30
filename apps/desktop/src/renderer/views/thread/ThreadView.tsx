@@ -388,7 +388,7 @@ export const ThreadView = memo(function ThreadView({ botId, panelScope }: { botI
           ) : (
             <>
               {failure ? <SessionFailureBanner notice={failure} onDismiss={() => store.sessions.dismiss(botId)} /> : null}
-              <Gaveta bots={bot ? [bot, ...(isGroup(bot) ? store.members(bot) : [])] : []} chatId={botId} openSession={openSession} sessions={sessions} onOpen={openTab} onStop={(session) => void store.stopReply(botId, session)} />
+              <Gaveta bots={bot ? [bot, ...(isGroup(bot) ? store.members(bot) : [])] : []} chatId={botId} openSession={openSession} sessions={sessions} onOpen={openTab} onStop={(session) => void store.stopReply(botId, session, bot?.startedAt ?? null)} />
               <PendingQuestionBar askers={bot ? [bot, ...(isGroup(bot) ? store.members(bot) : [])] : []} chatId={botId} sessionId={openSession} onAnswer={() => root.current?.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus({ preventScroll: true })} />
               <Composer
                 botId={botId}
