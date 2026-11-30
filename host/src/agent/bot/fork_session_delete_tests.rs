@@ -529,8 +529,8 @@ fn preview() -> Vec<u8> {
     .unwrap()
 }
 
-fn recorded(hub: &Hub, upload: &str) -> Option<String> {
-    hub.store.kv_get(&format!("fork.attachments.unlocked.{upload}"))
+fn recorded(hub: &Hub, root: &std::path::Path, upload: &str) -> Option<String> {
+    hub.store.kv_get(&format!("fork.attachments.unlocked.{}", root.join(upload).display()))
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -548,11 +548,11 @@ async fn desbloqueio_com_autoridade_nao_trava_e_registra_no_inventario() {
     let saved = wait.recv_timeout(Duration::from_secs(20)).expect("o desbloqueio com autoridade não trava");
     saved.unwrap();
     assert!(!crate::chat::fork_attachments::needs_password(&path), "o texto lido foi gravado");
-    assert_eq!(recorded(&hub, &upload).as_deref(), root.to_str());
+    assert_eq!(recorded(&hub, &root, &upload).as_deref(), root.to_str());
     age(&root, &upload, crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60));
     crate::chat::fork_attachments::sweep(&hub.store);
     assert!(!root.join(&upload).exists());
-    assert_eq!(recorded(&hub, &upload), None, "a pasta apagada sai do inventário");
+    assert_eq!(recorded(&hub, &root, &upload), None, "a pasta apagada sai do inventário");
 }
 
 #[tokio::test]
@@ -574,7 +574,7 @@ async fn falha_ao_gravar_o_inventario_faz_o_desbloqueio_falhar() {
             .is_err()
     );
     assert!(crate::chat::fork_attachments::needs_password(&path), "sem inventário, o texto lido não vai ao disco");
-    assert_eq!(recorded(&hub, &upload), None);
+    assert_eq!(recorded(&hub, &root, &upload), None);
 }
 
 #[tokio::test]
@@ -588,10 +588,10 @@ async fn falha_de_leitura_nao_tira_a_pasta_do_inventario() {
     hub.store.db.locked().execute_batch("ALTER TABLE kv RENAME TO kv_fora").unwrap();
     crate::chat::fork_attachments::sweep(&hub.store);
     hub.store.db.locked().execute_batch("ALTER TABLE kv_fora RENAME TO kv").unwrap();
-    assert!(recorded(&hub, &first).is_some(), "inventário ilegível não perde o registro");
+    assert!(recorded(&hub, &root, &first).is_some(), "inventário ilegível não perde o registro");
     crate::chat::fork_attachments::sweep(&hub.store);
     assert!(!root.join(&first).exists());
-    assert_eq!(recorded(&hub, &first), None, "a passada seguinte confirma que a pasta saiu");
+    assert_eq!(recorded(&hub, &root, &first), None, "a passada seguinte confirma que a pasta saiu");
     let (upload, path) = locked_upload(&root);
     crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), None).unwrap();
     age(&root, &upload, aged);
@@ -601,11 +601,46 @@ async fn falha_de_leitura_nao_tira_a_pasta_do_inventario() {
     std::fs::create_dir(&sidecar).unwrap();
     crate::chat::fork_attachments::sweep(&hub.store);
     assert!(root.join(&upload).exists());
-    assert!(recorded(&hub, &upload).is_some(), "prévia ilegível não tira a pasta do inventário");
+    assert!(recorded(&hub, &root, &upload).is_some(), "prévia ilegível não tira a pasta do inventário");
     std::fs::remove_dir(&sidecar).unwrap();
     std::fs::write(&sidecar, saved).unwrap();
     age(&root, &upload, aged);
     crate::chat::fork_attachments::sweep(&hub.store);
     assert!(!root.join(&upload).exists());
-    assert_eq!(recorded(&hub, &upload), None);
+    assert_eq!(recorded(&hub, &root, &upload), None);
+}
+
+#[tokio::test]
+async fn mesmo_id_em_duas_raizes_fica_com_duas_entradas_e_colisao_e_recusada() {
+    let (hub, _dir) = fixture();
+    let (bot, root, _cleanup) = own_bot(&hub);
+    let (other_bot, other_root, _other_cleanup) = own_bot(&hub);
+    let (upload, path) = locked_upload(&root);
+    std::fs::create_dir_all(other_root.join(&upload)).unwrap();
+    for name in ["extrato.pdf", ".mexerica-prepared.json"] {
+        std::fs::copy(root.join(&upload).join(name), other_root.join(&upload).join(name)).unwrap();
+    }
+    let other_path = other_root.join(&upload).join("extrato.pdf");
+    crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), None).unwrap();
+    crate::chat::fork_attachments::save_unlocked(&hub, &other_bot, &other_path, &preview(), None).unwrap();
+    assert_eq!(recorded(&hub, &root, &upload).as_deref(), root.to_str());
+    assert_eq!(
+        recorded(&hub, &other_root, &upload).as_deref(),
+        other_root.to_str(),
+        "o mesmo id não apaga o outro registro"
+    );
+    let aged = crate::chat::fork_attachments::UNSENT_TTL + Duration::from_secs(60);
+    age(&root, &upload, aged);
+    age(&other_root, &upload, aged);
+    crate::chat::fork_attachments::sweep(&hub.store);
+    assert!(!root.join(&upload).exists(), "as duas prévias saem na varredura");
+    assert!(!other_root.join(&upload).exists(), "as duas prévias saem na varredura");
+    assert_eq!(recorded(&hub, &root, &upload), None);
+    assert_eq!(recorded(&hub, &other_root, &upload), None);
+    let (taken, path) = locked_upload(&root);
+    let key = format!("fork.attachments.unlocked.{}", root.join(&taken).display());
+    hub.store.kv_set(&key, "/outra/raiz").unwrap();
+    assert!(crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &preview(), None).is_err());
+    assert!(crate::chat::fork_attachments::needs_password(&path), "colisão recusada não grava o texto lido");
+    assert_eq!(hub.store.kv_get(&key).as_deref(), Some("/outra/raiz"), "o registro existente não é sobrescrito");
 }

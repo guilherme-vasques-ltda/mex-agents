@@ -1019,28 +1019,35 @@ fn forget_in(
     Ok(false)
 }
 
-/// Inventário das pastas onde `save_unlocked` gravou texto lido: uma chave por anexo, com a raiz de uploads como valor.
-/// A varredura as percorre mesmo depois que a raiz do bot mudou ou o bot saiu.
+/// Inventário das pastas onde `save_unlocked` gravou texto lido: a chave é a pasta inteira (raiz de uploads e id), com a
+/// raiz como valor, então o mesmo id em duas raízes são duas entradas. A varredura as percorre mesmo depois que a raiz
+/// do bot mudou ou o bot saiu.
 const UNLOCKED_AT: &str = "fork.attachments.unlocked.";
+
+fn record_key(root: &Path, id: &str) -> Result<String> {
+    Ok(format!("{UNLOCKED_AT}{}", root.join(id).to_str().context("pasta de uploads sem nome válido")?))
+}
 
 fn recorded(store: &crate::store::Store) -> Result<Vec<(String, std::path::PathBuf)>> {
     use crate::LockExt as _;
     let db = store.db.locked();
-    let mut statement =
-        db.prepare("SELECT substr(k, length(?1) + 1), v FROM kv WHERE substr(k, 1, length(?1)) = ?1")?;
+    let mut statement = db.prepare("SELECT k, v FROM kv WHERE substr(k, 1, length(?1)) = ?1")?;
     let rows = statement
         .query_map([UNLOCKED_AT], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(rows.into_iter().map(|(id, root)| (id, root.into())).collect())
+    Ok(rows
+        .into_iter()
+        .filter_map(|(key, root)| {
+            let root = std::path::PathBuf::from(root);
+            let id = Path::new(key.strip_prefix(UNLOCKED_AT)?).file_name()?.to_str()?.to_owned();
+            (record_key(&root, &id).ok()? == key).then_some((id, root))
+        })
+        .collect())
 }
 
 fn unrecord(store: &crate::store::Store, id: &str, root: &Path) -> Result<()> {
     use crate::LockExt as _;
-    let root = root.to_str().context("pasta de uploads sem nome válido")?;
-    store
-        .db
-        .locked()
-        .execute("DELETE FROM kv WHERE k = ?1 AND v = ?2", [format!("{UNLOCKED_AT}{id}").as_str(), root])?;
+    store.db.locked().execute("DELETE FROM kv WHERE k = ?1", [record_key(root, id)?])?;
     Ok(())
 }
 
@@ -1153,11 +1160,11 @@ pub(crate) fn save_unlocked(
     ensure!(dir.parent() == Some(root.as_path()), "a pasta de uploads do bot mudou");
     let id = super::uploads::upload_id(dir.file_name().and_then(|id| id.to_str()).context("anexo sem pasta")?)?;
     let at = root.to_str().context("pasta de uploads sem nome válido")?;
+    let key = record_key(&root, &id)?;
     let record = |c: &rusqlite::Connection| -> Result<()> {
-        c.execute(
-            "INSERT INTO kv(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2",
-            [format!("{UNLOCKED_AT}{id}").as_str(), at],
-        )?;
+        c.execute("INSERT INTO kv(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO NOTHING", [key.as_str(), at])?;
+        let saved: String = c.query_row("SELECT v FROM kv WHERE k = ?1", [key.as_str()], |row| row.get(0))?;
+        ensure!(saved == at, "o inventário já tem outra pasta nesta chave");
         Ok(())
     };
     match authority {
