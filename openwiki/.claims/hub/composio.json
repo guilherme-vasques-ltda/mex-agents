@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5c2c1aa764908aafe0170af74ef380c6253e364745f57831fd5568e94e955695",
+  "pageVersion": "sha256:ac41ac510f3f4e3338d0a31fad49b2d93c40f018690698705b2eeb52db0f9e18",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -95,6 +95,110 @@
         {
           "resource": "repo://host/src/fork/composio_nuvem/inscricao.rs#L16-L16",
           "version": "repo-lines-v1:sha256:60f9facacf8a77b704f08b3633eb7b771210bee3616e330fddeca84ac1f072fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBmOWZhY2FjZjhhNzdiNzA0ZjA4YjM2MzNlYjdiNzcxMjEwYmVlMzYxNmUzMzBmZGRlY2E4NGFjMWYwNzJmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUzYzQ1YmFhY2EwNmU5MjMxYTljYTYwMzI0OTllMDViYzU0ZDE4OGRkOGEzYzkzN2JiNjczODc4NDUxMTk2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWZkZGYwYjllYTk0NTNkM2I1YmQ3NTM2NDQzM2NhZjc2OWFiYzliNjgxZjlhMDU1NTJiODI2YjExMmU3YjFkMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_34b0145425f725e2d58ff101d84f5ac9",
+      "statement": "O conector próprio de Microsoft segue no código com as fichas outlook e microsoft-365: app próprio com login por código de dispositivo e só escopos de leitura (Mail, Calendars, Files, Tasks, Contacts, Chat e Sites).",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/outlook.json#L29-L42",
+          "version": "repo-lines-v1:sha256:d4217ec05333322c84ae1136e3825f35f56a55a5a63fefab6221e19b9a6b971d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YjdhYTk4ZDg2ZDhlMDcxYTJjYWRlZTRhMmExNjM1ZTM3NTg3MWIyYzM4NzBmOTg2ZjI5MDBlODJjZGZhOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNDI1ZmM5YTRlNTUxZTk5OTgyYTIxZjVkYTlkNjUxMzg4MDRjNzEwMzQ4ZjRhNDU5NzM2MGVhZTQ1YjMzNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NmE4NTEzNDQ3ZmEyYzA5Y2Q0YzE2YmIyMzNiZjcxN2VjNDI1MWI2ZmQyZjRhMTYxOGZlNTYzZTE5MTI5ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMTQyN2NjZjI2NzU3MGM5YmQ2N2YwMmFlMzcyMmU0MzVmOWFhZWU4NGMzMmE1YjIwNzVjOWZjYTIwNDE1MjUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/outlook.json#L75-L75",
+          "version": "repo-lines-v1:sha256:c65a3f1a91a7767e8fc265e2e03f46e590016eb8d47af5a060e44364db197f1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY1YTNmMWE5MWE3NzY3ZThmYzI2NWUyZTAzZjQ2ZTU5MDAxNmViOGQ0N2FmNWEwNjBlNDQzNjRkYjE5N2YxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY1YTNmMWE5MWE3NzY3ZThmYzI2NWUyZTAzZjQ2ZTU5MDAxNmViOGQ0N2FmNWEwNjBlNDQzNjRkYjE5N2YxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDI4YzEwYjdlOGM1MTI5MTE4YTRkY2JjZjhiMjYzZWNiMWQ0NGUxOWNkYTZkZDQyZjgzMWEwMjIyMjFkYTc5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjMzYzNmNDg2MDY3ZWIzN2NjMjQ5NmI1NTgzNDIyNzQwYjc0MWNjZTRhOWNhNjgxM2M5MGFjNDdmMzZmYzg0OCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/outlook.json#L104-L104",
+          "version": "repo-lines-v1:sha256:05003ee81b440f2197f8d354b173d6215ddec3b0d938d04846c49b62376eaa4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDUwMDNlZTgxYjQ0MGYyMTk3ZjhkMzU0YjE3M2Q2MjE1ZGRlYzNiMGQ5MzhkMDQ4NDZjNDliNjIzNzZlYWE0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDUwMDNlZTgxYjQ0MGYyMTk3ZjhkMzU0YjE3M2Q2MjE1ZGRlYzNiMGQ5MzhkMDQ4NDZjNDliNjIzNzZlYWE0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTc4ZWFhNjJmZDBlODQ1YjBmNmZjYzI1M2MxMDllNTY1MjEyNzdmMTgzZTQ2ZThmYTVlYTE1ZWQxNGUwNjkwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGE1NDQyNTkwZTk1Y2M4MGI1MGJlYjhmOWQ5NzVhYzI1MGJmMGE1N2VlNmIzZTU3NTcyMDRmYmQwNzMzM2U1YiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/outlook.json#L138-L138",
+          "version": "repo-lines-v1:sha256:ca06eba0d17c1803ea9a1bc6f2c8f1757d0cbe865fc07ba407f5974588701f6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EwNmViYTBkMTdjMTgwM2VhOWExYmM2ZjJjOGYxNzU3ZDBjYmU4NjVmYzA3YmE0MDdmNTk3NDU4ODcwMWY2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EwNmViYTBkMTdjMTgwM2VhOWExYmM2ZjJjOGYxNzU3ZDBjYmU4NjVmYzA3YmE0MDdmNTk3NDU4ODcwMWY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWRiMDk1NDcyM2VmMzhkYjNmYjU1NWNhMWQyZGFmMTE4YWRlZWEzMDA5MmQ3ODViM2QzNTlmMWI1OTQwYjI3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ4NzFlN2ZlNWZhYTlhOWZhMTY1NDNiNTZjODEwNTA1OGU3Y2Y3NTRjODI0NmU3Y2QwZjEzMTNkN2RhNzRjOCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/outlook.json#L167-L167",
+          "version": "repo-lines-v1:sha256:c2550866e2387a3e53ce763329dc2234227757ef2d20dd80aa9068cab81628d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI1NTA4NjZlMjM4N2EzZTUzY2U3NjMzMjlkYzIyMzQyMjc3NTdlZjJkMjBkZDgwYWE5MDY4Y2FiODE2MjhkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI1NTA4NjZlMjM4N2EzZTUzY2U3NjMzMjlkYzIyMzQyMjc3NTdlZjJkMjBkZDgwYWE5MDY4Y2FiODE2MjhkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzE1ZWZkNDlmZDU2ZTA5OWNhZDY0ZmJhZjRjYjYwMWViMDEyNjM4MGZkODdlOWM4ZWE2ZDJmYzk0ZDc2ODYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzgwMTVjY2ZkZmE4ODI2MzE2MDIzN2QyNDFmOTQ2MjYxN2JkNDA0NWViYjVkNDZkZDc0NzI3NWQwOTRlNjNjMyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L40-L42",
+          "version": "repo-lines-v1:sha256:33d1d7af6859cd98adf45d75bc1eeac599fdebb736d0e5c98e59b8301820fb66:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgxYmI3MGMzNGU2OGZkZWU4MTNmMjhmM2IxNzNmMzVhYjliZTVmMTAzYzM3ZTMwZWEwMjdkNjVhZDk1NGE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDM0MjVmYzlhNGU1NTFlOTk5ODJhMjFmNWRhOWQ2NTEzODgwNGM3MTAzNDhmNGE0NTk3MzYwZWFlNDViMzM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU5ZWJmNjk5ODIwM2ZiMmI2ZTY3MTViMmI4MGZlNjNhZDZkNmYzMDcyM2RhZmIxNjE2MjY5OTRjYzlkNDA0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjMxNDI3Y2NmMjY3NTcwYzliZDY3ZjAyYWUzNzIyZTQzNWY5YWFlZTg0YzMyYTViMjA3NWM5ZmNhMjA0MTUyNSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L75-L75",
+          "version": "repo-lines-v1:sha256:c65a3f1a91a7767e8fc265e2e03f46e590016eb8d47af5a060e44364db197f1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY1YTNmMWE5MWE3NzY3ZThmYzI2NWUyZTAzZjQ2ZTU5MDAxNmViOGQ0N2FmNWEwNjBlNDQzNjRkYjE5N2YxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY1YTNmMWE5MWE3NzY3ZThmYzI2NWUyZTAzZjQ2ZTU5MDAxNmViOGQ0N2FmNWEwNjBlNDQzNjRkYjE5N2YxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDI4YzEwYjdlOGM1MTI5MTE4YTRkY2JjZjhiMjYzZWNiMWQ0NGUxOWNkYTZkZDQyZjgzMWEwMjIyMjFkYTc5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjMzYzNmNDg2MDY3ZWIzN2NjMjQ5NmI1NTgzNDIyNzQwYjc0MWNjZTRhOWNhNjgxM2M5MGFjNDdmMzZmYzg0OCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L104-L104",
+          "version": "repo-lines-v1:sha256:05003ee81b440f2197f8d354b173d6215ddec3b0d938d04846c49b62376eaa4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDUwMDNlZTgxYjQ0MGYyMTk3ZjhkMzU0YjE3M2Q2MjE1ZGRlYzNiMGQ5MzhkMDQ4NDZjNDliNjIzNzZlYWE0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDUwMDNlZTgxYjQ0MGYyMTk3ZjhkMzU0YjE3M2Q2MjE1ZGRlYzNiMGQ5MzhkMDQ4NDZjNDliNjIzNzZlYWE0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTc4ZWFhNjJmZDBlODQ1YjBmNmZjYzI1M2MxMDllNTY1MjEyNzdmMTgzZTQ2ZThmYTVlYTE1ZWQxNGUwNjkwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGE1NDQyNTkwZTk1Y2M4MGI1MGJlYjhmOWQ5NzVhYzI1MGJmMGE1N2VlNmIzZTU3NTcyMDRmYmQwNzMzM2U1YiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L138-L138",
+          "version": "repo-lines-v1:sha256:ca06eba0d17c1803ea9a1bc6f2c8f1757d0cbe865fc07ba407f5974588701f6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EwNmViYTBkMTdjMTgwM2VhOWExYmM2ZjJjOGYxNzU3ZDBjYmU4NjVmYzA3YmE0MDdmNTk3NDU4ODcwMWY2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EwNmViYTBkMTdjMTgwM2VhOWExYmM2ZjJjOGYxNzU3ZDBjYmU4NjVmYzA3YmE0MDdmNTk3NDU4ODcwMWY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWRiMDk1NDcyM2VmMzhkYjNmYjU1NWNhMWQyZGFmMTE4YWRlZWEzMDA5MmQ3ODViM2QzNTlmMWI1OTQwYjI3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ4NzFlN2ZlNWZhYTlhOWZhMTY1NDNiNTZjODEwNTA1OGU3Y2Y3NTRjODI0NmU3Y2QwZjEzMTNkN2RhNzRjOCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L167-L167",
+          "version": "repo-lines-v1:sha256:c2550866e2387a3e53ce763329dc2234227757ef2d20dd80aa9068cab81628d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI1NTA4NjZlMjM4N2EzZTUzY2U3NjMzMjlkYzIyMzQyMjc3NTdlZjJkMjBkZDgwYWE5MDY4Y2FiODE2MjhkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI1NTA4NjZlMjM4N2EzZTUzY2U3NjMzMjlkYzIyMzQyMjc3NTdlZjJkMjBkZDgwYWE5MDY4Y2FiODE2MjhkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzE1ZWZkNDlmZDU2ZTA5OWNhZDY0ZmJhZjRjYjYwMWViMDEyNjM4MGZkODdlOWM4ZWE2ZDJmYzk0ZDc2ODYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzgwMTVjY2ZkZmE4ODI2MzE2MDIzN2QyNDFmOTQ2MjYxN2JkNDA0NWViYjVkNDZkZDc0NzI3NWQwOTRlNjNjMyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L190-L192",
+          "version": "repo-lines-v1:sha256:a84a5b3610672b718e41d57fa52eb7cb602c8765d74c864e490d0d966c2f0d00:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgxYmI3MGMzNGU2OGZkZWU4MTNmMjhmM2IxNzNmMzVhYjliZTVmMTAzYzM3ZTMwZWEwMjdkNjVhZDk1NGE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDM0MjVmYzlhNGU1NTFlOTk5ODJhMjFmNWRhOWQ2NTEzODgwNGM3MTAzNDhmNGE0NTk3MzYwZWFlNDViMzM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjFiZjAyNTIxMDNhM2JjZDg1MGNlOGRhZTMzMTMzZTA3OGQ5ZmZiYmY2YWEzNWZmNWUyMjhjYTI1NzM3NjNiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDFjOTg5NDY0ZGVmYTJkYzM0OTJmNjI4ODUwMzEzODliNzdmZmE0YzEyMjYyMjM4ZGZiMjE2NjhkNDc3ODYzMiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/fichas/microsoft-365.json#L219-L221",
+          "version": "repo-lines-v1:sha256:1f2c26cc64969c18b89043598a9168248bfab1ce7800d2e1cc4adfed037adda2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgxYmI3MGMzNGU2OGZkZWU4MTNmMjhmM2IxNzNmMzVhYjliZTVmMTAzYzM3ZTMwZWEwMjdkNjVhZDk1NGE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDM0MjVmYzlhNGU1NTFlOTk5ODJhMjFmNWRhOWQ2NTEzODgwNGM3MTAzNDhmNGE0NTk3MzYwZWFlNDViMzM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQwNzRjNjlmZjU4YWQ5OWNjNDVhOTFmNjFhMjc0OWY0MDhhZGRlODdjOGU3NjQyMmZkOWM0NDg1Nzg0MmZhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2JlMWMxYzc4MjA4ZDZjNGQxZjU2ZTk1ZWQ0ZTIyMjA1YzU4M2NkMTcyNjYxZTk4Nzc4NTViNDQwY2UzNzA0NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba96955e4a03c8e8a3e03ab5c1922b34",
+      "statement": "A ponte local do Microsoft Graph só atende o método GET, com a chave da sessão, e responde 403 a qualquer outro pedido; a requisição que ela faz ao Graph também é GET, então não há caminho de escrita.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/microsoft_graph.rs#L122-L126",
+          "version": "repo-lines-v1:sha256:31ee7c6e6438a55ba666f1cfdb7f751262590e26035663b5b4fae9739d5a0f04:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgzMzZlMjFkZTc1MDk3ZDFkYWRhMDBhNGUwNjliNGMwNzBiODk0ZGJjMmZjOGNiODlmMDQyM2Y1MmQ4ZDJjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEzYzQyODRmMzJjMDgxODVmMzBiYThhMTJmZTc1OWE0ZWQ0ZmQxMWQxZTc3YjZjYjgzNjQ2YzM1ZTBhYTdmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5ZDQ0YmY2ZTZmZDY0YjY1NWY5NWZlNGU2MDViZDFhYjI5OTkzYzA4N2Q5OWNkNDFlMjNhNjdmMzk5NzQ3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA3ZDRjYzI1OWRhZmJmODgwNWJkMWUzZjA0NjNiMWNhYTA5ZWZkMmYwNTJlMzI1OGQwZjYyNWVmNTFiODJhYyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/microsoft_graph.rs#L149-L153",
+          "version": "repo-lines-v1:sha256:dae64b079530f4fdd2c29eca84b2ac4e4123691da9229f7d2f48a2b32875a421:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE2MGI3ZWQyZjNiMGE1NzdhNGU3ZmMyZDExZmUxNjRkYzEzZjViYTk0Yzc2NzNjNGRmZDQ4YzcwZGQxZTczNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgwNjQzZmIwOWE4MDhiM2E1MzFmNzIzMmVhZjYzNjlkYmU1ZDdjODEzZDdjYjNhZGEzNzJkYmQxNGVhOGUzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNlZGJlNzI1ODhmYzQzYjllNDFjMmFiYjQ2MzIzYWNiYTZlOTNiM2I5YjBjNWZkZGNlYmIxNTlkNTdkNWU5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk0YWQ5MjRmNTAwZTI5NGEwNGNlMWRkNTk5YjUzYThjOWJjNzE0MWNhOGU5ZjFhMTA4ZTA2ZTcyZjgyZWM3MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b975db95983abf9a1b2e0c8da88d95f",
+      "statement": "Remover o conector revoga as sessões abertas da ponte do Microsoft Graph.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/guard_hub.rs#L155-L159",
+          "version": "repo-lines-v1:sha256:a126d69e91a523d718a143f322c1c8b6ad47b3a8fff290e7827d758de0897a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWUwZDU0NTkwZTgwNGYzNTdjYjU0NGEyNmY3YTFmNjE1MzU0NmU5ZjY3MDA2YjJjOTMyNWY2OWQwNDEyNzM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc5YzZiNjVkZmUxODllYzY0ZjVmZDA0ODQ2MWQ0MDJiMTU3MWMzMTczN2MyMmQ5NzA2MTNjNDcyMWUxMWZjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk3MGU2NGNiOTQwZDdlMTFkNGI1MjEwMGQ0MTNmZGVjOTg1MTg5OWIxMDVmNTZiZTlmMjM1Nzc5NWNkMzU5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTA2NDNkNDc3NmFkMzBmOGRmOTIyY2FmY2MxZjdmZDBmMzU4ZmNkMWNkYjMyMzA3N2NkNzQxMTk4ZGY5ZjkxMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a9f3c6e1d2b4c58a7e46b1f90d3c2aa",
+      "statement": "O catálogo só lista as fichas outlook e microsoft-365 para o dono local de um Hub Open em Linux ou macOS com o artefato da Microsoft instalado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/market/contas_api.rs#L151-L152",
+          "version": "repo-lines-v1:sha256:3611063f8a9e202cadfcd281f3190c2bc78e82d62d26ba56f48f36bd2ef97af6:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFmODQ3MGUwZjI2MDQwNmNiNmJmNWY4M2U2NDdjYzNmYzZkMGUzMTg1OTYzMGQ3YjFiMTY5OWFlNjAxOTIwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJiN2MxMGExNWNlNDA4OWZhYzQ0NDcwYzA3YjRmNWRkYWRjZjViZjg4ZDMzMzM5YjFlZDE1ZmNkOTRmODIyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmM4YzY5Y2M2MjU5NTllYThhMjZmNDNiNGU1NWQzOTA0ZDcyOWI1ZGI1MGIyYTEyZGQwNTNkN2U2N2QyMDAyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjE5MWE2NjcwM2QxZDUyMTExYmYyNWJmMGExZGI0YTNkNjZmMDg5MGRlZmZiMmI1MDMwNWQ0NWJiMDM1NzMzNyJ9"
+        },
+        {
+          "resource": "repo://host/src/market/contas_api.rs#L160-L160",
+          "version": "repo-lines-v1:sha256:e2b7f3bfd3d353cdd4ae1e7bf29ad7bf17b5b2646b0c3e5a5fbe287ae1f54bac:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJiN2YzYmZkM2QzNTNjZGQ0YWUxZTdiZjI5YWQ3YmYxN2I1YjI2NDZiMGMzZTVhNWZiZTI4N2FlMWY1NGJhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJiN2YzYmZkM2QzNTNjZGQ0YWUxZTdiZjI5YWQ3YmYxN2I1YjI2NDZiMGMzZTVhNWZiZTI4N2FlMWY1NGJhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJkOWFlOGZhN2E1Yzg3ZThhZWU2ZTIwYzEyOTE4MDVlYzRmYTQ1Zjc2NzNlMjM4NmRhOTIzM2RlYWZlYjgxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM1ZGYzODc1ZTg0NTYwNzRmNzlkZGI1ZjlmZDMzM2RjMzQ2NGEyZjdhOTdhNTZlNDRlYTcyMzY0ODIyYWY0NSJ9"
+        },
+        {
+          "resource": "repo://host/src/market/contas_api.rs#L170-L171",
+          "version": "repo-lines-v1:sha256:2430c9e9405e1e5561d63ac790c0865139e0c611bec00dff660d8462f1b2d9f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIxYTAzMjUzYTk2MDU1NGI5Njg0YzhlMGJlYzZlZGE4ZmU0MjE4YzQ2ZGQ5ODBkZGYyZDBhNDA3Zjg3OWZjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ1MzIyNzc5NGEzMjk5ZDEwNTgwYmNlYWI5NWI3ZmM4MTZjYWE1OTBlMjZlYzFkMzgyZTU1YmMxZWU1NWZiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzM2NjRhNmFjOTg4ZjVkMDBhOTcyM2U1MWMwNDg0Njg4YTU1NWQwOWVhZjgwZmU5YWMyMTkyMGM5ODA4MWZiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTBiZTkzMTVkN2JhMTY4MDZkMWUwMThkZDlmYzJmZDI3OTU1ZDYxMzc3MmI0ZGU2MDhhMTE3NjcxZjJjODg3ZiJ9"
+        },
+        {
+          "resource": "repo://host/src/market/contas_api.rs#L191-L191",
+          "version": "repo-lines-v1:sha256:8b1a03253a960554b9684c8e0bec6eda8fe4218c46dd980ddf2d0a407f879fcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIxYTAzMjUzYTk2MDU1NGI5Njg0YzhlMGJlYzZlZGE4ZmU0MjE4YzQ2ZGQ5ODBkZGYyZDBhNDA3Zjg3OWZjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIxYTAzMjUzYTk2MDU1NGI5Njg0YzhlMGJlYzZlZGE4ZmU0MjE4YzQ2ZGQ5ODBkZGYyZDBhNDA3Zjg3OWZjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjIzMzY2ZDYwZWY1YzZlMThlMWU4NTU2OWM4MmQ1ZTcwZDliOWViM2QwYzhiMjRjYjU5NTk0NDEwNTU2YmJmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTM1NzBjNTU0OWU0NTRhODM4YmY3ZGM5NWU2NWI5MTY3ZjRjNjlmZWI4Y2Y4OTJkMjEyYTY5YTIxYTk1MDY4MCJ9"
+        },
+        {
+          "resource": "repo://host/src/market/microsoft_device.rs#L184-L192",
+          "version": "repo-lines-v1:sha256:6d12913c7f6d1ec423eed25b84300cfd8fc1498b7a1cafdc484095e8fc0ceab8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQyNjVkZjZmYmQxNzMyMzJiMjYwYmU5YzI5OGY2M2JiYmIwOTI1Nzc3NDA5MmU0ZDY1OWE2Y2UwNTc5YjBiOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWM1Y2JlNjk3M2IwM2ZkNTlkMjllMzA1NzQ0YWU1YmE4NDZkN2VlYmZkYzM3ZTE5NTE4ZjYxYTUzZTFkYmYwYSJ9"
         }
       ]
     }
