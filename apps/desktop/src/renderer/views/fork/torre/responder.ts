@@ -86,7 +86,8 @@ export interface Responder {
   hostName: string
   /** MB-1b: escreve na conversa `chatId`, pelo mesmo `send` do composer. Devolve o nonce do envio (null se vazio).
    *  Com `nonce` de um envio que falhou, tira a entrada local falha e reenvia com o MESMO nonce: se a primeira
-   *  tentativa chegou ao Hub, ele devolve a mesma mensagem em vez de gravar outra. */
+   *  tentativa chegou ao Hub, ele devolve a mesma mensagem em vez de gravar outra. Com o texto editado, a falha sai
+   *  e o envio é outra mensagem, com nonce novo. */
   answer(chatId: string, text: string, origin: OriginDraft | undefined, nonce?: string): string | null
   sendState(chatId: string, nonce: string): SendState | null
   subscribe(listener: () => void): () => void
@@ -120,7 +121,7 @@ export function responderOf(store: ResponderStore, device: () => string = origin
       if (store.envioBloqueado?.(chatId)) { store.avisarEnvioBloqueado?.(chatId); return null }
       const failed = previous ? store.allEntries(chatId).find((e) => e.data.clientNonce === previous && e.data.status === 'failed') : undefined
       if (failed) store.discard(failed)
-      const nonce = failed ? previous! : crypto.randomUUID()
+      const nonce = failed && failed.data.text === text.trim() ? previous! : crypto.randomUUID()
       if (store.send(text, chatId, { ...answerOptions(text, origin, device()), nonce }) === 'bloqueado') return null
       return nonce
     },
