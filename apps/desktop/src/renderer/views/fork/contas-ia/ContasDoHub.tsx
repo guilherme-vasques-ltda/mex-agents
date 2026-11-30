@@ -23,7 +23,7 @@ import { NovaConta } from './NovaConta'
 import { SeEstaContaAcabar } from './SeEstaContaAcabar'
 import { accountKind, accountView, viaProgramaOficial, botNames, engineName, engineRegistry, errorMessage, rowActions, testResult, validLabel, whenText, type AccountAction } from './regras'
 import { useTextosContas } from './use-textos'
-import { superficieIdioma, useIdioma } from '../../../lib/fork-i18n/estado'
+import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
 import { formatarNumero, traduzir } from '../../../lib/fork-i18n/index.ts'
 import './contas-ia.css'
 
@@ -40,10 +40,12 @@ type Route =
   | { kind: 'details'; id: string }
 
 /** Contas de IA de um Hub: listar, adicionar, conectar, reconectar, renomear, desconectar e remover. */
-export function ContasDoHub({ forBot, onChanged }: {
+export function ContasDoHub({ forBot, onChanged, semUsoPorBot = false }: {
   /** Aberto pelo Motor de um bot: depois de conectar, oferece usar a conta nele. */
   forBot?: { name: string; engine?: Engine; use: (accountId: string) => void }
   onChanged?: () => void
+  /** Sem o contrato de Space (Ajustes): `botIds` soma todos os Spaces, então "em uso por" não aparece. */
+  semUsoPorBot?: boolean
 }) {
   const textos = useTextosContas()
   const idioma = useIdioma()
@@ -72,7 +74,8 @@ export function ContasDoHub({ forBot, onChanged }: {
     else if (action === 'key' && store.isLoopback) setRoute({ kind: 'key', id: account.id })
     else setRoute({ kind: 'connect', id: account.id, reconnect: action === 'reconnect' })
   }
-  const routed = route && route.kind !== 'new' && route.kind !== 'pick' ? contas.account(route.id) : null
+  const routed0 = route && route.kind !== 'new' && route.kind !== 'pick' ? contas.account(route.id) : null
+  const routed = routed0
 
   return (
     // A lista inteira declara o idioma (lang/dir) sem mudar o layout de quem a contém.
@@ -96,7 +99,7 @@ export function ContasDoHub({ forBot, onChanged }: {
           <EmptyState icon="key" title={textos.vazioTitulo} detail={open ? traduzir(idioma, 'contas.vazioOpen') : textos.vazioDetalhe} />
         ) : null}
         {online ? accounts.map((account) => (
-          <ContaLinha key={account.id} store={store} contas={contas} account={account} local={local && (accountKind(account, contas.kindOf(account.id)) !== 'api' || store.isLoopback)} onAction={run} onOpen={() => setRoute({ kind: 'details', id: account.id })} onChanged={onChanged} />
+          <ContaLinha key={account.id} store={store} contas={contas} account={account} local={local && (accountKind(account, contas.kindOf(account.id)) !== 'api' || store.isLoopback)} semUsoPorBot={semUsoPorBot} onAction={run} onOpen={() => setRoute({ kind: 'details', id: account.id })} onChanged={onChanged} />
         )) : null}
       </CardSection>
 
@@ -116,7 +119,7 @@ export function ContasDoHub({ forBot, onChanged }: {
         ) : route?.kind === 'key' && routed ? (
           <ChaveDeApi key={routed.id} contas={contas} account={routed} onClose={close} />
         ) : route?.kind === 'details' && routed ? (
-          <ContaDetalhe key={routed.id} store={store} contas={contas} account={routed} local={local} onAction={(action) => run(routed, action)} onClose={close} />
+          <ContaDetalhe key={routed.id} store={store} contas={contas} account={routed} local={local} semUsoPorBot={semUsoPorBot} onAction={(action) => run(routed, action)} onClose={close} />
         ) : null}
       </FormSheet>
     </div>
@@ -126,11 +129,12 @@ export function ContasDoHub({ forBot, onChanged }: {
 /** O que o Testar da linha mostra: rodando, o resultado do Hub para o estado de agora, ou o erro do pedido. */
 type Teste = 'rodando' | { state: ManagedAccount['state'] } | { error: unknown }
 
-function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged }: {
+function ContaLinha({ store, contas, account, local, semUsoPorBot = false, onAction, onOpen, onChanged }: {
   store: BotStore
   contas: ContasStore
   account: ManagedAccount
   local: boolean
+  semUsoPorBot?: boolean
   onAction: (account: ManagedAccount, action: AccountAction | 'new') => void
   onOpen: () => void
   onChanged?: () => void
@@ -152,7 +156,7 @@ function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged
   // Entrega 3: os bots viram rostos à direita; a linha de baixo diz o motor, a cobrança e quantos modelos o seletor mostra.
   const rostos = account.botIds.map((id) => store.bots.get(id)).filter((b): b is Bot => b !== undefined)
   const ocultos = (account.hiddenModelIds ?? []).filter((id) => account.models.some((m) => m.id === id)).length
-  const subtitle = [engineName(account.backend), view.billing, ocultos ? textos.modelosResumo(account.models.length - ocultos, account.models.length) : '', bots ? '' : textos.nenhumBot].filter(Boolean).join(' · ')
+  const subtitle = [engineName(account.backend), view.billing, ocultos ? textos.modelosResumo(account.models.length - ocultos, account.models.length) : '', bots || semUsoPorBot ? '' : textos.nenhumBot].filter(Boolean).join(' · ')
   const nome = isolado(view.title)
   const testar = async () => {
     setErro(null)
@@ -200,7 +204,7 @@ function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged
           <Text size="caption" tone="secondary" truncate title={subtitle}>{subtitle}</Text>
         </VStack>
       </button>
-      {bots ? (
+      {bots && !semUsoPorBot ? (
         <span className="contas-rostos" role="img" aria-label={textos.usadoPor(bots)} title={textos.usadoPor(bots)}>
           {rostos.slice(0, 4).map((bot) => <span key={bot.id} className="contas-rosto"><BotAvatar bot={bot} size={22} animated={false} /></span>)}
           {account.botIds.length > Math.min(rostos.length, 4) ? <span className="contas-rosto contas-rosto-mais">+{formatarNumero(idioma, account.botIds.length - Math.min(rostos.length, 4))}</span> : null}
@@ -252,14 +256,16 @@ function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged
 }
 
 /** Tudo de uma conta: estado e prova, cobrança, bots que a usam, uso e as ações de gestão. */
-export function ContaDetalhe({ store, contas, account, local, onAction, onClose }: {
+export function ContaDetalhe({ store, contas, account, local, semUsoPorBot = false, onAction, onClose }: {
   store: BotStore
   contas: ContasStore
   account: ManagedAccount
   local: boolean
+  semUsoPorBot?: boolean
   onAction: (action: AccountAction) => void
   onClose: () => void
 }) {
+  const t = useT()
   const textos = useTextosContas()
   const idioma = useIdioma()
   const kind = accountKind(account, contas.kindOf(account.id))
@@ -345,7 +351,7 @@ export function ContaDetalhe({ store, contas, account, local, onAction, onClose 
             </form>
           ) : null}
 
-          {open ? <Text size="caption" tone="secondary">{traduzir(idioma, 'contas.botsOpen')}</Text> : <section className="contas-secao" aria-label={textos.botsTitulo}>
+          {semUsoPorBot ? null : open ? <Text size="caption" tone="secondary">{traduzir(idioma, 'contas.botsOpen')}</Text> : <section className="contas-secao" aria-label={textos.botsTitulo}>
             <HStack gap={6} className="contas-secao-titulo">
               <Text size="caption" weight="semibold" tone="secondary">{textos.botsTitulo}</Text>
               {account.botIds.length ? <Text size="caption" tone="tertiary" tabular>{formatarNumero(idioma, account.botIds.length)}</Text> : null}
@@ -497,7 +503,7 @@ export function ContaDetalhe({ store, contas, account, local, onAction, onClose 
       <Dialog
         open={confirm === 'remove'}
         title={textos.removerTitulo(account.label)}
-        message={textos.removerMensagem}
+        message={semUsoPorBot ? `${textos.removerMensagem} ${t('ajustes.contas.removerAviso')}` : textos.removerMensagem}
         cancel={textos.cancelar}
         language={superficieIdioma(idioma)}
         onClose={() => setConfirm(null)}

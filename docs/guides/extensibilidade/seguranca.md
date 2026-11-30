@@ -21,7 +21,7 @@ Voz pode pedir, mas não aprova scripts, arquivos, MCP ou gestão;
 nesses casos, a aprovação exigida ocorre no app. A exceção restrita atual de
 `TodoWrite` Claude não se estende a skills ou plugins. Veja
 [chamada de voz](../../features/voice-call.md) e
-[manual vigente](../../features/manual-do-harness.md).
+manual vigente.
 
 Seleção, `enabled`, nome de ferramenta, annotations de leitura e manifesto não
 emitem grants. Identidade original, conta, recurso, Space/audiência e gerações

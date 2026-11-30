@@ -11,7 +11,9 @@ import { useModel } from '../../../lib/observable'
 import { useApp } from '../../../store/context'
 import type { BotStore } from '../../../store/bot-store'
 import type { HistoryEntry } from '../bot-de-fundo/model'
-import { Atividade, filtrar, paginaPorTecla, paginar, porDia, resumo, tokens, type Filtro } from './modelo'
+import { Atividade, filtrar, paginaPorTecla, paginar, porDia, resumo, tokens, transporteDoSpace, type Filtro } from './modelo'
+import { ContratoSpace } from '../../../store/fork-space-contrato'
+import { useVisaoPorSpace } from '../ajustes/use-visao'
 import { ltr } from '../../../../shared/bidi.ts'
 import { useEstadoDaPagina } from '../../settings/estado-pagina'
 import './atividade.css'
@@ -36,7 +38,13 @@ function Lista({ source }: { source: BotStore }) {
   const t = useT()
   const idioma = useIdioma()
   const client = host.connectedClient
-  const modelo = useMemo(() => new Atividade(() => host.connectedClient), [host, client])
+  const app = useApp()
+  // O histórico é do Space: sem o contrato do Hub (`spaceBackgroundContract`) ele soma todos os Spaces, então não é lido
+  // nem mostrado, em nenhum Space (README da reorganização, seção 4); com o contrato, a leitura leva o Space ativo.
+  const visao = useVisaoPorSpace('historico', host)
+  const contrato = useMemo(() => new ContratoSpace(host, app), [host, app, client])
+  useEffect(() => () => contrato.dispose(), [contrato])
+  const modelo = useMemo(() => new Atividade(transporteDoSpace(contrato, () => host.connectedClient)), [host, client, contrato])
   const estado = useSyncExternalStore(modelo.subscribe, modelo.getSnapshot)
   // Filtro (preferência de visualização, global) e, por Hub, o item aberto e a página: itens de um Hub não
   // abrem nem paginam o outro (estado-pagina.ts).
@@ -44,7 +52,7 @@ function Lista({ source }: { source: BotStore }) {
   const [aberta, setAberta] = useEstadoDaPagina<string | null>(`atividade/${host.computer.id}/aberta`, null)
   const [pedida, setPagina] = useEstadoDaPagina(`atividade/${host.computer.id}/pagina`, 1)
   useEffect(() => () => modelo.fechar(), [modelo])
-  useEffect(() => { void modelo.ler() }, [modelo, host.backgroundEpoch])
+  useEffect(() => { if (visao === 'completo') void modelo.ler() }, [modelo, host.backgroundEpoch, visao])
   const todas = estado.entradas ?? []  // já do mais novo ao mais antigo (modelo.ts)
   const r = resumo(todas)
   const lista = filtrar(todas, filtro)
@@ -58,6 +66,8 @@ function Lista({ source }: { source: BotStore }) {
     {client && (estado.lendo ? <Spinner size={12} /> : <IconButton title={t('fundo.atividade.atualizar')} icon="arrow.clockwise" onClick={() => void modelo.ler()} />)}
   </>
   const vazio = (icone: string, texto: string) => <div className="atividade-vazio" role="status"><Icon name={icone} size={18} /><span>{texto}</span></div>
+  // Mesmo estado e mesmo texto de Trabalhos automáticos (BotDeFundoPage) para a falta do contrato.
+  if (visao !== 'completo') return <section className="card-section atividade-secao"><div className="card-section-rows atividade-caixa">{vazio('info.circle', t('fundo.erro.semRecurso'))}</div></section>
   return <section className="card-section atividade-secao">
     <div className="card-section-title"><Text as="h3" size="body" weight="semibold" tone="text">{titulo}</Text><span className="atividade-acoes">{acoes}</span></div>
     <div className="card-section-rows atividade-caixa" aria-busy={estado.lendo}>

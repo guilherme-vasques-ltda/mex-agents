@@ -1,8 +1,8 @@
 # Brand Book da Mexerica
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/mexerica/mexerica-logo-escuro.svg">
-  <img src="../assets/brand/mexerica/mexerica-logo-claro.svg" width="320" alt="Mexerica: o nome em letras arredondadas, com uma mexerica sorridente no pingo do i">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/mexerica/mexerica-logo-escuro.svg" />
+  <img src="../assets/brand/mexerica/mexerica-logo-claro.svg" width="320" alt="Mexerica: o nome em letras arredondadas, com uma mexerica sorridente no pingo do i" />
 </picture>
 
 Logo plana da Mexerica, do pacote oficial do dono ([`brand/assets/logo/`](../../brand/assets/logo/LEIA-ME.txt), pasta `02-logo-plana`).
@@ -90,17 +90,17 @@ mesmo nome de arquivo (`donnabot-<variação>.svg`).
 | `branco-transparente` | A versão de uma tinta para superfícies escuras. |
 | `preto-com-fundo-branco` / `branco-com-fundo-preto` | Monocromia com superfície opaca, quando a peça não pode depender do fundo. |
 
-<img src="../assets/brand/icone/donnabot-cor-transparente.svg" width="96" alt="Símbolo da identidade anterior (Grafite) em cores">
+<img src="../assets/brand/icone/donnabot-cor-transparente.svg" width="96" alt="Símbolo da identidade anterior (Grafite) em cores" />
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/icone/donnabot-branco-transparente.svg">
-  <img src="../assets/brand/icone/donnabot-preto-transparente.svg" width="96" alt="Símbolo da identidade anterior (Grafite) em uma tinta">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/icone/donnabot-branco-transparente.svg" />
+  <img src="../assets/brand/icone/donnabot-preto-transparente.svg" width="96" alt="Símbolo da identidade anterior (Grafite) em uma tinta" />
 </picture>
 
-<img src="../assets/brand/logo-horizontal/donnabot-claro-com-fundo.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), claro com fundo">
-<img src="../assets/brand/logo-horizontal/donnabot-escuro-com-fundo.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), escuro com fundo">
+<img src="../assets/brand/logo-horizontal/donnabot-claro-com-fundo.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), claro com fundo" />
+<img src="../assets/brand/logo-horizontal/donnabot-escuro-com-fundo.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), escuro com fundo" />
 
-<img src="../assets/brand/logo-horizontal/donnabot-preto-com-fundo-branco.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), preto com fundo branco">
-<img src="../assets/brand/logo-horizontal/donnabot-branco-com-fundo-preto.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), branco com fundo preto">
+<img src="../assets/brand/logo-horizontal/donnabot-preto-com-fundo-branco.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), preto com fundo branco" />
+<img src="../assets/brand/logo-horizontal/donnabot-branco-com-fundo-preto.svg" width="300" alt="Logo horizontal da identidade anterior (Grafite), branco com fundo preto" />
 
 ### Regras da identidade anterior (registro histórico)
 
