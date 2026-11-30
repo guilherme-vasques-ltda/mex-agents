@@ -357,6 +357,10 @@ pub(crate) async fn definir_vinculo(hub: &Arc<Hub>, caller: &Caller, b: &Value) 
         row.config.connectors.iter().filter(|id| !desligar.contains(id)).cloned().collect();
     for id in ligar {
         if !conectores.contains(&id) {
+            ensure!(
+                !crate::fork::mail_manager::link::in_custody(&crate::LockExt::locked(&hub.store.db), &id)?,
+                "conta_em_custodia: a conta está vinculada a uma caixa do Mail Manager."
+            );
             conectores.push(id);
         }
     }

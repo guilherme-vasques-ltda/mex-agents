@@ -28,6 +28,8 @@ const THREAD: &str = "fixture-provider-thread-id";
 
 struct Server {
     calls: Arc<Mutex<Vec<Value>>>,
+    /// Todo método que chegou ao servidor, na ordem.
+    frames: Arc<Mutex<Vec<String>>>,
     task: tokio::task::JoinHandle<()>,
 }
 
@@ -63,14 +65,17 @@ async fn server(search: Value) -> Server {
 /// antes da entrega.
 async fn server_com(search: Value, during_call: Option<Hook>) -> Server {
     let calls = Arc::new(Mutex::new(Vec::new()));
+    let frames = Arc::new(Mutex::new(Vec::new()));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = Url::parse(&format!("http://{}/mcp", listener.local_addr().unwrap())).unwrap();
     let router = Router::new().route(
         "/mcp",
         post({
             let calls = calls.clone();
+            let frames = frames.clone();
             move |headers: HeaderMap, Json(frame): Json<Value>| {
                 let calls = calls.clone();
+                frames.lock().unwrap().push(frame["method"].as_str().unwrap_or_default().to_owned());
                 let search = search.clone();
                 let during_call = during_call.clone();
                 async move {
@@ -112,7 +117,7 @@ async fn server_com(search: Value, during_call: Option<Hook>) -> Server {
     );
     let task = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     ENDPOINT.with(|e| *e.borrow_mut() = Some(url));
-    Server { calls, task }
+    Server { calls, frames, task }
 }
 
 fn account(scope_response: &Value) -> Connector {
@@ -212,13 +217,14 @@ async fn sem_ver_nada_e_lido_e_nada_chega_ao_servidor() {
     let server = server(search_schema()).await;
     let (hub, mailbox) = fixture();
     link(&hub, &mailbox).await.unwrap();
+    let frames_after_link = server.frames.lock().unwrap().len();
     let error = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap_err();
     assert_eq!(code(&error), "access_denied");
     grant_view(&hub, &mailbox);
     store::set_grant(&hub.store.db.locked(), &mailbox, &Participant::Owner, super::Permission::View, false).unwrap();
     let error = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap_err();
     assert_eq!(code(&error), "access_denied");
-    assert!(server.calls.lock().unwrap().is_empty());
+    assert_eq!(server.frames.lock().unwrap().len(), frames_after_link);
 }
 
 #[tokio::test]
@@ -285,13 +291,34 @@ async fn escopo_nao_declarado_pelo_google_nao_vincula() {
 
 #[tokio::test]
 async fn ferramenta_com_schema_diferente_nao_e_chamada() {
-    let server = server(json!({"type":"object","properties":{"query":{"type":"string"}}})).await;
+    let mut exige_cursor = search_schema();
+    exige_cursor["required"] = json!(["query", "pageToken"]);
+    let mut outra_visao = search_schema();
+    outra_visao["properties"]["view"]["enum"] = json!(["THREAD_VIEW_FULL"]);
+    for schema in [json!({"type":"object","properties":{"query":{"type":"string"}}}), exige_cursor, outra_visao] {
+        let server = server(schema).await;
+        let (hub, mailbox) = fixture();
+        grant_view(&hub, &mailbox);
+        link(&hub, &mailbox).await.unwrap();
+        server.frames.lock().unwrap().clear();
+        let error = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap_err();
+        assert_eq!(code(&error), "unavailable");
+        assert!(server.frames.lock().unwrap().iter().any(|m| m == "tools/list"));
+        assert!(server.calls.lock().unwrap().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn schema_com_cursor_opcional_e_visao_aceita_e_chamado() {
+    let mut schema = search_schema();
+    schema["required"] = json!(["query"]);
+    schema["properties"]["view"]["enum"] = json!(["THREAD_VIEW_MINIMAL", "THREAD_VIEW_FULL"]);
+    let server = server(schema).await;
     let (hub, mailbox) = fixture();
     grant_view(&hub, &mailbox);
     link(&hub, &mailbox).await.unwrap();
-    let error = rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap_err();
-    assert_eq!(code(&error), "unavailable");
-    assert!(server.calls.lock().unwrap().is_empty());
+    rpc(&hub, "donnaMailManagerThreads", json!({"mailboxId":mailbox})).await.unwrap();
+    assert_eq!(server.calls.lock().unwrap().len(), 1);
 }
 
 #[tokio::test]

@@ -18,6 +18,7 @@ export const textos: Traducao<typeof fonte> = {
   "mailInbox.unknownSender": "未知发件人",
   "mailInbox.declaredDomain": "声明的域名",
   "mailInbox.truncated": "内容已截短。",
+  "mailInbox.attachments": "附件",
   "mailInbox.loadMore": "加载更多",
   "mailInbox.error": "无法加载邮箱。",
   "mailInbox.contextUnavailable": "选择已连接的 Space 以打开只读收件箱。",

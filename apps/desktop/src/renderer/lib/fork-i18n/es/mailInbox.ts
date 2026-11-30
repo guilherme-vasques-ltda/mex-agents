@@ -18,6 +18,7 @@ export const textos: Traducao<typeof fonte> = {
   "mailInbox.unknownSender": "Remitente desconocido",
   "mailInbox.declaredDomain": "Dominio declarado",
   "mailInbox.truncated": "El contenido se acortó.",
+  "mailInbox.attachments": "Adjuntos",
   "mailInbox.loadMore": "Cargar más",
   "mailInbox.error": "No se pudo cargar el buzón.",
   "mailInbox.contextUnavailable": "Selecciona un Space conectado para abrir la bandeja de solo lectura.",

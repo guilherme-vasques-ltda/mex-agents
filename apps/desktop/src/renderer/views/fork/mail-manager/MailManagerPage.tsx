@@ -78,7 +78,7 @@ function PluginMailManager({ store }: { store: BotStore }) {
           <p className="mm-nota">{t('mailManager.permissao.nota')}</p>
           {!leitura.personGrantsSupported ? <p className="mm-nota">{t('mailManager.caixas.pessoas')}</p> : null}
         </CardSection>
-        {enabled ? <MailInboxReadPage key={estado.contas?.links.map((l) => `${l.mailboxId}:${l.connectorId}:${l.ok}`).join() ?? ''} spaceId={store.spaceId ?? null} gateway={gateway} /> : null}
+        {enabled ? <MailInboxReadPage key={chaveDaLeitura(estado, leitura)} spaceId={store.spaceId ?? CONTEXTO_PESSOAL} gateway={gateway} /> : null}
         <div className="mm-desligar">
           <p><b>{t('mailManager.desligar.titulo')}</b> {t('mailManager.desligar.texto')}</p>
           <p><b>{t('mailManager.religar.titulo')}</b> {t('mailManager.religar.texto')}</p>
@@ -86,6 +86,16 @@ function PluginMailManager({ store }: { store: BotStore }) {
       </section>
     </div>
   )
+}
+
+/** O Space Pessoal não tem ID no store raiz; a leitura real só depende do cliente, que o Hub restringe ao Pessoal. */
+const CONTEXTO_PESSOAL = 'personal'
+
+/** Remonta a leitura quando muda o vínculo ou o Ver do dono: revogar limpa a tela, conceder relê no Hub. */
+function chaveDaLeitura(estado: EstadoMailManager, leitura: LeituraMailManager): string {
+  const vinculos = estado.contas?.links.map((l) => `${l.mailboxId}:${l.connectorId}:${l.ok}`).join() ?? ''
+  const ver = leitura.mailboxes.map((c) => `${c.id}:${donoPodeVer(c)}`).join()
+  return `${vinculos}|${ver}`
 }
 
 /** A marca do plugin: a bandeja de e-mail, sem texto solto. */

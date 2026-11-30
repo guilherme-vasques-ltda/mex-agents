@@ -16,6 +16,7 @@ export interface InboxMessage {
   fromDomain: string | null
   sentAt: string
   bodyText: string
+  attachments?: { name: string; mimeType: string }[]
 }
 
 export interface InboxThreadDetail {

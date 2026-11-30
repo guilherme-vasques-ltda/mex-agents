@@ -18,6 +18,7 @@ export const textos: Traducao<typeof fonte> = {
   "mailInbox.unknownSender": "مرسل غير معروف",
   "mailInbox.declaredDomain": "النطاق المُعلن",
   "mailInbox.truncated": "تم اختصار المحتوى.",
+  "mailInbox.attachments": "المرفقات",
   "mailInbox.loadMore": "تحميل المزيد",
   "mailInbox.error": "تعذر تحميل الصندوق.",
   "mailInbox.contextUnavailable": "اختر مساحة متصلة لفتح صندوق القراءة فقط.",

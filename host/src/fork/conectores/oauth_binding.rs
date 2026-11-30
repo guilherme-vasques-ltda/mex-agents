@@ -121,6 +121,7 @@ impl Binding {
     pub(crate) fn validate_login_scopes(&mut self, response: &serde_json::Value) -> Result<()> {
         let pedido = self.grant.as_ref().map_or(&[][..], |grant| grant.scopes.as_slice());
         self.scope_validation = super::oauth_token_scopes::Estado::login(pedido, response)?;
+        self.generation = uuid::Uuid::new_v4().to_string();
         Ok(())
     }
     pub(crate) fn validate_refresh_scopes(&self, response: &serde_json::Value) -> Result<()> {

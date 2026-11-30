@@ -15,6 +15,7 @@ export const textos = {
   "mailInbox.unknownSender": "Remetente desconhecido",
   "mailInbox.declaredDomain": "Domínio declarado",
   "mailInbox.truncated": "O conteúdo foi encurtado.",
+  "mailInbox.attachments": "Anexos",
   "mailInbox.loadMore": "Carregar mais",
   "mailInbox.error": "Não foi possível carregar a caixa.",
   "mailInbox.contextUnavailable": "Selecione um Space conectado para abrir a caixa de leitura.",

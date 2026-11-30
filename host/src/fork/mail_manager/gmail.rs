@@ -263,8 +263,10 @@ fn inbox(hub: &Hub, who: &Participant) -> std::result::Result<Value, ReadError> 
     }
     let (mut ready, mut stale) = (Vec::new(), false);
     for mailbox in store::mailboxes(&db).map_err(storage)? {
-        if store::require(&db, &mailbox.id, who, &[Permission::View]).is_err() {
-            continue;
+        match store::require(&db, &mailbox.id, who, &[Permission::View]) {
+            Ok(()) => {}
+            Err(MailError::Denied) => continue,
+            Err(_) => return Err(ReadError::Unavailable),
         }
         let Some(l) = link::of_mailbox(&db, &mailbox.id).map_err(storage)? else { continue };
         if all.iter().any(|c| c.id == l.connector && conferir_conta(c, Some(&l)).is_ok()) {
@@ -371,9 +373,17 @@ async fn threads(hub: &Arc<Hub>, who: &Participant, req: ThreadsRequest) -> std:
     let db = hub.store.db.locked();
     autoridade.conferir(&db, &link, who)?;
     let mut items = Vec::new();
-    for thread in result["threads"].as_array().into_iter().flatten().take(PAGE_SIZE) {
+    for thread in array_or_absent(&result["threads"])?.iter().take(PAGE_SIZE) {
         let id = thread["id"].as_str().filter(|id| !id.is_empty()).ok_or(ReadError::Unavailable)?;
-        let messages = thread["messages"].as_array().map(Vec::as_slice).unwrap_or_default();
+        let messages = array_or_absent(&thread["messages"])?;
+        let count = thread["messageCount"].as_u64();
+        let unread = if messages.iter().any(|m| labels(m).any(|l| l == "UNREAD")) {
+            json!(true)
+        } else if count.is_some_and(|n| n <= messages.len() as u64) {
+            json!(false)
+        } else {
+            Value::Null
+        };
         let latest = messages.last().unwrap_or(&Value::Null);
         let subject = messages.iter().find_map(|m| m["subject"].as_str().filter(|s| !s.trim().is_empty()));
         let (from_display, from_domain) = sender(latest);
@@ -384,15 +394,15 @@ async fn threads(hub: &Arc<Hub>, who: &Participant, req: ThreadsRequest) -> std:
             "fromDisplay": from_display,
             "fromDomain": from_domain,
             "snippet": clean(latest["snippet"].as_str().unwrap_or_default(), SNIPPET_MAX).0,
-            "unread": messages.iter().any(|m| labels(m).any(|l| l == "UNREAD")),
-            "messageCount": thread["messageCount"].as_u64().unwrap_or(messages.len() as u64),
+            "unread": unread,
+            "messageCount": count.unwrap_or(messages.len() as u64),
         }));
     }
     let cursor = match result["nextPageToken"].as_str().filter(|t| !t.is_empty()) {
         Some(token) => Some(link::save_cursor(&db, who, &link.generation, &query, token, now_ms()).map_err(storage)?),
         None => None,
     };
-    let empty = first_page && items.is_empty();
+    let empty = first_page && items.is_empty() && cursor.is_none();
     Ok(json!({"threads":items,"nextCursor":cursor,"empty":empty}))
 }
 
@@ -408,11 +418,11 @@ async fn thread(hub: &Arc<Hub>, who: &Participant, req: ThreadRequest) -> std::r
         return Err(ReadError::Unavailable);
     }
     autoridade.conferir(&hub.store.db.locked(), &link, who)?;
-    let all = result["messages"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let all = array_or_absent(&result["messages"])?;
     let subject = all.iter().find_map(|m| m["subject"].as_str().filter(|s| !s.trim().is_empty()));
     let messages: Vec<Value> = all
         .iter()
-        .take(MESSAGES_MAX)
+        .skip(all.len().saturating_sub(MESSAGES_MAX))
         .enumerate()
         .map(|(i, m)| {
             let (body, truncated) = clean(m["plaintextBody"].as_str().unwrap_or_default(), BODY_MAX);
@@ -445,6 +455,15 @@ async fn thread(hub: &Arc<Hub>, who: &Participant, req: ThreadRequest) -> std::r
         "messages": messages,
         "truncated": all.len() > MESSAGES_MAX,
     }))
+}
+
+/// Lista do provedor: ausente vale vazia; presente com outro tipo é resposta inesperada.
+fn array_or_absent(value: &Value) -> std::result::Result<&[Value], ReadError> {
+    match value {
+        Value::Null => Ok(&[]),
+        Value::Array(items) => Ok(items),
+        _ => Err(ReadError::Unavailable),
+    }
 }
 
 fn labels(message: &Value) -> impl Iterator<Item = &str> {
@@ -533,17 +552,36 @@ fn pinned(tool: &str) -> &'static [(&'static str, &'static str)] {
     }
 }
 
+/// Valor fixo que o Hub sempre manda em cada ferramenta; um `enum` publicado precisa aceitá-lo.
+fn fixed(tool: &str) -> &'static [(&'static str, &'static str)] {
+    match tool {
+        "search_threads" => &[("view", "THREAD_VIEW_MINIMAL")],
+        "get_thread" => &[("messageFormat", "PLAIN_TEXT")],
+        _ => &[],
+    }
+}
+
 fn schema_ok(listed: &Value, tool: &str) -> bool {
     let pins = pinned(tool);
+    let always_sent = |name: &str| pins.iter().any(|(pin, _)| *pin == name) && name != "pageToken";
     !pins.is_empty()
         && listed["result"]["tools"].as_array().is_some_and(|tools| {
             let mut found = tools.iter().filter(|t| t["name"] == tool);
             let (Some(t), None) = (found.next(), found.next()) else { return false };
             let props = &t["inputSchema"]["properties"];
+            let required = &t["inputSchema"]["required"];
             t["inputSchema"]["type"] == "object"
                 && pins.iter().all(|(name, kind)| {
                     let declared = &props[*name]["type"];
                     declared == kind || (*kind == "integer" && declared == "number")
+                })
+                && (required.is_null()
+                    || required
+                        .as_array()
+                        .is_some_and(|names| names.iter().all(|n| n.as_str().is_some_and(always_sent))))
+                && fixed(tool).iter().all(|(name, value)| {
+                    let allowed = &props[*name]["enum"];
+                    allowed.is_null() || allowed.as_array().is_some_and(|v| v.iter().any(|x| x == value))
                 })
         })
 }

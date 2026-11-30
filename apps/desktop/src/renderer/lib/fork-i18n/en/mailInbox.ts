@@ -18,6 +18,7 @@ export const textos: Traducao<typeof fonte> = {
   "mailInbox.unknownSender": "Unknown sender",
   "mailInbox.declaredDomain": "Declared domain",
   "mailInbox.truncated": "The content was shortened.",
+  "mailInbox.attachments": "Attachments",
   "mailInbox.loadMore": "Load more",
   "mailInbox.error": "The inbox couldn’t be loaded.",
   "mailInbox.contextUnavailable": "Select a connected Space to open the read-only inbox.",

@@ -34,7 +34,7 @@ function MailInboxReadContent({ spaceId, translate, gateway }: { spaceId: string
       {state.status === 'ready' ? (
         <div className="mm-inbox-layout">
           <CardSection title={t('mailInbox.mailboxes')}>
-            {state.mailboxes.map((mailbox) => <span key={mailbox.mailboxId} className={`mm-inbox-mailbox${state.mailboxId === mailbox.mailboxId ? ' selected' : ''}`}>{mailbox.label}</span>)}
+            {state.mailboxes.map((mailbox) => <button key={mailbox.mailboxId} className={`mm-inbox-mailbox${state.mailboxId === mailbox.mailboxId ? ' selected' : ''}`} aria-pressed={state.mailboxId === mailbox.mailboxId} onClick={() => void state.selectMailbox(mailbox.mailboxId)}>{mailbox.label}</button>)}
             {state.mailboxes.length === 0 ? <p>{t('mailInbox.noMailboxes')}</p> : null}
             {state.loadingPage ? <p role="status">{t('mailInbox.loading')}</p> : null}
             {state.threads.length === 0 && !state.loadingPage ? <p>{t('mailInbox.empty')}</p> : null}
@@ -55,6 +55,9 @@ function MailInboxReadContent({ spaceId, translate, gateway }: { spaceId: string
               {state.thread.messages.map((message) => <section className="mm-inbox-message" key={message.messageId}>
                 <header><bdi dir="auto">{message.fromDisplay ?? t('mailInbox.unknownSender')}</bdi>{message.fromDomain ? <span>{t('mailInbox.declaredDomain')}: <bdi dir="ltr">{message.fromDomain}</bdi></span> : null}{message.sentAt ? <time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleString()}</time> : null}</header>
                 <pre dir="auto">{message.bodyText}</pre>
+                {message.attachments?.length ? <ul className="mm-inbox-attachments" aria-label={t('mailInbox.attachments')}>
+                  {message.attachments.map((a, i) => <li key={i}><bdi dir="auto">{a.name}</bdi> <span dir="ltr">{a.mimeType}</span></li>)}
+                </ul> : null}
               </section>)}
               {state.thread.truncated ? <p>{t('mailInbox.truncated')}</p> : null}
             </article> : null}

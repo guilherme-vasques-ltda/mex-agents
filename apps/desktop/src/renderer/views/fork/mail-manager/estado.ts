@@ -17,6 +17,7 @@ export class EstadoMailManager extends Observable {
   salvando = false
   contas: ContasMail | null = null
   #geracao = 0
+  #geracaoContas = 0
   readonly #cliente: () => Chamador | null
 
   constructor(cliente: () => Chamador | null) { super(); this.#cliente = cliente }
@@ -58,13 +59,17 @@ export class EstadoMailManager extends Observable {
 
   /** Contas Gmail prontas para vincular e o vínculo de cada caixa; falha deixa `contas` vazio, nunca inventa. */
   async lerContas() {
+    const geracao = ++this.#geracaoContas
     const c = this.#cliente()
     if (!c || !this.leitura?.plugin.enabled) { this.contas = null; this.changed(); return }
+    let contas: ContasMail | null
     try {
-      this.contas = conferirContas(await c.call('donnaMailManagerAccounts', {}))
+      contas = conferirContas(await c.call('donnaMailManagerAccounts', {}))
     } catch {
-      this.contas = null
+      contas = null
     }
+    if (geracao !== this.#geracaoContas) return
+    this.contas = contas
     this.changed()
   }
 

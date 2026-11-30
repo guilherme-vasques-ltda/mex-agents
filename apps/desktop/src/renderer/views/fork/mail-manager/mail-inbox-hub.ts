@@ -42,11 +42,19 @@ export function conferirLista(raw: unknown): { threads: InboxThread[]; nextCurso
 export function conferirFio(raw: unknown): InboxThreadDetail {
   const v = raw as Record<string, unknown>
   if (!v || !texto(v.threadId) || !textoOuNulo(v.subject) || typeof v.truncated !== 'boolean' || !Array.isArray(v.messages)) invalida()
+  let encurtado = v.truncated as boolean
   const messages: InboxMessage[] = (v.messages as Record<string, unknown>[]).map((m) => {
     if (!texto(m?.messageId) || !textoOuNulo(m.fromDisplay) || !textoOuNulo(m.fromDomain) || !textoOuNulo(m.sentAt) || !texto(m.bodyText)) invalida()
-    return { messageId: m.messageId, fromDisplay: m.fromDisplay, fromDomain: m.fromDomain, sentAt: m.sentAt ?? '', bodyText: m.bodyText }
+    if (m.truncated !== undefined && typeof m.truncated !== 'boolean') invalida()
+    if (m.attachments !== undefined && !Array.isArray(m.attachments)) invalida()
+    const attachments = ((m.attachments ?? []) as { name?: unknown; mimeType?: unknown }[]).map((a) => {
+      if (!texto(a?.name) || !texto(a.mimeType)) invalida()
+      return { name: a.name, mimeType: a.mimeType }
+    })
+    if (m.truncated) encurtado = true
+    return { messageId: m.messageId, fromDisplay: m.fromDisplay, fromDomain: m.fromDomain, sentAt: m.sentAt ?? '', bodyText: m.bodyText, attachments }
   })
-  return { threadId: v.threadId, subject: v.subject, messages, truncated: v.truncated as boolean }
+  return { threadId: v.threadId, subject: v.subject, messages, truncated: encurtado }
 }
 
 export class HubMailInboxGateway implements MailInboxGateway {

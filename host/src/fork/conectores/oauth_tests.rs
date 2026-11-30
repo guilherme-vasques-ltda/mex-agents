@@ -2654,7 +2654,11 @@ async fn m3c_root_fallback_conserva_resource_do_link_ao_refresh_mesmo_grant() {
     })
     .unwrap();
     f.runtime_target(false).await.unwrap();
-    assert_eq!(f.saved().oauth_binding, grant);
+    let (mut saved, mut want) =
+        (serde_json::to_value(f.saved().oauth_binding).unwrap(), serde_json::to_value(&grant).unwrap());
+    assert_ne!(saved["generation"], want["generation"], "novo login gira a geração");
+    (saved["generation"], want["generation"]) = (Value::Null, Value::Null);
+    assert_eq!(saved, want);
     let forms = f.token_forms.lock().unwrap();
     assert_eq!(forms.len(), 2);
     for form in forms.iter() {
@@ -2798,7 +2802,11 @@ async fn m3d_desafio_inicial_define_pedido_unico_e_snapshot_original() {
         let state = url.query_pairs().find(|(k, _)| k == "state").unwrap().1.into_owned();
         *f.initial.lock().unwrap() = Some((StatusCode::UNAUTHORIZED, vec![r#"Bearer scope="trocado""#.into()]));
         assert!(f.callback(&state).await.contains("notes conectado"));
-        assert_eq!(f.saved().oauth_binding, original);
+        let (mut saved, mut want) =
+            (serde_json::to_value(f.saved().oauth_binding).unwrap(), serde_json::to_value(&original).unwrap());
+        assert_ne!(saved["generation"], want["generation"], "novo login gira a geração");
+        (saved["generation"], want["generation"]) = (Value::Null, Value::Null);
+        assert_eq!(saved, want);
     }
     assert_eq!(f.paths.lock().unwrap().iter().filter(|p| *p == "/register").count(), 1, "reuse preservado");
     for (headers, frame) in f.probe_frames.lock().unwrap().iter() {

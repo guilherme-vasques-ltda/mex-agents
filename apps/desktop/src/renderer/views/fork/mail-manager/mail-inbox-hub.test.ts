@@ -34,3 +34,13 @@ test('erros do Hub viram códigos fixos; formato estranho é indisponível, nunc
   const falha = new HubMailInboxGateway(() => ({ async call() { throw new Error('access_denied: x') } }))
   await assert.rejects(falha.listThreads('', 'cx'), { code: 'access_denied' })
 })
+
+test('corpo encurtado avisa no fio e anexos chegam só com nome e tipo', () => {
+  const fio = conferirFio({ threadId: 'h', subject: null, truncated: false, messages: [
+    { messageId: 'm0', fromDisplay: null, fromDomain: null, sentAt: null, bodyText: 'a', truncated: true, attachments: [{ name: 'nota.pdf', mimeType: 'application/pdf' }] },
+  ] })
+  assert.equal(fio.truncated, true)
+  assert.deepEqual(fio.messages[0]!.attachments, [{ name: 'nota.pdf', mimeType: 'application/pdf' }])
+  assert.throws(() => conferirFio({ threadId: 'h', subject: null, truncated: false, messages: [{ messageId: 'm', fromDisplay: null, fromDomain: null, sentAt: null, bodyText: '', attachments: 'x' }] }), { code: 'unavailable' })
+  assert.throws(() => conferirFio({ threadId: 'h', subject: null, truncated: false, messages: [{ messageId: 'm', fromDisplay: null, fromDomain: null, sentAt: null, bodyText: '', truncated: 'sim' }] }), { code: 'unavailable' })
+})
