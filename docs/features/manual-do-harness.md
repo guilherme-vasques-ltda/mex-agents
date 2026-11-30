@@ -698,7 +698,7 @@ futuro. Os textos são orientação externa sob D125, sem autoridade nova (D98).
 
 O painel oferece cinco olhares na mesma resposta, sem criar bots ou chamadas:
 cético, estranho/leitor frio, concorrente, comprador e editor, cada um 0–20.
-Total &lt;70 pede refazer/descartar; 70–84 pede revisar a principal objeção e
+Total <70 pede refazer/descartar; 70–84 pede revisar a principal objeção e
 conferir novamente; >=85 é candidato para apresentar ao dono, nunca aprovação
 para publicar. Até três rodadas. A nota é heurística editorial e não prova
 conversão, qualidade ou segurança. Use contexto efetivamente lido e evidências
@@ -1718,7 +1718,7 @@ automática. Se o registro da exposição falhar, nada é entregue. Esta leitura
 não demonstra isolamento forte entre processos nem o porteiro de efeitos:
 esses controles continuam dependendo de suas entregas próprias.
 
-{/* D171-19.1a-P1: início */}
+<!-- D171-19.1a-P1: início -->
 ## Tarefas: fonte inicial de contratos
 
 A fonte inicial do núcleo de tarefas contém referências tipadas e uma fronteira
@@ -1731,10 +1731,10 @@ comprovam autoridade humana. Recibo de aceite, entrega ao motor, resultado e lei
 humana são fatos distintos. Resultado incerto exige reconciliação, sem reenvio
 inferido. As capacidades e operações seguintes precisam da fonte implementada e
 revista antes do uso. Veja Núcleo de tarefas.
-{/* D171-19.1a-P1: fim */}
+<!-- D171-19.1a-P1: fim -->
 
 
-{/* Donna-S2a: início */}
+<!-- Donna-S2a: início -->
 ## Abertura do Berga — fonte Host S2a
 
 A fonte S2a cria/localiza somente metadados de uma conversa no Space pessoal,
@@ -1750,9 +1750,9 @@ lookup, sem devolver dados desse vínculo ou declarar ausência.
 Não transformar abertura em mensagem digitada, Notice em Send ou P2a sem emissor
 em autorização. Consulte o contrato Host de abertura
 para entradas, estados, erros e a fronteira com S2b/M1.
-{/* Donna-S2a: fim */}
+<!-- Donna-S2a: fim -->
 
-{/* D171-19.1a-P2a: início */}
+<!-- D171-19.1a-P2a: início -->
 ## Operações e revisão: contrato inicial
 
 Nonce identifica um gesto no cliente; OperationRef é identidade emitida pelo núcleo.
@@ -1767,9 +1767,9 @@ factual não aprova efeito; resposta perdida não autoriza repetir. O retorno re
 de uma decisão concluída depende do recibo real do mesmo ledger, ainda não entregue
 nesta fatia. Preserve os limites dos caminhos disponíveis e consulte as descrições
 efetivamente anunciadas pelo Hub antes de usar uma capacidade.
-{/* D171-19.1a-P2a: fim */}
+<!-- D171-19.1a-P2a: fim -->
 
-{/* D171-19.1a-M1a1: início */}
+<!-- D171-19.1a-M1a1: início -->
 ## Escopo pessoal: barreira inicial de fontes
 
 A fonte M1a1 verifica vínculos técnicos atuais e mantém uma barreira persistida de
@@ -1784,9 +1784,9 @@ geração automática, Equipes ou delegação por existir esta migração: princ
 política, recuperação e ledger ainda precisam das fontes implementadas e revistas.
 Consulte o núcleo de tarefas e as capacidades
 efetivamente anunciadas pelo Hub. Os caminhos disponíveis conservam seus contratos.
-{/* D171-19.1a-M1a1: fim */}
+<!-- D171-19.1a-M1a1: fim -->
 
-{/* Clerk-sessao: início */}
+<!-- Clerk-sessao: início -->
 ## Clerk — sessão e aparelho
 
 O módulo de conta depende de build Dev qualificado; a variante principal e builds sem configuração não têm login e abrem direto no app (dono, 05/11/2026, opção B). Disponibilizar o módulo não ativa Cloud nem concede acesso ao Hub. Login não registra aparelho, vincula Hub ou abre conexão. Vínculos só são reutilizados com mesma sessão, implantação e chave pública existente. Troca de sessão encerra o canal capturado; operações Cloud já enviadas sem resposta continuam desconhecidas e não são repetidas automaticamente. O agente e o renderer não recebem JWT.
@@ -1815,7 +1815,7 @@ O reset usa **signOutAll**: solicita DELETE de todas as sessões do cliente Cler
 
 Consulte o contrato Clerk e o guia de acesso pela nuvem. Não sugerir os antigos controles de confirmação restrita, registro para concluir saída ou preservação obrigatória da conta: foram removidos por D185. As guardas de operações Cloud/Hub continuam próprias e não são dispensadas pela limpeza de login.
 
-{/* Clerk-sessao: fim */}
+<!-- Clerk-sessao: fim -->
 
 
 ### Vínculo pelo cliente Main — candidato funcional
@@ -2369,7 +2369,7 @@ Isso fecha o vazamento entre sessões. A correlação de chamadas atrasadas de d
 Somente a pessoa autorizada realiza estes passos. O bot não recebe ferramenta
 para operar o preparo nem autorização para executar comandos por ler o roteiro.
 
-{/* donna-workplace-guide:v1:start */}
+<!-- donna-workplace-guide:v1:start -->
 # Mexerica — preparar executor remoto para consulta
 
 Este roteiro acompanha a versão do Hub indicada no app. A pessoa responsável
@@ -2593,7 +2593,7 @@ backup como autoridade nova.
 host key mudaram, obter novo pacote autenticado do ID original e refixar.
 Esperar serviço restaurado e repetir sondas/consulta. Não aceitar novo pin por
 timeout. Operação interrompida/incerta não é reenviada automaticamente.
-{/* donna-workplace-guide:v1:end */}
+<!-- donna-workplace-guide:v1:end -->
 
 ## Tentativas e recibos de conectores curados (conectores-04)
 
@@ -2914,7 +2914,7 @@ O Hub anuncia no máximo 16 endereços no QR e em `hello`: Tailscale primeiro, d
 No modo com UID separado, a auditoria do CODEX_HOME selecionado, inclusive dos
 jobs em background, roda pelo ajudante como motor. O Hub recebe apenas avisos e
 impressões; não atravessa perfis 0700. Contas CLI legadas migradas são sondadas
-em accounts/&lt;id&gt;/legacy com HOME próprio e revalidação da identidade. A migração
+em accounts/<id>/legacy com HOME próprio e revalidação da identidade. A migração
 reescreve cada perfil por conta, mesmo quando várias contas usavam a mesma origem.
 
 ### Limite da assinatura e retomada controlada pelo dono (DON-907 C4)

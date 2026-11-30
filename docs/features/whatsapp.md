@@ -174,7 +174,7 @@ mostra o rascunho como encerrado.
 No StoreBusy final, a custódia fica no mapa, sem apresentação nessa chamada;
 o timer para após a sequência única de tentativas, sem retry a cada segundo.
 A limpeza física pode ficar pendente para a próxima leitura ou o startup, como
-descrito no [manual do harness](manual-do-harness.md).
+descrito no manual do harness.
 Na segunda conferência depois de abrir o cofre, banco ocupado só deixa a leitura
 indisponível: descarta o texto, sem fechar ou limpar o rascunho. Mantém recibo,
 privado, fonte e prazo original; uma próxima leitura válida pode mostrá-lo.

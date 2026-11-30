@@ -276,7 +276,7 @@ local em `~/.donnabot/token` e chamar a API diretamente; o gerenciamento do time
 
 `createdBy` continua sendo um registro do host, exibido no perfil. Clientes não
 podem reescrevê-lo. Configuração e detalhes operacionais estão no
-[manual do harness](manual-do-harness.md).
+manual do harness.
 
 ## Code and verification
 
