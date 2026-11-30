@@ -64,9 +64,9 @@ export function frasesDaRecusa(t: Tradutor, erro: unknown, nomeDigitado = ''): s
 }
 
 /** Um aviso discreto; `alerta` o pinta com o destaque. */
-export function Aviso({ icon = 'info.circle', alerta = false, children }: { icon?: string; alerta?: boolean; children: ReactNode }) {
+export function Aviso({ icon = 'info.circle', alerta = false, id, children }: { icon?: string; alerta?: boolean; id?: string; children: ReactNode }) {
   return (
-    <div className={`mercado-aviso${alerta ? ' alerta' : ''}`} role={alerta ? 'alert' : undefined}>
+    <div id={id} className={`mercado-aviso${alerta ? ' alerta' : ''}`} role={alerta ? 'alert' : undefined}>
       <Icon name={icon} size={13} />
       <Text size="callout" as="div">{children}</Text>
     </div>
