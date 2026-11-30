@@ -814,7 +814,7 @@ impl Hub {
         let uploads = self
             .store
             .bot(id)?
-            .filter(|row| row.config.context.is_none() && !row.config.is_group())
+            .filter(|row| row.config.context.is_none())
             .map(|row| crate::chat::uploads::root(&row.config));
         let committed = {
             // A exclusão é recusada com reserva de resposta da Open viva; com o fence retido só até o fim do commit,

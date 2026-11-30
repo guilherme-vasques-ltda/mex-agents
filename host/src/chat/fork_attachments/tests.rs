@@ -484,10 +484,11 @@ fn senha_do_pdf_libera_o_texto_sem_ficar_guardada() {
     assert!(needs_password(&path), "senha errada mantém a prévia anterior");
     let (code, prepared) = unlock(&path, senha).unwrap();
     assert_eq!(code, "lido");
-    save_unlocked(&path, &prepared.unwrap()).unwrap();
+    write_unlocked(&path, &prepared.unwrap()).unwrap();
     assert!(!needs_password(&path));
     let saved = read_prepared(&path).unwrap();
     assert!(saved["preview"]["text"].as_str().unwrap().contains("Saldo ficticio"), "{saved}");
+    assert_eq!(saved[UNLOCKED], true, "a prévia lida com a senha fica marcada para a limpeza");
     assert!(visual_valid(&path, &meta, &saved) || saved["visualTag"].is_null());
     let sidecar = std::fs::read(path.parent().unwrap().join(SIDECAR)).unwrap();
     assert!(!sidecar.windows(senha.len()).any(|w| w == senha.as_bytes()));

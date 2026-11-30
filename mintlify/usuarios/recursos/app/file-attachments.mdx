@@ -80,8 +80,9 @@ Quando você anexa um PDF protegido por senha, o app abre um campo para digitar 
 - Com a senha certa, o Hub lê o PDF e o bot recebe o texto na mesma mensagem.
 - Com a senha errada, o campo avisa e você pode tentar de novo. São no máximo 5 tentativas a cada 10 minutos por anexo.
 - Em **Enviar sem a senha**, a mensagem segue e o bot recebe o motivo `protegido_por_senha`.
+- Se o app não recebe a resposta do Hub (conexão caiu, demorou demais ou o Hub reiniciou), a mensagem não é enviada e o app mostra o erro. Envie de novo para tentar outra vez.
 
-A senha não fica guardada: ela só serve para abrir o PDF e não vai para o bot nem para o modelo. O texto extraído fica guardado junto do anexo, sem a proteção do PDF, e vai para o motor e para o modelo quando o anexo for usado. Ele é apagado junto com o anexo.
+A senha não fica guardada: ela só serve para abrir o PDF e não vai para o bot nem para o modelo. O texto extraído fica guardado junto do anexo, sem a proteção do PDF, e vai para o motor e para o modelo quando o anexo for usado. Ele é apagado quando nenhuma mensagem cita mais o anexo: ao apagar a mensagem com a conversa extra, o bot, o grupo ou o espaço. Um anexo ainda citado em outra conversa fica.
 
 ### Recibo
 

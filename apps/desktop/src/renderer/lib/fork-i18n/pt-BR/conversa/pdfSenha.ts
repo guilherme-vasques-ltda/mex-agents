@@ -7,5 +7,5 @@ export const textos = {
   'conversa.pdfSenha.semSenha': 'Enviar sem a senha',
   'conversa.pdfSenha.errada': 'Senha incorreta. Tente de novo.',
   'conversa.pdfSenha.limite': 'Muitas tentativas. Espere alguns minutos e tente de novo.',
-  'conversa.pdfSenha.falhou': 'Não foi possível abrir o PDF agora.',
+  'conversa.pdfSenha.falhou': 'Não deu para confirmar a senha com o Hub. A mensagem não foi enviada.',
 } as const

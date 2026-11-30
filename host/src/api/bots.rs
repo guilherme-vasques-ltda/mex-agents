@@ -345,10 +345,7 @@ pub(super) async fn call(
                 let (code, prepared) = crate::chat::fork_attachments::unlock(&path, &password)?;
                 drop(password);
                 if let Some(prepared) = prepared {
-                    anyhow::ensure!(hub.store.bot(&bot)?.is_some_and(|r| !r.deleted), "unknown bot");
-                    Autoridade::no_efeito(&hub, authority.as_ref(), || {
-                        crate::chat::fork_attachments::save_unlocked(&path, &prepared)
-                    })?;
+                    crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &prepared, authority.as_ref())?;
                     return anyhow::Ok((code, false));
                 }
                 anyhow::Ok((code, true))

@@ -4,7 +4,9 @@ import { Observable } from '../lib/observable.ts'
 
 export type ResultadoSenha = 'aberto' | 'errada' | 'limite' | 'falhou'
 
-type Pedido = { id: number; nome: string; tentar: (senha: string) => Promise<ResultadoSenha>; concluir: () => void }
+type Pedido = {
+  id: number; nome: string; tentar: (senha: string) => Promise<ResultadoSenha>; concluir: () => void; falhar: () => void
+}
 
 class PdfSenha extends Observable {
   private fila: Pedido[] = []
@@ -21,10 +23,13 @@ class PdfSenha extends Observable {
     return pedido ? { id: pedido.id, nome: pedido.nome } : null
   }
 
-  /** Resolve quando o PDF abriu ou o usuário preferiu enviar sem a senha. */
+  /**
+   * Resolve quando o PDF abriu ou o usuário preferiu enviar sem a senha. Rejeita quando a resposta da tentativa se
+   * perdeu: o Hub pode ter aberto o PDF, então o envio para em vez de seguir sem saber.
+   */
   pedir(nome: string, tentar: Pedido['tentar']): Promise<void> {
-    return new Promise((concluir) => {
-      this.fila.push({ id: ++this.proximo, nome, tentar, concluir })
+    return new Promise((concluir, rejeitar) => {
+      this.fila.push({ id: ++this.proximo, nome, tentar, concluir, falhar: () => rejeitar(new Error('pdf_unlock_unknown')) })
       this.changed()
     })
   }
@@ -37,6 +42,7 @@ class PdfSenha extends Observable {
     const resultado = await pedido.tentar(senha).catch((): ResultadoSenha => 'falhou')
     this.tentando = false
     if (resultado === 'aberto') this.encerrar(pedido)
+    else if (resultado === 'falhou') this.encerrar(pedido, true)
     else this.changed()
     return resultado
   }
@@ -49,9 +55,10 @@ class PdfSenha extends Observable {
     return true
   }
 
-  private encerrar(pedido: Pedido) {
+  private encerrar(pedido: Pedido, falhou = false) {
     this.fila = this.fila.filter((p) => p !== pedido)
-    pedido.concluir()
+    if (falhou) pedido.falhar()
+    else pedido.concluir()
     this.changed()
   }
 }

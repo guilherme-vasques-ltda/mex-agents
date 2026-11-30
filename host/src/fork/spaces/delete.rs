@@ -105,7 +105,7 @@ pub(crate) async fn call(hub: &Arc<Hub>, authority: &access::Authority, body: Va
                 if crate::agent::workspace::is_managed(&row.config) {
                     workspaces.push(std::path::PathBuf::from(&row.config.cwd));
                 }
-                if row.config.context.is_none() && !row.config.is_group() {
+                if row.config.context.is_none() {
                     workspaces.push(crate::chat::uploads::root(&row.config));
                 }
             }

@@ -293,3 +293,30 @@ async fn excluir_extra_preserva_checkpoint_finalizado_da_irma() {
     assert!(sessions::get(&hub.store.db.locked(), &sister).unwrap().is_some());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[tokio::test]
+async fn excluir_extra_apaga_o_pdf_liberado_que_so_ela_cita() {
+    let (hub, _dir) = fixture();
+    let (id, sister) = (extra(&hub), extra(&hub));
+    let root = crate::chat::uploads::root(&hub.store.bot("b").unwrap().unwrap().config);
+    let only = crate::chat::fork_attachments::test_upload(&root, true);
+    let shared = crate::chat::fork_attachments::test_upload(&root, true);
+    let locked = crate::chat::fork_attachments::test_upload(&root, false);
+    let plain = uuid::Uuid::new_v4().to_string();
+    std::fs::create_dir_all(root.join(&plain)).unwrap();
+    std::fs::write(root.join(&plain).join("nota.txt"), b"ficticio").unwrap();
+    let cite = |ids: &[&String]| json!({"text":"anexo","status":"sent","attachments":ids.iter().map(|id| json!({"id":id,"name":"extrato.pdf"})).collect::<Vec<_>>()});
+    hub.store.insert_entry(&lane(&id), EntryKind::User, 1, &cite(&[&only, &shared, &locked, &plain])).unwrap();
+    hub.store.insert_entry(&lane(&sister), EntryKind::User, 2, &cite(&[&shared])).unwrap();
+    let r = request(&hub, &id);
+    let mut actor = actor_of(&hub);
+    rpc(&mut actor, &crate::api::devices::Caller::Local, &r).await.unwrap();
+    assert!(!root.join(&only).exists(), "o texto liberado que só a extra citava sai");
+    assert!(root.join(&shared).exists(), "anexo ainda citado em outra aba fica");
+    assert!(!root.join(&locked).exists(), "o PDF ainda trancado sai e não pode mais ser lido depois");
+    assert!(root.join(&plain).exists(), "anexo sem senha fica como estava");
+    let path = root.join(&locked).join("extrato.pdf");
+    let late = crate::chat::fork_attachments::save_unlocked(&hub, "b", &path, b"{}", None);
+    assert!(late.is_err(), "um desbloqueio atrasado não recria a prévia");
+    assert!(!root.join(&locked).exists());
+}

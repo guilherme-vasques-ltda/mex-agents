@@ -16,8 +16,20 @@ impl Actor {
         crate::fork::donna_fixa::pedido::antes_de_gravar(&self.hub.store);
         let event = {
             let _emit = self.hub.emit_lock.locked();
-            let event = original.with_db(&self.hub, None, |c| excluir::delete_on(c, request))?;
+            let (event, uploads) = original.with_db(&self.hub, None, |c| {
+                let uploads = crate::chat::fork_attachments::cited_on(
+                    c,
+                    "entries.bot_id = ?1 AND entries.session = ?2",
+                    [&request.bot_id, &request.session_id],
+                )?;
+                Ok((excluir::delete_on(c, request)?, uploads))
+            })?;
             let _ = self.hub.events.send(event.clone());
+            crate::chat::fork_attachments::forget_unlocked(
+                &self.hub.store,
+                &crate::chat::uploads::root(&self.cfg),
+                &uploads,
+            );
             event
         };
         // A remoção durável já confirmou. Nenhum turno/espera desta lane pode estar rodando.

@@ -169,7 +169,7 @@ export class BotStore extends BotSync {
                   try { return await client.unlockUpload(botId, id, senha) ? 'errada' : 'aberto' } catch (error) {
                     return String(error instanceof Error ? error.message : error).includes('too many password attempts') ? 'limite' : 'falhou'
                   }
-                })
+                }).catch(() => { throw new Error(traduzir(idiomaAtual(), 'conversa.pdfSenha.falhou')) })
               }
               cacheAttachment(id, file.data)
               ids.push(id)

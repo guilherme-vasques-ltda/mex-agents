@@ -392,3 +392,52 @@ async fn hub_delete_remove_os_uploads_e_a_previa_do_bot_apagado() {
     assert!(other.exists(), "uploads de outro bot não saem");
     let _ = std::fs::remove_dir_all(&other);
 }
+
+async fn sem_pasta(dir: &Path) {
+    for _ in 0..200 {
+        if !dir.exists() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("{} continua no disco", dir.display());
+}
+
+#[tokio::test]
+async fn hub_delete_de_grupo_remove_os_uploads_do_grupo() {
+    let f = Fixture::new();
+    let group = uuid::Uuid::new_v4().to_string();
+    let cfg: BotConfig = serde_json::from_value(json!({
+        "id":group,"name":"Grupo fixture","kind":"group","members":[f.bot,f.other]
+    }))
+    .unwrap();
+    f.hub.store.save_bot(&cfg).unwrap();
+    let root = crate::chat::uploads::root(&cfg);
+    crate::chat::fork_attachments::test_upload(&root, true);
+    f.hub.delete_bot(&group).unwrap();
+    sem_pasta(&root).await;
+}
+
+#[tokio::test]
+async fn previa_liberada_durante_a_exclusao_nao_sobra() {
+    let mut f = Fixture::new();
+    let root = crate::chat::uploads::root(&f.hub.store.bot(&f.bot).unwrap().unwrap().config);
+    let id = crate::chat::fork_attachments::test_upload(&root, false);
+    let path = crate::chat::uploads::resolve(&root, &id).unwrap().0;
+    let save = Arc::new(std::sync::Mutex::new(None));
+    let (hub, bot, slot) = (f.hub.clone(), f.bot.clone(), save.clone());
+    f.hub.test_before_bot_deletion(move || {
+        let handle = std::thread::spawn(move || {
+            crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, b"{\"unlocked\":true}", None)
+        });
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(!handle.is_finished(), "a gravação espera a barreira da exclusão");
+        *slot.locked() = Some(handle);
+    });
+    f.hub.delete_bot(&f.bot).unwrap();
+    assert_eq!(f.next_actor_event().await, ActorEvent::Shutdown { committed: true });
+    let handle = save.locked().take().unwrap();
+    let error = handle.join().unwrap().unwrap_err();
+    assert_eq!(error.to_string(), "unknown bot");
+    sem_pasta(&root).await;
+}

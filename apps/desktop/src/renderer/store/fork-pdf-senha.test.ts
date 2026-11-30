@@ -18,7 +18,7 @@ const settle = async () => { for (let i = 0; i < 12; i++) await tick() }
 const bridge: unknown = new Proxy(function () {}, { get: (_t, key) => key === 'then' ? undefined : bridge, apply: () => bridge })
 const SENHA = 'senha-ficticia-42'
 
-async function abrir(espera: Promise<void> = Promise.resolve()) {
+async function abrir(espera: Promise<void> = Promise.resolve(), perdida = false) {
   const calls: { method: string; body: Record<string, unknown> }[] = []
   let tentativas = 0
   const transport: HostTransport = {
@@ -30,6 +30,7 @@ async function abrir(espera: Promise<void> = Promise.resolve()) {
         case 'upload': return body.done ? { attachment: { id: body.uploadId }, needsPassword: String(body.name).endsWith('.pdf') } : null
         case 'unlockUpload':
           await espera
+          if (perdida) throw new Error('request timed out')
           if (++tentativas > 2) throw new Error('too many password attempts; wait a few minutes')
           return { code: body.password === SENHA ? 'lido' : 'senha_incorreta', needsPassword: body.password !== SENHA }
         case 'send':
@@ -121,5 +122,22 @@ test('PDF com senha: fechar ou enviar sem a senha espera a tentativa que está n
     assert.equal(pdfSenha.ocupado, false)
     assert.equal(pdfSenha.atual, null)
     assert.equal(enviados().length, 1)
+  } finally { store.retire() }
+})
+
+test('PDF com senha: resposta perdida do unlockUpload não envia e mostra o erro', async () => {
+  const { store, enviados, pdfSenha } = await abrir(Promise.resolve(), true)
+  try {
+    store.send('leia o extrato', 'byte', { files: [arquivo('extrato.pdf')] })
+    await settle()
+    assert.equal(await pdfSenha.enviar(SENHA), 'falhou')
+    await settle()
+    assert.equal(pdfSenha.atual, null, 'o diálogo fecha, sem oferecer o envio sem a senha')
+    assert.equal(pdfSenha.pular(), false)
+    assert.equal(enviados().length, 0, 'sem saber se o PDF abriu, nada é enviado')
+    const local = store.allEntries('byte').find((e) => e.data.text === 'leia o extrato')
+    assert.equal(local?.data.status, 'failed')
+    assert.match(String(store.lastError), /Não deu para confirmar a senha com o Hub|Couldn't confirm the password/)
+    assert.ok(!JSON.stringify(store.allEntries('byte')).includes(SENHA))
   } finally { store.retire() }
 })

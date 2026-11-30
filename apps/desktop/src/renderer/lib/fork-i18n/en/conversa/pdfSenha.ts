@@ -10,5 +10,5 @@ export const textos: Traducao<typeof fonte> = {
   'conversa.pdfSenha.semSenha': 'Send without the password',
   'conversa.pdfSenha.errada': 'Wrong password. Try again.',
   'conversa.pdfSenha.limite': 'Too many attempts. Wait a few minutes and try again.',
-  'conversa.pdfSenha.falhou': "Couldn't open the PDF right now.",
+  'conversa.pdfSenha.falhou': "Couldn't confirm the password with the Hub. The message wasn't sent.",
 }
