@@ -38,6 +38,7 @@ export function abasVisiveis<A extends { id: string }>(grupo: GrupoId, abas: rea
     || (grupo === 'ai' && aba === 'chaves' && (ctx.open || (!ctx.cap.cofreLocal && ctx.hubs === 0)))
     || (grupo === 'ai' && aba === 'motores' && ctx.open)
     || (grupo === 'chat' && (aba === 'ouvir' || aba === 'vivo') && ctx.open)
+    || (grupo === 'advanced' && aba === 'conversa' && ctx.open)
     || (grupo === 'bots' && aba === 'autonomia' && ctx.hubs === 0)
     || (grupo === 'computers' && aba === 'acesso' && (ctx.open || !ctx.acessoAoComputador))
   return abas.some((a) => some(a.id)) ? abas.filter((a) => !some(a.id)) : abas

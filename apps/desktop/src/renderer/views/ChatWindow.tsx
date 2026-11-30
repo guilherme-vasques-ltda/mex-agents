@@ -830,7 +830,7 @@ function ChatSplitView() {
       </StoreContext.Provider>
     )
   } else if (!onlineStores.length && ssh.state.profiles.length) {
-    detail = <StartupRecovery manage={() => settingsScreen.show('computers')} />
+    detail = <StartupRecovery manage={() => settingsScreen.show('advanced', 'computador')} />
   } else if (offline) {
     // D249 R5: every computer of the bar is down and none is connecting: say so once, with the way out.
     detail = (

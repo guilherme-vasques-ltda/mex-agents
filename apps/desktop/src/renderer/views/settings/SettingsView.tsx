@@ -125,7 +125,7 @@ export function SettingsView({ grupo: requested, aba: abaPedida, sub, lista, onG
   useScreenViewed(telaVista(grupo, aba))
   const nomeDe = (g: (typeof GRUPOS)[number]) => tx(g.curta ?? g.chave)
   return (
-    <div className={`settings${grupo === 'appearance' ? ' settings-appearance' : ''}`} data-lista={lista ? 'sim' : undefined}>
+    <div className={`settings${grupo === 'appearance' && aba !== 'icone' ? ' settings-appearance' : ''}`} data-lista={lista ? 'sim' : undefined}>
       <nav className="settings-sidebar idioma-superficie" {...superficieIdioma(idioma)} aria-label={t('ajustes.paginas')}>
         {shown.map((item) => (
           <Fragment key={item.id}>

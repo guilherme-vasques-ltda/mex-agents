@@ -29,6 +29,7 @@ export function ArmazenamentoPage() {
   const app = useApp()
   const store = app.selectedStore ?? app.local
   const visao = useVisaoPorSpace('armazenamento', store)
+  const ativo = app.spaceMirrors.active
   return (
     <div {...superficieIdioma(idioma)} className="idioma-superficie" style={{ display: 'contents' }}><CardForm>
       {store && app.computers.length > 1 ? (
@@ -37,7 +38,7 @@ export function ArmazenamentoPage() {
           {store.hostName}
         </HStack>
       ) : null}
-      {store ? <Relatorio key={store.computer.id} source={store} bots={visao === 'completo'} /> : <Text tone="secondary">{t('armazenamento.semConexao')}</Text>}
+      {store ? <Relatorio key={store.computer.id} source={store} bots={visao === 'completo'} spaceId={visao === 'completo' && ativo?.computerId === store.computer.id ? ativo.spaceId : undefined} /> : <Text tone="secondary">{t('armazenamento.semConexao')}</Text>}
     </CardForm></div>
   )
 }
@@ -46,10 +47,10 @@ export function ArmazenamentoPage() {
 type Estado = { kind: 'medindo' } | { kind: 'pronto'; relatorio: RelatorioArmazenamento } | { kind: 'falha'; erro: unknown }
 
 /** A leitura do Hub (`donnaStorageReport`), a mesma para a página e para "Espaço usado" em Ajuda e sobre. */
-export function useRelatorio(source: BotStore) {
+export function useRelatorio(source: BotStore, spaceId?: string) {
   const store = useModel(source)
   const client = store.connection.kind === 'online' ? store.connectedClient : null
-  const origem = `${store.hello?.hostId ?? ''}|${store.principalEpoch}`
+  const origem = `${store.hello?.hostId ?? ''}|${store.principalEpoch}|${spaceId ?? ''}`
   const [estado, setEstado] = useState<Estado>({ kind: 'medindo' })
   const [medindo, setMedindo] = useState(false)
   const leitura = useRef(0)
@@ -58,11 +59,11 @@ export function useRelatorio(source: BotStore) {
     if (!client) return
     const minha = ++leitura.current
     setMedindo(true)
-    client.call('donnaStorageReport', {}, 60_000).then(lerRelatorio).then(
+    client.call('donnaStorageReport', spaceId ? { spaceId } : {}, 60_000).then(lerRelatorio).then(
       (relatorio) => { if (leitura.current === minha) setEstado({ kind: 'pronto', relatorio }) },
       (e: unknown) => { if (leitura.current === minha) setEstado({ kind: 'falha', erro: e }) },
     ).finally(() => { if (leitura.current === minha) setMedindo(false) })
-  }, [client])
+  }, [client, spaceId])
 
   // Outro Hub ou outro principal: começa do zero. Abrir a página ou voltar a conexão mede de novo.
   useEffect(() => { leitura.current++; setEstado({ kind: 'medindo' }); setMedindo(false) }, [origem])
@@ -81,10 +82,10 @@ export function EspacoUsado({ source }: { source: BotStore }) {
   return <CardSection><ValueRow label={t('ajustes.ajuda.espacoUsado')} detail={t('ajustes.ajuda.espacoUsadoDetalhe')}><Valor bytes={bancoUsado(estado.relatorio.total)} /></ValueRow></CardSection>
 }
 
-function Relatorio({ source, bots: comBots }: { source: BotStore; bots: boolean }) {
+function Relatorio({ source, bots: comBots, spaceId }: { source: BotStore; bots: boolean; spaceId?: string }) {
   const t = useT()
   const idioma = useIdioma()
-  const { estado, medir, medindo, client } = useRelatorio(source)
+  const { estado, medir, medindo, client } = useRelatorio(source, spaceId)
 
   if (estado.kind !== 'pronto') {
     if (!client) return <Text tone="secondary">{t('armazenamento.semConexao')}</Text>

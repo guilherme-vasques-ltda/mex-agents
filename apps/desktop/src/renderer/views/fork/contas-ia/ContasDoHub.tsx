@@ -56,8 +56,7 @@ export function ContasDoHub({ forBot, onChanged, semUsoPorBot = false }: {
   const online = store.connection.kind === 'online' && !store.mismatch
   // O Hub decide a capacidade; a rota de rede não concede autoridade.
   const local = store.canManageEngineAccounts
-  const semBots = (a: ManagedAccount): ManagedAccount => semUsoPorBot ? { ...a, botIds: [] } : a
-  const accounts = (contas.accounts ?? []).map(semBots)
+  const accounts = contas.accounts ?? []
 
   useEffect(() => {
     if (online) void contas.load()
@@ -76,7 +75,7 @@ export function ContasDoHub({ forBot, onChanged, semUsoPorBot = false }: {
     else setRoute({ kind: 'connect', id: account.id, reconnect: action === 'reconnect' })
   }
   const routed0 = route && route.kind !== 'new' && route.kind !== 'pick' ? contas.account(route.id) : null
-  const routed = routed0 ? semBots(routed0) : null
+  const routed = routed0
 
   return (
     // A lista inteira declara o idioma (lang/dir) sem mudar o layout de quem a contém.
@@ -100,7 +99,7 @@ export function ContasDoHub({ forBot, onChanged, semUsoPorBot = false }: {
           <EmptyState icon="key" title={textos.vazioTitulo} detail={open ? traduzir(idioma, 'contas.vazioOpen') : textos.vazioDetalhe} />
         ) : null}
         {online ? accounts.map((account) => (
-          <ContaLinha key={account.id} store={store} contas={contas} account={account} local={local && (accountKind(account, contas.kindOf(account.id)) !== 'api' || store.isLoopback)} onAction={run} onOpen={() => setRoute({ kind: 'details', id: account.id })} onChanged={onChanged} />
+          <ContaLinha key={account.id} store={store} contas={contas} account={account} local={local && (accountKind(account, contas.kindOf(account.id)) !== 'api' || store.isLoopback)} semUsoPorBot={semUsoPorBot} onAction={run} onOpen={() => setRoute({ kind: 'details', id: account.id })} onChanged={onChanged} />
         )) : null}
       </CardSection>
 
@@ -130,11 +129,12 @@ export function ContasDoHub({ forBot, onChanged, semUsoPorBot = false }: {
 /** O que o Testar da linha mostra: rodando, o resultado do Hub para o estado de agora, ou o erro do pedido. */
 type Teste = 'rodando' | { state: ManagedAccount['state'] } | { error: unknown }
 
-function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged }: {
+function ContaLinha({ store, contas, account, local, semUsoPorBot = false, onAction, onOpen, onChanged }: {
   store: BotStore
   contas: ContasStore
   account: ManagedAccount
   local: boolean
+  semUsoPorBot?: boolean
   onAction: (account: ManagedAccount, action: AccountAction | 'new') => void
   onOpen: () => void
   onChanged?: () => void
@@ -156,7 +156,7 @@ function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged
   // Entrega 3: os bots viram rostos à direita; a linha de baixo diz o motor, a cobrança e quantos modelos o seletor mostra.
   const rostos = account.botIds.map((id) => store.bots.get(id)).filter((b): b is Bot => b !== undefined)
   const ocultos = (account.hiddenModelIds ?? []).filter((id) => account.models.some((m) => m.id === id)).length
-  const subtitle = [engineName(account.backend), view.billing, ocultos ? textos.modelosResumo(account.models.length - ocultos, account.models.length) : '', bots ? '' : textos.nenhumBot].filter(Boolean).join(' · ')
+  const subtitle = [engineName(account.backend), view.billing, ocultos ? textos.modelosResumo(account.models.length - ocultos, account.models.length) : '', bots || semUsoPorBot ? '' : textos.nenhumBot].filter(Boolean).join(' · ')
   const nome = isolado(view.title)
   const testar = async () => {
     setErro(null)
@@ -204,7 +204,7 @@ function ContaLinha({ store, contas, account, local, onAction, onOpen, onChanged
           <Text size="caption" tone="secondary" truncate title={subtitle}>{subtitle}</Text>
         </VStack>
       </button>
-      {bots ? (
+      {bots && !semUsoPorBot ? (
         <span className="contas-rostos" role="img" aria-label={textos.usadoPor(bots)} title={textos.usadoPor(bots)}>
           {rostos.slice(0, 4).map((bot) => <span key={bot.id} className="contas-rosto"><BotAvatar bot={bot} size={22} animated={false} /></span>)}
           {account.botIds.length > Math.min(rostos.length, 4) ? <span className="contas-rosto contas-rosto-mais">+{formatarNumero(idioma, account.botIds.length - Math.min(rostos.length, 4))}</span> : null}
@@ -351,7 +351,7 @@ export function ContaDetalhe({ store, contas, account, local, semUsoPorBot = fal
             </form>
           ) : null}
 
-          {open ? <Text size="caption" tone="secondary">{traduzir(idioma, 'contas.botsOpen')}</Text> : <section className="contas-secao" aria-label={textos.botsTitulo}>
+          {semUsoPorBot ? null : open ? <Text size="caption" tone="secondary">{traduzir(idioma, 'contas.botsOpen')}</Text> : <section className="contas-secao" aria-label={textos.botsTitulo}>
             <HStack gap={6} className="contas-secao-titulo">
               <Text size="caption" weight="semibold" tone="secondary">{textos.botsTitulo}</Text>
               {account.botIds.length ? <Text size="caption" tone="tertiary" tabular>{formatarNumero(idioma, account.botIds.length)}</Text> : null}
