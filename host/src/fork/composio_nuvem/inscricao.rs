@@ -217,10 +217,10 @@ fn inscricao_recusa_sem_raiz_sem_prazo_ou_com_troca_de_destino() {
     let aderir =
         |desafio, raiz| Pendente::aceitar(c.vinculo.clone(), desafio, raiz, &prova, &c.hub, Inscricao::Criacao, 110);
     assert!(aderir(d.clone(), None).is_err());
-    assert!(aderir(d.clone(), Some(&c.aparelho.verifying_key().to_bytes())).is_err());
-    assert!(
-        aderir(Desafio { nonce: crypto::random(), ..d.clone() }, Some(&c.raiz.verifying_key().to_bytes())).is_err()
-    );
+    let chave_alheia = c.aparelho.verifying_key().to_bytes();
+    let raiz = c.raiz.verifying_key().to_bytes();
+    assert!(aderir(d.clone(), Some(&chave_alheia)).is_err());
+    assert!(aderir(Desafio { nonce: crypto::random(), ..d.clone() }, Some(&raiz)).is_err());
     for outro in [
         Desafio { ambiente: "outro".into(), ..d.clone() },
         Desafio { titular: "outra_conta".into(), ..d.clone() },
@@ -242,4 +242,28 @@ fn reinscricao_exige_geracao_revogada_exata() {
     assert!(c.aceitar(d.clone(), Inscricao::Criacao, 110).is_err());
     assert!(c.aceitar(d.clone(), Inscricao::Reinscricao { geracao_revogada: 4 }, 110).is_err());
     assert!(c.aceitar(d, modo, 110).is_ok());
+}
+
+#[test]
+fn reinscricao_serializa_a_geracao_revogada_no_transcrito() {
+    let d = Desafio {
+        ambiente: "teste".into(),
+        titular: "titular_opaco".into(),
+        hub: [1; 32],
+        aparelho: [2; 32],
+        geracao_ancora: 6,
+        inscricao: Inscricao::Reinscricao { geracao_revogada: 17 },
+        nonce: [3; 32],
+        emitido: 100,
+        vence: 200,
+    };
+    let esperado = concat!(
+        "mexerica-composio-enroll-worker-v1\0teste\0titular_opaco\0",
+        "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE\0",
+        "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI\0",
+        "6\0replace\x0017\0",
+        "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM\0",
+        "100\x00200",
+    );
+    assert_eq!(d.bytes(WORKER), esperado.as_bytes());
 }
