@@ -2,9 +2,11 @@
 use super::super::*;
 use crate::LockExt;
 use crate::fork::autoridade::Autoridade;
-use crate::fork::gaveta::{Desfecho, registrar};
+use crate::fork::gaveta::{Desfecho, Turno, Visto, registrar};
 use crate::fork::sessoes::{origin::SessionOrigin, store as sessions};
 use crate::fork::spaces::PERSONAL;
+
+const SEM_CONFERIR: Visto = Visto { turno: Turno::SemConferir, ate: i64::MAX };
 
 fn fixture() -> Arc<Hub> {
     let dir = std::env::temp_dir().join(format!("gaveta-ator-{}", uuid::Uuid::new_v4()));
@@ -59,11 +61,11 @@ async fn o_x_no_ator_para_so_a_fila_e_o_turno_da_aba_escolhida() {
     let da_principal = queued(&mut actor, &Lane::main("b"));
     actor.lane = aba(&a);
     actor.turn = Some(1);
-    let outra = actor.stop_reply(PERSONAL, &aba(&b)).await.unwrap();
+    let outra = actor.stop_reply(PERSONAL, &aba(&b), SEM_CONFERIR).await.unwrap();
     assert_eq!(outra["stopRequested"], false, "a resposta em curso é de outra aba da mesma conversa");
     assert!(!actor.stop_requested);
     assert_eq!(status(&hub, &da_a), "queued");
-    let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
+    let parada = actor.stop_reply(PERSONAL, &aba(&a), SEM_CONFERIR).await.unwrap();
     assert_eq!(parada["stopRequested"], true);
     assert!(actor.stop_requested);
     assert_eq!(status(&hub, &da_a), "cancelled");
@@ -79,7 +81,7 @@ async fn o_x_cancela_a_mensagem_duravel_da_aba_que_ainda_nao_voltou_a_fila() {
     let queued = json!({"text": "x", "status": "queued"});
     let da_a = hub.store.insert_entry(&aba(&a), EntryKind::User, 1, &queued).unwrap().id;
     let da_principal = hub.store.insert_entry(&Lane::main("b"), EntryKind::User, 1, &queued).unwrap().id;
-    let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
+    let parada = actor.stop_reply(PERSONAL, &aba(&a), SEM_CONFERIR).await.unwrap();
     assert_eq!(parada["entryIds"], json!([da_a]));
     assert_eq!(status(&hub, &da_a), "cancelled", "não volta à fila depois da parada confirmada");
     assert_eq!(status(&hub, &da_principal), "queued");
@@ -100,10 +102,10 @@ async fn o_ator_recusa_seletor_que_nao_e_dele() {
         aba(&fechada),
         Lane { chat: "c".into(), session: Some(do_outro.clone()) },
     ] {
-        let erro = actor.stop_reply(PERSONAL, &lane).await.unwrap_err();
+        let erro = actor.stop_reply(PERSONAL, &lane, SEM_CONFERIR).await.unwrap_err();
         assert!(erro.to_string().contains("invalid_reply_selector"), "{lane:?}: {erro}");
     }
-    assert!(actor.stop_reply("outro-espaco", &Lane::main("b")).await.is_err());
+    assert!(actor.stop_reply("outro-espaco", &Lane::main("b"), SEM_CONFERIR).await.is_err());
     assert_eq!(status(&hub, &da_principal), "queued", "seletor recusado não para nada");
 }
 
@@ -148,7 +150,7 @@ async fn parada_sem_gravar_tira_a_mensagem_da_fila_e_para_o_turno_da_aba() {
     actor.lane = aba(&a);
     actor.turn = Some(1);
     hub.store.db.locked().execute(SEM_GRAVAR, []).unwrap();
-    let erro = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap_err();
+    let erro = actor.stop_reply(PERSONAL, &aba(&a), SEM_CONFERIR).await.unwrap_err();
     assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
     assert!(actor.stop_requested, "o turno da aba para mesmo sem gravar o cancelamento");
     assert_eq!(actor.queue.len(), 1, "a mensagem da aba não roda depois; a da principal segue");
@@ -157,10 +159,10 @@ async fn parada_sem_gravar_tira_a_mensagem_da_fila_e_para_o_turno_da_aba() {
     actor.queue.push_back(Queued::RestoreUser { entry_id: da_a.clone(), retry_at: None });
     actor.retry_queue_restore();
     assert_eq!(actor.queue.len(), 1, "reler a fila do banco não traz de volta a mensagem retida");
-    let erro = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap_err();
+    let erro = actor.stop_reply(PERSONAL, &aba(&a), SEM_CONFERIR).await.unwrap_err();
     assert!(erro.to_string().contains("stop_not_persisted"), "a segunda tentativa ainda acha a mensagem: {erro}");
     hub.store.db.locked().execute("DROP TRIGGER sem_gravar", []).unwrap();
-    let parada = actor.stop_reply(PERSONAL, &aba(&a)).await.unwrap();
+    let parada = actor.stop_reply(PERSONAL, &aba(&a), SEM_CONFERIR).await.unwrap();
     assert_eq!(parada["entryIds"], json!([da_a]));
     assert!(actor.retidas.is_empty(), "gravada a parada, nada fica retido");
     assert_eq!(status(&hub, &da_a), "cancelled");
@@ -182,4 +184,50 @@ async fn recomeco_com_parada_que_falha_ainda_faz_a_limpeza() {
     assert!(erro.to_string().contains("stop_not_persisted"), "{erro}");
     assert_eq!(actor.handoff, None, "a passagem antiga sai mesmo com a parada sem gravar");
     assert_eq!(actor.handoff_chat, None);
+}
+
+#[tokio::test]
+async fn o_x_de_um_turno_que_ja_acabou_nao_para_o_turno_novo_da_aba() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let antiga = queued(&mut actor, &aba(&a));
+    let do_turno =
+        hub.store.insert_entry(&aba(&a), EntryKind::User, 2, &json!({"text": "x", "status": "queued"})).unwrap().id;
+    actor.lane = aba(&a);
+    actor.turn = Some(2);
+    let starting = vec![do_turno.clone()];
+    hub.set_runtime("b", |r| {
+        r.started_at = Some(200);
+        r.starting = starting;
+        r.message = Some(do_turno.clone());
+    });
+    let visto = Visto { turno: Turno::Viu(Some(100)), ate: crate::store::now_ms() };
+    let parada = actor.stop_reply(PERSONAL, &aba(&a), visto).await.unwrap();
+    assert_eq!(parada["stopRequested"], false, "o turno na tela já acabou; o que roda agora é outro");
+    assert!(!actor.stop_requested);
+    assert_eq!(status(&hub, &do_turno), "queued", "a mensagem do turno novo não vira cancelada");
+    assert_eq!(status(&hub, &antiga), "cancelled", "a fila que o app via sai");
+    let visto = Visto { turno: Turno::Viu(Some(200)), ate: crate::store::now_ms() };
+    let parada = actor.stop_reply(PERSONAL, &aba(&a), visto).await.unwrap();
+    assert_eq!(parada["stopRequested"], true, "o mesmo turno da tela para");
+    assert!(actor.stop_requested);
+}
+
+#[tokio::test]
+async fn o_x_nao_cancela_mensagem_que_chegou_depois_do_pedido() {
+    let hub = fixture();
+    let a = extra(&hub, "b");
+    let mut actor = new_actor(hub.clone(), hub.store.bot("b").unwrap().unwrap().config);
+    let nova = queued(&mut actor, &aba(&a));
+    let criada = hub.store.entry(&nova).unwrap().created_at;
+    let duravel =
+        hub.store.insert_entry(&aba(&a), EntryKind::User, 1, &json!({"text": "x", "status": "queued"})).unwrap().id;
+    let visto = Visto { turno: Turno::Viu(None), ate: criada - 1 };
+    let parada = actor.stop_reply(PERSONAL, &aba(&a), visto).await.unwrap();
+    assert_eq!(parada["entryIds"], json!([]));
+    assert_eq!(status(&hub, &nova), "queued");
+    assert_eq!(status(&hub, &duravel), "queued");
+    assert_eq!(actor.queue.len(), 1, "a mensagem nova segue na fila");
+    assert!(actor.retidas.is_empty());
 }

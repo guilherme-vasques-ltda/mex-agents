@@ -24,6 +24,12 @@ export function codigoDaRecusa(erro: unknown): CodigoDeRecusa | null {
   return null
 }
 
+/** O Hub da Open recusa a conferência da conta porque não tem o executor isolado; qualquer outra recusa ou falha não é esta. */
+export function recusaDoExecutorDaOpen(erro: unknown): boolean {
+  const texto = erro instanceof Error ? erro.message : String(erro ?? '')
+  return /(^|[^a-z_])open_executor_unavailable\s*:/.test(texto)
+}
+
 /** Minúsculas, sem acento nem pontuação, espaços únicos: a mesma régua da busca e do "nome parecido". */
 /** A recusa do Hub pede o nome da conta (ou da primeira conta) no cartão. */
 export function recusaPedeNomes(erro: unknown): boolean {

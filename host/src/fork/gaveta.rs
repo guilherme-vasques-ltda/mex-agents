@@ -138,8 +138,41 @@ pub(crate) fn conferir(hub: &Hub, space: &str, bot: &str, lane: &Lane) -> Result
     Ok(())
 }
 
+/// O que o app via quando o x foi apertado: o `startedAt` do turno na tela (`None` sem turno) e o instante em
+/// que o pedido chegou ao Hub. Um turno com outro início, ou uma mensagem criada depois, não é o que foi parado.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Visto {
+    pub(crate) turno: Turno,
+    pub(crate) ate: i64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Turno {
+    /// Cliente antigo, sem `startedAt`: para o que estiver rodando na aba.
+    SemConferir,
+    /// O `startedAt` que o app mostrava.
+    Viu(Option<i64>),
+}
+
+/// O `startedAt` opcional do `stop`: ausente é cliente antigo, sem conferência do turno; tipo errado é recusado.
+pub(crate) fn visto(pedido: &Value) -> Result<Visto> {
+    let turno = match pedido.get("startedAt") {
+        None => Turno::SemConferir,
+        Some(Value::Null) => Turno::Viu(None),
+        Some(v) => Turno::Viu(Some(v.as_i64().ok_or_else(|| anyhow!("invalid_reply_selector"))?)),
+    };
+    Ok(Visto { turno, ate: crate::store::now_ms() })
+}
+
 /// O x da gaveta numa resposta em curso: para só a desta conversa e aba. Num canal, que não tem abas, para a sala.
-pub(crate) async fn parar(hub: &Arc<Hub>, caller: &Caller, space: &str, bot: &str, lane: &Lane) -> Result<()> {
+pub(crate) async fn parar(
+    hub: &Arc<Hub>,
+    caller: &Caller,
+    space: &str,
+    bot: &str,
+    lane: &Lane,
+    visto: Visto,
+) -> Result<()> {
     let row = hub.store.bot(bot)?.filter(|r| !r.deleted).ok_or_else(|| anyhow!("unknown bot"))?;
     if row.config.is_group() {
         ensure!(lane.chat == bot && lane.session.is_none(), "invalid_reply_selector");
@@ -158,7 +191,7 @@ pub(crate) async fn parar(hub: &Arc<Hub>, caller: &Caller, space: &str, bot: &st
         return crate::fork::open_chat::stop_lane(bot, lane);
     }
     let (reply, result) = tokio::sync::oneshot::channel();
-    hub.send_cmd(bot, crate::agent::bot::Cmd::StopReply { space: space.to_owned(), lane: lane.clone(), reply })?;
+    hub.send_cmd(bot, crate::agent::bot::Cmd::StopReply { space: space.to_owned(), lane: lane.clone(), visto, reply })?;
     tokio::time::timeout(Duration::from_secs(10), result)
         .await
         .map_err(|_| anyhow!("context_control_pending"))???;
