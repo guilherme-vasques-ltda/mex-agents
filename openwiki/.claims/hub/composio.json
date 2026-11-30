@@ -207,7 +207,7 @@
       "statement": "composio_propria atende composioPropria, composioPropriaSalvar e composioPropriaRemover, e a lista de conexões lida vale 60 segundos.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_propria/mod.rs#L25-L30",
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L26-L31",
           "version": "repo-lines-v1:sha256:3c8155fb5200f4546e0eb0ef366c63a1020a9448e45c94dcf584210634852a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI5M2RlOGVkNTcyZjIyNzFkMjNlZWYwNjUzNmQyMTc1OWI5OWM0YWI3MjZiYjNhZWVmZjBhNjA2ZTRkYWMyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjMWEwYjk5YzI0MTk1ZDMzYzY4YTJjMzIyODRmMTQxMDE4Mzg4MTlkOGVjZGE0NGI4YWM2MTUxMzQ4MDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5OTU2NjNjMjJlNDZmZjcwMzAyMGE0ODZkZjlkMTc4NTdjNGMxM2RjNmM5MTNmNjQ0ZmJlN2NmN2QwYmJhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWUxNTUyMjI0NzljYjRhNmFiYWJiOTdhYTJiYjg5NzQ5NDdiOWRmNWJkMjkxNjI1MzEwYWExZDk0YjY2NmZhNyJ9"
         }
       ]
@@ -217,8 +217,8 @@
       "statement": "A rota do Space é Gerenciada só sem chave guardada; com chave guardada e cofre trancado ou ilegível, devolve o erro cofre_trancado.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_propria/mod.rs#L70-L80",
-          "version": "repo-lines-v1:sha256:7d23d525bb0f2c27ccae2c0f0b3de16121df9d008591e939c7c5420e8e2bbfbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MWM0YWUzMTYyODQ4NzgzYzIyNjQ3Mjg1OWRhMTE3YzQ0MmJlZjk0YjRhMjdjNTU2YTM2ZDVhY2IyZDQ4MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWU3NTUxNGVlY2ZiYzE2NTYyMzQwZWFlYmJjMjY0NGNkYzBjYTdhMjM1NDAwZDkwMmRmYTU5MTJiNTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYifQ"
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L71-L86",
+          "version": "repo-lines-v1:sha256:7d7c08b63085cd6c3994c8ea5f3316518d2be70b46da7a2da3e8fac903170b91:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYTM1NWNmY2Y4YTRhMTdlODJlYTkzMjAyMTc5MGIzODhkNDQ2ZTUyOTExM2NmNTE1YTk1NjI4MGUyNTMzYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWU3NTUxNGVlY2ZiYzE2NTYyMzQwZWFlYmJjMjY0NGNkYzBjYTdhMjM1NDAwZDkwMmRmYTU5MTJiNTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYifQ"
         }
       ]
     },

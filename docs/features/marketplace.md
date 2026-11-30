@@ -71,7 +71,7 @@ Para quem desenvolve: são três métodos da API do Hub, só no próprio computa
 ```
 
 - `composioPropria` lê a projeção. Sem chave, `modo` é `gerenciada`. Com chave, o Hub lê `GET /api/v3.1/connected_accounts` do Composio com o cabeçalho `x-api-key` e guarda a lista por até 60 segundos.
-- `composioPropriaSalvar` confere a chave antes de guardar. Falhas: `chave_formato`, `chave_recusada` (401 ou 403 do Composio), `composio_indisponivel` e `resposta_invalida`.
+- `composioPropriaSalvar` confere a chave antes de guardar. Falhas: `chave_formato`, `chave_recusada` (401 ou 403 do Composio), `composio_indisponivel` e `resposta_invalida` (também quando o projeto tem mais de 2.000 contas conectadas: o Hub lê no máximo 10 páginas de 200 e não guarda uma lista incompleta).
 - `composioPropriaRemover` apaga a chave e o cache, mesmo com o cofre trancado. A exclusão do Space apaga os dois na mesma transação, e um salvamento que termina depois dela falha com `space_not_found`.
 - O Hub não segue redirect do Composio: um 3xx vira `composio_indisponivel`, e a chave não vai para outro endereço.
 - Com chave guardada, `erro` traz o código da última leitura que falhou (por exemplo `chave_recusada` quando a chave foi revogada), e `modo` continua `propria`.

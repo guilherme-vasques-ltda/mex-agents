@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useId, useState } from 'react'
 import type { HostClient } from '../../../client/host-client.ts'
 import { Button, Spinner } from '../../../components/Controls'
 import { HStack, VStack } from '../../../components/Stack'
@@ -20,7 +20,16 @@ function Cartao({ client, spaceId }: { client: HostClient; spaceId?: string }) {
   const idioma = useIdioma()
   const { estado, erro, ocupado, salvar, remover } = useComposioPropria(client, spaceId)
   const [chave, setChave] = useState('')
-  if (!estado && !erro) return null
+  const idErro = useId()
+  const chaveInvalida = erro === 'chave_recusada' || erro === 'chave_formato'
+  if (!estado && !erro) {
+    return (
+      <HStack gap={8} className="request-card idioma-superficie" role="status" {...superficieIdioma(idioma)}>
+        <Spinner />
+        <Text size="callout" tone="secondary">{t('mercado.propria.carregando')}</Text>
+      </HStack>
+    )
+  }
 
   return (
     <VStack gap={12} className="request-card idioma-superficie" {...superficieIdioma(idioma)}>
@@ -44,11 +53,12 @@ function Cartao({ client, spaceId }: { client: HostClient; spaceId?: string }) {
       ) : (
         <VStack gap={6}>
           <input className="mercado-campo mercado-mono" type="password" autoComplete="off" spellCheck={false} value={chave}
-            placeholder={t('mercado.propria.placeholder')} aria-label={t('mercado.propria.campo')} onChange={(e) => setChave(e.target.value)} />
+            placeholder={t('mercado.propria.placeholder')} aria-label={t('mercado.propria.campo')}
+            aria-invalid={chaveInvalida || undefined} aria-describedby={chaveInvalida ? idErro : undefined} onChange={(e) => setChave(e.target.value)} />
           <Text size="caption" tone="secondary">{t('mercado.propria.cofre')}</Text>
         </VStack>
       )}
-      {erro ? <Aviso alerta>{t(`mercado.propria.erro.${erro}` as 'mercado.propria.erro.outro')}</Aviso> : null}
+      {erro ? <Aviso alerta id={idErro}>{t(`mercado.propria.erro.${erro}` as 'mercado.propria.erro.outro')}</Aviso> : null}
       <HStack gap={8}>
         {estado?.configurada
           ? <Button kind="secondary" disabled={ocupado} onClick={() => void remover()}>{t('mercado.propria.remover')}</Button>

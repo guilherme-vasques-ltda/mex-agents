@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 const VALIDA: &str = "chave-ficticia-valida-A1b2";
 const OUTRA: &str = "chave-ficticia-outra-Z9y8";
 const REVOGADA: &str = "chave-ficticia-revogada-0000";
+const SEM_FIM: &str = "chave-ficticia-sem-fim-0000";
 const PESSOAL: &str = crate::fork::spaces::PERSONAL;
 
 fn slot(prefixo: &str, space: &str) -> String {
@@ -36,6 +37,7 @@ async fn api() -> (String, Arc<AtomicUsize>) {
                     {"id": "ca_6", "status": "ACTIVE"}
                 ], "next_cursor": "p2"}),
                 OUTRA => json!({"items": [{"id": "ca_9", "toolkit": {"slug": "notion"}, "status": "ACTIVE"}]}),
+                SEM_FIM => json!({"items": [{"id": "ca_7", "toolkit": {"slug": "github"}, "status": "ACTIVE"}], "next_cursor": "mais"}),
                 "fora-do-ar-0000" => {
                     return (axum::http::StatusCode::SERVICE_UNAVAILABLE, axum::Json(json!({}))).into_response();
                 }
@@ -106,6 +108,19 @@ async fn chave_valida_e_guardada_selada_e_lista_os_apps_por_conexao() {
     let estado = chamar(&hub, &url, "composioPropria", json!({})).await.unwrap();
     assert_eq!(estado, salvo, "a leitura recente da mesma chave serve à tela");
     assert_eq!(pedidos.load(Ordering::SeqCst), antes, "sem ir de novo ao Composio dentro da validade");
+}
+
+#[tokio::test]
+async fn lista_que_passa_do_limite_de_paginas_e_erro_e_nada_e_guardado() {
+    let hub = hub_de_prova();
+    let (url, pedidos) = api().await;
+    let erro = chamar(&hub, &url, "composioPropriaSalvar", json!({"chave": SEM_FIM})).await.unwrap_err().to_string();
+    assert!(erro.starts_with("resposta_invalida"), "{erro}");
+    assert_eq!(pedidos.load(Ordering::SeqCst), cliente::MAX_PAGINAS, "para no limite em vez de seguir sem fim");
+    assert!(
+        hub.store.kv_read(&slot("composio-propria", PESSOAL)).unwrap().is_none(),
+        "lista incompleta não guarda a chave"
+    );
 }
 
 #[tokio::test]

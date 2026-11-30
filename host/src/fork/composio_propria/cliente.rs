@@ -8,7 +8,7 @@ use std::time::Duration;
 const API: &str = "https://backend.composio.dev/api/v3.1";
 const TIMEOUT: Duration = Duration::from_secs(15);
 /// Páginas de contas lidas no máximo (200 por página).
-const MAX_PAGINAS: usize = 10;
+pub(super) const MAX_PAGINAS: usize = 10;
 
 #[cfg(test)]
 tokio::task_local! {
@@ -91,10 +91,10 @@ pub(super) async fn apps(chave: &str) -> Result<Vec<App>, Falha> {
         }
         cursor = pagina.get("next_cursor").and_then(Value::as_str).filter(|c| !c.is_empty()).map(str::to_owned);
         if cursor.is_none() {
-            break;
+            return Ok(super::agrupar(contas));
         }
     }
-    Ok(super::agrupar(contas))
+    Err(Falha::RespostaInvalida)
 }
 
 fn slug_valido(slug: &str) -> bool {

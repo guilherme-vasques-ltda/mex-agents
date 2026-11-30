@@ -15,29 +15,38 @@ export function useComposioPropria(client: HostClient | null, spaceId: string | 
   const [estado, setEstado] = useState<ComposioPropria | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
-  const vez = useRef(0)
+  const leitura = useRef(0)
+  const gravadas = useRef(0)
+  const spaceVisto = useRef(spaceId)
 
   useEffect(() => {
+    spaceVisto.current = spaceId
     setEstado(null)
     setErro(null)
     if (!client) return
-    const esta = ++vez.current
+    const esta = ++leitura.current
+    const antes = gravadas.current
+    const vale = () => leitura.current === esta && gravadas.current === antes
     mercadoApi.composioPropria(client, spaceId)
-      .then((lido) => { if (vez.current === esta) setEstado(lido) })
-      .catch((e: unknown) => { if (vez.current === esta) setErro(codigoDaFalha(e)) })
+      .then((lido) => { if (vale()) setEstado(lido) })
+      .catch((e: unknown) => { if (vale()) setErro(codigoDaFalha(e)) })
   }, [client, spaceId])
 
   const fazer = async (acao: (c: HostClient) => Promise<ComposioPropria>) => {
     if (!client || ocupado) return false
-    const esta = ++vez.current
+    const doSpace = spaceId
     setOcupado(true)
     setErro(null)
     try {
       const novo = await acao(client)
-      if (vez.current === esta) setEstado(novo)
+      if (spaceVisto.current === doSpace) {
+        gravadas.current++
+        setEstado(novo)
+        setErro(null)
+      }
       return true
     } catch (e) {
-      if (vez.current === esta) setErro(codigoDaFalha(e))
+      if (spaceVisto.current === doSpace) setErro(codigoDaFalha(e))
       return false
     } finally {
       setOcupado(false)

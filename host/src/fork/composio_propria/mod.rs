@@ -12,6 +12,7 @@ mod tests;
 
 use crate::{LockExt, api::devices::Caller, hub::Hub, store::Store};
 use anyhow::{Result, anyhow, ensure};
+use rusqlite::OptionalExtension;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
@@ -67,16 +68,21 @@ pub(crate) enum Rota {
     Propria { chave: Zeroizing<String>, geracao: String },
 }
 
-/// A rota do Space. Com chave guardada e cofre trancado ou ilegível, é erro, nunca `Gerenciada`.
+/// A rota do Space. Com chave guardada e cofre trancado ou ilegível, é erro, nunca `Gerenciada`. Chave e geração saem
+/// da mesma leitura: uma gravação no meio não junta a chave antiga com a geração nova.
 pub(crate) fn rota(store: &Store, space: &str) -> Result<Rota> {
     let slot = slot_chave(space);
-    let Some(selada) = store.kv_read(&slot)? else { return Ok(Rota::Gerenciada) };
+    let (selada, geracao) = {
+        let db = store.db.locked();
+        let ler = |k: &str| db.query_row("SELECT v FROM kv WHERE k = ?", [k], |r| r.get::<_, String>(0)).optional();
+        (ler(&slot)?, ler(&slot_geracao(space))?)
+    };
+    let Some(selada) = selada else { return Ok(Rota::Gerenciada) };
     let chave = Zeroizing::new(
         crate::market::vault::open_ciphertext(store, &slot, &selada)
             .map_err(|_| anyhow!("cofre_trancado: destrave o cofre para usar a sua conta do Composio."))?,
     );
-    let geracao = store.kv_read(&slot_geracao(space))?.unwrap_or_default();
-    Ok(Rota::Propria { chave, geracao })
+    Ok(Rota::Propria { chave, geracao: geracao.unwrap_or_default() })
 }
 
 #[derive(Deserialize)]
@@ -206,11 +212,8 @@ fn remover(store: &Store, space: &str) -> Result<()> {
 
 /// Apaga a chave, a geração e o cache do Space na transação de quem chama; a exclusão do Space usa a mesma.
 pub(crate) fn apagar_do_space(c: &rusqlite::Connection, space: &str) -> Result<()> {
-    let geracao: Option<String> = rusqlite::OptionalExtension::optional(c.query_row(
-        "SELECT v FROM kv WHERE k=?1",
-        [slot_geracao(space)],
-        |r| r.get(0),
-    ))?;
+    let geracao: Option<String> =
+        OptionalExtension::optional(c.query_row("SELECT v FROM kv WHERE k=?1", [slot_geracao(space)], |r| r.get(0)))?;
     c.execute("DELETE FROM kv WHERE k IN (?1, ?2)", rusqlite::params![slot_chave(space), slot_geracao(space)])?;
     if let Some(geracao) = geracao {
         CACHE.locked().remove(&geracao);
