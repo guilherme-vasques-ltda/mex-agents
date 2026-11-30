@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2d79511eca28ffe52debf86b9a194395b58459b71c7e592bffb3dfb011718f78",
+  "pageVersion": "sha256:b7794eb9895c1ae18db537dccee85887b06495805cf2249d5a1c4a43e27f0b04",
   "claims": [
     {
       "id": "claim_e49e6d98bcea4031badc602b61ab1b93",
@@ -150,7 +150,7 @@
     },
     {
       "id": "claim_d4b45867b2099b28e4b2c685f7c4b24b",
-      "statement": "O stop aceita chatId e sessionId; sem chatId é a parada antiga do bot inteiro, e tipo errado ou aba sem conversa é recusado com invalid_reply_selector em vez de virar uma parada mais ampla.",
+      "statement": "O stop aceita chatId e sessionId; sem chatId vale a parada antiga, pelo caminho legado do bot, e tipo errado ou aba sem conversa é recusado com invalid_reply_selector em vez de virar uma parada mais ampla.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/gaveta.rs#L110-L124",
@@ -164,7 +164,7 @@
     },
     {
       "id": "claim_0dde95ae42df6d4160a41423842dbf79",
-      "statement": "O alvo do stop precisa ser uma conversa aberta deste bot e, numa aba extra, uma aba aberta da conversa principal dele; a conferência vale antes do pedido e de novo no ator.",
+      "statement": "O alvo do stop precisa ser uma conversa aberta deste bot e, numa aba extra, uma aba aberta da conversa principal dele; o Hub confere antes do pedido, e fora da variante Open o ator confere de novo.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/gaveta.rs#L126-L139",
@@ -178,11 +178,15 @@
     },
     {
       "id": "claim_58525a6add41335e60b1a1ce650d3379",
-      "statement": "O stop leva o startedAt do turno que o app via; se o turno em curso é outro, as mensagens dele não são canceladas e o turno não é interrompido, e só entram no cancelamento as da aba criadas até o instante do pedido. Cliente sem startedAt para o que estiver rodando.",
+      "statement": "Fora da variante Open, o stop leva o startedAt do turno que o app via: se o turno em curso é outro, o ator não o interrompe e só cancela as mensagens da aba criadas até o instante do pedido; cliente sem startedAt para o que estiver rodando. Na variante Open, o stop chama stop_lane sem startedAt nem corte de tempo.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/gaveta.rs#L141-L165",
           "version": "repo-lines-v1:sha256:c764e8143466988978d4661f0ea077f150b8385aa3a80593797435439f7a8125:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNzFmMTViMWU1N2M0ZTY1M2ZhODJmZTIxMjZhZGI1OWNkZGRmNTY0M2I5Zjc4MzgyZGQ0MTcwODBmZGJiMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmOWMxYWE2M2M4NDNhOWVhMjI2ODdkNmRlMTZjZThhNGZiYzVmNzQ5OTMxZjhmY2ZiNTA2MDYwZmE3MDdjNzgifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/gaveta.rs#L188-L194",
+          "version": "repo-lines-v1:sha256:f03f0b7a2449000d07cd90ec1258bc10c2216f2353943a13b522ff7510db194d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg1ZGIzOTk5MjZiYWQ2Mzk4ZGRiYmU1N2ZmZmMwZDJiNDM2ZGJlNDdkZmExYzAwZTE1ODg3ZjRlMGY2M2M4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTY1MTQxY2ZlYmEzZThhMzIyNjM4ODQ2ODUwNzJiMTQyYWVmZDA5M2JiYzc0NDUxMWIxYzQwOGE5NzE1Y2NmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTBmMzVhNzIzNTZhMTAzYjk5NzllODZkMjcwMDMzOWRmMGU5MzZhOTFhYWUxMGU3NTg5MDQ4ZmZhOWQyNzljMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQwZGFhZWZmYTUyNzZmNzAwZmQwMDhkNTg0ZGRmNmE5Y2NkMWY2MjE0ODU5ZjEzNzJmZTlhNzgwZjgyMjdiNyJ9"
         },
         {
           "resource": "repo://host/src/agent/bot/fork_gaveta.rs#L10-L21",

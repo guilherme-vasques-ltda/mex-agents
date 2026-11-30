@@ -56,7 +56,7 @@ No app, o renderer não faz I/O de sistema nem aplica regra de negócio: renderi
 
 ## Shell do Mac
 
-Quando o Hub é o do próprio Mac do dono, cada turno recebe um aviso no prompt: o shell e os arquivos do motor são os deste Mac, com o usuário do dono, e o computador não aparece no MCP `computers`. Os comandos rodam no sandbox do motor: a pasta de trabalho segue direto, e rede, pastas de fora e outros apps pedem escalonamento, que o dono aprova ou recusa num cartão a cada pedido. O aviso só é montado para o Hub local do Mac; em qualquer outro Hub o texto é vazio. O aviso só orienta o modelo; o repositório prova o texto e quando ele é enviado, não o isolamento do sandbox do motor nem o cartão de aprovação em si.
+Quando o Hub é o do próprio Mac do dono, o turno de uma conversa principal do bot recebe um aviso no prompt: o shell e os arquivos do motor são os deste Mac, com o usuário do dono, e o computador não é outro computador do Hub. Os comandos rodam no sandbox do motor: a pasta de trabalho segue direto, e rede, pastas de fora e outros apps pedem escalonamento, que o dono aprova ou recusa num cartão a cada pedido. O aviso não é montado quando o bot roda com contexto de execução próprio, como nas conversas adicionais, nem em qualquer outro Hub (o texto é vazio). O aviso só orienta o modelo; o repositório prova o texto e quando ele é enviado, não o isolamento do sandbox do motor nem o cartão de aprovação em si.
 
 ## Lacunas
 

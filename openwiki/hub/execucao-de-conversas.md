@@ -56,9 +56,9 @@ O Hub, não o cliente, roteia menções, monta a citação de resposta e entrega
 
 ## Parar um turno
 
-O x da gaveta para só a resposta de uma conversa e de uma aba. O pedido `stop` traz `chatId` e, numa aba extra, `sessionId`; sem `chatId` vale a parada antiga do bot inteiro. Tipo errado de campo, ou aba sem conversa, é recusado com `invalid_reply_selector` em vez de virar uma parada mais ampla. O Hub confere o alvo antes do pedido e de novo no ator: a conversa precisa estar aberta e ser deste bot e, numa aba extra, a aba precisa estar aberta e ser da conversa principal dele. Num canal, que não tem abas, o x para a sala.
+O x da gaveta para só a resposta de uma conversa e de uma aba. O pedido `stop` traz `chatId` e, numa aba extra, `sessionId`; sem `chatId` vale a parada antiga, pelo caminho legado do bot. Tipo errado de campo, ou aba sem conversa, é recusado com `invalid_reply_selector` em vez de virar uma parada mais ampla. Antes do pedido o Hub confere o alvo: a conversa precisa estar aberta e ser deste bot e, numa aba extra, a aba precisa estar aberta e ser da conversa principal dele. Num canal, que não tem abas, o x para a sala.
 
-O app também manda o `startedAt` do turno que ele via na tela. Se o turno em curso na aba tem outro início, o Hub não o interrompe: só cancela as mensagens que estavam na fila daquela aba até o instante do pedido, e as do turno mais novo ficam de fora. Um cliente antigo, sem `startedAt`, continua parando o que estiver rodando na aba.
+O app também manda o `startedAt` do turno que ele via na tela, e essa proteção vale só para um bot fora da variante Open, onde o pedido passa pelo ator do bot, que confere o alvo de novo. Se o turno em curso na aba tem outro início, o ator não o interrompe: só cancela as mensagens que estavam na fila daquela aba até o instante do pedido, e as do turno mais novo ficam de fora. Um cliente antigo, sem `startedAt`, continua parando o que estiver rodando na aba. Na variante Open, o x chama `stop_lane` sem `startedAt` nem corte de tempo, então a proteção não existe ali; no canal, fora da Open, o pedido segue para a entrega do grupo e também não leva `startedAt`.
 
 ## Permissão e rotina
 
