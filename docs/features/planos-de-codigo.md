@@ -11,6 +11,11 @@ Hub já conhece como motor de bot. Cada plano é um item do catálogo em `host/s
 | OpenCode Go | `opencode-go` | `OPENCODE_API_KEY` | `GET https://opencode.ai/inference/go/v1/models` com a chave |
 | Kimi Code | `kimi-code-plan-global` | `KIMI_API_KEY` | nenhuma: lista curta da documentação, estado `acesso_nao_confirmado` |
 | GLM Coding Plan | `zai-coding-plan` | `ZHIPU_API_KEY` | nenhuma: lista curta da documentação (GLM-5.3, GLM-5.3-Flash), estado `acesso_nao_confirmado` |
+| OpenAI (chave de API) | `openai` | `OPENAI_API_KEY` | `GET https://api.openai.com/v1/models` com a chave |
+| Anthropic (chave de API) | `anthropic` | `ANTHROPIC_API_KEY` | `GET https://api.anthropic.com/v1/models?limit=1000` com a chave |
+| Google (chave de API) | `google` | `GOOGLE_GENERATIVE_AI_API_KEY` | `GET https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000` com a chave |
+| OpenRouter (chave de API) | `openrouter` | `OPENROUTER_API_KEY` | `GET https://openrouter.ai/api/v1/models/user?limit=500` com a chave (a lista do usuário, que exige a chave) |
+| Maritaca AI | `maritaca` | `MARITACA_API_KEY` | `GET https://chat.maritaca.ai/api/models` com a chave |
 
 O OpenCode Go é feito para o OpenCode e outros agentes de código, para uso próprio da conta. O uso além do limite do plano
 pode consumir o saldo da conta no OpenCode: o item traz o aviso `saldo_extra` para a tela mostrar.
@@ -47,6 +52,28 @@ OpenCode, e os modelos não entram na escolha. Ligar o plano é uma decisão reg
 fornecedor (não há método para isso): enquanto ela não vem, a conexão não é oferecida a ninguém. O provedor
 `zai-coding-plan` é o do plano de código; a chave de pagamento por uso (`zai`) é outra conexão e não faz parte deste plano.
 Quando ligado, o repasse encaminha ao plano só `chat/completions` (`https://api.z.ai/api/coding/paas/v4`).
+
+**Chaves de API da OpenAI, Anthropic, Google e OpenRouter.** São chaves de pagamento por uso de fornecedores que o
+OpenCode também atende com o login do próprio dono. Cada item traz o aviso `cobranca_por_uso`. Sem chave guardada, o
+modelo do fornecedor segue o caminho de sempre (o login do OpenCode do dono). Com chave guardada, só vale o perfil
+isolado do plano, e qualquer falha nega a abertura em vez de voltar ao login do dono. Cada fornecedor recebe a chave no
+cabeçalho que espera: `Authorization: Bearer` (OpenAI, OpenRouter), `x-api-key` (Anthropic) ou `x-goog-api-key`
+(Google), tanto no teste quanto no repasse. O repasse encaminha só `responses` e `chat/completions` (OpenAI),
+`messages` (Anthropic), `models/*:generateContent` e `models/*:streamGenerateContent` (Google) e `chat/completions`
+(OpenRouter).
+
+Onde o Motor Mexerica não roda (no macOS, ou com o Motor desligado), os métodos de chave do app (`motorChaves`,
+`motorChaveTestar`, `motorChaveSalvar`, `motorChaveRemover`) passam para estes quatro planos: a tela de chaves de API
+continua a mesma, mas a chave vai para o plano do OpenCode do fornecedor, nunca para o Motor. Só esses quatro
+fornecedores são aceitos (`fornecedor_invalido` para os outros), e endereço próprio não é oferecido. O grupo de chaves
+em «Adicionar conexão» aparece só no Hub deste computador, fora da edição Open, com o Motor Mexerica ou o OpenCode
+instalado.
+
+**Maritaca AI.** Chave de pagamento por uso, com o aviso `cobranca_por_uso`. O OpenCode não conhece a Maritaca, então o
+perfil isolado do plano declara o provedor `maritaca` como compatível com a OpenAI (`@ai-sdk/openai-compatible`), com os
+modelos da última lista conferida pelo teste. A chave segue só pelo repasse, que encaminha apenas `chat/completions`
+(`https://chat.maritaca.ai/api`). O endereço é fixo no catálogo e nunca vem do app. Ids ou nomes de modelo vindos do
+fornecedor com `{` ou `}` não entram na configuração, porque o OpenCode expandiria `{env:...}` e `{file:...}` nesse texto.
 
 ## Métodos (só deste computador)
 
