@@ -45,6 +45,36 @@ O ensaio isolado precisa da configuração do serviço: `MEXERICA_COMPOSIO_ADMIN
 
 No iOS, a chave de confirmação de software fica no Chaveiro, sem sincronização. No Android, fica cifrada no aparelho e o acesso exige biometria por operação no Android Keystore; a partir do Android 11, a rotina pede explicitamente biometria forte. As rotinas locais conferem o vínculo recebido e não abrem uma sessão no Hub. A inscrição não está disponível nos apps.
 
+### Usar a sua própria conta do Composio
+
+Se você já tem uma conta no Composio, pode usar a sua em vez da conta da Mexerica. Abra **Extensões → Conectores**, entre na ficha de qualquer app do Composio e, no cartão **Usar a minha conta do Composio**, cole a chave de API do seu projeto e toque em **Salvar e conferir**.
+
+- A chave vale só para o Space aberto. Outro Space continua com a conta da Mexerica até você colar uma chave nele também.
+- O Hub confere a chave na hora, perguntando ao Composio quais contas o seu projeto já tem. Se o Composio recusar, nada é guardado.
+- Com a chave salva, o cartão mostra o final dela (os quatro últimos caracteres) e os apps conectados no seu projeto, com quantas contas estão ativas e quantas precisam ser reconectadas.
+- Enquanto a sua chave estiver salva, a Mexerica não usa a conta dela nesse Space, nem quando a sua chave falha ou é revogada: o cartão mostra o erro e você decide o que fazer.
+- **Voltar para a conta da Mexerica** apaga a chave do cofre e a lista de conexões guardada.
+
+A chave vai cifrada para o cofre do Hub e nunca volta para a tela, para os bots, para o log ou para a conversa. Nesta versão, o cartão só lê as conexões; os bots ainda não usam as ferramentas do Composio por ele.
+
+Para quem desenvolve: são três métodos da API do Hub, só no próprio computador (um aparelho pareado é recusado). Todos aceitam `spaceId` (sem ele, vale o Space Pessoal) e devolvem a mesma projeção, sem a chave. Por exemplo, `composioPropriaSalvar` com `{ "spaceId": "<id do Space>", "chave": "<chave de API>" }` devolve:
+
+```json
+{
+  "spaceId": "<id do Space>",
+  "modo": "propria",
+  "configurada": true,
+  "final": "a1B2",
+  "erro": null,
+  "apps": [{ "toolkit": "gmail", "nome": "Gmail", "ativas": 1, "expiradas": 0 }]
+}
+```
+
+- `composioPropria` lê a projeção. Sem chave, `modo` é `gerenciada`. Com chave, o Hub lê `GET /api/v3.1/connected_accounts` do Composio com o cabeçalho `x-api-key` e guarda a lista por até 60 segundos.
+- `composioPropriaSalvar` confere a chave antes de guardar. Falhas: `chave_formato`, `chave_recusada` (401 ou 403 do Composio), `composio_indisponivel` e `resposta_invalida`.
+- `composioPropriaRemover` apaga a chave e o cache, mesmo com o cofre trancado.
+- Com chave guardada, `erro` traz o código da última leitura que falhou (por exemplo `chave_recusada` quando a chave foi revogada), e `modo` continua `propria`.
+
 ### Integração anterior
 
 A integração dedicada anterior do Composio foi apagada: não há mais chave de projeto, usuário, catálogo de apps, contas conectadas, apelidos, `select_account`, servidor MCP embutido `composio` nem os métodos daquela integração na API. A ficha do MCP oficial do Composio aparece como **Em breve** no catálogo.

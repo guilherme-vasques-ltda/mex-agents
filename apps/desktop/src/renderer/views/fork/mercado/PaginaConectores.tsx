@@ -9,6 +9,7 @@ import { useStore } from '../../../store/context'
 import { Catalogo } from './Catalogo'
 import { Conectar } from './Conectar'
 import { Ficha } from './Ficha'
+import { ComposioPropriaOrigem } from './fork-ComposioPropria'
 import { Google } from './Google'
 import { Personalizado } from './Personalizado'
 import { MinhasContas } from './MinhasContas'
@@ -75,8 +76,10 @@ export function PaginaConectores({ ativa = true, pedidoAdicionar = 0 }: { ativa?
   }
   if (vista.tipo === 'ficha' && servicoAberto && catalogo) {
     return (
-      <Ficha servico={servicoAberto} prazoDias={catalogo.prazoConferenciaDias} aoVoltar={() => setVista({ tipo: 'lista' })}
-        aoGerenciar={() => mudarAba('contas')} aoConectar={(tipo) => conectar(servicoAberto, tipo)} />
+      <ComposioPropriaOrigem.Provider value={{ client: store.connectedClient ?? null, spaceId: store.spaceId }}>
+        <Ficha servico={servicoAberto} prazoDias={catalogo.prazoConferenciaDias} aoVoltar={() => setVista({ tipo: 'lista' })}
+          aoGerenciar={() => mudarAba('contas')} aoConectar={(tipo) => conectar(servicoAberto, tipo)} />
+      </ComposioPropriaOrigem.Provider>
     )
   }
 

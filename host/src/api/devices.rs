@@ -92,6 +92,10 @@ const LOCAL_ONLY: &[&str] = &[
     "planoCodigoTestar",
     "planoCodigoSalvar",
     "planoCodigoRemover",
+    // Composio com a chave da própria pessoa: a chave é colada no próprio computador.
+    "composioPropria",
+    "composioPropriaSalvar",
+    "composioPropriaRemover",
     "pairing",
     "computerCall",
     "computerTools",
