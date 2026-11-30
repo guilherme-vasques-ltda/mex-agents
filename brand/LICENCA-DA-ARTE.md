@@ -21,7 +21,7 @@ Este texto registra essas decisões em linguagem simples. Nenhum advogado o leu,
 
 ## Regra única: direitos reservados, uso só dentro da Mexerica
 
-**Regra por extensão.** Dentro das pastas abaixo, valem os direitos reservados para os arquivos de imagem e de arte (`.png`, `.webp`, `.svg`, `.icns`, `.icon`, `.jpg`, `.pdf` de logo e os textos que só descrevem a arte). Os arquivos de **código** (`.ts`, `.tsx`, `.css`, `.json` de dados e de configuração, `.html`) seguem Apache-2.0, como o resto do repositório.
+**Regra por extensão.** Dentro das pastas abaixo, valem os direitos reservados para os arquivos de imagem e de arte (`.png`, `.webp`, `.svg`, `.icns`, `.icon`, `.jpg`, `.pdf` de logo e os textos que só descrevem a arte). Os arquivos de **código** (`.ts`, `.tsx`, `.css`, `.json` de dados e de configuração, `.html`) seguem Apache-2.0, como o resto do repositório. **Exceção:** tudo o que está em `brand/` e todo arquivo listado em `brand/ARTE-HASHES.tsv` é arte e fica reservado, qualquer que seja a extensão (por exemplo `brand/assets/icon/mexerica/manifesto.json`, com os mapeamentos e rótulos dos ícones).
 
 Estes grupos **não** são licenciados sob Apache-2.0. A Mexerica
 reserva os direitos que tiver sobre essas imagens e **não concede licença de reuso fora da Mexerica**. O titular que reserva esses direitos é o do rodapé do site, Guilherme Vasques Ltda. Os originais de 34 imagens se declaravam gerados por ferramenta de IA (ver "Procedência" abaixo); este texto não decide a titularidade de cada uma além disso. O uso permitido é **dentro
@@ -36,7 +36,7 @@ permissão pode ser ampliada depois, sem voltar atrás; o contrário não vale.
 | Logo, mascote, símbolo, ícone do app, favicons e ícone da barra de menus | `brand/assets/logo/`, `apps/desktop/resources/icon.png`, `apps/desktop/resources/icon.svg`, `apps/desktop/resources/icon-tray.png`, `apps/desktop/resources/brand/Donnabot.icns`, `apps/desktop/resources/AppIcon.icon/`, `apps/desktop/resources/brand/`, `apps/desktop/resources/tray/`, `apps/desktop/src/renderer/assets/brand/`, `mintlify/logo-claro.svg`, `mintlify/logo-escuro.svg`, `mintlify/favicon.svg` (cópias dos arquivos de `brand/assets/logo/` para a documentação) | 139 |
 | Variantes e fontes do ícone do app | `brand/assets/icon/` (fora `brand/assets/icon/mexerica/`) | 185 |
 | Ícones de interface da Mexerica (159 SVGs, `manifesto.json`, `HASHES.tsv` e `LEIA-ME.md`); os desenhos também entram no app, nos botões | `brand/assets/icon/mexerica/` | 162 |
-| Mexeriquinhas (pelúcia 3D, imagens e atlas), só as imagens | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` | 595 |
+| Mexeriquinhas (pelúcia 3D, imagens e atlas), só as imagens | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` e as cópias para o iPhone, as 110 imagens WebP em `apps/mobile/ios/Kit/Sources/CodyncKit/Resources/Mexeriquinhas.xcassets/` (os `Contents.json` dessa pasta são código/dados e seguem Apache-2.0) | 595 + 110 |
 | Ícones opcionais do app: as 19 opções e o `padrao.png` (ícone oficial reduzido) | `apps/desktop/resources/app-icons/` (`icone-01-*.png` a `icone-19-*.png` e `padrao.png`) | 20 |
 | Avatares dos bots, só as imagens (o código da biblioteca segue Apache-2.0) | `apps/desktop/src/renderer/lib/donnabot-avatars/docs/preview-equipe.png` e qualquer outra imagem da pasta | 1 |
 

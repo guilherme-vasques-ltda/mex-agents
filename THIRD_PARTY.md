@@ -419,10 +419,10 @@ originais: conferido nos 34 por dois decodificadores independentes (PIL e ffmpeg
 profundidade e tipo de cor) e nenhum outro bloco removido. Os originais intactos, com as credenciais, continuam no repositório de origem, na revisão
 `d6a75dd0afb0bcddc917bcebcf7c8701085fc0f9`. `brand/ARTE-HASHES.tsv` traz, para cada um, o SHA-256 da origem e o do arquivo atual.
 
-| Grupo | Onde fica | Arquivos | Licença declarada na origem |
+| Grupo | Onde fica | Arquivos | Licença declarada na origem e licença atual |
 | --- | --- | ---: | --- |
-| Mexeriquinhas (pelúcia 3D, imagens WebP e atlas) | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` | 595 | direitos reservados (as imagens; eram Apache-2.0 até 30/11/2026, o código da biblioteca segue Apache-2.0) |
-| Ícones opcionais do app (Ajustes › Ícone do app) | `apps/desktop/resources/app-icons/` | 20 | direitos reservados, os 20 PNGs (as 19 opções eram Apache-2.0 até 30/11/2026; a `LICENSE` Apache da pasta foi trocada por `AVISO-DIREITOS-RESERVADOS.md`) |
+| Mexeriquinhas (pelúcia 3D, imagens WebP e atlas) | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` | 595 | origem: Apache-2.0 (README da biblioteca: "código, prompts e ilustrações originais para Apache 2.0"); atual, desde 30/11/2026: imagens com direitos reservados (código da biblioteca segue Apache-2.0) |
+| Ícones opcionais do app (Ajustes › Ícone do app) | `apps/desktop/resources/app-icons/` | 20 | origem: Apache-2.0 para as 19 opções, `padrao.png` sem licença própria; atual, desde 30/11/2026: os 20 PNGs com direitos reservados (a `LICENSE` Apache da pasta foi trocada por `AVISO-DIREITOS-RESERVADOS.md`) |
 | Logo, mascote, símbolo, ícone do app, favicons e ícone da barra de menus | `brand/assets/logo/`, `apps/desktop/resources/{icon*,brand,tray,AppIcon.icon}`, `apps/desktop/src/renderer/assets/brand/` | 136 | nenhuma declarada na origem: marca reservada (ver `TRADEMARK.md`) |
 | Variantes e fontes do ícone do app | `brand/assets/icon/` | 185 | nenhuma declarada na origem |
 | Fundos de chat e papéis de parede | `brand/assets/fundos-chat/`, `apps/desktop/src/renderer/assets/wallpapers/` | 128 | nenhuma declarada na origem |
