@@ -83,9 +83,8 @@ batem com as linhas citadas.
 
 - **Atualização agendada.** Não há workflow de atualização. O caminho é `openwiki --update` rodado
   por alguém, ou um workflow novo, que é decisão à parte por mexer em `.github/`.
-- **Regra no `AGENTS.md`.** O instalador do OpenWiki acrescenta um bloco apontando agentes para a
-  wiki; removi para não mudar as regras do repositório neste PR. Se a wiki ficar, esse ponteiro
-  precisa ser decidido junto.
+- **Regra no `AGENTS.md`.** A regra que aponta agentes para a wiki está no `AGENTS.md`, na seção
+  «OpenWiki e Mintlify», junto com a do Mintlify.
 - **Telemetria.** O OpenWiki envia uso anônimo por padrão; `OPENWIKI_TELEMETRY_DISABLED=1` desliga.
   Vale definir isso antes de qualquer execução em CI.
 - **Relação com `docs/`.** A wiki cita `docs/` como fonte, mas não copia a documentação de pessoas.
