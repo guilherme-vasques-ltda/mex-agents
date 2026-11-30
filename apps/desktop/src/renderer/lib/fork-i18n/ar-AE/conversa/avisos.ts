@@ -56,6 +56,8 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.falha.frase.quotaPerto": "{conta} قريب من الحد ولا يوجد حساب آخر متاح. توقفت هنا؛ سأتابع عندما يعود الحد.",
   "conversa.avisos.falha.frase.quotaEsgotada": "{conta} نفد ولا يوجد حساب آخر متاح. توقفت هنا؛ سأتابع عندما يعود الحد.",
   "conversa.avisos.falha.frase.semProva": "لم أتحول إلى الحساب الاحتياطي: لا إثبات للوصول. لم يُرسل شيء.",
+  "conversa.avisos.falha.frase.loginVencido": "انتهت صلاحية تسجيل دخول {motor} على هذا الكمبيوتر. افتح المحادثة الرئيسية لتجديده ثم أرسل مرة أخرى. لم يُرسل شيء بحساب آخر.",
+  "conversa.avisos.falha.frase.loginMudou": "تغيّر تسجيل دخول {motor} على هذا الكمبيوتر منذ بدء هذه المحادثة مع البوت {bot}. راجع حسابات الذكاء الاصطناعي ثم أرسل مرة أخرى.",
   "conversa.avisos.falha.acao.usoExtra": "السماح باستخدام إضافي حتى يعود الحد",
   "conversa.avisos.falha.frase.motorSemPreparo": "{motor} على الـ Hub يحتاج إلى تسجيل دخول أو تثبيت، والبوت {bot} ليس له حساب خاص.",
   "conversa.avisos.falha.frase.motorIndisponivel": "محرك الذكاء الاصطناعي المختار للبوت {bot} غير متوفر على هذا الـ Hub.",

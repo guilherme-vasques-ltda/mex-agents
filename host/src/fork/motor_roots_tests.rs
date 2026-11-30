@@ -99,7 +99,7 @@ fn raizes_prova_uid_real() {
         std::fs::create_dir(&policy).unwrap();
         let _root = super::background_policy::test_policy_root(&policy);
         let mut env = Vec::new();
-        let isolated = super::background_isolation::Isolation::prepare(&mut env,true,true).unwrap();
+        let isolated = super::background_isolation::Isolation::prepare(&mut env,true,true,None).unwrap();
         let codex_home = env.iter().find(|(key, _)| key == "CODEX_HOME").unwrap().1.clone();
         audit_profile(Path::new(&codex_home), isolated.cwd(), true).await;
         let cwd = isolated.cwd().to_string_lossy().into_owned();

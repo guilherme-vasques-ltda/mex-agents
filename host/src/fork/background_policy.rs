@@ -336,7 +336,7 @@ hasForced({{count:{invalid}, objectAtIndex: _ => 'hooks'}}, _ => false) ? 'geren
             }
             assert!(enforce(false).await.is_err(), "{name} aceito");
             assert!(
-                crate::fork::background_isolation::Isolation::prepare(&mut Vec::new(), false, false).is_err(),
+                crate::fork::background_isolation::Isolation::prepare(&mut Vec::new(), false, false, None).is_err(),
                 "{name} aceito no isolamento"
             );
             std::fs::remove_dir_all(&claude).unwrap();
@@ -352,7 +352,7 @@ hasForced({{count:{invalid}, objectAtIndex: _ => 'hooks'}}, _ => false) ? 'geren
         std::fs::create_dir(root.join("codex")).unwrap();
         assert!(enforce(true).await.is_err(), "/etc/codex vazio aceito");
         assert!(
-            crate::fork::background_isolation::Isolation::prepare(&mut Vec::new(), true, true).is_err(),
+            crate::fork::background_isolation::Isolation::prepare(&mut Vec::new(), true, true, None).is_err(),
             "/etc/codex vazio aceito no isolamento"
         );
         std::fs::remove_dir_all(&root).unwrap();

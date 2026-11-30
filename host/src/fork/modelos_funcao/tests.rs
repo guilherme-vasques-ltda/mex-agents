@@ -301,7 +301,8 @@ async fn administrative_api_rejects_other_channels_and_forged_identity_and_emits
     assert_eq!(saved["document"]["revision"], rev + 1);
     let checked =
         crate::api::dispatch(&hub, &local, "checkFunctionModel", json!({"functionId":"bot_naming"})).await.unwrap();
-    assert_eq!(checked["unavailable"]["reason"], "codex_subscription_unavailable");
+    assert_eq!(checked["status"], "available", "{checked}");
+    assert_eq!(checked["resolved"]["billing"], "subscription");
     assert_eq!(events.try_recv().unwrap(), json!({"type":"functionModelsChanged","revision":rev+1}));
     assert!(crate::api::dispatch(&hub, &local, "saveFunctionModel", save).await.is_err());
     assert!(events.try_recv().is_err());

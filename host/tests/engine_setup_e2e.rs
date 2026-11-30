@@ -114,7 +114,7 @@ impl Fixture {
                 .as_array()
                 .unwrap()
                 .iter()
-                .filter(|e| e["kind"] == "agent" && e["data"]["text"] == expected)
+                .filter(|e| e["kind"] == "agent" && e["data"]["text"] == expected && e["data"]["final"] == true)
                 .count()
         };
         let before = replies(&self.call("history", json!({"botId":bot})).await);

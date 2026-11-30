@@ -246,6 +246,19 @@ impl Registry {
     pub(crate) fn account(&self, id: &str) -> Result<&Account> {
         self.accounts.iter().find(|a| a.id == id).ok_or_else(|| anyhow!("account_not_found: conta não encontrada."))
     }
+    /// O login deste computador do motor `backend`, conectado: o mesmo perfil com que o bot roda sem conta escolhida
+    /// (`probe::default_profile`). Ausente ou ambíguo → `None`.
+    pub(crate) fn computer_login(&self, backend: &str) -> Option<&Account> {
+        let mut found = self.accounts.iter().filter(|a| {
+            a.managed.is_none()
+                && a.backend.id() == backend
+                && a.state == State::Connected
+                && matches!(&a.launch, LaunchReference::CliProfile { directory, .. }
+                    if *directory == probe::default_profile(a.backend))
+        });
+        let account = found.next()?;
+        found.next().is_none().then_some(account)
+    }
     /// Perfil antigo que pode sair da lista: já desconectado, perfil CLI do próprio computador (sem cópia de credencial
     /// do Hub nem cofre) e na revisão que o DTO mostra. Falha fechada: o resto continua `legacy_preserved`.
     /// Remover tira só o registro; nenhum arquivo, login ou segredo é apagado.
@@ -444,6 +457,40 @@ pub(crate) fn migrated_legacy(account: &Account) -> bool {
                 .join(&account.id)
                 .join("legacy")
                 .join(account.backend.profile_directory())
+}
+
+/// Conta fora do Hub (o login deste computador ou outro perfil CLI antigo): o login da pasta pode trocar sem o Hub
+/// saber, então cada lançamento comprova de novo que a identidade de agora é a do ID escolhido. No Codex, a prova é
+/// feita na cópia selada que o executor usa (`copia_selada`), e `launch` passa a apontar para ela; nos demais motores,
+/// a pasta é sondada. Sem essa prova, recusa.
+pub(crate) async fn prove_unmanaged(
+    store: &Store,
+    bot: &BotConfig,
+    launch: &mut Option<AccountLaunch>,
+) -> Result<Option<super::copia_selada::Sealed>> {
+    let Some(id) = bot.fork_editor.engine_account_id.as_deref() else { return Ok(None) };
+    let registry = Registry::load(store)?;
+    let account = registry.account(id)?;
+    let LaunchReference::CliProfile { executable, directory } = &account.launch else { return Ok(None) };
+    if account.managed.is_some() || migrated_legacy(account) {
+        return Ok(None);
+    }
+    if super::copia_selada::applies(account) {
+        let sealed = super::copia_selada::seal(store, &registry, account).await?;
+        let launch = launch.as_mut().ok_or_else(|| anyhow!("account_unavailable: reconecte a conta selecionada."))?;
+        let variable = account.backend.profile_variable();
+        launch.env.retain(|(key, _)| key != variable);
+        launch.env.push((variable.into(), sealed.home.to_string_lossy().into_owned()));
+        return Ok(Some(sealed));
+    }
+    let observation = probe::inspect(account.backend, executable, directory).await;
+    ensure!(
+        observation.state == State::Connected
+            && observation.identity.is_some()
+            && registry.observed_id(&observation) == id,
+        super::copia_selada::UNPROVEN
+    );
+    Ok(None)
 }
 
 pub(crate) fn resolve_for_bot(store: &Store, bot: &BotConfig) -> Result<Option<AccountLaunch>> {
@@ -677,11 +724,48 @@ pub(crate) async fn adapter_commands(backend: &str) -> Result<Vec<crate::agent::
         .collect())
 }
 
+/// Os bots de cada conta e se ela é o login deste computador. Os bots sem conta escolhida rodam com esse login
+/// (`Registry::computer_login`), então aparecem nele.
 pub(crate) fn attach_bots(store: &Store, value: &mut Value) -> Result<()> {
+    let c = store.db.locked();
+    let registry = Registry::load_db(&c)?;
     for item in value["accounts"].as_array_mut().into_iter().flatten() {
-        item["botIds"] = json!(bot_ids(store, item["id"].as_str().unwrap_or_default())?);
+        let id = item["id"].as_str().unwrap_or_default().to_owned();
+        let mut bots = bot_ids_in(&c, &id)?;
+        let computer = registry
+            .accounts
+            .iter()
+            .find(|a| a.id == id)
+            .and_then(|a| registry.computer_login(a.backend.id()))
+            .filter(|a| a.id == id);
+        if let Some(account) = computer {
+            bots.extend(bots_without_account(&c, account.backend.id())?);
+            bots.sort();
+            bots.dedup();
+        }
+        item["botIds"] = json!(bots);
+        item["computerLogin"] = json!(computer.is_some());
     }
     Ok(())
+}
+
+fn bots_without_account(c: &rusqlite::Connection, backend: &str) -> Result<Vec<String>> {
+    let alive: Vec<String> = c
+        .prepare("SELECT id FROM bots WHERE deleted=0")?
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut bots = Vec::new();
+    for bot in alive {
+        if Store::bot_on(c, &bot)?.is_some_and(|b| {
+            !b.deleted
+                && b.config.fork_editor.engine_account_id.is_none()
+                && b.config.backend == backend
+                && b.config.command.is_none()
+        }) {
+            bots.push(bot);
+        }
+    }
+    Ok(bots)
 }
 
 pub(crate) fn remove_profile_home(home: &Path) -> Result<()> {

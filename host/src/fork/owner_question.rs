@@ -453,6 +453,11 @@ fn insert_human_on(c: &Connection, lane: &Lane, turn: Option<i64>, data: &Value)
         Some(turn) => turn,
         None => crate::store::alloc_turn_on(c, &lane.chat)?,
     };
+    if let Some(session) = lane.session.as_deref()
+        && !crate::environment::Environment::is_open()
+    {
+        crate::fork::sessoes::engine_choice::bind_computer_login_on(c, session)?;
+    }
     let (marker, entry) = insert_visible_on(c, &uuid::Uuid::new_v4().to_string(), lane, EntryKind::User, turn, data)?;
     let answered = answer_on(c, lane, &entry.id)?;
     let mut entries: Vec<Entry> = marker.into_iter().collect();
