@@ -37,7 +37,7 @@ export const textos: Traducao<typeof fonte> = {
   'memoria.modelo.conflito': "El modelo cambió en otro lugar o no se guardó. Recarga antes de intentarlo de nuevo.",
   'memoria.modelo.recarregar': "Recargar",
   'memoria.modelo.indisponivel': "Esta opción no está disponible ahora. Mira los detalles en Trabajos automáticos.",
-  'memoria.modelo.indisponivel.codex': "La memoria aún no puede usar esta cuenta, según informa el Hub. Mira los detalles en el bot en segundo plano.",
+  'memoria.modelo.indisponivel.codex': "La memoria aún no puede usar esta cuenta, según informa el Hub. Mira los detalles en Trabajos automáticos.",
   'memoria.modelo.indisponivel.api': "La memoria todavía no funciona con cuentas de clave de API. Elige una cuenta de Claude con suscripción.",
   'memoria.modelo.salvoSemUso': "Opción guardada, pero la memoria todavía no puede usarla.",
   'memoria.aprende.titulo': "Lo que aprende sobre ti",

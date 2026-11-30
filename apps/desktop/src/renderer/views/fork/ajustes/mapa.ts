@@ -101,6 +101,8 @@ export const PAGINAS_ANTIGAS = Object.keys(DESTINOS) as SettingsPage[]
 
 /** O destino de um id antigo (e da aba antiga), ou de um grupo e aba novos. Desconhecido cai em Geral. */
 export function resolverDestino(page: string, aba?: string): Destino {
+  const doGrupo = GRUPOS.find((g) => g.id === page)
+  if (doGrupo?.abas.some((a) => a.id === aba)) return d(doGrupo.id, aba!)
   if ((PAGINAS_ANTIGAS as string[]).includes(page)) return DESTINOS[page as SettingsPage](aba)
   const grupo = GRUPOS.find((g) => g.id === page)
   if (!grupo) return d('general')

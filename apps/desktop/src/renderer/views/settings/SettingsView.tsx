@@ -295,7 +295,8 @@ function AjudaESobre() {
 /** Como os bots agem > Autonomia: um cartão, o do computador do Space ativo (antes um por computador). */
 function AutonomiaPage() {
   const app = useApp()
-  const store = app.managedStores.find((s) => s === app.selectedStore) ?? app.managedStores[0]
+  const computerId = app.spaceMirrors.active?.computerId ?? app.selectedStore?.computer.id
+  const store = app.managedStores.find((s) => s.computer.id === computerId) ?? app.managedStores[0]
   return <CardForm>{store ? <TeamAutonomy key={store.computer.id} store={store} /> : null}</CardForm>
 }
 

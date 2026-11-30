@@ -1,4 +1,4 @@
-// Ajustes: o estado único "o Hub deste Space ainda não tem isto" (P3 do parecer do #979): uma frase, em português simples,
+// Ajustes: o estado único "o Hub deste Space ainda não tem isto": uma frase, em português simples,
 // sem controles, sem "Hub", sem código de erro e sem dado de outro Space. Quem renderiza decide onde ele entra.
 import { Icon } from '../../../components/Icon'
 import { Text } from '../../../components/Text'
