@@ -296,7 +296,7 @@ function AjudaESobre() {
 function AutonomiaPage() {
   const app = useApp()
   const computerId = app.spaceMirrors.active?.computerId ?? app.selectedStore?.computer.id
-  const store = app.managedStores.find((s) => s.computer.id === computerId) ?? app.managedStores[0]
+  const store = computerId ? app.managedStores.find((s) => s.computer.id === computerId) : app.managedStores[0]
   return <CardForm>{store ? <TeamAutonomy key={store.computer.id} store={store} /> : null}</CardForm>
 }
 
