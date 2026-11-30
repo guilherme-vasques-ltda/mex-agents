@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composio_enrollment_confirm">Confirmar a inscrição do Hub %1$s</string>
+    <string name="composio_enrollment_replace">Confirmar a troca para o Hub %1$s</string>
+    <string name="composio_enrollment_key">Criar a chave de confirmação das conexões gerenciadas</string>
+</resources>
