@@ -83,7 +83,7 @@
           "version": "repo-lines-v1:sha256:3f9df2e32686230c652ba89425c243210b8adf9433f5b3a900220df2db42b04f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk3ZGVjZWE5OThmNWQ4NTc4MDhiNTczZTI1YTkxZTgyMTQwZGFiNzliN2UxZTFkZWU4M2RiYzY2Y2Q5MGZkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThiYTVkNTY5NDk0NmMwMjdkOGU4OWQxZTQ5YmIxNmFjNDQwMjZkYTdjYzBmZjk3N2UyZTRiMTc4MjUyYTYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ1ZjQzNzRhZDE3ODA3ZDJjOWNhYzRjOGRjYWMyMjgxYjllZDM4MzQwY2Q5MmQ2MjM2NDdmZjUzZjgwYzhkMSJ9"
         },
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L310-L311",
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L313-L314",
           "version": "repo-lines-v1:sha256:328b4f7e2be4f018eaf6b13fd46c8ea419deb961fcb833f60cee72441b3676c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYyMWY4MGViNDM4YzhmYzc0ZTY3NzE1ZTgxZGVjNmQ2ZmEzNjU3YjRlYjQyOGY0N2RiNTk2YmIxN2JjNTUxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUyMDI0NmJiNzRhZWRjM2JkZTI3NmQ5NDc1NjQ1YmYyNzY3YzQ1OWVlZmMxOGY2OTNmMWYzZDdlNDZiODYxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThhZDlkMTg1NDgwZTdhOTA5YjBkZWQzNjE5YzgwNTdiOGRlYzRjZWY4YWUzYzVmNmRmOTFjNzcyYjhjNWFjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzcyNmMzZWVlZmY3M2E2M2M3MTFmYTMyMzg2NjFiZWM4Mjc5MjNmN2EwYzEwODc3OGMxNTMzNzczYzQ3NGJkMiJ9"
         }
       ]
@@ -209,6 +209,16 @@
         {
           "resource": "repo://host/src/fork/composio_propria/mod.rs#L25-L30",
           "version": "repo-lines-v1:sha256:3c8155fb5200f4546e0eb0ef366c63a1020a9448e45c94dcf584210634852a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI5M2RlOGVkNTcyZjIyNzFkMjNlZWYwNjUzNmQyMTc1OWI5OWM0YWI3MjZiYjNhZWVmZjBhNjA2ZTRkYWMyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjMWEwYjk5YzI0MTk1ZDMzYzY4YTJjMzIyODRmMTQxMDE4Mzg4MTlkOGVjZGE0NGI4YWM2MTUxMzQ4MDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5OTU2NjNjMjJlNDZmZjcwMzAyMGE0ODZkZjlkMTc4NTdjNGMxM2RjNmM5MTNmNjQ0ZmJlN2NmN2QwYmJhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWUxNTUyMjI0NzljYjRhNmFiYWJiOTdhYTJiYjg5NzQ5NDdiOWRmNWJkMjkxNjI1MzEwYWExZDk0YjY2NmZhNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cfde2d4dc46beb1d5181222cc4ca242",
+      "statement": "A rota do Space é Gerenciada só sem chave guardada; com chave guardada e cofre trancado ou ilegível, devolve o erro cofre_trancado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L70-L80",
+          "version": "repo-lines-v1:sha256:7d23d525bb0f2c27ccae2c0f0b3de16121df9d008591e939c7c5420e8e2bbfbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MWM0YWUzMTYyODQ4NzgzYzIyNjQ3Mjg1OWRhMTE3YzQ0MmJlZjk0YjRhMjdjNTU2YTM2ZDVhY2IyZDQ4MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWU3NTUxNGVlY2ZiYzE2NTYyMzQwZWFlYmJjMjY0NGNkYzBjYTdhMjM1NDAwZDkwMmRmYTU5MTJiNTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYifQ"
         }
       ]
     },
