@@ -344,8 +344,8 @@ mod tests {
 
     #[test]
     fn configuracao_fechada_sem_raizes_distintas_e_envelope_v2() {
-        let admin = crypto::b64(ed25519_dalek::SigningKey::from_bytes(&[1; 32]).verifying_key().as_bytes());
-        let worker = crypto::b64(ed25519_dalek::SigningKey::from_bytes(&[2; 32]).verifying_key().as_bytes());
+        let admin = crypto::b64(SigningKey::from_bytes(&[1; 32]).verifying_key().as_bytes());
+        let worker = crypto::b64(SigningKey::from_bytes(&[2; 32]).verifying_key().as_bytes());
         let envelope = json!({
             "challenge": {
                 "environment": "isolado", "ownerRef": "titular_ficticio", "hubKey": "", "deviceKey": "",
