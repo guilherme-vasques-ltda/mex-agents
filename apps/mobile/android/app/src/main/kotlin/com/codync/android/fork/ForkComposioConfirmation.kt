@@ -75,7 +75,7 @@ internal object ForkComposioConfirmation {
                 val alias = alias(environment, ownerRef)
                 val store = KeyStore.getInstance(keystore).apply { load(null) }
                 val file = storage(activity, alias)
-                require(!store.containsAlias(alias) && !file.exists())
+                require(!store.containsAlias(alias) && !file.baseFile.exists())
                 val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, keystore)
                 val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                     .setKeySize(256)
