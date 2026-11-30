@@ -1,6 +1,6 @@
-# A bot principal na barra lateral
+# O bot principal na barra lateral
 
-## Berga pronta no Hub novo
+## Berga pronto no Hub novo
 
 Ao iniciar um Hub novo, o Berga já aparece como principal no Space pessoal,
 com o avatar Donna e a autonomia **Pedir**. O motor inicial é Codex, com o modelo

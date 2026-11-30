@@ -561,7 +561,7 @@ O catálogo entrega o link oficial de cadastro, os endereços locais de retorno 
 `appsProprios[tipo.id]`. O dono informa ID e chave no cartão seguro. `marketAppProprioSalvar` recebe
 `{servico, tipo, spaceId?, clientId, clientSecret}`; `marketAppProprioRemover` recebe
 `{servico, tipo, spaceId?}`. As respostas trazem só `{configurado}`. O ID e a chave ficam no cofre do Hub,
-separada por Space, ficha, tipo e emissor. Troca ou remoção encerra os logins desse tipo no Space, sem revogar
+separados por Space, ficha, tipo e emissor. Troca ou remoção encerra os logins desse tipo no Space, sem revogar
 o app no fornecedor. A edição Open não mostra nem permite esse jeito de conectar.
 
 ### Google direto com o app OAuth da própria pessoa

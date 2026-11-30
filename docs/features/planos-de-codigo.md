@@ -41,7 +41,7 @@ conta como conversa e aciona o plano; não há prova da presença do dono. A reg
 chave; não impede quem já controla o Hub do dono.
 
 **GLM Coding Plan: desligado.** O plano só vale nas ferramentas da lista oficial do fornecedor. O OpenCode está nela, mas
-o Mexerica conduzindo o OpenCode não está escrito. Por isso o plano nasce desligado (`sob_consulta`): não aparece em
+a Mexerica conduzindo o OpenCode não está escrito. Por isso o plano nasce desligado (`sob_consulta`): não aparece em
 `planosCodigo`, `planoCodigoSalvar` e `planoCodigoTestar` respondem `plano_desligado`, o modelo `zai-coding-plan/...` não abre o
 OpenCode, e os modelos não entram na escolha. Ligar o plano é uma decisão registrada no próprio Hub depois da resposta do
 fornecedor (não há método para isso): enquanto ela não vem, a conexão não é oferecida a ninguém. O provedor

@@ -4,13 +4,13 @@ A Mexerica é um fork do Codync. Para rodar no mesmo computador que um Codync ou
 instalados, ele usa pastas, porta, IDs, labels e cofre próprios. Os dois não compartilham
 dados nem serviços, e a Mexerica não migra nada do Codync.
 
-O nome que aparece na tela e o que chega ao modelo é "Mexerica"; a bot principal se chama
+O nome que aparece na tela e o que chega ao modelo é "Mexerica"; o bot principal se chama
 **Berga**. Identificadores internos
 continuam com o nome do upstream para facilitar ports (veja [O que não muda](#o-que-não-muda)).
 
-A bot principal de cada Hub tem um cartão fixo no topo da barra lateral, com
+O bot principal de cada Hub tem um cartão fixo no topo da barra lateral, com
 estado do atendimento e não lidas, também no trilho compacto. Busca e seções não
-o escondem. Veja [A bot principal na barra lateral](../features/donna-central.md).
+o escondem. Veja [O bot principal na barra lateral](../features/donna-central.md).
 
 ## Criar Space com seu próprio principal
 

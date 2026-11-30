@@ -1,6 +1,6 @@
 # Novo bot
 
-Um Hub novo já cria a [Berga principal](donna-central.md#berga-pronta-no-hub-novo)
+Um Hub novo já cria o [Berga principal](donna-central.md#berga-pronto-no-hub-novo)
 no primeiro início. A tela abaixo continua sendo o caminho para criar bots
 adicionais; não é necessário usá-la para ter o Berga. Se faltar conta de IA, o
 aviso na conversa do Berga orienta conectar e escolher a conta nas configurações.
