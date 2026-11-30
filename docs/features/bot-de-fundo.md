@@ -84,7 +84,7 @@ assinatura, cota ou catálogo disponível. Uma assinatura com prova do plano, ma
 sem identidade de cota, data de verificação e modelos, continua indisponível.
 As guardas de política local/MDM, espaço, conta, identidade, cota, origem,
 ferramentas e hooks permanecem. Também permanece o limite aceito para políticas
-remotas do Claude, descrito no [manual do harness](manual-do-harness.md).
+remotas do Claude, descrito no manual do harness.
 Fixtures comprovam o contrato enviado pelo Hub; não comprovam o motor real,
 políticas empresariais nem funcionamento de uma instalação.
 

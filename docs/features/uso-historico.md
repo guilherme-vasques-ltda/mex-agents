@@ -22,7 +22,7 @@ Os blocos já vêm agrupados: **24h** em blocos de 10 minutos, **7d** por hora, 
 
 - `exhausted: true` — a janela **está esgotada como fato observado**: o último percentual visto já é ≥ 100. `exhaustsAt` é o instante da primeira amostra ≥ 100 da vigente — nunca no futuro e nunca concluído da reta.
 - `exhausted: false` com `exhaustsAt` — a reta vigente é consistente com a última leitura e cruza 100% depois de agora e antes de `resetsAt`.
-- `exhausted: false` com `exhaustsAt: null` — sem dado suficiente (<4 amostras ou <30 min de cobertura), sem tendência de alta, reta que não explica a última observação (erro > 2 pontos), `resetsAt` desconhecido, `resetsAt` vigente já passado (a janela rolou e um 100% antigo não vale para a nova), ou cruzamento depois do reset.
+- `exhausted: false` com `exhaustsAt: null` — sem dado suficiente (&lt;4 amostras ou &lt;30 min de cobertura), sem tendência de alta, reta que não explica a última observação (erro &gt; 2 pontos), `resetsAt` desconhecido, `resetsAt` vigente já passado (a janela rolou e um 100% antigo não vale para a nova), ou cruzamento depois do reset.
 - `forecast: null` — o corte de janelas/blocos ou uma incerteza real no recorte das amostras impede qualquer conclusão; nunca é silencioso (vem acompanhado de `truncated` ou do recorte documentado acima). `exhausted: true` só sai de fato observado e sobrevive a qualquer corte.
 
 A fórmula é regressão linear simples `percent = a + b·at` sobre as amostras vigentes, aceita somente quando o erro na amostra mais recente é ≤ 2 pontos percentuais. A estimativa é conservadora e não substitui o painel do provedor.

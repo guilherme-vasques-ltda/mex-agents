@@ -24,7 +24,7 @@ its own context and compacts it itself.
   cache stays warm.
 - **Mexerica / Claude and Codex:** the stable identity/manual is delivered once through the native channel;
   the snapshot carries only the changing profile and Codync memory, in `<bot-profile>` on new and after
-  compaction; loads retain context and announce only actual profile changes. See [manual do harness](manual-do-harness.md) for the exact fields and configuration.
+  compaction; loads retain context and announce only actual profile changes. See manual do harness for the exact fields and configuration.
 - **Other harnesses** keep ACP `systemPrompt` append when advertised, otherwise the first-message profile.
 - **Compaction epoch:** completed `compaction_update` or a sufficient fall in `usage_update.used` re-renders the
   profile. Claude and Codex receive it on the next message without changing their stable manual.
