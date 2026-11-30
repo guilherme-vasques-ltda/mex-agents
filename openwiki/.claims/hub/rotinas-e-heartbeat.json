@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c41ba7dff3b71e991cce32db10a00aec32682b4d432a887ad2bf3d176893ac85",
+  "claims": [
+    {
+      "id": "claim_be61bf47bfe64cf19df68854eaabfc06",
+      "statement": "Rotinas pertencem a um bot agente e são criadas pelo MCP routines ou pelo app; toda criação pelo bot gasta a cota de criações em 24 horas móveis, 10 por padrão e ajustável pelo dono de 0 a 1000, e a criação pelo app não conta.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L20-L53",
+          "version": "repo-lines-v1:sha256:7db2c80f5aa7f1fd24678d5489e0f907527523949a2ebd0d665923cee6426677:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMzc4NDRiMTEyYTVmNjA1NzA4NmQ1MzliZmIyYzRkYTg3NDA2MjVmZDYwOGI5M2FjZjE1Y2NkYTM5ZWVlNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZGZmNzU4YzNjZWM0MWY3ZDY2ZjQ4ZjhhMWJjMDYyNTQzOGM4MjIwODc2NzAzZDg4N2QzZWRmYjhkYzRhZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYjBjN2Q1YzcwMmJiYjc2MmRiZDQxZmExNDE1ZTZiMzk5ODE0NmJhNDBlNGNmMjlmMTdhYWU0MGQwNzc3NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlZGNjMTViMDlmOWViYjAwZTc2NjQ5NjY5YzM2MzA0YjZmMjQxOGIwNzk0YTM3M2QyYzNlMDlmZTI5MzM0ODQifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L19-L24",
+          "version": "repo-lines-v1:sha256:67162191d4a0a3f55d3816c9fc3b1992366a05b4d44f469d8ce74e5cc2deaa50:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVjZjdhMDE2OTg2NDhhZWY4NmUzMjUxZjRkNWVmN2U4YTRlZmNlN2ZkYzA4YWQxYmMzMzI2ZWZlM2RiNGJkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgwN2IzNmZkNTE4MzYwZWFiMzdjZGEyNGIxNmRjMWQ3NzU5YmZjOGI5ZWM3OGU0MjYyZDZjNDJjN2RkODIyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGI3MmUwOTgwOTZjYjZmMDlhYmViZGFkZjk4ZDVhZTZlYmM2MzA5M2M1M2Q5YWRjODdmZGNlMTA4MDExODI4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDVhZTg4YzQ3M2U5NTFhOWRjMWQ5ZTUxZGQyNjQ1MGI0MzY3NTQ2YjdlYmQyMjUxNGQ0YzliZjVmNGNkMDMzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L56-L73",
+          "version": "repo-lines-v1:sha256:30d7da3098e2fb30c0879c3808e847a14ec197f760834e84e8b2d945d3d3a383:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxODAwNzdhZmU3MzZkMTE5YWFkNDA1ZWM1NWMwNjRmNzFkMTI2Yjg1MjhmYmZlZWU4YTBmZmJiMjIxODUxZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkNmFkMTdlYWYyNmFmNTMyNGYzMDg4N2QzMmM0NGM5YjFlMzA5Y2I5NWM5MjhlYTc2ZjM0MDdlZmQwYjNhM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ODczZjQ4ZTYxNTgzMzFjNzZmY2NhYTdjNjEzMTRmMmI5MTYxZTFjNzIxODRmYTEwOGViZmVjOTUwODAwOTkifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L20-L24",
+          "version": "repo-lines-v1:sha256:059b174dc6a8af6472948b00fd45e80727fdb2220f3cbdb590ed583f51922149:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlkZTBkYzY3OTVmNGZkNzNkODU2NTNjZGFjYzZhNTNhMjE5OTdiNmJiYTQxZGQxODIyMjQyMDgxYjNiYTA1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgwN2IzNmZkNTE4MzYwZWFiMzdjZGEyNGIxNmRjMWQ3NzU5YmZjOGI5ZWM3OGU0MjYyZDZjNDJjN2RkODIyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk3MDExODE1MjVhZmJhYWM3NTdjMjI3NWUyZGU1ZDEzMTI4OGQwNzU0MzllZDZiN2M4NDQ0NWQ3NmI3NWI4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDVhZTg4YzQ3M2U5NTFhOWRjMWQ5ZTUxZGQyNjQ1MGI0MzY3NTQ2YjdlYmQyMjUxNGQ0YzliZjVmNGNkMDMzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L56-L61",
+          "version": "repo-lines-v1:sha256:7d71cc3d1667e07421d2245e7c07dc8d2050dc6f13d3d97ae95e938d49cbd408:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjE4MDA3N2FmZTczNmQxMTlhYWQ0MDVlYzU1YzA2NGY3MWQxMjZiODUyOGZiZmVlZThhMGZmYmIyMjE4NTFlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDJmODAzMjQ2NjBhMGU0OWMyZTZlZTA1MjdjMWNmNTM4ZWNmNjJhYWRmYjIyNmMxODQ1NDdiZWY0YzllNjgyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQ2YWQxN2VhZjI2YWY1MzI0ZjMwODg3ZDMyYzQ0YzliMWUzMDljYjk1YzkyOGVhNzZmMzQwN2VmZDBiM2EzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc1NWZlNjk3YzhkOGQ1NWRlODUyZjAxZTlmMDRlOGM2MTFmODUyNjYwYmQ3MDdjMzJiY2FjYjZkNzYxMWI4MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_36885f33148f49bbada75ef8923d2a41",
+      "statement": "A criação pelo bot avisa o dono e abre um cartão Manter/Cancelar que não é aprovação nem fila de execução: o silêncio mantém a rotina ativa.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L55-L59",
+          "version": "repo-lines-v1:sha256:e851496afda77644d5475ac8dee6e88b0c725863d295690155acdef8b0d0db1e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM2MTJiNzBkMDc3YzAxZmY3MzBjZDA0M2IzMzE4ZTc0ZGE4OWY1MjRmMDk0MzFjMmM2OWU5MTUxNzcyNmEzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBiNGUwOTJkZjg1ZDk5YmUwYWZmZjhiOGQ2N2UzMmZiYWUyYzQyMjAzNGIzMTZiZGY4ZWM4NjJhZTEzZjU4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmI4YzM3NTZhOTI5ZDk1ZmZlNTViMDg5MGRjZjJmMGY1YjVlNDNkMWE0ZGNhMzczZjUyNTZhMWFjZjg4NWJkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTdiODY1OTVlNTIwNGIzNTAwMDczNzAzODdiY2ZkZWYyYWZmNzIzN2ZiYjJlZjg4M2IyM2ZhYTI4ODdiY2FmZSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L1-L2",
+          "version": "repo-lines-v1:sha256:e4443875e597dbb6fa2170c7ec8acc33a75391effebd6e60f993815f12aa1554:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzRjNmQwMGQ4MzlkMmEyMmU4MmY3ZGI2NmMwMDIzMjZmOTA1Y2YyNmNjODAyMTZkYjIyOTQxOTQ5YWFjM2ZhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlmYmI4MjUyYjc4NWFmYmY3MjQzYTY1ZTZiYWZlNGI4NmU4YmJhNmJlODAzOGIwMTdlM2QwOTBmYmRhNDdjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUxYjQzZjVhNGE0ZmFmNGViMjkzOTU1NzEyNGNmNGExNjJiYTMzYzU3NWE4ZDMzNmQxNWI0ZjE3YTQ0MmNjZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_98499cbf67974c329b385343a746f4c9",
+      "statement": "Rotina criada a partir de conteúdo externo nasce pausada: a marca vem da sessão visível e da ACP lidas na mesma transação, nunca do texto do modelo, e só o dono libera; o modelo recusa com routine_external_release.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L61-L77",
+          "version": "repo-lines-v1:sha256:1436fc81ace2285da54d46d51b05214912a7f282b851f2dbd7d754b8df18ab7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkODMzYWMwMTZlZDJiODU4ZDMwY2I4YzU4YzA2NjMyMDE5ZTA2NDY0YjFkMzBlMGY0NTE0YmZmYzk3NTRkYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOTE2MTAyYjhiN2QzODJmYzM1ZThmNWFhNDQzODU2OGJjNTdjYmQzZDRmNTY4NWY3MmM4MDRmZjY2YTRlZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkZDMxZmU2NmZjMGEwOGRmY2MxMjhiMmNmMDAxMzc1MWIyOWVlMzEyYmViNWQ2Y2VkMTYwYTVlMGRmYjQwM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNGNlYjg2YWU2YzdjNWU5ZDRlZjEyMDBiN2I5YTUyZDUyMzY5ZDA2MzI4MGRiNzNhYzJkMDQ2YzY0OGQzY2QifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/routine_creation/mod.rs#L75-L82",
+          "version": "repo-lines-v1:sha256:7c3d3aa9cb1428ed0aefadfcecb839f9bf53c1ea5047e5f2474042c323e12b18:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY5M2U0ZmFhY2YxZjExMjQ1MmU2ZmYwZDg5ZjA4MDhiMDBjMjQ0NWViMGZiYTY1ZDhkY2RhOTY0ODgyZDlkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIxZjAyMmRmMDA0MDExZTBiNDkwYTJhNmM5NGQ3ODVlYjU5NmQ5NTQzMjFjMGY1YTA0YmRkYjNjMzNkNDg0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY5YmM3ZjFiM2FmMjg1MjU2NDkxMmJmMGQ5ZDc1OWMxZGMyODU2NDlkMzVkYTBmZTk2ODQyMzJjYWVhZTdhZSJ9"
+        },
+        {
+          "resource": "repo://host/src/routines/mod.rs#L47-L49",
+          "version": "repo-lines-v1:sha256:725e970b56c07b39fa68e655f2f8b6537823288dca7e3c3cab19b320ec139f28:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFlYjNlZTBkZjYxNDllYTc2M2U0OThiZDIxNTg0ZjdhMmUyOGU1YmQ4NWY0NDAxYTI3NDdiY2FlNWNkNjNlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzEzMmZkYTM1Y2MzZmI1ZWU4NzgxOTM3NGQzNjIwMTBlZTljZDdkZTE3OTc2MzhhNjNhZTg5MzdmMzc4N2Y0ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzUwZjA4NjliMDE5ODU1ODUwYjhkZDNiZTllY2U3MGVjNTkxOTc0M2IzNzdhZDg1MjliMThlNTUyNTY4MjVhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDE0Y2JkMWQ1Mzc0MWI4OWZlYWU2ZGIwMTVhZjc3NWI1ZDM3ZDQ5NTkwZjMyZmRlY2FiY2ViZjBjOGMyZDJmZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5eb2dcaff9b4a55ad17fca4b6bbbe6f",
+      "statement": "Filhas de rotina ou de pedido entre bots herdam a cadeia de até cinco níveis e 50 execuções sem reiniciar o orçamento, e a criação sem prova persistida é recusada.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L93-L97",
+          "version": "repo-lines-v1:sha256:6f5c529ffe53c8ab952a6ae5da5d9992beb27af6c6dfa4682a3cdf4aece0f5b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3MGNiMGEwZjM3ODM3MmQ1ZDVhNThkNDQ4NjI5MTJjZTY4MjhhYzE4ODE1MWQ3ZGMzNjVkNGNkOWE2Y2FmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlkZTA4NzA1MGM4NWE3MDFhZTdmOTlkM2RjMmRkYzQzOWQ1ZTRlNTBhMWVhMjc1ODVjYjRiM2VlN2E3N2RmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg2MjUwZTNmODNlYjhmOTU4MzE0ZjBmYTJlMTlhZGNjOWM2OGExMTU4MTU5ZWY0ZTU3ZTUwMGRhNTZlZjExMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTkwMTk2ZjA2ZWIwZDRjNjM3OGI1YTZlMWQ1NTg2MzBhZTdkZjA4MDhhNGYxNDI0NzM1YTdmZjY5NDEwZTQ3MiJ9"
+        },
+        {
+          "resource": "repo://host/src/routines/mod.rs#L1091-L1091",
+          "version": "repo-lines-v1:sha256:766903ae4c7cc259223cf85a17c4decae8f9556152e824ed9efd1bd08304ee2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY2OTAzYWU0YzdjYzI1OTIyM2NmODVhMTdjNGRlY2FlOGY5NTU2MTUyZTgyNGVkOWVmZDFiZDA4MzA0ZWUyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY2OTAzYWU0YzdjYzI1OTIyM2NmODVhMTdjNGRlY2FlOGY5NTU2MTUyZTgyNGVkOWVmZDFiZDA4MzA0ZWUyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDY5MWQyY2NjYTVhZGQ4YzgxNGMxNGEwMmE2NDZkY2Y3ZDNiMWM4YmY3MjlmZDMwNzBiZjgwMmIwOGZhMjYyNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b5700e3c9f645738c078aee78339406",
+      "statement": "Os gatilhos de uma rotina formam uma lista OR de interval, once, cron com fuso IANA, webhook e event, com cálculo da próxima ocorrência no Hub.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L266-L281",
+          "version": "repo-lines-v1:sha256:144b07128f7ac673372be247fd4ea47db615a0ea9ca5fd8926b2f7a77aed6d75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkM2JjYmQ0OWI0OGYxZDA0OTlmMjI3Nzg1ZmNiNzNhN2I4NDFiNGJmOGY0ZDNiZmFkNjg1MWNlN2MzMDFhZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwY2MzNWVjY2Y4NGVhMDJlY2Q4ZDgwOWQ4ZjhlMWUyZGIxYzkxZGEwMGM3ODUwNjRlYjkxN2U3M2M1ODMzMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlYTNhZWY4YTM5NDc5OTVhZjU1NTRmNWQwZmRkMTkxMTcwNTIwMjM1NTdmY2MxYzZiZjg5ODVmOTUxYjQ1M2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NTUzYzk4MWUzZGRlNTc0Yzc2ZDEzN2IzMWI5NzA2MWFhNzU1NWYyNWI0ZjU1OWEzYjFlN2E0YjY0NTYwYWIifQ"
+        },
+        {
+          "resource": "repo://host/src/routines/mod.rs#L1099-L1102",
+          "version": "repo-lines-v1:sha256:cadc98b5929065ab6358f694deb5490c5b28d458695c702d165f7e1747f46c2e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQ5YTMwM2VkYzgwMDBiNzk5NDIyYzE5MTIxM2IwYTQ2YjdlYzcwYjEyYmUyYjM0MmM3OWQzMzRjZWY5MTdiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGU3Yzg5YTM5ZWQwNThlZTNjNjVkNDUwMzRmN2JhZTJhNjA1ZTVmNjQwOWI1MDk5MTVjODQ3Yjc2MjdjNzUwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDNmZGViYjFhZDQ3YmZmNDY2MDI4Y2EzMDQwNzRkNjBmMzczYWU2OTAyNjdjYWE4YTU4NDgxM2I0OTk2MTA5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDY2ZWJkZmE0ZmNjMDFkZTBjNjkzNzYzMWNiNjZmZWZhNzc1ZDFmZTI1NDIxN2FhNTRlYzQ4NmE0MmU5ZjlkYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_248ed1fc71024f3faf5603a25b8a5de3",
+      "statement": "O Hub verifica prazos a cada segundo mesmo sem cliente, guarda definições e execuções em routines.v1 no SQLite, agrupa gatilhos vencidos numa execução por rotina e despacha só uma rotina por bot por vez.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L285-L288",
+          "version": "repo-lines-v1:sha256:8f779b5bca31a0b72e4343bdf538e2c86296325649abd48bafdf3454b0851327:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU0MGI3ZTMyYjIyYjI0NmFiZWNiZDE1NGNmMjAxZDY4YzE4ZWY5YmFjZGQzMjI1ODhmZjkwZjY3N2MxZWM3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUxNWQwZTQ2NWQ2YTliYTdkODc2NGQ0MjQ0MTNiMmZjMDdkMzY2MmNlODdmZTliZDhmNGIyYzI4NDc3NmY0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzU1NTNjOTgxZTNkZGU1NzRjNzZkMTM3YjMxYjk3MDYxYWE3NTU1ZjI1YjRmNTU5YTNiMWU3YTRiNjQ1NjBhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTY4MmYyYjM2NWVlYWQ5YzBkMTA4MDhhNjdlN2UxMDYzYjIwMzQ5N2Q3ZTBmZTQzOTI4YjVkOGYxZWZmYzFkYyJ9"
+        },
+        {
+          "resource": "repo://docs/features/routines.md#L447-L449",
+          "version": "repo-lines-v1:sha256:5804d53cf1a04aeda621f12f8bae5d208f22fbc82bf05e75008014b78ac30fab:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdjMWIwODJmZmY5YTVkMTc5NjY2ZTZkYTA1ZDg0ODk0ZDFjOTQyODk1YjFhYjRmYmY4N2Y1ZWJiMTZkOTkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc3NTQ4NjQ5ZjE2MGU2YzQyZDQ3MWUxNWU0MDNkNTg0ZTAzZjhjM2RiZDc5NDI4ODA1MmQ2ZGZmMjc4YTFmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg5YWE0NmQwNTk5Y2E0MTEwNDNlNjdiMjc4YTIwOGUzYzBkMzRlNzIzNmMzYzBkYTZjYzk3ZDc1NGY2MzAyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2ExOGVmNDBhYjRjZWQ0NGQ0NTc4NTMwOTY0MjI2MTZiNDFlZTJhZGMzM2M3Yzc0NWUyZWY5NzBhNmJkMjMzNiJ9"
+        },
+        {
+          "resource": "repo://host/src/routines/mod.rs#L41-L41",
+          "version": "repo-lines-v1:sha256:ebcc7390c1ed215e188f613df4459b5cf9d65bbf1fe02df89d951bc50b9fcfdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJjYzczOTBjMWVkMjE1ZTE4OGY2MTNkZjQ0NTliNWNmOWQ2NWJiZjFmZTAyZGY4OWQ5NTFiYzUwYjlmY2ZkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJjYzczOTBjMWVkMjE1ZTE4OGY2MTNkZjQ0NTliNWNmOWQ2NWJiZjFmZTAyZGY4OWQ5NTFiYzUwYjlmY2ZkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWViYWYyODU3MjlmYWZlNmI2Nzc3YjE2NzBlOWUzYmM5NWRiYTg5YWI2MjAzNTM0ZDJkMDAwZjg4ZDkwMzgyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRmMTIzNWYyYTIzYWJhYzZmODkwNWVlNzY1NGRlN2Q2ZTI5ZDg5ZmM0ODFjN2MxZmM5Y2MzYTI5Y2Y3MDJjYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3612e955994497ab14abdc6fa041ce3",
+      "statement": "Cada execução roda em sessão própria routine-<run>, tem prazo configurável e, se o motor sinalizar limite de assinatura no meio dela, entra em Aguardando, estado persistido que retoma uma vez só.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L290-L297",
+          "version": "repo-lines-v1:sha256:6ada3f014436557a0b22d1f8c77bd31241b40e2ad11f38b6dcd559b2d0802b29:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FhYjc0ODYwMTllZDFhZDMwYWRjMjg1OTU1ZmQ3NzdkODQ3ZjA1MDUxZDk5NDlkOTk0NTI3MmNjZDVjOGUyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmUxZGE2MGJmZmI3OWEwN2ExNzJjZTAyNTY0YWE3ZWIwMTAxY2U1NWJlMDc0NDMzNDAxYzhjOTM1ZmMwOWQ1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWY3NWQ3Mzk2ZGQyYjI5OThkNTZmZWNjODFjNzgwOTViYmMzYTJhNTE3NWNhNjQwZDNkY2Y1ZTk1NzVkMmExZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDdlODI2Njg5ZDcxYmFiMmQyNzJmYzVhMGU5OGMxODFmZjFmMjllM2VmYjkxYmE3ZGE1Mjg4NGJlNzljOWU2OSJ9"
+        },
+        {
+          "resource": "repo://docs/features/routines.md#L304-L316",
+          "version": "repo-lines-v1:sha256:87aedbe2cab686a4baf8c7465464492f3701791476979315ea439940962445a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzOTE4NTU2NjkyMGE3NzI2ZmM5Mzg5NTA2NTdiNTFmYTU1NzI4MWIxZTM2MDBjNjE3ZGZjMzdmZTNiYjE3MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YjA1NWIzODA3MjAzMWQzYjRmODJiZjgxNzljYzY0NTNhYjczYWNhMGMzNDI2ZjFlMzIyZTNlN2VjY2EyZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkNTYyZjA1MjU2NjAyYjNiNDI4N2UyMWNjMWM1ZDFjMzgyOTVjZTJjOTMxOWM0NWE4OTYxOGY3YTI1YzgzOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMzY3OGFhYTJmYmFlNjk0YzQxNGU4MjY2Zjk5YWVhZjQzYWFlYjY1YWExMDVmNGM3YmY3MzcwYWNiNTVhOWYifQ"
+        },
+        {
+          "resource": "repo://docs/features/routines.md#L436-L439",
+          "version": "repo-lines-v1:sha256:2308e441cd009f3f9defe69af53a0138262e6bd17b4a0c93f211cf7b2e905233:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ3YzMxYzI3YjRjNDM0ZDY1NmVkOTQ4OTFhODA4Y2M3YzVmYzczMWMyMjQ5NDkzZWMyYmNkM2RjN2E5ODZiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODFiZTE5MTFmN2ZkNDU3YTZlMWVmMTA3NTk1ZTliNjk2MzU1NWEzMmJjM2YzOWMxMjg1ZDVkNTA4ZjRlMDQzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTliYTlmNjUzN2IyOWM4NmRmOWE0ZjQzN2E5MjVhNDQ5YjE1ZWQ2MzlkODI4ZjRiMDQ1ZjgzY2M5NjgwMjc5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDE2NWJmZjU5OGZlYWZhZTE5Yzc4ZTg1NGViZTA1OGZlZjM0MmY2OTI2OGFmYTIzMTQzOTljZDRjZWEwZTMzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_430eba623ece40d7adb13953613daadd",
+      "statement": "A pausa global impede novos disparos, inclusive manuais e por webhook ou evento, mas não interrompe trabalho já reservado nem a publicação de resultados.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L598-L608",
+          "version": "repo-lines-v1:sha256:e4ee658f3205f69eaea67a87fffcf18a1fad9aacd9803efdd83650cf8f10efb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NWIyOTlhZjI1Zjk2ZmM4MmE1MGVlNTZjN2E4YjE1MWIxMDg0Zjc2MWY3OTUyMzkyZTJkMTc0OWI4M2RlNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZTI0YzMyMzIzY2QyNzczZDBkODQ2MzNiNzI5ZGRjYTFkZmZkYTYzYWIwYjhjYTg2OWY0N2RkM2U1MGY3MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2Yzk3MWQwZDhkM2VhNmIxYThjNjNkMzgyYjBlNDY4YWRmOTc3ODdlYmFlMzA4MTY2YmM3ZDY3MDZkYTFiYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkNGVlNWM4NTY0ODI4NzI1MzVkMWY2MGFjNWQ2MWRkNjE4OGE4MzFmNmUwZmNjYmE4MzRiNTU3YzI4NTZmNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6f7a12e070f43f9920b4eb2e849b78c",
+      "statement": "Webhooks e eventos não executam: o gancho do Hub recusa a execução até a autoridade central de cadeia, o público responde 503 com Retry-After, e entregas com o mesmo identificador são deduplicadas enquanto o registro da execução existe.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L451-L478",
+          "version": "repo-lines-v1:sha256:991aee3b42d091d29d3e792b75204d4c110441e334dba1598a57731e639e8afa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhOWU2NjY0OWQ0Mjg0ZjdhMmMxOWY5MGE2MDdmZjc0NTM5YzViZGYzNzAwNzA3YTVlZDg5YmZhMGIwZDk0ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5N2U5YWYyYTQwMmViY2E2YTc4YTJjZmI3OTRiYWRmNjhkMjA0MWFiZTQ2YjA4ZjYwN2JjZmU2MTEwYzI2ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1NmRmM2ZlZGQ1OWY4YmIwYmU2ODM0MTJlYjk0NGNjMzNhNjk1NjdjYmJmZjFjOTI5MzBjOWZlOGE4NjViZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxYjc2YTkxNzcyN2ZjZTZmYjQ4MWVjMmUwMjU1MDczNTA1NmEyMWM3NTE5ZDA5OTI3NmQzMDg0NzhkMGFkNmEifQ"
+        },
+        {
+          "resource": "repo://host/src/routines/mod.rs#L852-L871",
+          "version": "repo-lines-v1:sha256:0f3a50cd558841e5b8b66e78b304480c4af079511d76841dcf64698299300b5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNzFkYTUzNWFiNmQ2NmVjMTkyZGIzMDM4ZDJjZGMwMzljY2I1NGIxZDU3ZGMwNWIyYzY1MzZiMzNhOGMxOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1ZmM5NzYyMzljMGNmY2RkMTUyMGMwMTE5ODc1Mjk3MmMxYjk1ZjllYWVlMmQ5NWE5NzUxOTI4MTEwZjQwYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNGZjN2UzY2E4NDI3NDZmMTU5YjA5M2MyYjM3NmRlNTNlNDZhNzM0NWNlZTAxMGNjMWExMzkyOWU1MzViNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiOWZmZWFhMDMwNzQxODdiMDliMmE0OTliMDVhOGUxMTEwNWRlNmQ1YWEwMDVmOGVlMmIxOGNmYzAzYzdlMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9d1bc487c814c5b90ad27b8b396cb4f",
+      "statement": "Cada execução tem status e desfecho separados, gravados na mesma transação; report_routine_result só aparece na sessão da execução e só grava com o vínculo original vivo, e falha observada pelo Hub vence a declaração do bot.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/routines.md#L318-L348",
+          "version": "repo-lines-v1:sha256:3944a112fd1a669fade6c564c72a0c03ca345e43543617b048fc04aa5540f46c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YTliMzU0MWJkYjBhZWFhODIxNTY5NGJjNjExMThiMzcwN2ZjMTg5N2JkMWYyMTVmZmQ4NDQ1ODRiMTdmNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDgyNjJjYzFiYmZjZGM1MTBkMzhiMTljOWJmZTgyNmJmODcxYzAwNjNlYmE3YTFlZmU3YWU4NTQwM2QyZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3YTBmM2VlNmUzNGQ3MTgwMjdhMDI2Y2ZiM2E3ZjI3MTNhMGUzNTRhMWIxNmYxZTAyNTVjMmUwYTljOWQyYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NzhjZGIzMGUzMTdjYjFiZWNhNzJmZTdhYjZjNzEyYWUwNjkxNjRkMjU0YzliMGZhOTg2OGExZDE2OTYzODAifQ"
+        },
+        {
+          "resource": "repo://host/src/routines/mod.rs#L1095-L1101",
+          "version": "repo-lines-v1:sha256:0ced0123ad2adaeb42e12159a8ace4096977c1963e9ffa6ab04f1b36d0a16f7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGEzOWY0OTc3OTUyMzk4OTgwMzU2NDgyZWI1ZjFhMGE3ODdhZGMyN2Y5OWVhNDQxODFmMWVkOGEyZDMwZDc3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg3MTljMzE5ZDI2NDgyYzRjNmZjMDRlNGQ0YmYyNGZkMGYyY2IwMGZiOWU0NmJlN2UzZTZjNjdhZWM5N2NjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY5MWQyY2NjYTVhZGQ4YzgxNGMxNGEwMmE2NDZkY2Y3ZDNiMWM4YmY3MjlmZDMwNzBiZjgwMmIwOGZhMjYyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTdlODYyYmRjNDZmNWNlOTRhYWZlODVhOTA5OTA3OWFlMWIzNzg0NTRmMDE0MmI0YjM2ZWJlNzEzMjdhZWQ4MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_beaa0368a4aa42619da2239826e03e78",
+      "statement": "A checagem de heartbeat reusa o agendador e o histórico das Rotinas, é declarada só pelo dono com fonte, escopo, critério e intervalo entre 60 segundos e 7 dias, recusa campos desconhecidos e troca a instrução por texto fixo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/heartbeat/mod.rs#L1-L32",
+          "version": "repo-lines-v1:sha256:34f85e64b00b382ddf92bf36d334304737925b5277ea7c3b11a20fe6f7a2f108:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYzQ1YTI3MjhlODRiMjA5YmMxNjJiYmVkOGExMzMxNzIxN2I4ZTBiZWY0YjE5ZjFiMzM1MzE4OTgzMzY5NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZjFjOWVhZDhjZDYwZGIzMTdhYTExYjViNGFhNzVlMzZmNTlkZTg3YTExMDcyN2M2OGVhYTM4MzBhYTY0ZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkY2UzYzIyNjY3MjMzMmQ0YWY5NzA4ZTRmZTZhZDljNzI4OTg4NWM5OGUxNDJkYmRlN2QzYTZkNmQwZmVmMjUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/heartbeat/mod.rs#L49-L63",
+          "version": "repo-lines-v1:sha256:f94563cc19f930c3e521a3bf9d37d62ce972adcb6c6659d393a159dadf8c02e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4OGQ5ODQ3ZTk3NTc5ZjU2ZTQ1YTg2MzRhYjc0YTBhZjFiMzMyZTU5MTAxOTg2NGVkMTBiMDNmN2ZkNTlhZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyN2ZkOGRiNWI0ZDJkOGNjODIzYWIzMjgzOGUxYjM1MzM2OGNlYTJmMTU2NTlmZWRiMThlOWIxNGQyYmZmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmZmU4NWNlZWM0MzhlMzEwMDdmNjdlNjVmZDYxYzBjNjJiZWY0MzhiNzhiYmZhYWI5NDgwZGZlOTJkZWZhOGUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/heartbeat/mod.rs#L69-L115",
+          "version": "repo-lines-v1:sha256:7eda68acf47acaaf28ee44e8d9f8c7aa25930e42e3190bc9133cce18a3b25a05:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZTYwZDUyNTVjZjg4MDkwMTcxNGJiYTJiNmQ1M2NhZTdiY2ZmZDM1MTdkNjRlMjkwNzM3M2I3ZjUyZTIwNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZDBlZGM2YTBkNDg2YzU2NTg4YjA3NmNhMmE5ZDk3ZWEwMGNjZWI0MTI2ZDMzYzljNGY1OGUzYWRmMmVjMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NDI0YWQ3YmVlOWM3ZWFiMTNjMjMyYjMxNDU2ZmU4YzIwZDU5NGE3MTczOTczYTQ5OTA0ZmU3NzE2ZjI1NDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_90b21c8d0dac455fb14342e2a17520b1",
+      "statement": "A checagem lê a fonte por interface sem método de escrita, não chama IA nem executa efeitos e guarda só hashes do marcador e das pendências, não o conteúdo da fonte.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/heartbeat-rotinas.md#L26-L32",
+          "version": "repo-lines-v1:sha256:63ab43ed7a1e0184281bb3d951121967fc9ca3605b86861c1e34083f680137dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZiODEyNDQyZWFhM2Y3ZWRlY2E4ZjU2ZTU2MzM5M2EyYmI4NGVlMzk3NjI4NWZjMWFhMGI5NTkzNzI4NDRkNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIwMTdkMDM5NzFhMGE2NDU5Mjc1ZjExZGVhZjFhNGMwMjhlZjY3Zjg4NjMyN2JlMmQ3Y2Y4ODg4NDBkODkwYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWEwMDlhNDE0OGQ2ODBiMWM5ODNjNTJjMTlhYzM4MDQ0YWU4ZjNhNGRhZjk0NDM0MmJhMWNhYTViNzc4MDljZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWU2MGM3NTFjNjE2YTg1YWI3OWQzMGEzYjlmMGJjODI4MzM5MDlhMmQ4ZmJiZWMxMmY4ODBjYzg3MGEwZGQ0NSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/heartbeat/mod.rs#L118-L128",
+          "version": "repo-lines-v1:sha256:5692a6eb6aafebb81c45b763c13cf6365a107f4293c9e9a372448a5ead96465f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MTVlNTUzNTExNWY5ZjM4ZWRhYzUxMzYzNDMzZmY1MGFhYmI2OGNhMTIzOTMwMzBjNjkwYjRhYTAyYWZmZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhMGJjZGQ2ZGQ4MjNmMzllYjllMmNkZGYwNWRhN2ZlNmJlMDA3YzU1MWIzZGRiMTMxMzY0NjBjMGViOGI0YmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_330302029d4b419293aa89e9fcdc34e2",
+      "statement": "O heartbeat tem quatro resultados — sem mudança, mudança sem decisão, decisão pendente e fonte indisponível —, não repete pendência já avisada, dá 30 segundos por chamada e refaz a decisão contra uma época do estado antes de tocar a fonte.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/heartbeat-rotinas.md#L34-L45",
+          "version": "repo-lines-v1:sha256:fdcc3eefc8a7958e0fafa3792adacc26e74dc558953c6fbd925ad525f001e5cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWU3NWE5NDE2YWJjNzY4MzVkMWFjNGE2YTA0YmE4Y2NmZGU0NmMxYzViMDg4YzE0YzJhN2E2ZGFmNTNiYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMzVmZTRhNzMzMTY1NTk5YzRmZDEyNWFjMWJkNDgxNWJkYzk0ZmI3MTgzYmYxNTRkMzQxZGUwOWQ0ZWJjYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhYTYwZGM3YmQ0MDk5ZWIzYWE2ZWExNjlkOWQxZjAxOTc1ZmI4MTQ1YmVjNGQ1OTA5MmE5OGYyMjZhMzRjMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NzE5YzdhZDMzMjdhNDQwNDgyY2IzMGJkNzI3OGIxYTBjODc4MTk4ZTE0NmRjMjNhNDcxZjc4ODQ2YmI5YzMifQ"
+        },
+        {
+          "resource": "repo://docs/features/heartbeat-rotinas.md#L57-L80",
+          "version": "repo-lines-v1:sha256:ca3c7d8a494f88c0ebf5928447b1cd6d5112c5a0dd0de34999b425fd4ee0fc22:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZGQyMDNjZjkwMjUwZTdlZGU1Yjg1NGZlMWU1OTMxNjg0N2FhZWU4YzljYmJiMTI3MTU4ZmUyODI0MzE4OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMDM3ZDAwMWI4MTkzZmM4MzU5OTc3Y2JhZGU2YmUxN2M0NzlkMGM5NDlkZTk3ZDUzMDVmZTM4NjhjMGU1ZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjNTYyYWY2NjVlMDJlOTZkYTU0NzVlNDAzOTRkNGUwNGNhYmFhMTVjMTU1MTA4YmQ0ZDAzZmJhNDFjMWI0NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyZmJmMGY2MzMwNDkzZTMzZWNmN2YzNDc1YWU2MjgwNTIwMWEwMmQzNmI2ODc5YTVkZDI0ZWEyNGUxZjYxMTQifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/heartbeat/mod.rs#L162-L168",
+          "version": "repo-lines-v1:sha256:826e6aa41ae27feeec4a86f2fffbf3debbb7538e1ad0e6d660e8c8b4714b04c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk5MTBlMWFjNjZmYmM3YWNhZTBiZDhlMmE4MzZkNGZjNTQ3YzI1NDg1M2U1MDZlZTQ2OWViMzQ1OGUyZjIzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGY4MjBiNTc2YmU5YTJkMTMwOWJkN2VmYWJiYmM0NzI2YTdhMzZiOWQ4NmMzYTljODJiYzc0YmQyMzA2NjdmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTVmNWIxYjAzYzA4MzQ1ZWFhMTgyYzQ1YmI0NTg0ZjVhMTlkMmI0YjMwMzUwMzk2NTJkNmNmNTIzOWQzMjg5NCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/heartbeat/mod.rs#L17-L20",
+          "version": "repo-lines-v1:sha256:4ce4d605dba2ff1e13c1fd7294d46726b29925d1e9a936634fad99bfad0619c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkYjc0MTgyYWM1ODBmZDJlNDY4NDkzNjQzYzRmZjY2ZTJmYjMyZWUwZGY4ZGMxMGJiZGI4MmM3ZDIzZjJlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmEzMjFkZmU0Y2I2NTM1NGI0ZTdlYTg0MDRhZmNlMWM3ZGJjZWM2ZDE1NDkwMzIzMjgxYTJmNWIxMjMxMzE0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjkwNTRkOGE5ODRiNDJiMDk0YTFjZGIyNGNlYTE1NDRkOTk1ODdlYmI1OWU3MmYxZmNiODUwYjgwZDZkOTgzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGUxNzdmNjc2YmExN2JjNjQ5Yjc1ZTQ2YTMwN2RmMGZlNTE1MzVkZDRkOTg4NzAxMDhkZTdkZjc0MzEwZTczNCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

@@ -19,7 +19,8 @@ Uma assinatura só é comprovada quando o próprio CLI informa o tipo de autenti
 um plano reconhecido e uma identidade de conta. Claude Code usa `auth status`;
 Codex usa `account/read` no app-server com `refreshToken=false`. O CLI ainda pode
 renovar o token e atualizar seu `auth.json`, como em qualquer uso normal, além de
-atualizar o próprio cache de modelos. O Hub não lê nem escreve `auth.json`. Login genérico,
+atualizar o próprio cache de modelos. O Hub nunca escreve `auth.json`; só o lê para a
+[cópia selada do login do Codex deste computador](#login-do-codex-deste-computador-em-abas-novas-e-no-fundo). Login genérico,
 sucesso de sessão e nome do provedor não bastam. Respostas desconhecidas ficam
 `unverified` e não podem participar da reserva. Falhas de consulta ficam
 `unavailable` nas contas de perfil CLI já registradas daquele motor, mantendo seus
@@ -49,7 +50,7 @@ desconecta o anterior. Quando o CLI só informa o plano, dois workspaces do mesm
 plano não podem ser distinguidos por esta consulta. Claude inclui a organização.
 O registro privado guarda referências de perfil/cofre e escopo do dono; a resposta
 nunca contém credenciais, e-mail, organização, caminhos, referências ou saída crua
-dos motores. O Hub não lê arquivos de autenticação, não cria login e não faz
+dos motores. Fora da cópia selada, o Hub não lê arquivos de autenticação; ele não cria login e não faz
 logout/login global. A proteção continua sujeita à limitação de Hub e bots rodarem
 sob o mesmo usuário do sistema.
 
@@ -67,6 +68,60 @@ O motivo de uma falha de preparo (`reason` no aviso e na mensagem) cita a conta
 por `accountId` opaco e o app a procura nesta mesma lista: achada, mostra rótulo
 e `state`; não achada, a frase admite que não confirmou em vez de inventar
 estado. Ver [falha de conta ou motor](setup-provedores.md#falha-de-conta-ou-motor-ao-preparar-um-pedido).
+
+## Login do Codex deste computador em abas novas e no fundo
+
+Quando o bot não tem conta de IA escolhida, a aba nova (/nova-aba e +) usa o login
+padrão do Codex deste computador, o mesmo que já roda o chat principal. Isso só
+acontece quando há exatamente um login do Codex conectado no perfil padrão; com
+nenhum ou com mais de um, a aba continua recusada. A escolha fica gravada na conversa
+só quando veio do padrão do bot: uma escolha feita pela pessoa nunca é trocada. As
+tarefas de fundo (Organizar memória e Títulos) também aceitam esse login. O login do
+Claude deste computador não entra na escolha automática da aba nova.
+
+A aba e a tarefa de fundo não usam a pasta do login direto. O Hub lê o `auth.json`
+de origem sem gravar e sem renovar, e monta uma cópia selada com só o token de acesso
+e a identidade que o Codex exige para abrir o arquivo. O token de renovação e a chave
+de API nunca saem da origem, então só o chat principal renova o login. A identidade é
+provada na própria cópia antes de o executor usá-la.
+
+- **Tarefa de fundo:** a cópia vai para a pasta isolada da tarefa e é apagada quando
+  ela termina, mesmo se falhar.
+- **Aba:** se a cópia mudar (login renovado ou trocado), o executor da aba reinicia
+  com a nova.
+- **Login vencido ou sem renovar há mais de 8 dias:** a aba mostra "O login do Codex
+  deste computador venceu: abra o chat principal para renovar e reenvie o pedido.",
+  com o botão para abrir o chat principal; a rodada de fundo pula e tenta depois.
+  Nunca cai para outra conta.
+- **Login trocado ou sem prova:** o turno falha com "O login do Codex deste computador
+  mudou: confira em Contas de IA e reenvie o pedido." e nada roda.
+- **Codex que entrou com chave de API:** não vira cópia; o aviso pede para conectar a
+  chave em Contas de IA.
+
+O Hub só lê o `auth.json` de origem se ele for um arquivo comum da sua conta do
+sistema, com permissão só para você (0600), sem link e com no máximo 64 KB, numa pasta
+sem link e que só você pode alterar. Senão, a aba e a tarefa de fundo recusam com o
+aviso de entrar de novo pelo chat principal.
+
+A cópia some quando a conta deixa de estar conectada (logout ou troca) ou sai do
+cadastro. Ela também some, em até um minuto, quando deixa de bater com o login de
+origem, mesmo que Contas de IA ainda mostre a conta conectada: logout ou troca feitos
+fora do app, origem apagada, ou token a menos de 5 minutos de vencer. Sobras de prova e
+de publicação da cópia deixadas por uma queda do Hub são apagadas na partida (todas) e a
+cada minuto (as que passaram de 10 minutos). A pasta de uma tarefa de fundo interrompida,
+com a cópia dentro, só é apagada depois de 10 minutos: na partida, a cada minuto ou ao
+preparar outra tarefa. Nenhuma dessas limpezas segue links. Em Contas de IA, o login
+deste computador lista os bots sem conta escolhida que ele atende de fato.
+
+> **Nota:** a cópia selada só existe em macOS e Linux, onde o dono, o modo (pasta 0700,
+> arquivo 0600) e os links da pasta são conferidos. Nos demais sistemas a aba nova não
+> usa o login do computador e a tarefa de fundo recusa com o aviso do Codex. Com o motor
+> rodando em outro usuário do sistema, a cópia também é recusada e o aviso pede uma
+> conta conectada em Contas de IA.
+
+Para developers: as recusas chegam ao app como `account_token_expired` (login vencido)
+e `account_identity_unproven` (login trocado ou sem prova), no campo `reason` da falha
+de preparo.
 
 ## Pausar e reativar sem apagar credencial
 

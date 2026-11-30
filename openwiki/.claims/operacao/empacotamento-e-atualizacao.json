@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3aa905f553c2e26ad389e12dade14812c166190c1bba6e4c170b2bea76caa07f",
+  "claims": [
+    {
+      "id": "claim_8b93840f17094840ad64d07358fd1ea4",
+      "statement": "O app desktop no Mac é cliente do Hub no build padrão: com forkFeatures.localHost desligado não instala nem inicia o donnabot-host, conecta por túnel SSH e não é notarizado nem se atualiza sozinho sem conta de desenvolvedor.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/app-mac-local.md#L1-L11",
+          "version": "repo-lines-v1:sha256:67ca58c2be538ec1c3fe1a6f5512b3b565ae98a762e19967eadf49005cf97221:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MTBhYTI1NzdkMDhlZTE5NzEyMjU5MzIwZGFiMjZhNjQ2NTYxNGRlZjg3NTgwMDg2Zjk0YTkwMmY3MDYyOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmN2Y5ZmQwYWJjNTViNDE0OWRjNDUzNWMzMTgxZDEwZjRmNDFiNGExNDdkNDExMTk2ZGUwODZhZTQ1Mjk4OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2M2ZhMDhmOWQ2YTJkMzgzZmRkYjg3N2Q0NzY5NzA0MGFkZDBiMTQ0MWI0Y2NiNjM3ZWIzNDBiNDU4ZjJjM2UifQ"
+        },
+        {
+          "resource": "repo://docs/guides/app-mac-local.md#L17-L37",
+          "version": "repo-lines-v1:sha256:82acf3e9a5cb29b0bbf675ed29d57ac9eee241b51c07739debb42e0131a0a911:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1OTNjNGJmNzU2YzA5ZjM4MDBjZGI5YTc5NTlmYTdiOGY0YTcxNzkxNmVmOTk5NjAxZTk5ZDVlNTQ0YTYwMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYmY4ZDQwNjM5ZjhmM2M2YTNmM2Y1NjMzYmVjYTM3MDhiZDg2MmE2NWUyNzkyNzRmNzRiNTUwYjA4M2M2ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlYmZiYzMyMjE1ZGEzZTRlNWU1MTkxYWUxMzA4NTYzNzgwMWYwYTNiODkxZTc4NDQxOTk5NjhjZTQ5ZDBlMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzYjE1Zjc0YThiZDhjYTBiMTJlMTUzNDA4MjZiN2Y4NTRlMDNkZTc0MzljNDcwMGUwYzRlY2I4ZTJhZjE2ZWYifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/shared/fork-features.ts#L11-L23",
+          "version": "repo-lines-v1:sha256:0d044430eb26c72db52025780e8727f150686f098beed176757e5d3cea832725:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyZmVmYjhhMTEwNjUwNTFlMTY1ZmViZjNhNWJjMWZjNjhkMjYzNjc0M2NiMTMzZTdiNjgzYmRjY2M2NTJhNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNDg0NTM4N2IyNTFjZDVjMWE5NWY2MmUzNDIyYTliYzA2OWQwZWFiNDBmMzQ0ODBhNGFhOGE2MmZjZGQ5YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzMzI1YTJjNmQwNTMzYWM3ZGVhYjY0NjE1NDMzMjY0ODEwNGJlOTE2Mjc3YWNmMjkzOTRkMmU1ZDM2NmI1ZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2OGE2OGUxZjg0ZDVkN2I0YWQwMWEyMmU2ZDI4OWUyODA2ZGJhNWU5Njc1ZmM1NWMxMzI5NjNkZTliY2E0ZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36636a45462b4f02a14aa21c66c50d39",
+      "statement": "O build local gera Mexerica.app com assinatura ad hoc, sem DMG, instalador ou zip de atualização, mantendo appId, esquema e pasta de dados por compatibilidade; há também variantes Dev e oficial.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/package.json#L27-L35",
+          "version": "repo-lines-v1:sha256:5a9ca4e86853c2ea1a323e185c5fc435e63007cf9467c8a1bfaf096b4c8eb892:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFkMzJmMThkOTRiMmIzN2NjMTdkOTRmMGViZjZlMTE3YmE4MWZkZTMxZjllZGVhN2ViM2UzOWZiZjBkNTNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmUzMGE4ZjJiY2Y2MWNjNTU5M2NlYWFlY2UwZDFhZWE0ZWZhMGI5ZTU1MjYwY2U1OTdlMGMzYTA0ZWYzNWRlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjg0N2I2MmIzOWEzMzcyNWM1MjRjNjVjYzY3N2Y4OTMxZWE2ODNiY2U0OTkyZDViNDg2N2Y4MTExYzMwNWJjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY3MDg1NmNhZDA2YjRhYTk1N2EzY2FkMmEwMDFjYmUzNGE4OTkyZWI5NTliYTc1M2FiYjQ2ZDE5MWE1NTI3YiJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/tools/local-builder.cjs#L1-L27",
+          "version": "repo-lines-v1:sha256:7abbe996ee6079007b3099ab1c2e8e15d958ce523821cf5818a13561b45e3342:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZDY5MWJkMzM4MmJlYjg3ZDlmZDYyODk1NzhlMWQ3NGM2MWE2MDhjMjlhMGNhZWI4MDIyNjJlYTNlZGMwNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d28c4b7203fe46d0b2b2d59444211cd7",
+      "statement": "A variante Open tem appId, esquema, porta 19524, pasta de dados e serviço de cofre próprios, inicia o Hub incluído no pacote sem instalar serviço nem conectar relay e não lê credenciais de outros perfis.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/tools/open-builder.cjs#L7-L32",
+          "version": "repo-lines-v1:sha256:b03a597374493dcc9be011e049c1bc2577d6f7b4e4e141bce9e4180e9e41eb17:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZTYxZmRmMjAyOGEzOTQxMGYwNTFmOTdiZTBkYjU4MGMzZWZiYWJmNWE3ZjI3Yjc2ZDQ4N2U1ZDA5OWZiMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxZmM1YmMxMWU5MzM0NzlkYjc3Zjg4MGUxMTNmNjlmYzM0ZjZjZjNmOWQwMzU1ODU2ZTBkMmUwOGEzMmJjZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNDVmMDViMGJiMGVhY2FlMWE4OGQ4ZTY5MDYxNmJiOGZiOGUyZjkxNTEzMDlhMTFkM2QwY2Q1OTAxM2QyYWQifQ"
+        },
+        {
+          "resource": "repo://docs/guides/app-mac-open.md#L16-L34",
+          "version": "repo-lines-v1:sha256:a9ef967ce6c81d42b633ca37025dd01d1847b48156fa19b9c270856567a1d125:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMzc5N2VkNTdlYmFkMjI0YzhjYzIxOTg4ZmMzMDA0YzgxMTk5NmU4OGE3NGNiZGJhODE2NzgwOTI4Y2E4ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ZTQ3MmRiZGI1ZDhlYmIxZmE0MmY0MzgxODRlZjUzZGQwNDcxNmE4ZTAwOTlhZWIwYjE4NDI5YTRkMDFhY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYWJiZTE2YWJhODU1MDJhNWYwZmMwZDUzZDMzMDE1NDlhMjI0NmY0YmZhNjI1MTEyZTBjNzBiOTAxMDZhMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YTYwMWRkNTcwODY0MTk4ZjM5Yjc3ZjhhODkzOGEyMjFhOGExOTc0YzFlMTU2ZmNjNGM0NTcwNmViOGJhODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c195839c855443e8eca2b77c82b6265",
+      "statement": "Na instalação Linux o Hub roda na sessão do usuário e os motores na conta donnabot-motor com nologin; o ajudante recebe capacidades setuid/setgid e o Hub nunca recebe capacidades.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/instalacao-hub-linux.md#L3-L7",
+          "version": "repo-lines-v1:sha256:2387dfb77cc4bc92612b9dbb48d4851a79430f454c883a2bc53166debba5e74b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VhNTA0ZDFhMWY5MjI0YWE5YWI1N2ZlYWM3MWE1YTYyMGY3ZmUyNzkyYzNjYTI5NjViNDFlOTIwNmQ1MzUzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM2ZDFiMWRjODcyMWJhNGVhZDg0Mjg5NzJiZTdjODJhNDlhODUzNDFlMDJjN2JmMTBlODU4NDIyMjkyZDFjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDEwZDIyMWI1NmYzZGE1NmJhNzZmMmMzYThmYzNlYzFhNmJkOTk3NmM1YmVlNWRmMTA4MDFkZTRlMjk1MzAxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRlM2VkNTg3NTdiMWNlNTlhNmRiZmRiY2QzOTg3MDMxM2FjMjQ0MmExZmM4NzZiMjNlNGU5MjcwM2VlNDk0NCJ9"
+        },
+        {
+          "resource": "repo://docs/guides/instalacao-hub-linux.md#L33-L44",
+          "version": "repo-lines-v1:sha256:c51132e7b9efb10ff02def800b2f61bc9227704ac406339ef30978c9b204b68f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNzFmYzE4YmY0ZWQ1ZmUxM2JhNTYxMTBkODE2Yjg3MzU5MWM2Njc2YTIxYWNjYTg3MDY1YmQzZmM4YmFjODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwYTA0N2VkMGY0MzY1NTUyODNlMDBhNzM2ZTM5MmI5MTA2ZGU5NTVjZWJiOGFmMTExODc3MDg4ZjhkY2YxNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMzE5ZjFjMTgzMWQ5ODQ5MDYxZGFjY2MwNzA0ODRjOWJjZGI1NjczYjQ4NjU5MDRlMWZmY2FhNzU0ZjhmM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMTAxNjc2MGRhZTZhNTkyYmQ4ZDA0OGUwNDg1ZGZmNTRkMjdkZGZiNDVkMTBiZWUzMWQ4Yzk4OWQ3YWM0NzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_267d408d1872410e9fe9b648a7bf33c8",
+      "statement": "A instalação verifica requisitos e capacidades, recusa configuração de outro Hub, links impróprios e contas incompatíveis; reinstalar reaplica dono, modo e capacidades sem apagar dados, e desinstalar preserva dados e binário por padrão.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/instalacao-hub-linux.md#L46-L62",
+          "version": "repo-lines-v1:sha256:934c3678c8bc6134fec2430a422d26ee57b442301d9b9f0779b0b33dcb18674c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYjY2ODdiNjQ5ZGJkOTE0MDQ5OGM4MDY4ZDAwYjFmODNlODNjM2ZmMDRkYjc0NDRiYzY0NWZmYWMxYjhmYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjY1OGFjNzk0ZTdmMDU0YTRhYTYzNzMwMThmNmZhZmY2ZTY2NjQ1ZTFkYmU0ZGQwOTc1MmQyOWNkNDBiN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNGJhZWUxY2U5M2RiNmMyNDUzNGY4M2FmZDI2NThlYTc2MzZmYmZhMGVlZmE2MGIxYTI4OTM4YjQ5YTU2M2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YmNhNmNjMzhjNjM2MmIwMjk5MGZiNmZkNmQ5ZmJlNzk3ZWUyODVjYWFmZTliN2JjOWFiZWNmZjFiYzlkM2QifQ"
+        },
+        {
+          "resource": "repo://docs/guides/instalacao-hub-linux.md#L9-L19",
+          "version": "repo-lines-v1:sha256:92cd0ad91a0bb26ad408f98a309df43c9f5a3f670e4b6108593d59e533a8f0db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzU2N2RhMWU1NDFlN2NmZmZkYjdmYzI5YzhiNmNiZjYyYmFiOGI3ZTdiNTE4NThhMDliMjg5ZmNlMjFiM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZDY2ZjZmMjI3OGRkOTE3ODU0YWE1YzBlMTVkNjE1ZDNmYTJlYzJmZmIyZGRkNTRkYWFhOGYyZjVmZTZlMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMWMwYTFkZGE1NTgzZWZkYWE3ZmQxNTA3NWUyYzg0NWVhZjFlNmM0NjRkMDA1NDc4Y2FhZWE5YmJlNjk1OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YjFhMWEwMzZmM2MzMzlmNTAzMWZhMDNjMTA2OWMwMDM2YTFjZTBiNjg2ODc2NDJkZjk2ZmExYTNjN2FiNjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9629b6c4b8d4e6d9ca38e8a98c6205a",
+      "statement": "A migração da instalação de teste exige comando administrativo com Hub respondendo, salva backup com hashes SHA-256 sem seguir links, e dá ao dono 30 minutos para conferir o checklist antes do aceite; a volta verifica hashes antes de restaurar.",
+      "evidence": [
+        {
+          "resource": "repo://docs/guides/instalacao-hub-linux.md#L64-L127",
+          "version": "repo-lines-v1:sha256:8310fcaec3fa044b8bad4b6d74a9f4b46d1cc6ed3746fe59426f6a6aa8ec23f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTdkMWY3OGQwMzkyNzhkYzRlYWRhNWM1YjQ0NjUyYmZjYjFmZmViOWI0MjczNTcyNjYzOTQ5ZWNhY2FlOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYjg5OTQzYWM1ZTQwMDQwMjk5ZjJiYjgxZjhmYzFmOWMyZDJhODIwODg0NDE3ZjNjNDAwZjFiNTU1YjA5ZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MjM3YzhjMjQyMTI0MDJjMGU1MzRlZGE4ZWI1ZTBjMjY2NjNkNmVkOWZmNzhmYzgzNjI2Y2ExNDQzYzMzOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4Nzk2Mjg5OTQxMjRmYmI1MGYyNmIxYmY1MDBlYjE1ZjBjODczYjhiMzY4NWFkYzNkYTg1YWVmNzY1YzM1OTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_14af6b4e465d47a0bcb2cab6703057f9",
+      "statement": "As atualizações estão desativadas na Mexerica: o Hub recusa set_automatic(true), check e apply, e o código legado exige manifesto assinado antes de executar código novo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/atualizacao/mod.rs#L1-L1",
+          "version": "repo-lines-v1:sha256:eb79ee1efd7bd268c0521d2c176cbc8c6f1f2f6e3f055939b93fd4e014be8161:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI3OWVlMWVmZDdiZDI2OGMwNTIxZDJjMTc2Y2JjOGM2ZjFmMmY2ZTNmMDU1OTM5YjkzZmQ0ZTAxNGJlODE2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI3OWVlMWVmZDdiZDI2OGMwNTIxZDJjMTc2Y2JjOGM2ZjFmMmY2ZTNmMDU1OTM5YjkzZmQ0ZTAxNGJlODE2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzM3ZTRmNWY1MjBhNGQ2NDRhYWM3M2IxYzMyNmJkYzc2NmMxMDI0MzA1MWVjMDM0OGFhZmZjNzhiZDE4ZGZmNSJ9"
+        },
+        {
+          "resource": "repo://host/src/update/mod.rs#L121-L123",
+          "version": "repo-lines-v1:sha256:34c74d3fc245bd222d7aa20724ef2dbbf380787a50351e9a6fb261253227fb08:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM0ZjM0MjVhYmNhNjU2MDkzZDE2OTI5Y2ZhZmY5OTY1ZjcwOTRlNDI1OTVjMjc2OGJjNjc3NjU1NGU0MzhhMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FjZDc3NjA3M2VlZjQ0MTQ5NjhiOTJlMTIyMGY1MDExZWM4ZDY2OWFlODA4OTgwOTRlODRmMDQyNWZhODNkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODNkYWYxOTIwODRkMzg4MmMyOWY0OTMzNmU1ZTU3MGIwMjlmMWVjMWUxMWNiZGU4NmVhM2U1MThlYWQ4NTllNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWZkNDc5OGZkMmMzMTQ0MjFkYzBhYWEyODJlYTQyZjdiZGIwY2FjNThmMWEzMzY3NzMzZDNkMDRhOWRhNzgyZSJ9"
+        },
+        {
+          "resource": "repo://host/src/update/mod.rs#L2-L3",
+          "version": "repo-lines-v1:sha256:d2a729b938ba5f3faf9d1a1151098d5285101324f70773f44ae8c4dfc4a709d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDllMzI1YzM3ZmUwM2E4MjZiYWFmMjZjMGJiMDVkYTY5N2U0OGFlODYzMTRiM2VhN2ExYTM5ZmZjMzY3ZmM2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Y3NTY5OTdiMDZhZTFkMjg1ZDZlMzlhYzMzMDJkZjlmYzY0NGMzNTA5MjI1YjM2OGY0MjM5MDdiMGEwYzBjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGZmZTk4MzNmYWJlMDJiOTJiNTJhMGNiZjYxYmNjZmJmYmI4YjQwODRlYWEyMTdhYjEyY2NlZTU3ODRkNDBiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTM1Y2EyYzFkNDgwZjI2ZjNiMzYyMTkxOTU3OWQ1Yjc0ZTBiMzEzMjMyMmU1OGQzYWZmZmJlMzA2N2YzYjVmNSJ9"
+        },
+        {
+          "resource": "repo://host/src/update/mod.rs#L89-L96",
+          "version": "repo-lines-v1:sha256:7671ddccf30d25681ee3f9acd9d4e8fda16b8512181d844cbc41fecbeb482875:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY4ZWU2OGQ3ZGNhZGE5Zjg3MGIxNDZiNTllOWI1ZDg2N2QzZTJiMGJmNGU2OTk3ZjQ2NWE3ZWU0YjI3ZGZhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYzNDc5NjliZjYzNGZhMDdlNWJjN2VhYzQxZmJjNDY0MWIyODc4MWU3ODM2M2I1ODk1Mzg3MTZmOThkZDI5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQ4ZDlhZmRmN2U2OGY4MTI5ZGE4MTcxNGYwMjRhZWM2NjAyOGEzYTg3M2M3MDRmMTU4ZDZkYzY3Zjk1ZjBkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzAzY2I5MDQ5ZDg2YTljNjc1ZTJjYjFlMjJiOWRlMTljY2U0ZjhiZWJkZGFkNTMxZDI3MzY5MWU0ZjkzM2U1ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_40c1c8a886924e178d9d78bacd437c78",
+      "statement": "O backup cifrado tira cópia consistente do SQLite pela API Online Backup e inclui bots, conversas, rotinas, memória e arquivos de workspace, anexos e Spaces.",
+      "evidence": [
+        {
+          "resource": "repo://packaging/hub-backup/README.md#L9-L44",
+          "version": "repo-lines-v1:sha256:0acf494a007c3684540f30abb485b33f578836614f239e078c069cf1551dedf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4YmY4MmRhZTg0ZTJhNzY5MzE3MjcwZmNmOTc5MmViNWVkM2E2OTlhMDE2ZTczODVhYThiMjNmOGViOWUyMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZDExMmFkOGNlZDdlZmFjZjU0NzVhYzJiYTFkOWY2NTRlMTMyYTM0Mzk1YzA3YWFlZDQ1MjI3YTAzNDQ2M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZWI1ZjE2OGU2YjZjN2RlY2ZlZTBiY2E1MDEyYjkyNjJjMzc0NzdiOGIwMjYyMjM2ODQyODI1YTVjNjZjNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjI5NjUzMTI3MTliNTUwNzFjNzRjM2I5MzExMjE1MzA2YWFhMGE3ODczMmM0ZjQ0ZTc4ZDYwMzNlYTZlMzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7f10211af4394df6b1b46882097bd637",
+      "statement": "Ficam fora do backup credenciais e sessões dos motores, token e identidade do computador, binários, locks e logs; a sessão do WhatsApp não entra e o restore exige reemparelhar números e refazer logins.",
+      "evidence": [
+        {
+          "resource": "repo://packaging/hub-backup/README.md#L116-L120",
+          "version": "repo-lines-v1:sha256:5d9f2279d555ded1a6724446a49c00d3dae6d5c652e63903ce3fbee548e931cd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAzZDg4MTM4YjU1ODNiODY2ODg5Njc5Y2IyZjRiOWQzYjE1MDM1Y2Q1YzE5OTI1ZmJlNjJkN2NiMDA4NWUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFiY2E5ODc1YWM1ZTE5N2JkYjU5NjgyOGM3NDEyMTUwYzQ0ZjkyNjc2MmE3ODY0Njc5NzI4OGEzM2RiYTlhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWYxNDYxNmQzNDI2OGE2ZjQ4OGJjNjJiMjc4Yzc4NDU5OWFkMjBjYWFlYTEyZGM5MmQxMzFiMjYzYjA3YTFjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTc3ODcwNTkzNzkwNTcyNWIzNGVmMzdmNGI1OTU1ZTIzZGJmMjc1ZDQ4OTdmZWY2OTE2NzE3NDFmNDZhOTUxZSJ9"
+        },
+        {
+          "resource": "repo://packaging/hub-backup/README.md#L46-L77",
+          "version": "repo-lines-v1:sha256:508ad8dd5be864db568c16bc56c3fb861189fea8aa3f7aa0d5682a3396fef408:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMzJiZmMyOGJhNmMwZDE3ZWE5ZDU0ODdiZTJmYmUwMTk0NTNmNDdmMDNkMjMzNjBiZjAzMjhjZTVjZThkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1M2I0NTNkNGVmYjkzYTc4N2E0N2RlZjMyYWU3ZTc1NTE1OGVjYTNkMWU1MzcyYzNiMjI0NzhiZmM2OGQwNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZGRhOTBjNzdlMjU0OGY4ZmVjMDA0MTgyOGZiY2NiZjhkMmRhMDQ3MGRhYmE2YjI1MGM2MjU4MTVhOTg1OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ODhlYzQ4MjI1ZjM4MGUxM2ZkNjU0NmZlZGNkNTZiODM4OWI0ZmU1OTMxMTFmOWRiODQ3YWUxMTY0MTkzYTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7da13d8e64c4491fa5e19a2df3c8eeab",
+      "statement": "O driver de computador é fixado por versão e SHA-256; fetch.mjs confere o hash, guarda em cache e copia só os executáveis listados com a licença.",
+      "evidence": [
+        {
+          "resource": "repo://packaging/cua-driver/fetch.mjs#L1-L6",
+          "version": "repo-lines-v1:sha256:e88ecb4ea31bd0b42927858e0fabef92a9249d942e138a1593a3fbd3a6fa79bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM0NWUxYjVjNDA1OGRmMTdhYjMyZDFmYWU1NmQzOWQwZTk5YmZhNzc2Mjc5ZjllM2FkMDQ3MjhlYWNiZDJkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFiODcyOGY4YzQ0ZjY2NDA5YmIzZjI3M2JjYjUyMjM5ZmIxYjg2MjEzYzExNmQzMTM5ODBiYzgzZjQ0MTVjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUyYWEzZjJhMzM0YzU2NmM3ZDM1MTNiZDQ1MGQ2ZDFjZjg1YmU2NWM5MDgwZWRhN2Q3YzM0MTAzYjZhZDU2NSJ9"
+        },
+        {
+          "resource": "repo://packaging/cua-driver/fetch.mjs#L20-L45",
+          "version": "repo-lines-v1:sha256:5d08d517a6daf357f8e2cd394974ef6c16297cfbb69b98b70d66e7d14733be7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNDA2ZGY0MWRkMDRiMGY2MmZlZTIyODU3YThjN2VmOGM2OThhODM3MDc3MTM5ODZhMDhlNmJmZWUzZmU0ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhY2JlNmU5ZTQ2NjFiMzA0MWIzNzFkZmM2NmJkYzcxNjY4NzZlMTZmOGUzZmM5NDRmNzFjMTBhOTVlNmFjMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjYWRlOTVhMTVjZTcyNmNhN2ZkNzhmMWUwYzk1M2FlZGE2NDM2M2VkM2UwOGU0NWYzZmIyZjEzZDJiMzczMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MmZjZGE0M2MwMzUyZGM0MTFkODE1YzVhOTNlZDEyYzkxODAyMTUwN2MwOGRkNjY2ZWJlOTBjMmU1MmU4YWQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

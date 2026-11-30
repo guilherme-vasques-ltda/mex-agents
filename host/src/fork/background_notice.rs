@@ -20,6 +20,8 @@ pub(crate) enum Problem {
     OutputLimit,
     Space,
     AccountChanged,
+    /// O login do Codex deste computador venceu: a rodada pula e tenta de novo; só o chat principal renova.
+    LoginExpired,
     /// A conta escolhida para a função está desconectada; `label` é o rótulo do cadastro.
     AccountDisconnected {
         label: String,
@@ -47,6 +49,9 @@ impl std::fmt::Display for Problem {
             Self::OutputLimit => "A resposta ultrapassou o limite desta tarefa e não foi aplicada.",
             Self::Space => "As tarefas de fundo ainda não estão disponíveis neste espaço.",
             Self::AccountChanged => "A conta ou o modelo mudou durante a tarefa. Vamos tentar novamente.",
+            Self::LoginExpired => {
+                "O login do Codex deste computador venceu. Abra o chat principal para renovar; vamos tentar novamente mais tarde."
+            }
             Self::AccountDisconnected { label } => {
                 return write!(
                     f,

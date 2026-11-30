@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f73889fb367e71fc67d7d5d52af9ea38ee037da84490bef442862bccdd446c03",
+  "claims": [
+    {
+      "id": "claim_e49e6d98bcea4031badc602b61ab1b93",
+      "statement": "O chat é transcrito contínuo em SQLite; a sessão ACP pode ser retomada com session/load ou trocada, e o chat não anuncia a troca exceto pelo cartão de passagem.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/conversation-runtime.md#L3-L8",
+          "version": "repo-lines-v1:sha256:d5fca03edf5f7a10b5c12054241712f428232421a98144e2b389886540916736:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNiZGUwOGVlODgyNzUzMmU4MjU2M2NiMjhjNzYzMGY1NGFiZDhkZGQ2YTFlNThjYjE4ZDgzNTdkYjc3MzJjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I4MTdlYmRmZDI5ZGExNmZlZWZkNDFhZWU4MzU2NjEzZjBkMWE2NDMwZDUwMTdjMDJlNGJlZmQzYmE0ZThkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGJmNjkyODZiM2FjNzZmYjc2ZDMwZGYyNDg2ZjNmZGM3MDRhY2NmMWI0YzdiZjJmZTMzOGYzMTJiOTIxNzA4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM4MzVjOGM0NGJlYmI0NzhiZWRjZDc1NmViN2RiNDFlODU5ZjQ1ZWQzZTVmY2JkYzA4NTk0MjRjYWIwYjk1MyJ9"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/lifecycle.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:f9a332b42f7a5ef91c1ff9163f73e849f8838307090a5ad652c19cdaa62a74f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZmU5ODMzZmFiZTAyYjkyYjUyYTBjYmY2MWJjY2ZiZmJiOGI0MDg0ZWFhMjE3YWIxMmNjZWU1Nzg0ZDQwYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZDU1OTYxM2UzYzA3YjI2MGRhNjRkMWY4YWRhMmRjNjUxNzFjYTQyODcyYzE4YzQwMDYyYzJlMzM5NzczNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTkxNzM1ZDNjOGUxODE2MjBjMTJkMDJhM2FiMGIyYzk4MzdiOTU3ZjE1OWQwOWNlM2YzZmI5OWQwMGE1YjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e4a84c1e50945878e69bc0f67faf415",
+      "statement": "O processo do motor começa na primeira mensagem, mantém sessões entre mensagens e fecha sessão ociosa após 30 minutos; quando todas ficam ociosas o agente para, exceto no Windows, em agentes sem session/load e em agentes com trabalho destacado.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/conversation-runtime.md#L4-L5",
+          "version": "repo-lines-v1:sha256:0413e0443cc14186ee1873f045f44b67cb0984daf5a2ac711767515e1d4ad27f:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGRiYTQxZmNmODNlNTliYTZiNWZmMWE1YzYxYTgxYzljNGY3NjE5OWRhNzRiODg2ODg0MzAyNTZjODJkY2E5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGRjYzVmZjUzM2FjMDFlMmE5ZDJjY2Y5OTA1ZDllZjk4MjBkZjA0YjM5Y2Y3NGI1MjlkODAzZDcxMDQ4NjdkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmFlM2E3MGY4MGJhYWJjNDg5Y2E3NmNiNDA3NzJmMDQzNGEzYWNhOTVhMjgxZGM3NzY0NzA4MjFiNzIwOGI2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDg2ZTQ2OTRlMjZmYmYwNWE0MTc1ZWU3MTVlZTdkYTYyZWIyOTFmNmYzYTE1NjRmYjhhNjRkZDk4NjdiNWQ3ZSJ9"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L332-L344",
+          "version": "repo-lines-v1:sha256:61752b5560b1aa15cdbf03f0c66801898319d9dc3acdd36ded1dd09b1f85aeff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOGI0MDY4NWFiYjUxOGJkZDVkY2U2NzE5ZDliZWJkNTMwMTBiYWYzNTNlOTk4YWQ0MDE0MjM1MGM4YmVkMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMTEwZjcxODBlODY0YTViZmRlMGU4MDIxN2JkODdmMGMxZTc4YjA1YmI4ZTYzODg5Y2IzYzAyMzk1ODJkZTUifQ"
+        },
+        {
+          "resource": "repo://docs/architecture/conversation-runtime.md#L4-L4",
+          "version": "repo-lines-v1:sha256:0dba41fcf83e59ba6b5ff1a5c61a81c9c4f76199da74b88688430256c82dca98:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGRiYTQxZmNmODNlNTliYTZiNWZmMWE1YzYxYTgxYzljNGY3NjE5OWRhNzRiODg2ODg0MzAyNTZjODJkY2E5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGRiYTQxZmNmODNlNTliYTZiNWZmMWE1YzYxYTgxYzljNGY3NjE5OWRhNzRiODg2ODg0MzAyNTZjODJkY2E5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmFlM2E3MGY4MGJhYWJjNDg5Y2E3NmNiNDA3NzJmMDQzNGEzYWNhOTVhMjgxZGM3NzY0NzA4MjFiNzIwOGI2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjRjZTdmMWM2ZjM5M2ZmYWIwNzRkZWMyMTNlY2Y0Nzk4YTI2ZmEzMzkyZTk3MmUxOWMwYmUyMWZkODViMDY4YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb29cef915a7495192ce22454bd3716d",
+      "statement": "Cada bot tem um ator e processa um turno por vez no ambiente completo, e a variante Open não cria ator; grupo é elenco e também não ganha ator. Mensagens do usuário na mesma lane saem juntas no turno seguinte.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/queue.rs#L571-L610",
+          "version": "repo-lines-v1:sha256:39aa82550f58df71bd7d1bc524fd81813c742fe4de01854c97f1b86424cb799c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNjUwNDllOTBlMjg3Y2ZmZWE1ZGI4YzhiZmExNWJiMTBjY2IzY2VkY2MwMGVjODBjNDc5ODMwZTkxN2FhZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZTY4ZjNkYjgyNTA1ZjIxNjFmZWYyOTI4ZjYwZDJiMmFiYTAzZDBhYWU0ZjAyMmJlMzI5YzcxMGI0NjQ1OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmODBhZjE4YmU0NGUzN2RmZmE3MGZjNjJmZmJkMmIwMjhlYWYxZGI2YTAwMzExMTA2NGI0NzkyZDA3NmUzZTUifQ"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/queue.rs#L696-L800",
+          "version": "repo-lines-v1:sha256:10c6e471e903c26aab89feb7e49e4a43e70bf82b90761474e1abca5e55127ec6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YzJjNzYyOGU1MDMwMTBlMWM0MWM1NTFmNGQ5MzE2Mzg1ZWE4ZDg3NGI2ZDcwNGVmZGNjNmRkNzA1MTVmMjcyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZGMxMjRkMDlmODhkYjg1ZDQwMWZiOWZmZGE2MDQyOTkwZDk3M2QyODhiMjNlY2U2Njc1ZDA3MDZmNzU0NGNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NWIyMjZlMmI1MGNhMmRmOTI3ODMxNzVhYTIyOTI0NzMxNzhkZjQ4ZTE0MDkwYmQyNzhmMmM5OWI1MjNjMmQwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5M2IwZWUyNmRmMTljOWQ1MWRkNzc5N2I3YTQ5ODQ3NjdhOGZlMjcyM2IxODdlNTI1ZTEyZjQyODRhZGM0YTAxIn0"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L332-L335",
+          "version": "repo-lines-v1:sha256:df2a4309770bc84816f81788e9bc165989006b44cc8bc5866f2f38e3e069956d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA4YjQwNjg1YWJiNTE4YmRkNWRjZTY3MTlkOWJlYmQ1MzAxMGJhZjM1M2U5OThhZDQwMTQyMzUwYzhiZWQxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYyZWU1N2U0MWE4YzIwYWUwMTY0ZGYyNjE0MzlkY2M0OTlkMzUyMDgzNDE1MTUxNmQwNDdlOGRlYWU4YTQ2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDhmODUxNTEwNDUzODgyZDFhZmRjMjc3MDhjNmQzOGNiMDRlNmJkNWRiMmZhMTM2ODZmNmEwMjFhNmZiMzg1YiJ9"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L616-L621",
+          "version": "repo-lines-v1:sha256:f39b615411adf7d2acd063959700ba10c70bbd513f9f3d6f660c0ca1ab8574d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3NmZmNGE3OGRhYWRjZTc2NGQzYjE1ODkzNWY3YTk3NGFmMmQ1OWJmYzVmYjI1ZGIzYzI2YjZjZjdhNmE3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJjYjlmZmU2ZDQ0ZjlkZTM0ZTRlYzYzMzI0ODNiMWFmNDJmNWMwNTdmYTU2Y2FlMTQ0N2I0ZmQ5ODVhYWFkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQ5ODljYWI5MGUwYTJhZjRiNGZhZTVkNjc5ODM0ZWE5M2JiMDdkNmZhNDQyMWMwMmM4OTI4Y2M1NzE2YjdiNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4e72df2c3ea44809d62ef6853d16276",
+      "statement": "A fila distingue usuário, rotina, pedido de bot, grupo e compactação; conversa pausada segura rotina e pedido, e start_turn revalida autoridade, admissão, Space e conta antes do motor.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/queue.rs#L596-L607",
+          "version": "repo-lines-v1:sha256:1c8ae95a5e85e170fb0e0e51fb676241aa634bd0bf922a720f4b1c7167e7dd50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2N2NiZjA3NTllYTM5NDk4ODhmOTM1ZjZkN2U0MTA4MzQ3ZWVhMzY0ZTkzNjUzMDUyY2M5N2E2NzMzY2MyNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMjJjNTQ1ZTkzMTQwMGYzMDkxZDZkODFlY2M5NDFkODcyZjhkZTlhNzVkNTNiZWUwNmU0ZTc1NjE5ZjcyZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3YjAzY2IxY2ExMmU2Y2Q2OThkYWNhMjAwMDBiN2NjMjEwZWJjYjRlYjc2MjNlMDA2NmI5MWRkNTEyZTVlMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWI3YmMyYjVhNDI5M2ZmZGM2OGRjNTQwYjVlZTM5ZGExMmI5NzM5MGEwZWY5OTNhZDdmZDcwZjEwZjMxYWMifQ"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/turn.rs#L218-L300",
+          "version": "repo-lines-v1:sha256:a7642f2b1a61d308ad23a8119646849497f6ce97830878fb181b8cda2f7d12f5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3YTA3NDRjMDhhMmRhNjQwZjc3ODA3MTI4MDljYmFlZDVmYjRiOTIxZTdjNDE2OTEwYzBkZGVjNTFkYzFjYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MWMzZGVjYTVlYWNhMjgzYTZlMmE5ZDhjMjc4MDlmYWEwY2FlZTJiMzc4OTdmNWEzMDdjYzk0MGQ5OGQwZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhYWY4Y2IwZmJmNjU1YWU2Y2EwODQwNTExYjI2MGNmYmJjM2NiMTNkMjlmYTllOGU5MTQzZDZmMmNlMGRkNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMDViODAxZjE5OWY1YTU1ZTA0MzNlN2EzNmJmZTA1YmU1ZjVlNzg1ODM4NmNjMGMwZWMwZjczZGQwYzA5NTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3cf33d590ab04999a16a710a6c092938",
+      "statement": "O turno grava sessão, binding e token de execução, e a conclusão carrega o token do Hub e a cerca da tentativa; falha interna sem categoria fecha a sessão depois do turno e a próxima mensagem recarrega.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/conversation-runtime.md#L8-L10",
+          "version": "repo-lines-v1:sha256:942be94d40ebde0d1f7c7dc50cf5950baca0f88bdae47b81039df9952e7f49d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I4MTdlYmRmZDI5ZGExNmZlZWZkNDFhZWU4MzU2NjEzZjBkMWE2NDMwZDUwMTdjMDJlNGJlZmQzYmE0ZThkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjRjZTdmMWM2ZjM5M2ZmYWIwNzRkZWMyMTNlY2Y0Nzk4YTI2ZmEzMzkyZTk3MmUxOWMwYmUyMWZkODViMDY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTI3MGZjZjY0OTdiZDA5N2UwNTllOTE5MjRlZmE0ZmE0YzFiOWE3NzllZTFmZWQyNDFjYmZkNjZiYTFmODUzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/turn.rs#L633-L680",
+          "version": "repo-lines-v1:sha256:bd4acf46b5b188f9063dcff64ad93d84fbb91564892ea3200fce559b7059b73a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMDNmNDkyMjhmMGUwZTRkNjZkM2UxNmEwZGI3YmQxZWZiYmZlZTM4YzM1ZjAyMmU5NTQwNzkyNDBhZGM0NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNTExNjI5ZmNhZDVmMWRkNTc1ZTA2YzMyYTc3NDZjMTYwOTM5Njg5YzEyYzg2MWNlYzlhNjExYzA5YTY1YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkNWI4Y2E4MzAzMTI2MGIzODg0NWNmYmMwNDZmNjc1OTQ5OWFhYTI3MDAxMWYxOTJlYmMyMGVjMjY2OTlkZmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ffdd7917faa541bb802fe3b0a5526969",
+      "statement": "A espera de assinatura pertence ao host, fica em Waiting com retry limitado e um consumidor por bot; turno oculto ou transitório não entra nessa espera.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/waiting.rs#L1-L73",
+          "version": "repo-lines-v1:sha256:f09f2e3824b470d9d399d8bf78670f739b6411dcd0cedfc307bf94f8f9922e13:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxYjBiNmVmNTg0MThkNzcwZTdjMGUwZjA2ZThmMWVkNjhlNmY1YTg5YTExMTNiNWEzYWQyYTc0YzgyYmNiYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyY2M3ZjVlOGQ4OWU3MzA1NzRhOGMyMWIzNDJiMTQwYzYzYWYyODA5Y2Q2ZTA2YTg1YTk5ZTY5Mjk1NzU4MWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkYzQ5ODZkNWM3MjAwMThjOTQzMjkxMzI0MzI4ZTg4MzkxMzQwMGEzNDBkMjAwZWE2ZDhjNmJkZDIyODIwNGEifQ"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/waiting.rs#L90-L120",
+          "version": "repo-lines-v1:sha256:9e59d775bb74e298a0af37cc0ca40bc4ec5ab70d9fe1972c2cb94d8e890ba1d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YzJkMmZmZDYzNjc2YmU3ODc2NzBlNzMyYWRhMmY0N2E0NWU4MDVjYTdhN2YzMDkyZTFiNTM3ZmMyYWUxODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMzE1MjhmOGE0YWZhNTNkMDdjMTQzODc1YTZmMTkzMDg1NDJiNmQ4M2I0N2ZiNjE3Y2Y2YjU5NDIyODk3OGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZDVmMzdmYmY1NDJmNmE2MDZjODIwOTU2YjEzYjI3ZmU4NGViZjQ5OTZmZjRmMjViZGE0MTAyY2Y1YzE3ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3NTI5ZDEyZDkyZDkyYTJlZTNmNjIzYzMyNDI4NzNhOThjNWZhNGQ0MTJiZGI1NDcyYjY3NTY3YjhlOWQ4NTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b890e2090de44c22af9114daf54a1f7a",
+      "statement": "Um canal é linha de elenco sem agente; a mensagem abre até 3 rodadas e 10 respostas, respondem mencionados ou respondidos (ou todos), cada membro fala em sessão própria e pass não publica.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/groups-and-replies.md#L20-L24",
+          "version": "repo-lines-v1:sha256:b33ea172648fea182cb2f863516eac227ea87b9b070f72926adec8c6489ef8c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQyMjQwY2EzNzliMmZkYzE0MjY3ZDRiYzg2NmZhM2JhOGY5ZjZkNTJmZDgyNjc1ZTcyZmI2MDFiNDE2MjY5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjc2NzY4NjQ5MDdmNDVlMTk5OWQ5NDFmZWQ3NDJlMDk1NzkyMjk1NDczNzI3YTQxMzIxMjdhYWRiYTdlNjBkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmI4MzQzZWVlYWJjNDViZWY4NDhkMjdmZWE2YmVhZmRhM2I5YzEzNmE1OGJhNjlmZTkxNzkyYmU1ZGM3Y2Y0YSJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/group.rs#L215-L260",
+          "version": "repo-lines-v1:sha256:834d2257832a97f2a31dffa9af22e6d260feea8304c5774afc357b7b96f15ebe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2OWY1MDNlNTA5ZTcxZWE3NDJiNTFhZTNhMDI4MTU5NDllNjU3NTI0ODYzODQzOTdhOWUxMTA1MmUxMjZjMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMzFkMjdlMDVlNWZjOWMzZTZjOWFmOGUzMGVjZWNjZjkwMWNiN2UyNjkzYzFmYTUwYTA4ZWMyN2I2NDk1ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4Y2UwNGIwZGE5NDM2ZGM4OTM5MjgwNjFkMjNlMGE1YTk3Yjg3MGNkYTg5MTRiY2JlNGFkM2UyN2I0NjM3ZWEifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/group.rs#L26-L28",
+          "version": "repo-lines-v1:sha256:a78fc81bd812a3d66bc862a774157e13a7efcdba04600cc08cf615952c131092:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAzZTlkNzA0ZWZlZGM5NmE1MjQ3ZDI3ZmZhNWNjZTMzNjI4Y2IyMDAzY2Y5ZjBjZjY5Nzg2ZmQxMmI1YzYwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIzODc2ZDNhYmVjMzYyN2Q4Y2VjNzIyNWFkMDM1MDBhMzA2MDRiMmYwMTllODVhZjgxNDFkMDYzMjVjYzc5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQ3N2EzOTQzYzk1ZDU4MDQ4YzBmYjc3NTJjOGQ3YmU1ZGJiOThiYmRmNGJlYmY5MTk0Y2Q1NzYzNTM4NGNkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNjMGY1NmMwZmJhZjlmNzkzZjJmODM4OWI4Mjc2MGUyMTUyY2I4NDVlNzZhOGY4YjFhZDNlYmUzYmViNjc4NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd28e2b0902049fba0b6246a862eb60e",
+      "statement": "Nova mensagem no canal ou Stop avança o epoch e encerra a rodada antes do próximo falante; o Hub roteia menções, monta a citação e entrega o turno, sem vazar para a conversa privada do membro.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/groups-and-replies.md#L31-L51",
+          "version": "repo-lines-v1:sha256:fe5551e99b687437d148e6b426d5445653319e9ca4da4c1266b1a0d5d452fd3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwYmI2ZWI5ODVhNGI4Nzc3OTZhNTExZThiOWY2YTQyNzEwZDU2ZWZiMDA2YWEyYzFiOWVjZDA0NjA4MWYzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NTY5NzY0NjNlYTE4NjMyYzAxMTFjZTUyYTQ5YzMyZDRlZWIzZWY3OWZlNWJlZDc3NTg2N2RlNmRhNDI4ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MTM3NjczMWMxZjI1ZjRlYmZlMzVlNjEzMzAyMmQwMWZmYmY4Yjg1OTkwNGRjZmQxZTBiMTAyYWYxYjYyMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YTVmMmY1NTU1MWU2YzI2NmNiNTMwMmZiOGQyMmZlYzJiYzEzZWQ2YWIwM2ViNDM3OTQ4ODhkN2VmODJiNjgifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/group.rs#L114-L130",
+          "version": "repo-lines-v1:sha256:2e9c002a177b3cdf47cd0a81e75b85ef24aee885b7b51aaf9da36ad74ea945fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNjcyNDRmMDdjMmY0YTgzZWI2ZGI2ODFkNjMzODRiNjJiYjExOWJiNzNjNWVkNDhlYzE3NjFhZTllNGIxZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MDg4NjNlYjcyYWEyYjg0MjhiMWYwNDJlNGQyNjIwZTc5MmEwYjM2NThjOTZlZThjMjkwMmQ5ZTExMjU5OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyOWU5NDQ4NzE2MGRjYjc1N2YzNGJkODRkNjNiNzM5M2I5NzUzZmI3NTBlODgzOTg1NGE5ZWUwNTNlZGQyOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMjRhYzE5YWFiY2YwMGIyMzVkMTg1YTNhMDRhNjQ5ZWQ1ZDBiMzRiZGYyY2ZmZGVkZDhiZmRkMmU1ZTkyMzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3469e0c32e94c0abb12da71285c785d",
+      "statement": "Cartões de permissão são duráveis e respondPermission reconfere revisão e autoridade na transação; rotina entra na mesma fila com prazo e tentativa próprios e resultado de sucesso, falha ou timeout.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/groups-and-replies.md#L45-L46",
+          "version": "repo-lines-v1:sha256:53b162830399112101c229d3c5676a56d7f809ae39ccfc5975fd2d4c8033def9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQzMzgxYjA3MTExNWExNzU0Y2E0YWI4ODdmNzM1MjMxNGQ2M2QxZDAwMDNhOWIzNjZhZWU5NzNiMDg5YjQwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAwZjQyM2M5NmQwNzY1OGZmODRiMjNhMGJhZjBhZmVkNGY1ZTlkZjJlODhhY2MzOTkxODA1OGFhNTIxNmJjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ViMmE4MDAzMTA4ODMyZjg2MWJjYjA1N2FjYWZjMWU0NjQzOTkzNmYxYTZkNzk0YmYzY2NhYmZlYTJiNmZhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRjNjg5YmFiZjk2ZDY2YjI3ZTU0YmUzNzMxZDFmNjAyMDIzMTdlZDRmMGU1MWE5YmIzNmQ0NDAxMmZmYTNiNCJ9"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/queue.rs#L607-L647",
+          "version": "repo-lines-v1:sha256:f6db991659c87c5303f6d59c6e8915f5de7111690f1777410d8d7fee45dc1593:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMjJjNTQ1ZTkzMTQwMGYzMDkxZDZkODFlY2M5NDFkODcyZjhkZTlhNzVkNTNiZWUwNmU0ZTc1NjE5ZjcyZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2YjIwZGZjYjAyODdjODljMmU2ZTFhYTVhMTNmODVlZGQ2MjRhNzQwZmRhNmZhMzM1MDc4MmRlYjZmMTZkMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3N2M1YjY4ZDUzYWI3YTI4MmE1OWQyZTdiZGRiZGQ0NDNkMGIwNjc5MzUxMmY5NjYzMDNkNzRjYzg1YTJiMjAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

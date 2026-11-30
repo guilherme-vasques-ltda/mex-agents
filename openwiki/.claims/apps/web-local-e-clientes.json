@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c93ac871dda5b66ed6815501acc93951f51ae3ab8c5f086e29163001d32346af",
+  "claims": [
+    {
+      "id": "claim_f668969e3eec4a189ae6cd4149d4b426",
+      "statement": "A interface Web local é servida pelo próprio Hub em 127.0.0.1 e valida o diretório estático como canônico, recusando symlinks antes de abrir a porta e durante a resolução de arquivos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:ce54a1e2ad37e7924c3d9442cd8e042f46db8d552403cd1b3301bb06238582ce:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk2ZjhkZWJiMTU5NTkxNmFhNjI0OWJkNjgyNzQwNGZjOGUxODQ1N2I0ODYwN2RmZGUwZmM0YmI4ZDBkYjYyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTVkNzQ4MTQ4N2YwYWI0ZjVhZGY3MDRmMTc2Mzg3ZmI2MzhjMzhlYTRmZGRkMDU5MzJhYTc2ZmVhOTcyZDAyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWI0OTVjZDYxZjAyYmY0Yzg4YjE0M2UwYzU3NGIwYzk3MGUwZDUzMTVjYjc0MjI2OTkxMTMxYzFiOWFkYjVjOCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L44-L62",
+          "version": "repo-lines-v1:sha256:1ec0e9418cd9a5e40a28c3ecbc2295616b9543f1ebad9c026f64f8a33f5addf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTBlMGMwZjUyNDExYjM2Y2Y3Mzk5NmZlYTg3ZTIwMmFlMTQ3ODc2MDVhN2RhZGVjNmFiM2M1ZGMxMjlmYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMWZlMjM4ZDRkZTZmODdjMWEyMWZlZWU4OGQwMGQ3YWZhN2Q3M2JiMjg3MTA1NmVkNzFlZDM0ZmU4NzgzYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2OTBhNzIzNWEwYjc4MzI2MjE5OGY0NTZmOTM1ZTJkOTQ0YTM1Y2I0MGY2NzBkZGYxZWQyNGE2MGU4YTkyZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cc5e9496d4e54307a31e0c2ecfb59ce2",
+      "statement": "A sessão Web vive só em memória com cookie HttpOnly SameSite=Strict, validade absoluta de 12h, expiração ociosa de 4h, limite de 16 sessões e limite de 10 falhas de login por minuto.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L23-L40",
+          "version": "repo-lines-v1:sha256:3a863e105ba82b93882b326015e208be6856094651b9261802093eef24dedc61:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYTkwODliZjA4YmNkZTViMzU3ZjA4MmZjMDlkZDhlMmFmMzI1MzNkM2Y5ZmE5ZTgyNDQ4YmZjZWQ0YzFhMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNTcwZDgwMjAwMzM5NmE1OTI4OTU5MjBhODlkNTNkZjdlNTYyYWI5YjBhZjY1NWVlYmVmMDk4NTI3MjhmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2OTBhNzIzNWEwYjc4MzI2MjE5OGY0NTZmOTM1ZTJkOTQ0YTM1Y2I0MGY2NzBkZGYxZWQyNGE2MGU4YTkyZjQifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L573-L576",
+          "version": "repo-lines-v1:sha256:d196efce518a4b9eb7ee907d2b90aa526767a4d36c2454b735ce8a583a1e9854:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzYyNDNhMTU2YjU2MmJhZTFkMGRhMzg0NzkyODczMDVjYTgwNDViZDhlNWYzYWRlODBlNWI0MjE2YzFiNTU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYThhNWI2ODUxMWY4OTJlZWMxNTQ4Mjk4MTNkNjY4ODE5MzM5MzU1ZTAxZjM2NDYzMDAxZmFlMjljYmZmYjg4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZhMGViOWY0YzE5Mjc0Y2FhOGMyYjQ4ZDI1ODA5Y2M3OWYwYjQwYWE0NTVlNzVjMjlkMjg3MzRhZmY4YmJlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0MmJjMDRjYmEwZWQyMzMzZDVmYzJlNThkZmIwYzU0MGJlNGVhOWFmM2JlYjkxMTBmZmYzMjM0NjU5MDFhYiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L94-L108",
+          "version": "repo-lines-v1:sha256:6a6cb7749e0882fee25ae6c9045e52484bc6ad91d448cd368e6b02fcbcce1fa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMWY5ZDU2MDhkNjVkYTY3ZWIwNTU0Y2JiNzZkZmU0ZGE0NGJjNTAyMGY4ZjQ3NTExOTcxZDIxMTM1NDEyY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1OTZhMzY3OTRhZTVjYmUyZTY4MjA4NTk3OGIzNzQ3YzBiNGUxZWVhNjBkNmMwZTExNjQyZDYwYmRkNjljYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NjEzN2NjZTc0N2I5Nzg3YTRjMzEyM2E2OTk3N2YyZDEzYTQwZjdmMTdjZTQ4ZWRmNzMzNTMwZmNjMDc4ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzA2OTVhZGYyZDc5OWU0M2MwOWI1MWQ1ZmM5MGY5NTNmNjFhNDE1NjdiNjQ4NTc1NjYwNTNhOWY1MWZkYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4338b0063b748a8bdc55e14065b0985",
+      "statement": "Toda requisição Web passa por guarda de loopback, Host exato, Origin quando presente e Sec-Fetch-Site same-origin; POST de API e streams exigem o header X-Mexerica-Csrf.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L231-L262",
+          "version": "repo-lines-v1:sha256:fbb91e133dfdad225ff780c82d6028e9850d150e0bd1db5f58f392ff2c6fa024:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NDE1YTkyMTA2YmU5ZjM2NDZlZmM5ZDVhMjJiOTAyM2E5MDAxMTgyNTMwNTNlYTk1M2YyNTYwOTdiNmY4YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYTQ4NzE3ZDhjMjI3NjVhYTc1MjFhYTVkZjM3ZjMzNDdjNDcyYzQ1ZWJmZjJmMzNmMmJhMWZlM2M1ZTU3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YTg1ODgyZDVmNTFmYmFlYTIyNTlhNjEzY2MxNDgyNzNhMWViNDAwMzJmY2VjZDhmZGM3NzQzNWI4MzlmMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5NTk2M2VlMDVkNzJkZWIyNDNlYWE4ZTYwM2QxYWNmZjIyZmJlM2M4YTBkMzMxM2EyMTA0YzliZmRhNjIxY2YifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L485-L512",
+          "version": "repo-lines-v1:sha256:85c81440f902a2c7a6d0c8fa58877394e6ce55241d58f810d27c3b6107103166:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDZiYTEyNmFlZmRhNDgyODNjNDc4N2YzYjhlY2I0MTAxNDM2NDg1MDM4YjUwMzljNmFiYjBhNzkyN2MwYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNzc5OGUwMmVmMTVmNjYyZTEwZTQ3ZjkyNTg0MzY3ZmVlYzIzMWZmOTEyMjU3Mjg1ODU0ZjlhNTViNzZhZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMTU0ZThhMWZiNjFmZWQ4YjlkZjhiODUwYWU0NzJmZTA5NGY4NzI3ODMzZDQwMmUyZjFmYmM4YTg4NjRlMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3YWYzOGI0OTQ0OTY3NWNhYTY1YTYzZmQ4YWY3MTQ4NjUzZDA0MzMyY2IxM2UxYTk4ZDhiMTJjYmNhYmYwOTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85dbb15040e944fd82b29400086aafcf",
+      "statement": "O cliente Web mantém o token CSRF e os metadados apenas em memória, usa credentials same-origin e falha fechado quando não há sessão válida.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/web/local-hub.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:ac1682769070dd2950ecd033ddf4a687775b90c6d8bdf1ab292347a346fd2844:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY2YzE3OGE1NDJhOTFhZjljZmJjYTA5YTBiYmI5MWYwZjk4ZGI4NzYxMmJjNmQ5NzQ5MWRjMjAyNzRkMjIwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU5MGM3ZmFiNTYyNmM4MDM1MTVhZDQ1ZGZjZTI0OGQ2ZDRkZDFhOTlkNGRkMzAyYTBhNGM0MGJiNWJiYmRhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjAwNDBiNTdmZThhYmE5MDEzOTJhZDU1ZTRiNzY1NGY3YjEwYjNiZmIxZjYxYmY3NmM5NDYyZDBmN2MwYmQ2NyJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/web/local-hub.ts#L87-L121",
+          "version": "repo-lines-v1:sha256:ac1c71f9899ea7236bda4a1efd747be75f426a1ec113076490211335a928c6a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMGFiYzgzMjRhYzY2ZGMyZjc0YWRkYTU2ODQwMzU3ZjEyMDA0NTgxOGMyOGQ0NGJkZDg2MGI1ZTE0NmM5NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3N2JkYjUxNjQ3MzE3ZDA4YmEyNWExMmU5MmZkYjlmMTQwODBjOTY2MGE0Zjg4NGM4MWRhYWJmYTJlMzI5ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwNjFiMjRhOGEwMjM0NDVmY2NiNTViMjBiOGU5ZjQyMWVmNGE2YjNlOTBhYmQ5NWU0MWM5NDNlMjYzZTkzZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ZWJmOGM4M2FkNzM0NzhiMzczOGY4MDQ4NDM2ZjYyYTE1NWZiZDdjNDQ1ZmNkYjYzMTI1NzU5ZjFiZmQ1OGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cdeefecfa9c042418528df3659df2845",
+      "statement": "A página Web local declara CSP estrita sem script inline, com connect-src restrito à própria origem e object-src none.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/web/index.html#L8-L8",
+          "version": "repo-lines-v1:sha256:145a4fef427ba2602deadb8289bcf924475ad55333d735bafe2c4beb543e19ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ1YTRmZWY0MjdiYTI2MDJkZWFkYjgyODliY2Y5MjQ0NzVhZDU1MzMzZDczNWJhZmUyYzRiZWI1NDNlMTlhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ1YTRmZWY0MjdiYTI2MDJkZWFkYjgyODliY2Y5MjQ0NzVhZDU1MzMzZDczNWJhZmUyYzRiZWI1NDNlMTlhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTE4YTE4MDEzZTFjZjhhNWRkZTNhOTdjMWMwZWM4MjYxODc0NzU3NjZmOTQ5NTBkYzllOGZkNzkyZmFjMWZiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTViNzFiYWM1YTFiZTU5NjQ1YmMzZWRjNDhlOTdlZDRhYTI5NTI0YTFiYWNiYzQwZGRkOGM1OTBlZmIyOWFiMyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/web_local.rs#L36-L40",
+          "version": "repo-lines-v1:sha256:d58c410243b0f6dd358cdb14e9ca3156c2887d76af1783b9f053caf863a82c5f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA1ZDFkODI1MDQzZWM0OGRlNGNjNjA3ZWRmMDg1NzEyNzY5OGU3ODIzYzFmZDQ2OWNiOTQyMTA3M2IyODhmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY2OTU5MmVlMjNmZDIxZWEwYmE1NWYwOTBhMTg0NWMxMTQ3YTJmNzQxNTg3OWM2OWQyZTRlNDQ2Y2JiOTZlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY5MGE3MjM1YTBiNzgzMjYyMTk4ZjQ1NmY5MzVlMmQ5NDRhMzVjYjQwZjY3MGRkZjFlZDI0YTYwZThhOTJmNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_91222f1baeb2432e9e9bf5c224f78c82",
+      "statement": "Recursos nativos ausentes no navegador são expostos como indisponibilidade explícita pelo código webUnavailable, e não simulados.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/web/platform.ts#L214-L214",
+          "version": "repo-lines-v1:sha256:c55a22be3ad5a646d24d388d95935a6caf3b9dfc271664231685566078909535:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU1YTIyYmUzYWQ1YTY0NmQyNGQzODhkOTU5MzVhNmNhZjNiOWRmYzI3MTY2NDIzMTY4NTU2NjA3ODkwOTUzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU1YTIyYmUzYWQ1YTY0NmQyNGQzODhkOTU5MzVhNmNhZjNiOWRmYzI3MTY2NDIzMTY4NTU2NjA3ODkwOTUzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI3ZDI4ZDQ0YjExYjUwNWFhODhmZmYwYTVlZjA4MjhmMDU5ZDQ0N2ViNGU5NjYzY2U1NzRhNjBjMDc2MmY4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY5YWVhYzMzMDQwZmQwOTMxZWJlMTdkMzM1NDlkZDhhN2YzZWIxYzk2MWMyOGRhY2Y3NTQ5OWExMjMxZDM5ZiJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/web/platform.ts#L281-L281",
+          "version": "repo-lines-v1:sha256:0756036bb9d9d9cdae13d0cb8ef40282a1a5c00156d4e6c170343ff101ca6bf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDc1NjAzNmJiOWQ5ZDljZGFlMTNkMGNiOGVmNDAyODJhMWE1YzAwMTU2ZDRlNmMxNzAzNDNmZjEwMWNhNmJmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDc1NjAzNmJiOWQ5ZDljZGFlMTNkMGNiOGVmNDAyODJhMWE1YzAwMTU2ZDRlNmMxNzAzNDNmZjEwMWNhNmJmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYxZTFiY2Q0NDYyMzRhYmM1NTMxNzkxNDk3MDAxZmY2OTVjYjYxZDNlMTI4NjgyYWEzOGE2ZTgxYWExODgyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmJiZjJkMWRkZDBiMWY4YjEyZjczOGNiOGJlMTIzNmMxZjMyZmExNmY4YjdiYmVjOTg1MjdkODIzMjVkYzE5YSJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/web/platform.ts#L3-L25",
+          "version": "repo-lines-v1:sha256:d4fd7741b8f81a29277dcb7f79f693c135a64fda072e28b4cb9a81988978106a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhYmZjMDNjZjM5MmEwMjU4NTYwMmM5YzViMmRiNjY4NjUwNzEwY2RjZjUxY2I0MDFlMjAxYWQ1NjEyODFiY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNTQ4YmI2YmQzNjFkZWNkOThlNGIwNTM1ZjU3NmZhOWNlN2YzMTE4ZGI0NDNlYWM4MzdlYzAwMmMwMDFkYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkYWVlNzU1NWQxY2YwZDYwZDYzYjc2MmJmN2I0MmNhYWVmNGE4NzQ2ZGEwYmNhYzBhZjg0OGRiYzhiNzUwNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5ZDBmZDQ1ZWE0OWMwOGE3N2JkOTVmYTY3ZTY1OTBhMzU1ODUxYWZkOGZhZTJjYWM2NGIxNzkyZDAxMmE4OGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_955c26cf2e154bc59fa869a7869eb362",
+      "statement": "Os clientes móveis são nativos em SwiftUI no iOS e Kotlin/Compose no Android; o Android usa conexão direta, sem autenticação em nuvem ou pareamento exclusivo por relay.",
+      "evidence": [
+        {
+          "resource": "repo://docs/mobile/README.md#L3-L42",
+          "version": "repo-lines-v1:sha256:37579650ffbc4e9ab05a78e40a4cf664b34b8c23f5c8c47ba4b578e16bd076b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2M2IxZTg2NGY2NDE3OThmZjRlMzEyNjJkYjVmY2JkNGZjOTUzYTYwOGQxNWZlMzFiYjlmMDJkZTRiNWVkZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZGI1OGVkMDc0YzZlNGRjNjZkOTI1M2JlM2RiYTE5MDM3MzEyYjE5NWEwZjJhMzE3MDMyYWM4Y2Y1NDY5NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MDliZmQxMTViMDljMTM0ZjQ2MWQwOWY0ZjQzMmY2N2M1NDg3MjRlZWJiZGYyZmZhN2MwMThjYzA2YmQxNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwZGI3ODg1YTIwNzM2MzczZWIwY2M1ZjYwNzc0YzI4YzI1Mjc2N2Q2M2JiM2VjYWMwZWM5NjUyYjRiYjMxNGIifQ"
+        },
+        {
+          "resource": "repo://docs/mobile/README.md#L30-L30",
+          "version": "repo-lines-v1:sha256:56cf82b9d544ccdc811b87db241e2936a45168f36e410eb1c3e905fb9cbb4008:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZjZjgyYjlkNTQ0Y2NkYzgxMWI4N2RiMjQxZTI5MzZhNDUxNjhmMzZlNDEwZWIxYzNlOTA1ZmI5Y2JiNDAwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZjZjgyYjlkNTQ0Y2NkYzgxMWI4N2RiMjQxZTI5MzZhNDUxNjhmMzZlNDEwZWIxYzNlOTA1ZmI5Y2JiNDAwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmM5OTAwMmFjZjVjZDBlMjgxM2VmYjUxZmE3YWVjMDA5ZjM3YTQyYjc4YTc5OGQ3ZTc3ZTk1ZTMzYTAyNGQzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODRjMDQwZGY0MWM4YjBlNDEyZjBjOTE1MjA5NmUyZDAyZDQ4MTUwNGY2NjI2OWI5NjkxNzJhYmJhODU5ODhmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5620720b90c4139bceebe300ad7d745",
+      "statement": "O time de assinatura iOS fica fora do repositório, as configurações locais móveis são neutras e ignoradas pelo Git, e os clientes compartilham com o Hub o fixture de vetores do relay.",
+      "evidence": [
+        {
+          "resource": "repo://docs/mobile/README.md#L16-L16",
+          "version": "repo-lines-v1:sha256:5538720ed9fd2b06b045d3fd367ba76110a8c652898f6e971fe2a46bad81685c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUzODcyMGVkOWZkMmIwNmIwNDVkM2ZkMzY3YmE3NjExMGE4YzY1Mjg5OGY2ZTk3MWZlMmE0NmJhZDgxNjg1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUzODcyMGVkOWZkMmIwNmIwNDVkM2ZkMzY3YmE3NjExMGE4YzY1Mjg5OGY2ZTk3MWZlMmE0NmJhZDgxNjg1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY4YzFiZDQwY2I2MWQ2YTYyMTVlZDFkNjhjZWY0OWNiODM4MjM0MDJmNTM1ZTdkMjc0MWFlMTc1NmI2MjQ3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTdjZGRmMTc2OTQ0YjZmZWNhZjYwMjNlM2I1ZTY3YmMxYzU4YjU1ZDdjNjBlNTMwY2NkZjMzMDZjOTJiZmE0NiJ9"
+        },
+        {
+          "resource": "repo://docs/mobile/README.md#L34-L34",
+          "version": "repo-lines-v1:sha256:40e8d0acad2cbef3cdaad5dcb066e300f55890a38331252709de5687b17a9bb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBlOGQwYWNhZDJjYmVmM2NkYWFkNWRjYjA2NmUzMDBmNTU4OTBhMzgzMzEyNTI3MDlkZTU2ODdiMTdhOWJiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBlOGQwYWNhZDJjYmVmM2NkYWFkNWRjYjA2NmUzMDBmNTU4OTBhMzgzMzEyNTI3MDlkZTU2ODdiMTdhOWJiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODRjMDQwZGY0MWM4YjBlNDEyZjBjOTE1MjA5NmUyZDAyZDQ4MTUwNGY2NjI2OWI5NjkxNzJhYmJhODU5ODhmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JjMmY4M2RjMjU4YTAwNDkxNzg3YjhmZjMxMDZjYWUzODBhYjNhZTQyOTkwOTg5Y2RmMGMzZTdmZjRlZjIwZiJ9"
+        },
+        {
+          "resource": "repo://docs/mobile/README.md#L42-L42",
+          "version": "repo-lines-v1:sha256:44db58ed074c6e4dc66d9253be3dba19037312b195a0f2a317032ac8cf546969:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRkYjU4ZWQwNzRjNmU0ZGM2NmQ5MjUzYmUzZGJhMTkwMzczMTJiMTk1YTBmMmEzMTcwMzJhYzhjZjU0Njk2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRkYjU4ZWQwNzRjNmU0ZGM2NmQ5MjUzYmUzZGJhMTkwMzczMTJiMTk1YTBmMmEzMTcwMzJhYzhjZjU0Njk2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWM4N2U4OTgzNzI2Y2NhMTEwNWUxYjY5ODdlMTM0YzQzNGVhNmU5ZDBiOWFmMzE0MzgzZDVmMjM3ZDc5NzMzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzBkYjc4ODVhMjA3MzYzNzNlYjBjYzVmNjA3NzRjMjhjMjUyNzY3ZDYzYmIzZWNhYzBlYzk2NTJiNGJiMzE0YiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

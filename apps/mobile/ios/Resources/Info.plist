@@ -7,6 +7,7 @@
     <key>CodyncAppGroup</key><string>$(CODYNC_APP_GROUP)</string>
     <key>CodyncURLScheme</key><string>$(CODYNC_URL_SCHEME)</string>
     <key>CodyncAPNSEnvironment</key><string>$(CODYNC_APNS_ENVIRONMENT)</string>
+    <key>NSFaceIDUsageDescription</key><string>Confirme a inscrição do Hub para conexões gerenciadas.</string>
 	<key>CodyncKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)$(CODYNC_KEYCHAIN_GROUP)</string>
 	<key>CFBundleURLTypes</key>

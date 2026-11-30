@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f612ed4b15fe847ba2f2adb3ee93895d58fefbd7c8df8cc078f506bf4524e218",
+  "claims": [
+    {
+      "id": "claim_7d7394cc6d68477b883c1d31e9ef3830",
+      "statement": "Spaces são persistidos em donna.spaces.v1 com Pessoal na primeira posição, criado uma vez e imutável em nome, tipo e posição.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/spaces/model.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:954a6eb05f6046ab7c351b98e267fc67c00b3ce6486f5bfe06183b457e879f7f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2M2NhYzIyNmZhN2FjOTE1MGUwMTZlODZiODM2YTViMjg5Y2MxNjU4YzNmYTA3YjI1YTdhY2Q5NDMxNTY5YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4N2M5MDIyYzkwZmE1ZWUzNzNjNTNhM2MyZGI3NGE0ZmMwYzkxY2Q5ZDYyY2U1ZTQ5YWMyMDg2NmExYjYxMGUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/spaces/store.rs#L1-L104",
+          "version": "repo-lines-v1:sha256:619b2bdcfe970ae2aad0d0de23481d8cf7741b20807309cf2ef251364e24a8ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNWMyNmE0MTBmMDQ1NGE0Y2VjYzRjOGMzOGY0Y2RhMDkxMWYwN2JmMjM3ZDY4YzQwZWM2YjFhMTI1ZThmOWM5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxOWZmOGJkMjJlYjdjOTk4OWQ5YzRjMzM5M2FkYWNjYmRjZGQ4NzA3M2I0ZDVhYjcyN2ZiNWVkNGRlZjk2ZjJiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkMTk1NDcxY2M3MjhhODg4YzE5MTg0ZWY0YjM0MjFlNWY4MjE0M2RkZTA2MzQwMDQ4ZGRhMmQxZDYyYzBhMTJlIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7d645532df14313bd65925ff6ae397d",
+      "statement": "O nascimento de Space só aceita origem Pessoal e cria Space e bot principal na mesma transação, com revisão, nonce, conta de motor e recibo para replay sem duplicar.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/spaces/birth.rs#L108-L180",
+          "version": "repo-lines-v1:sha256:f02568a31a550636fec3b0407122ff61596eda31ed4eb6d0773429fe2a854364:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZjZiNDZjOTA5NmJhOWI4NWRmMjIzYjAyMjU0NzQxN2RhOGY1NzE0M2JmNTRhMTM0YzBjZTYwZjI5NTRhMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2N2QzZjkzYjQwOGQ1MjgyMjVhMTI4ZDM2ZmU0ZTQ1M2MxZWY3YWY1YWQ1MTQ4MmY1ZTczNGZhMTExMmNlODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZWVmYTg5N2EzMDFjN2Y3ZDAwYzZmMzlmM2I1NWI0MTg1ZjY2OTJiODYwOTg1NjdhY2Q5YjgwMDY1ZDBjMTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_67df14f627744aa89bea0f1f9de8db2a",
+      "statement": "O principal do Space nasce de uma allowlist própria e não clona o bot pessoal nem os defaults globais.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/spaces/birth.rs#L129-L142",
+          "version": "repo-lines-v1:sha256:0ad4e23d2756b65dce2f9ad30c6817508d98354010e392661cee6e8b1cabe110:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNmU1MDJmZDNkZTIwYzNhMmIyYWEyM2Y2NzU4NjM5NDZlMGIwZGUzMjcxMWE2NGYyYTE3ZjU0ZWIxY2JmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NmZjOTU2NGVlMjRiOTdmNjA0NjdmZjMwODgxNDU3MGFjMjJiNzIxMDliNjJjYjkwMTk5NTE3Yzc4ZWU3MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYzYxMzI0ZDE4NzcwZGU0MmIxMWY5NzViNjgxMzQ0ZWEzYmIzNWQwNjE4Y2M1NTEyMTgwNTQyNWIwMmEwNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkMmNmNWQ3MDM3ZmFiZGNjZDI3YWFhODY5YmM1Y2E1Y2M2YjcxNDZiNjBmN2U0NjA1YmYyOGVkNjU2ZjBlZjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0019c694b7884527b2bf4a9e7af383b7",
+      "statement": "A guarda confere hubId e exige Space existente; criar bot fora do Pessoal exige conta de motor explícita, e bots de outro Space não herdam memória compartilhada nem poder de gestão.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/spaces/scope.rs#L191-L191",
+          "version": "repo-lines-v1:sha256:a80dfef4844e205b44ebf1298735c30bfc8d79a52f0aa073c6dffc986d98b2e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgwZGZlZjQ4NDRlMjA1YjQ0ZWJmMTI5ODczNWMzMGJmYzhkNzlhNTJmMGFhMDczYzZkZmZjOTg2ZDk4YjJlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgwZGZlZjQ4NDRlMjA1YjQ0ZWJmMTI5ODczNWMzMGJmYzhkNzlhNTJmMGFhMDczYzZkZmZjOTg2ZDk4YjJlNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZmODg0MWQ2MDQ0ZmY5ZTYxYTNhN2NiMjY0NGVkNTE5OTUwZTdmYmY4MjY1ZDE5MmZkYjBhNjIxZTgwMThjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA1NzBkZjU2NmM3Mjg1NWFmZWQ2NTYwMDBkN2UzZWNkODFjNDI3NGEzOTQwMGU3Yjc3NGU4NTE4NTg4NDFiYiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/spaces/scope.rs#L30-L30",
+          "version": "repo-lines-v1:sha256:2673bb0bb399514cd1bd65db46fcd9b1ba9909ecfc48ade0efef1caa0013d7a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjY3M2JiMGJiMzk5NTE0Y2QxYmQ2NWRiNDZmY2Q5YjFiYTk5MDllY2ZjNDhhZGUwZWZlZjFjYWEwMDEzZDdhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjY3M2JiMGJiMzk5NTE0Y2QxYmQ2NWRiNDZmY2Q5YjFiYTk5MDllY2ZjNDhhZGUwZWZlZjFjYWEwMDEzZDdhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjFlOTk2NTNmZmI2YWE2NDk4MTRiNzlkYzE1NjZmNWVmM2UxNTM3OWM2OWZkNzdkZTBmOTYzYTk2OGVmMjZkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTVhYjdiNmQ5YjZlMTk1NjUzZmM4YjU1ZjYzZjM2NDYwNjg1NWM0NTRmYzU2NTg1MWYzMWEyZjA5NDVkYTc0MiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/spaces/scope.rs#L55-L82",
+          "version": "repo-lines-v1:sha256:bb8fd79d09c953cec02183363463d88ac6300b20e69a84ab8011238c9a0ba049:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMzlhOWQwMDhhNWM2YzQ1NjlhMzYwNjI1YmRhMDFlMDlhYzQ4NmY3NTNiZjE0NDk3MDE5ZGQ2YTBmYjIwMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlNWMxYmE0ZDdmNDVhYWVlZDVhZDIwZWEyODdmZGI5MmExMTJjYzNkMzJmNzU3MWZkMjBjM2Q4M2QzY2E3MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3YTljY2U3ZDRhMGYwMWZkNWE0ZGQ3YzBjNTJmYTVmMjdkMDM3OWE4ZjU3ZjRiMjkwZTgyMmU0N2I5ZjdkZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc8daabf851f41eb86b06cdc92d62d33",
+      "statement": "A migração do legado para Pessoal preserva IDs e não duplica dados; memória da mesma identidade pode atender conversas do Space, mas não atravessa Spaces.",
+      "evidence": [
+        {
+          "resource": "repo://docs/reference/spaces.md#L54-L56",
+          "version": "repo-lines-v1:sha256:86c0d7ca5ce40981bc04f48b28bf743ca0bf172311aaa3f2f16a68e159122c31:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJjMDU1MzllNmVlM2YyMjM0MzRjZDU5OTUxNWUxMTIxZDA3ZDdkZDg4YmU0ZjAxYjczYTJjNTc5YTM2NjZiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ2MTA4YWU4YWVjZThkMmVjNzE1M2I0NDE1OWMzNDBmNTVmMzM0MDVkYWVlNDI4ZWMzNTNkNTk1OWIxYjRhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTVhYzEzZjRiY2Y0ZDYzYjc5Y2NhOTY3M2UwNmRjY2FmNDllMzgxNDgwMzFjZjAxMmIxNjgyNTNjZDE3M2FjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg3MWY1NjcwYjA5NjQ0ZWZhNzY1ZGJmZWFlZmE2N2ZlZGE2NGQ0ODAwZjA3ZWU3ZjY1ZWU5ZWJiMjg4OTUwYyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/spaces/store.rs#L57-L90",
+          "version": "repo-lines-v1:sha256:06371f999da5256bc341bea40116e1a069e93780c8d2400095690c524595b223:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MDQzNzdlZDNiYjgzMDhjNDBmMDg4MmM2NmQxYjI2NTJlZDM1OTQ1NDVlOTAzNDk1OTZlNWM0YjdlMTYyY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1OTMyYjc5MmExZjk3YzczNGNmMWZlMDNkOGNiZDAxMjBmOTU3NWE2ZjcxZTA4ODRjYTFiNGViZThkZDFkMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmOTg1OWNhM2I2ZDA3OTgxNDBkNjlhOGFiM2JiZmI0MjAyZTU2NGY4MDRiYzMzODRiZDUyMzUzOTNhYWYyZjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e35f946726f4c4fb672d1b2304ab5ff",
+      "statement": "Gatilhos impedem apagar, renomear, mudar de Space ou deixar de ser agente o principal de um Space, salvo pela exclusão inteira do Space; o nome Berga é reservado ao principal daquele Space.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L245-L260",
+          "version": "repo-lines-v1:sha256:39d8163f4380362b78c4e5b60e9f0a761aba830327bb43b237a7c10219f00b26:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ODkzYjExYTc3ZjVjZTA1NDFhMTdlY2M5ZjIxYTY2ZmE2YzNmNDY2ZTU4MDE2MjJlYzg3MWFhNzMwMzhkOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYTUzMzMxNTZmMzBjZWRmMjg3YmI2MmJiN2QyZjU2YjFjZmI1NzczMjBlNzY0ZmRjODE1ZjhmYjM3OTVlZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OTE2YmYzZjZiYzI4MTAzYjM3MjE5MTFlNzhjZjdlNzA3NTlkMmUwZDllMTBkNGRiZGQ2YzFjNTEzZDMzY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2Yzg3MzM2Y2M3ZGI2N2FjYzkzZDdkMjdlMmJkYmQ3Y2VlNzJmNjc2NWNiNzMzZTk4NGYxNDhiMTM4ZDJiMzgifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/spaces/birth.rs#L46-L80",
+          "version": "repo-lines-v1:sha256:c056eb1315fd89cbfc044191513c84669c449b77c91711fb0c5a34b8e5e2bf30:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZjljNDFkMjg1ZWJmM2FkNDViYjZkZGIzNDI0YTM0ZDE3ZjE2MTk1OWMzNjgwYjc0NGIzMjliY2EyOWNjM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYmMzNjIwMTBkZDljY2UyZjg5ZDAwYTNkNWZhYTAxYjM2YTYzYzk5ODAyOWRlYTc5ZWMzZDQyNmY1MWQ1NjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkODVhZmQwM2E0MWNiMzQ0NWFmOTZlZmE4Y2FmNDQ1OTEyMjc5ZTFlNjE4OWIyZDU2YTRlNjQzNGFjZjI5NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5NWVkZDk0MjBhYzJkZWNmZjQ3YTBlYWExNzMzMzA2MDUzNDc3MDI2NTg1ODZlZGY0NjQ3YWRkNDNjNTE1NTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29fe8556ab434828b95506d5b7237117",
+      "statement": "A exclusão de Space só existe no app do computador, recusa Pessoal, exige nome exato e revisão esperada, e responde space_busy apenas com botId e name quando há trabalho vivo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/bot_deletion/store.rs#L109-L205",
+          "version": "repo-lines-v1:sha256:594d95bc294b158fcff926f43e17addb93ec482f8466020995b96727e4d7258f:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MjM0ZjA5OWFiNjUzZDMzMDNiNDBkMjY0NjQyMTlkZTBmODFiNTc0YjM3NGIzMTI5ZDkyYWYwNmJlYjUyNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYmNhODQ2OTgyMzczNDFiODg2YjhkNGI0MmYwODgwOTRjOTk2ZTRlNjdkOWU5MGMwMDUwYzllNDhlMGU3NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZWU3ODU4MTYyMmM1ZDYxNDJlMDlkOWFkOTVkMTM3ZDRjZDQxZDQ0NGU3ZTJlZGVmZDA5NzI1NjAxMTI5MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5OWZkNmYyZWM3NWQ0MTI0ZGZiYzkwNmZhMjQwN2JiNWZlODk4OWJkNDY3ZjYzMjZiZWM2ZmJhMTgxNzZmYjAifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/spaces/delete.rs#L25-L40",
+          "version": "repo-lines-v1:sha256:7340646665918e4d7fd113a656abc157e344c76f8bf68e329f5a899ba0327212:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDdjYTdlM2I5Mzg5ZTI5YmU4Yjk5NmQ4NTJiZjc0NGM4NDgyMTVhY2QyMDg4NWE5ZjQ1MGFlMzkwN2JjNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzODI3ZjU2M2IwOWQ3N2ZlNmEzYzdhM2U4MGI5NmNiZGM4MTcwZjcyMmEzZmJmZjZjYzA2YjVjZGFmOWE1MWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0OTMzZjllNTM4MjAxZTk4MWU3Yzg3MTRjYzRkYmZlNmQyY2JjMjM5YTI1NzYxZjdmYzAzY2ZlYjQzN2MyOGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_029c3f8435ba4fc4927ecbc4195ce2c9",
+      "statement": "Sem trabalho vivo, uma transação apaga bots, conversas, uploads, dados do Space e rotinas, reindexa a posição dos restantes e preserva contas de IA, logins do cofre e outros Spaces.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/spaces.md#L19-L29",
+          "version": "repo-lines-v1:sha256:158d2a646baa5c645638fe2ef32df2b69599653bb2888fc373f45001fd01f319:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZmUxYzE4MGVmYmQ1OGZkYzliZWM3NDM0NzYyNzM1NzhjMjI3Zjk5MmI0NzZjMzdhYmYyNjQ0YmMwNGVkYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYjIyZmY2Y2NjOTA5ZjBmNzU1MDAwNjZmZGQ4ZTE1YjAyOGIxNDE1ZjVlNjFjNzU3NDlkMWI0ZmJiN2M1NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjYzk0MDY2YzFiNzBjMjNjMjE1ZjAzZDYzZmY5MWIzOTcyZjIxOTBhYzc0YWJjNDg5MGU2MWE2MDVlN2EzYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4Y2QwNjc1OTk4NTJkNjM1M2JkNGEyNWI5NTMxMmI3NWM4ZWVmM2E2ZDk5YjQ5NWM5MTY5NzE2NzkyMTY3NDQifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/bot_deletion/store.rs#L155-L205",
+          "version": "repo-lines-v1:sha256:634de85383bd084ea05f36620504e72d845ab2a0e9b9eed6ecf9c3a167ebc069:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMzlhNjg2ZGExNGI2YzUyZDVmZGE5YzQ2MDc3NGVmNGIwY2YwZWE0ODNjNzJkMmFjYThjODgzZTU5YjI1OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYmNhODQ2OTgyMzczNDFiODg2YjhkNGI0MmYwODgwOTRjOTk2ZTRlNjdkOWU5MGMwMDUwYzllNDhlMGU3NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4OGZmNzQwNDNhMjdkYTg4NjEyNzhmNGQwZTIwZmIzNzMxODJiYTE0N2Y4NDdlYTQwNDg3MDU2NjkzZGIwMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5OWZkNmYyZWM3NWQ0MTI0ZGZiYzkwNmZhMjQwN2JiNWZlODk4OWJkNDY3ZjYzMjZiZWM2ZmJhMTgxNzZmYjAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

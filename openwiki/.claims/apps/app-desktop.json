@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:05f739eb6e3f9c3c83bc86e5b8a8cf5c46badd6839e6340606cb3a4473df4350",
+  "claims": [
+    {
+      "id": "claim_26ddee84280e44269029d3192175b6e7",
+      "statement": "O app de desktop é um único projeto Electron em apps/desktop para macOS, Linux e Windows; o renderer guarda o estado e o processo principal concentra o acesso HTTP ao Host.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/desktop-app.md#L3-L34",
+          "version": "repo-lines-v1:sha256:f5460b0b0d93ccf75ff7d7734451703e06196dd47c07c43ba61b5fb177cad051:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMDhhYWIyZGVmZTRkNTU4NWRkYmMwNjg3NWI3NDRmZGM2M2NmNjZjMDExNjExZWJlMDdmMDk0MTI0OTQzNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZGVkN2U0NDNmYTZmNGFlNjcxNDU0OTY5MDRjZmJhNGU1YTIzYTJiZDc3MTY4OThlMTMzZTM1MzRhZGI1NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZTEzZDZlMTk2MjM0ZjQ1OWUwNzhhMjBmMjEwOTI4MzU3NDczNWUzYTA4NmU3ZDc4YjFiNzUwMDg5ZjBmN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NjdmNGQ1NmIxNmIzZjI3YzMzYjc4YTFjMGM2MWUwZjY5MGI2ZTM5MThjZDFhNzA4ZWFlMjEyNDE3MTBhYjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a881c2d0bfa9478c86099246ee9a0b9c",
+      "statement": "As janelas do chat são criadas com sandbox e contextIsolation ativos e usam o preload como única ponte entre renderer e Electron.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/index.ts#L155-L155",
+          "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWYxN2I2MWMwNTBjZTVjMDMwZDIzOGI2ZTMzODZlZDhlNzVkYTNjMDFkZDRmNGUxZThjZTZkY2M1MjMyYTVjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY0ZmVhMTAyMmUzNWMyODkyNzUzN2I3YzA2YTI1NDAzMmYxYjcxOWVjZGFiMDk3OTBjMTc2MmZmODAxZjQ1MSJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/index.ts#L196-L196",
+          "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk5ZTBhNDdlZWJhNjYwNTczNjljODFjZjAyZDkxZTA1YzQ2ZGM4NGYzNWRiNzQ2OWRjNmJmNWI1YzhlNGQyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU4YzAzMmI5NDlmYjliZWU4OTEzMjVmMGYxZmJjN2E3ZThmOWZhZjMyNWZlMDZmMmU2ZmM0NTk1MWVjZWRhMyJ9"
+        },
+        {
+          "resource": "repo://docs/architecture/desktop-app.md#L26-L26",
+          "version": "repo-lines-v1:sha256:f761e37e7fa20a19078efd303939a950f627a6ee0ab42f1009ce531af0930fd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2MWUzN2U3ZmEyMGExOTA3OGVmZDMwMzkzOWE5NTBmNjI3YTZlZTBhYjQyZjEwMDljZTUzMWFmMDkzMGZkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2MWUzN2U3ZmEyMGExOTA3OGVmZDMwMzkzOWE5NTBmNjI3YTZlZTBhYjQyZjEwMDljZTUzMWFmMDkzMGZkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQxNzYxMTBlYjk4NDk2YmU3N2ZlMDA5YTA1NjllYWQwN2IzYWJlMDE3YWFlNmRlZGFhMTcyZjU1MzgzYTIyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjAyY2U5OTdlNzNlYWJiODE3MDcxOWJkNDVkNDc3MmY4MDg2MTY0NzMxNzVmMjhjMWNiYzliYzMyMTQxZjQ4ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c92272f8d1d44d52beca770449633c13",
+      "statement": "O processo principal só encaminha chamadas e streams do renderer para URLs de loopback, recusando alvos que não sejam 127.0.0.1, localhost ou ::1.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/host-proxy.ts#L25-L35",
+          "version": "repo-lines-v1:sha256:2cb946c6a6d1e7254cd5dd2d35cec0265fac74de2c3672c7f00d535dabdfddad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NDRkOGE0NDk5MzM2ODM3ODVjYzhhMTNkYmQ1ODRiYTg5N2JiM2QzODRiNzQ0ZDc5MmI1ODhkMDAyNjhiZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkYWI2NTY4Y2IyOWIxYzNmYjA4N2UxMTMwYzc2MjA0MzdmYmQ2ZDhmMjIyODI0OWFlZDQwZGI2MWY1Yzk4MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ZDZmYTQ1ODBiNTQ3YWYwZDM2NjRkOGRiMDJjNTY0ODBhNDNkNjBmZGNiNzYzZDlkYWNmNjliNGQ0OWY2YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkMmFiMzg4ODgwZmM1ZGJiMzA4MDQzMGM2NzhkZDkyNjdiOGY5MjM4MzZjMmNhZmE4NDA3YzY3MWRhNWEzOGUifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/host-proxy.ts#L80-L80",
+          "version": "repo-lines-v1:sha256:a61eb49f8e0c12ddd3f59f1e4863cc18d829322e96026cb2e2c84decf4810ef8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTYxZWI0OWY4ZTBjMTJkZGQzZjU5ZjFlNDg2M2NjMThkODI5MzIyZTk2MDI2Y2IyZTJjODRkZWNmNDgxMGVmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTYxZWI0OWY4ZTBjMTJkZGQzZjU5ZjFlNDg2M2NjMThkODI5MzIyZTk2MDI2Y2IyZTJjODRkZWNmNDgxMGVmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQwNTlhZDFlNDlhNDQ0ZGU0ZWNiZWY3YWRiMWFkZjExNDNiN2FmNThhZTdmNGViZThhN2IzMDljZWViMWEzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM2YmYwYzFmOTU4OGIxMGZkYTk4ZjBiMDJkMTU3MjRmYWFmNzFjNDU0ZDk1YzhjYzdhZGZjMGE3NjZjOTdkZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_32620a8e6d4741d2bad903a62812cd2c",
+      "statement": "O stream SSE usa timeout ocioso de 45 segundos e agrupa eventos do mesmo trecho numa única mensagem IPC por lote.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/host-proxy.ts#L64-L90",
+          "version": "repo-lines-v1:sha256:3665a86949954e7cb4e4b0f5cd72e7bcabbdd6a3c071ea82aba14daf0426c9d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYjg0ZmYzY2YxNmQzNDJlY2VjMDM3Y2U4YTdmNTQ1M2RkYzAwZTkxYjk3NWNmYjE5NWM1ZWQ2M2U0OGY0MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNWIwNjM5NmEwMzA0ZDllNTg5MzI2NzY1MGY1M2Y0YjU4NjJmNzAyMzk2ZjY1OTUzMTRhYjM5NjZmYzU5OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YWNkMTQ1MDdiODBmMDg3MDY2Y2M5YzVjNjkyNWY5ODE2ZDg5MjE3ZTZiZGY1NGIxMmU0MDI0MTA1Nzk2ZmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae38888796ea42b8881b7c5146439d7b",
+      "statement": "O cache espelho é versionado por MIRROR_SCHEMA e um cache de schema anterior é descartado como runtime atual, virando Estado indisponível até o Hub responder.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/shared/fork-mirror-cache.ts#L109-L126",
+          "version": "repo-lines-v1:sha256:b476c176ee5597115bdbbd1879c98a368cb80c7ca4ebdf0849a2c971e3a6b608:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OGU3MmRkOWI0OTY2MjI5OWM3NTczYzQ2MTFjODEyNzhjMDVmZmIyNzU5MjJlYmNmMWM2M2U2Y2Q4NTFjMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMDg1YzYyMWZhYjY4ZGFkN2JkZGI1NDk4MjMxZmNjYjBkM2QzM2MxMmIxMzMzNjc4NWE4ZTliNDk0MWJmMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cddffdb49aa24855897fc8772f101b35",
+      "statement": "BotMirror guarda o espelho de um computador e seu cache local, enquanto BotSync consome o stream de eventos com catch-up desde rev e depois ao vivo.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/renderer/store/bot-mirror.ts#L31-L34",
+          "version": "repo-lines-v1:sha256:fd41333aa9ab0d1299ba0fee8d392b239a68edd83dbc1fc469ccb8819d95c3d4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1ODVlYTBlODEyZWRjZjVmYzdkYWM1NWY4YTJmZWQ3YjZhNDc1OGU5ZjliYTY2NmI0YzQ2YTFhOTQ5ZDY5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU2ZmNhZjM0MzMyZTY2Mzk5YmNmMWEzOTY1MGE3NjU4OTc5NDZhMmVhNDg4ZGQ1YjI1ZTZmZTFjZTg3MWJlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjI5MmM3Njg0YTNmMTE4ZjNjMTQzZjExY2NjN2JjZjc5ZWZlNzI0YmY0Yjk4N2Y2YmI4NTM2OWE1YjhkZWFlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTgxMTYyMzFmMTA4N2VjZDZkYzY0MDMyNDNiNDgwMTQ5MDUxNTdmMDc5ZmE0M2I2YjIyNGE4NDZiN2E5M2E1ZiJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/renderer/store/bot-sync.ts#L44-L47",
+          "version": "repo-lines-v1:sha256:c98253033581476fdfaa934cb4d5c6d4d854b012c37e0f06fdbb34a9bfac1ebc:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQxMGQ0ODdiY2NjY2IzZTJhZGYyOTVlOTgyY2M5MjA5NDk2NDllNDE4ZWI0NDlhNjg1N2FjYmEzYjYxMTlmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQwOTdjYTIxMmI2NjZlNTBjM2U5YTZiM2U5MTVmMjNjMTM1NDA5NDRlYWNhMTBlMWJiNzA3ZGRjOTdmZWVhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGVlZTYzZTQ2NWM2OGYxMGUxNjY0YjY5OThmY2VmNmI0MjAzNjJkYWFmMTY0NTVkMDAyZDE0ZGFjOWNiYmVhYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e0c97ce446b403e9e3684d7734f7f85",
+      "statement": "Operações privilegiadas do dispositivo como serviço do Host, túneis SSH, login de conta, atualizações, tela e fala ficam no processo principal do app.",
+      "evidence": [
+        {
+          "resource": "repo://docs/architecture/desktop-app.md#L25-L25",
+          "version": "repo-lines-v1:sha256:ccd8ccad5d112ecaa04b64363dc499e2bf97973dc6fd2334fd4d1f56b90b1ad5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkOGNjYWQ1ZDExMmVjYWEwNGI2NDM2M2RjNDk5ZTJiZjk3OTczZGM2ZmQyMzM0ZmQ0ZDFmNTZiOTBiMWFkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkOGNjYWQ1ZDExMmVjYWEwNGI2NDM2M2RjNDk5ZTJiZjk3OTczZGM2ZmQyMzM0ZmQ0ZDFmNTZiOTBiMWFkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ3YmNhZjUyNGVkNzAzNzJmYTNjNjRmMGU2ZGE2YWE1YWMxY2JhMTA5YTNhNTZkNDdkMzI5ZTg1YWE3ZDNmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWJlN2NjYjQ2NjViNGU1ZjdmYzg4Y2RmNzE3MzM5ZDcxMzQ1NmY3YzkzM2YzOWYzMjBjYTVlOGZmNmM1OWZmZSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

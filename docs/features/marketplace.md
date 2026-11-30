@@ -37,7 +37,9 @@ O Hub não abre links de conexão nem envia ações ao Composio nesse modo. Os c
 
 Antes de oferecer a conexão gerenciada, o Hub do titular precisa ser inscrito uma única vez na sua criação. O titular confirma a inscrição em um aparelho já pareado cujo vínculo o serviço consegue verificar por uma fonte independente. Outras máquinas se conectam ao mesmo Hub; elas não se inscrevem. Se for preciso substituir o Hub, o anterior é revogado antes da reinscrição pelo aparelho pareado.
 
-Cada Space tem conexões separadas, mesmo quando o titular é o mesmo. Inscrever o Hub não conecta uma conta nem aprova ações de escrita. A prova local disponível nos testes não habilita o fluxo: faltam o registro independente do aparelho, a confirmação no app nativo e a admissão de uso único no serviço.
+Quando o modo gerenciado estiver disponível, cada Space terá conexões separadas, mesmo quando o titular for o mesmo. As novas conexões gerenciadas do Google e da Microsoft usarão o Composio, sem troca automática para o OAuth próprio. Inscrever o Hub não conecta uma conta nem aprova ações de escrita.
+
+O código de validação não está ligado a uma rota no produto. No iOS, a chave de confirmação é de software e fica protegida pelo Chaveiro, separada do pareamento e sem sincronização. O uso da chave exige autenticação do dispositivo; a confirmação gerenciada ainda não está disponível no iOS ou no Android.
 
 ### Integração anterior
 

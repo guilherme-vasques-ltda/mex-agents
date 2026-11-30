@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:872652cb415fb409d3aa1e73560eedd868d0cab1b92aa060548075a21d88130e",
+  "claims": [
+    {
+      "id": "claim_541283b8abbf4d5db7ae3d940ae7bf8a",
+      "statement": "O perfil de bot guarda identidade, Space, tipo agent/group, nome, instruções, motor, permissão explícita ou herdada, ferramentas e aparência; grupo não tem agente próprio e reúne membros e líder.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/model.rs#L58-L190",
+          "version": "repo-lines-v1:sha256:55a9f971e5a80e3d027d43418425bb5a2b18b2edf2554e5a2b4816cf8e1b433b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OWY4Y2I1ODAxMzgyMGFlZWQ5ZGUzN2ZiZmRhMTliOTMyYWU3YWNmZmM5NzUyNWFhMTZlZGYyNDdkYTY3MWM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MjRkNTQ4OTkyNzBjZjIyMTQzMGU5NDJjMmQ1ZmY3MTgzZjk3Y2FmOGRmZTc3ODI3ZDFlZTRjNzczN2U4NjA5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NDZjMjg0ZTc2NTFiZWNkMGE0MWZmNTAyZDc0N2U1ODczMzQzNmQyYThmZTFhM2NjMjk1YTg3NTViMzUxNTU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8e0a09359b04bdfab99dceb92726284",
+      "statement": "Bot criado por outro bot herda a autonomia mais restritiva e copia as skills do criador; bot criado pelo dono pelo app não recebe conectores, logins nem skills por padrão, e a criação por RPC grava createdBy nulo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/new_bot.rs#L17-L50",
+          "version": "repo-lines-v1:sha256:a478d9b3f5f0a2d0ee87962c9abdcae3295677db42219a942a1584dbb6464b95:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYjE0NGFjYzU1NGIxMTdlMmJkMDk4ZWRmYTQxYjBlZjMzNjIyNDg0NWEwNDgyN2RiMTcyYTRhYjhmZDllN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OGRkNGZjYTZmM2JhZGQ2N2IzNzNkMGNiOTFkNzMxMjc1ZWZkNDY0Y2FjYzY0ODk2MDE1N2Q1M2UyMzI5MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMjJkMTMyNDU3NDA1ZGU0N2MwOTNkNjFlNDcyMmJhNzZkNDU0YjkyNGIyMmJkYmU4YjdmZGFlOTJjMDM5MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkMjY4NWI2MjA5ZDljYzY2NmJhODYyNWU1MGRlYzQ4MzhhZmMwMTI2NTE2YjkzODIwOGU3MTIzMDQ3NmIwM2UifQ"
+        },
+        {
+          "resource": "repo://host/src/store/team.rs#L152-L165",
+          "version": "repo-lines-v1:sha256:1270e1790b13366113148a2e119594e90312b1b788f4641010b1b90a861cf269:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkODdhNDBhZjNlZDc5MDZmYTQ0YzFjYjg0MGM3YjlhZmY2OWY4OWEwMWIzNGY0YjAwYmVhYzE2OWE0NDMyY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyMWNiMDBmNjdlMmEyNDFkYjQ4YTU0MDY3NWIzYzU3OGRjMDA5ZjMxMjgyNDYxNWFiZjFjYWRjNjUwZDE1NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YmJhNDM2NDAwYTAwNTAwNDgxNDcyODYyZGExMDQzOWRlZWY2OTRhZWE2MmE1NzliYWU4NDhhNGE4OGEyYjMifQ"
+        },
+        {
+          "resource": "repo://host/src/store/team.rs#L46-L47",
+          "version": "repo-lines-v1:sha256:2797af89db1666d229eb1e34feeef7bad32cce8c697c0d43d735ae189d20db66:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk3YTFjYTMwOGFiY2Y0ZjFhNDc2YjAwMzcxOWE4NTYwNTAyNzc5ZGFlYTA5YWZlYzA1N2ZmNmZiYzUyYjMxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1ODRjYzE2YWEzMjg5ODg3YzdlY2EwNTk0ZWU0MDBjZGU1ZGIxNTljNTBkMjVjNWFhMTcyNGZlM2MwMTU4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjdhYTJiMTRhM2Y5ODE3MGM2YTQwNjJmZGU0MzBjZDgxYjNjODg2NDRhYTYxMmRmYzhkNDVmMzY5NGYyMjk5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk4YjUzYTdlODgzOWJiNTY2Njk4NTBlMWJkOTBhYjllZDI3Y2E3MjMyZTAxOWFiOTViNjYyZTMwZTZkYjUzNyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/manage.rs#L206-L213",
+          "version": "repo-lines-v1:sha256:7549b28fc9b94dd46c7f34409567759607d28107da54f4ee51baef13ff055f16:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1MzA1MGEzMGZiMGYyY2Q3NzI3MWEyYjAwZjY4N2QxYjg1ZDg2MmJiYmNiNmZjNzVhNTQyOTU2YjQxZGM0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZlOTgwNWM4MGRlMTRkOTliNDExOWRkZjRmZDhmYTgxYzdjYjkzNDIxM2FhODlmMWQzYTRiZWI3ZTc2ZDExZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JmNmYxMzBlZGNiODc5MzAxZjAxZTI3YjJjZTU2ZDU1MTkyMTg5OTVkOTRiMWQ2MzI3NGRjMjQyNzU1NTM0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTcyZDgxZmNkN2Y3MDUzNzhhMThhNjY0YmFiNjFmZDQ3Zjk1NWU1NDE5ZTE4Y2QyNmEzM2YyMzE4ZDk5ZjU4NiJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L200-L212",
+          "version": "repo-lines-v1:sha256:8b998e0c3d9dcd8b0b6702c037544881ee6b81d5d13ab85dc6a992158bce72d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZjczODBjOGVjM2Y0YThkNTU5YzA1ODliY2NiNTBjMWVjMWQxODM3OTUxZWUzN2Q3MTM4OGFhZmQzODY3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmQwNzk2ODIyYzljMjE0MWZiYTE4YmJhNjVlYjUyZThmNGFhNjk3NTA4MTY1M2NhNWFkNTI4MWNlZjM0YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MzMyNWEyNmUxYjc2NjY1OWNkZjQxMDQ5NThiMjUyNTZlOTAyMzk3Nzg0ZGM5ODc3YTc5ZmY4OGVmNTRkMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3MTBkYTI0OWNjYmJjN2UyZTY4MjAxZmVlN2EwZDUyOWY2YTViOGNiODY3ZWM4MGE5NTg0OTU5NDUxYzE4NWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_286578f6b1564a00b42d34a8708aee85",
+      "statement": "Num Hub sem bots, entradas ou team.settings.v1 o Hub cria o Berga como principal com backend Codex, permissão ask, manageTeam true e aviso de configuração; num Hub com dados grava o marcador preserved e não reabre a escolha.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/fork_donna.rs#L16-L62",
+          "version": "repo-lines-v1:sha256:37cb696777d916f354a17c567407c83c0f2fbe2cce5f27bebe85c440bbcab1cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjZkMGRjNGM4MDU4NDRjMjdhMThjMmNjNTg4ZDcxZDAwYzY3ZTRhNWRhMDdkMThiNmU1ZmQ0MzU0MzVlOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYjhkM2VlNjMzZTZkMjgwZWM3MjhjYzQyMWQ2ZThmZjhiOWE5NTI2MmNhNDBhODAxYWU3M2U1NjUwYjE5N2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZWIxNDA5NDk2YTNhYTkzMjg0MDdhOTJmOTc0YmUwMDliZTdiNWVkMTM3NTljN2Q0ZDdjOGIyNjlkNTY3OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZTE0OWJiMjVlMTUwN2NhZjg4ODdjYjFmOGM4OWJiNmEwOGQ4ZjNlYzIxMzcwYjdhMjI2NmRlZTZkNzg1ODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ecb39349b71345ffb291147e37235d9b",
+      "statement": "setTeamSettings não escolhe principal nova: aceita a principal viva atual ou, num Hub sem principal viva, o Berga semeado pelo Hub, excluindo o marcador preserved; trocar ou desmarcar a principal viva é recusado pela RPC e pelos gatilhos de SQLite.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:2be71a4561f5bdbb98d8aa3e26044083aacc651f85086efa24a5ab1b618ee755:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNhODEyMTc4ZTBlMTZiZTI3OTkzOWY5OWNiZGQyNmQyM2ViZjU0MWU0N2ZkOTE5NDFmY2U1ZmNkN2M5ODZkNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTk1NmU3OTU0NTVhNDY2MDA3YWI2NmFhZGQ5ZjI1ZTVmNTVhMzcwY2VlNDRiMmIzMThlODNmMTc3ZjY3MzY3NCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L274-L290",
+          "version": "repo-lines-v1:sha256:783ae38314d60e81d611117f8b942d1bc1ed351e5f48d616934d59f492dada45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MTBlYjQwZGUzNGQ3N2FmOTRmNmUxN2NkZGJiMzNmNjRhMmM2NjgzMjNlNjQ2MTViODljMmY2Njc2MjNhY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlODBjMjRlNDNmODIwNGMyMTNiNzY0MzEzYWQxNTM4Nzk1YWRhYzNmN2IyOGVkZTg3YzJhOTI5MTVmZWZlYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ZDA0MjQxYjM5ZGE1OWQ1ZjMyMDliOTAwOWVkYzJhZmVkMWZlMjkwZTIyYTczZDdiZWE3Nzc1MmM3MGNlNzMifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L272-L289",
+          "version": "repo-lines-v1:sha256:4e9515050273648241b3b5f92005f4dc0b245448cfb0632c97a2fc5c9c95ed42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2YmM1M2YwYWZmYjA5YjgyNmE5MDZjMTA4NTE2NDFjMDBkODY3MmNkYjdkZDE4NDNjMGE2ZjVlZTVkYTBkOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZWU3N2QxZjVmYzYxMTllNzExOTRkM2Y1YTE0MWY4NzMwZDc5ZWYzMDA1ODFjZDA5YmQ4YjJkNjI4MzgyODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkYjRkYTc4YTdiY2YwZWNmMGQ1NDViYmZlNzAxZDlkZTcxZGQwYjMyNTY0ODZhMmZkYTQwMzEwYTU4NWI3N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMjQyZjVhMTYzOTJlN2U5M2QxZWJjZTY4ZDNkYjVmYmY5YjZlNGEwMjI2MzU4Y2IxOGEzYzBkOTBkN2MxNTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8553ce49c45940a9844c4c1e4ec771f3",
+      "statement": "O perfil do Berga classifica cada campo em travado, do dono pelo app, ou aparência, e apenas a aparência é livre para todos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L27-L70",
+          "version": "repo-lines-v1:sha256:f93b4caf327c2d03883374fa20563914883cda77ab0100a8ca25ae61d4780460:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZDg5NmFiNWFhNGJiOGEzNTM4YTM0ZmUxODAwOTc5MzRkMzM5Y2Y0ZDIwOTk1YzM2MjdlNWMzZmMwYmI1YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOTM2YWNlNDliNWVlN2RhY2M1ZDdjZjUwMmY1NGMwNDEyNTRiN2U2ZDhlNTdmM2EwZjlhNTMyZTRlOTdjMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyMmMxZjYyY2ExMGYyYmM5NzYwOTQwNGYwZWQ2MDZhYjhmZjhjODlhNzQ3MzFkNWE4NmRkOTQ0MjQyOTNjY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkYTcyMmM2NGY3MDI1OThlOGIzMzAzOWQzZTNjOTM0NTJiZmY1ZmZmY2ZjMGU2YzA0MjhlY2NiOGE3OTgwNGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0ad84fbe0c74815879627509e2a1ed1",
+      "statement": "As instruções base do Berga vêm sempre do Hub, e as preferências do dono entram depois da base como dado JSON, limitadas a 4.000 caracteres.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L16-L16",
+          "version": "repo-lines-v1:sha256:0adfb1989555b97be3f3d80f0a79bc7f4e6a0fc7b0099d5c5afcc1a44fd72436:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFkZmIxOTg5NTU1Yjk3YmUzZjNkODBmMGE3OWJjN2Y0ZTZhMGZjN2IwMDk5ZDVjNWFmY2MxYTQ0ZmQ3MjQzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFkZmIxOTg5NTU1Yjk3YmUzZjNkODBmMGE3OWJjN2Y0ZTZhMGZjN2IwMDk5ZDVjNWFmY2MxYTQ0ZmQ3MjQzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE2NGI3MDQ3MjM2NWIwNTVmMDQ2NzY1NjVkMmEyOWY2MjBmZDdjM2U1Y2JhZmJmZGJhZGM3MzJlMDY1YzgxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWYyNGE5YmIzMjU2ODA0MTI0YzQ1OTJkOGU1OTI1ZWExYzMwMTBlOTM1NDE1YWJjODA1YmE3ODQzNjBjMzc4ZiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L330-L365",
+          "version": "repo-lines-v1:sha256:b2015fa979401f447099de49cd6e2d1d30fe6fd3976794de44636dcf3fd0b316:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYjk1NGVkYmY5YTFlYmQ4MjU4NzFkZDVkZDk4ODVmODc0NDRkN2ZmNTUxMDY1MmRjZGFiNGRjYjQ1MWZiZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5M2ViMWVhNTk4YmI2MjI5ZDg1YjQxNmM1OTg1ZTU3YzVjNDczM2ZiMjRiY2U5MDQzMDE2NTRkNmRlNDRiYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MmU0Y2VkNTRlMDY2YWYyZWFhYTI2ZDBhYmZlNjkwZTVhZDc4ZmY1ZGYwMmM1ODZjYTFmNGRiYTM5OTE5NjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29978724d1ab40f18f9fc06e63d76be7",
+      "statement": "O nome Berga fica reservado à principal viva, comparado sem caixa, acentos, espaços e pontuação e com homóglifos comuns, e um bot antigo com o nome continua salvo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L218-L268",
+          "version": "repo-lines-v1:sha256:a3cc4de876ebde838a25f7bb8450935f8a9cc5bcd1dcb3764baa23f0922503b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MDFjM2Q4MjZjM2YyMmFlNTk5NTc5YWIwZDVlMWQ2ODdkOTQxNDI1NmQ1NDI0N2FiMzc3YzljYjliNjZjZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjkyMTRmOWE3NzVhNTk3Yzc0OWM1MTNhODM5YzVlMWI5OTYxZDYzMWEzOWEwYjMwZjEwODg0NzI3ZWVjOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNDFhMTg4OGIxZjJkMzQwNWE0ZDExYmYwYzM3ODQ5MTQ1NGIyNjNkYmViZDIwNDU3NGVlNGExNDZiYThlMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkYjRkYTc4YTdiY2YwZWNmMGQ1NDViYmZlNzAxZDlkZTcxZGQwYjMyNTY0ODZhMmZkYTQwMzEwYTU4NWI3N2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a884e12f970457db005d265f1839fe0",
+      "statement": "Apagar o Berga ou mudar campo fixo devolve o código donna_fixed com mensagem estável e sem ecoar o pedido.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/donna_fixa/mod.rs#L294-L317",
+          "version": "repo-lines-v1:sha256:d1fc578f0f483b1fb56d6a5363fde15f24ac89b4a81f0e54a3e11ab724f389cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkOWQyN2U3N2MzNTc3NjQ1NzdjN2M2ZDU2ZmE5MzI3ODMyZDNkYjNjNGE0NjFlZWI2Y2QyMGQwNWVmNzk0YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0ZDA0MjQxYjM5ZGE1OWQ1ZjMyMDliOTAwOWVkYzJhZmVkMWZlMjkwZTIyYTczZDdiZWE3Nzc1MmM3MGNlNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkYzRkY2U1YTU3NWIxOTNiOWY1ZTZiNWE3NmExZTEyZTE1ZjMyMTU1OGE0YThhZWZlMDcyODJmYWQ5YjQ3M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9fc3cbc28cc4d06bf3fb125ecd5088c",
+      "statement": "manageTeam só sobrevive na principal configurada; se um bot salvo tenta manter o poder sem ser principal, o Hub registra e zera a flag.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/store/bots.rs#L53-L55",
+          "version": "repo-lines-v1:sha256:7b017044f076ec3d09b7183af7564ae1e21959f27379cb8e0d1a275299ffb302:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJiNTU2ZDViMjhmOTE3OTUyNjZiMTQxYmZmZjM3YTg0NDJmNWNhNDY0OGMyY2ZmYjU0MmFiNzg3OGY4YjFkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGViOTVlMmZhYjhkNjE0YmUxZmUxMmNlZGMxZGU3NzA2NmEwZTE3ODBkNjc3ZjUyZjBjMjFhYWY4Y2E1MmY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg3OTFkYjIyNGNmYzA3NjNiMWU3ZjE1ZjhhMjM0ZjY3NjJmMDYyNDY0MzQ1YWY2NTllNjdkMzZjYTM1NjI0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjFhZTM3ZjFmMTdiNWMzMmZhOWQyNGM2NWZmOWJkY2NkNjRkOTA0MDQ4OWU4YjdjOGRjYWUxZmVmZjA4MjNjMiJ9"
+        },
+        {
+          "resource": "repo://host/src/store/team.rs#L140-L150",
+          "version": "repo-lines-v1:sha256:5dda3477dd1aa3b430f5c36a2070d27aad0ef5c24ae5351e04b4669d8b459958:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MWUyNGVkZmIyZGNiMDkyMjE0ODkxNDFlZTkxNTk5NDQ0MDE4ZGMyNGNjZDViMzY4NDZkYTUzZmFjYzJlZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjM2ZlMmYyNDJhYzViOGM5ZjZjY2ZiNmE2NWQ4NTI3YWIzMmNlNGMwOWRkZDZiNWE0OTI0NmYyMWZhNDhhYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZDNkMWNmYThiZDVjMjZiNDQxNjI2YjExOTQ1ZjNkZDg0MGE2ZjAzOTJmMDRiNzdjODNhYTg5OWE1YWJlYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZDQyMzZiMDA1ZDNiNTAwZTY5ZWJjZjY1OGUyZDE4MDU2OThiMzg3ZGU3N2Y5OTlhZmZhZTZhMmVlYmFmOGQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

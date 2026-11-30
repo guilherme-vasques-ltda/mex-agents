@@ -85,14 +85,15 @@ fn resolution(hub: &Hub, id: &str, caller: &Caller, revision: Option<u64>) -> Va
             }))
             && let Ok(resolved) = crate::fork::background_selection::resolve(&hub.store, &bot, function)
         {
-            if !resolved.paid_api() {
+            if !resolved.paid_api() && crate::fork::assinatura_pessoal::claude(&resolved.config.backend) {
                 return json!({"status":"unavailable", "unavailable":{
                     "functionId":id, "reason":"personal_subscription_chat_only", "revision":document.revision,
                     "message":crate::fork::assinatura_pessoal::CHAT_ONLY
                 }});
             }
             return json!({"status":"available", "resolved":{
-                "functionId":id, "requested":selection, "owner":"owner", "billing":"paid_api",
+                "functionId":id, "requested":selection, "owner":"owner",
+                "billing":if resolved.paid_api() { "paid_api" } else { "subscription" },
                 "revision":document.revision, "defaultsRevision":document.defaults_revision,
                 "effective":{"accountId":resolved.config.fork_editor.engine_account_id,
                     "modelId":resolved.config.model, "modelOptions":resolved.config.model_options},

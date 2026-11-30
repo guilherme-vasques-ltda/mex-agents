@@ -336,7 +336,17 @@ impl Actor {
         }
         crate::fork::spaces::prepare_workspace(&self.cfg)?;
         memory::engine::check_workspace(&self.cfg)?;
-        let selected = crate::fork::engine_accounts::managed::resolve_for_bot(&self.hub.store, &self.cfg)?;
+        let mut selected = crate::fork::engine_accounts::managed::resolve_for_bot(&self.hub.store, &self.cfg)?;
+        let sealed =
+            crate::fork::engine_accounts::managed::prove_unmanaged(&self.hub.store, &self.cfg, &mut selected).await?;
+        let sealed_login = sealed.map(|sealed| sealed.fingerprint);
+        if self.sealed_login != sealed_login {
+            // Executor aberto com outra cópia selada (login renovado ou trocado): reinicia com a nova, na mesma sessão.
+            if let Some(conn) = self.conn.take() {
+                conn.kill().await;
+            }
+            self.sealed_login = sealed_login;
+        }
         let revision = selected.as_ref().map(|launch| launch.revision);
         let login_profile = match &plano {
             Some(plano) => plano.carimbo.clone(),

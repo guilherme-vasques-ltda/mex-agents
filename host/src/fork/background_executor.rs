@@ -9,7 +9,7 @@ use serde_json::json;
 use std::sync::Arc;
 use std::time::Duration;
 
-const TIMEOUT: Duration = Duration::from_secs(180);
+pub(crate) const TIMEOUT: Duration = Duration::from_secs(180);
 pub(crate) const MAX_OUTPUT_BYTES: usize = 128_000;
 static BACKGROUND_SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
 static BACKGROUND_QUEUE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(8);

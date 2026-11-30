@@ -25,13 +25,7 @@ pub(crate) struct Observation {
 
 impl Observation {
     pub(crate) fn cli(backend: Backend, executable: &Path) -> Self {
-        let (variable, default) = (backend.profile_variable(), backend.profile_directory());
-        let directory = if crate::fork::motor_exec::configured() {
-            Path::new(crate::fork::motor_roots::MOTOR).join(default)
-        } else {
-            std::env::var_os(variable)
-                .map_or_else(|| dirs::home_dir().unwrap_or_default().join(default), std::path::PathBuf::from)
-        };
+        let directory = default_profile(backend);
         Self {
             expected_account: None,
             backend,
@@ -44,6 +38,17 @@ impl Observation {
             catalog_observed: false,
             subscription_proof: None,
         }
+    }
+}
+
+/// O perfil que o motor usa quando o bot roda sem conta escolhida: o login deste computador.
+pub(crate) fn default_profile(backend: Backend) -> std::path::PathBuf {
+    let (variable, default) = (backend.profile_variable(), backend.profile_directory());
+    if crate::fork::motor_exec::configured() {
+        Path::new(crate::fork::motor_roots::MOTOR).join(default)
+    } else {
+        std::env::var_os(variable)
+            .map_or_else(|| dirs::home_dir().unwrap_or_default().join(default), std::path::PathBuf::from)
     }
 }
 

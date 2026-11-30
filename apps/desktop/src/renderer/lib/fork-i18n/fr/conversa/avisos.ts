@@ -56,6 +56,8 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.falha.frase.quotaPerto": "{conta} approche de la limite et aucun autre compte n’est libre. Je me suis arrêté ici ; je reprends au retour de la limite.",
   "conversa.avisos.falha.frase.quotaEsgotada": "{conta} est épuisé et aucun autre compte n’est libre. Je me suis arrêté ici ; je reprends au retour de la limite.",
   "conversa.avisos.falha.frase.semProva": "Je n’ai pas basculé vers le compte de secours : aucune preuve d’accès. Rien n’a été envoyé.",
+  "conversa.avisos.falha.frase.loginVencido": "La connexion {motor} de cet ordinateur a expiré. Ouvrez le chat principal pour la renouveler, puis renvoyez. Rien n’a été envoyé avec un autre compte.",
+  "conversa.avisos.falha.frase.loginMudou": "La connexion {motor} de cet ordinateur a changé depuis le début de cette conversation du bot {bot}. Vérifiez Comptes d’IA, puis renvoyez.",
   "conversa.avisos.falha.acao.usoExtra": "Autoriser l’usage supplémentaire jusqu’au retour de la limite",
   "conversa.avisos.falha.frase.motorSemPreparo": "Le {motor} du Hub demande une connexion ou une installation, et le bot {bot} n’a pas de compte propre.",
   "conversa.avisos.falha.frase.motorIndisponivel": "Le moteur d’IA choisi pour le bot {bot} n’est pas disponible sur ce Hub.",

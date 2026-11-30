@@ -56,6 +56,8 @@ export const textos: Traducao<typeof fonte> = {
   "conversa.avisos.falha.frase.quotaPerto": "{conta} está cerca del límite y no hay otra cuenta libre. Me detuve aquí; sigo cuando vuelva el límite.",
   "conversa.avisos.falha.frase.quotaEsgotada": "{conta} se agotó y no hay otra cuenta libre. Me detuve aquí; sigo cuando vuelva el límite.",
   "conversa.avisos.falha.frase.semProva": "No pasé a la cuenta de reserva: sin prueba de acceso. No se envió nada.",
+  "conversa.avisos.falha.frase.loginVencido": "El inicio de sesión de {motor} de esta computadora venció. Abre el chat principal para renovarlo y envía de nuevo. No se envió nada con otra cuenta.",
+  "conversa.avisos.falha.frase.loginMudou": "El inicio de sesión de {motor} de esta computadora cambió desde que empezó esta conversación del bot {bot}. Revisa Cuentas de IA y envía de nuevo.",
   "conversa.avisos.falha.acao.usoExtra": "Permitir uso extra hasta que vuelva el límite",
   "conversa.avisos.falha.frase.motorSemPreparo": "El {motor} del Hub necesita iniciar sesión o instalarse, y el bot {bot} no tiene una cuenta propia.",
   "conversa.avisos.falha.frase.motorIndisponivel": "El motor de IA elegido para el bot {bot} no está disponible en este Hub.",

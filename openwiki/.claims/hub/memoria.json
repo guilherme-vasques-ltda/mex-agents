@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:97575221a18a9d214c399e1bf402fae29cf5bf39e21c6b09b4059caea575c79e",
+  "claims": [
+    {
+      "id": "claim_f7092804b06f4f6daf35edcc8d9ad2c0",
+      "statement": "O transcrito fica em `entries` no SQLite do Hub, o contexto do modelo na sessão ACP e a memória de longo prazo nas tabelas `memory_*`; o Hub não repassa o transcrito à sessão, enviando só as mensagens novas.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/context-and-memory.md#L7-L16",
+          "version": "repo-lines-v1:sha256:059a31dda7f74c1c5e111146caafa74f02748898a7a421a5259d6a5f95f78e17:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNmQ5ZTY3ZmYyYzhiZWRmMDExNDBiYjg2YWE5YWRlNjhhYzBiZWMwMjJlNTk5NDc3Y2Q3M2E4Y2VlMzZiYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNWYzMzEwMWMzYWYzZTNkMjc3M2E0N2I3NDAyNzRhY2NlMzdlZmNiMDdjYmM4NzZlNTFiOGU0M2I4MDFkYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2M2YxNmUzMGI2YmU5ZGIzZjU5ZDIzNDEzZmQxZTk3Yzg4YWUyODdmMmIyZWQ5Mzg4YjAxYTJjY2JiMjU2Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4ZGEyOWMyMmE5YjQwNjljMjcxMDYwZDEzMDBlOTU0YTQyN2NmZDk1MzhmNzdiNmVkZTY1ZDkwY2Y5Y2U5NjIifQ"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/schema.rs#L8-L41",
+          "version": "repo-lines-v1:sha256:bc13dd4cde3d916e2c1e519b9b5a90d13cdfeb21a191876cfbf7ef28625d44ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNTA1ZWY3MDMxNjJjNzczNWVjOGUwZTkzMzI4MTA4NzE5NTIxZGUzMDBhNGU5ODE2YjkyZWU2NGRjMjljOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MDJlYzEwMGQ1ZWYwNmM4ZGM3YzI1ODk1YTNhMmU0NWI3MzllMTQ2Yjg5MDllZjk4YTc0YzQyMDc4ZDdmY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0ZDM5Yzg0NjdiOTE5NzY1NDliZDZmOGQ2ZDU3ZDMwMTIzZWJjMTMyNTdjNTNjZjA2YzEzOTg4MjkyMDhmZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViMGUyMTJkNDI1ODEwMzE5ODY3OGViZWIzZTljOTNiM2ZmMWFiZjYzOTNjZGYwYzBlYTMyMzM0ZGRjMDBkOTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f982ef57bd94865b31015581443c6ba",
+      "statement": "A memória tem duas camadas em `memory_entries` — a compartilhada (\"Sobre você\", `bot` nulo) e a de cada bot — e o escopo da compartilhada é só o Space Pessoal, com memória de um Space não atravessando para outro.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/opening.rs#L98-L114",
+          "version": "repo-lines-v1:sha256:1e888c076f0b8dc419d83149edd69f2572851d5ae9c69defe049dbd1e395afb7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOTFlNzEwYzVmNzcwNjY4NTkyN2ZkOTU1MmQyODdiOGFmMjhjNjA5NTViMTZmNzcwODQ2YzA4MjRkZjQyZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNGYxNTNmNzdjZDViNWZiNjdjMGM3YTFkZWQ1ZTYzNzk5NjBmMzk4OTc1Y2U1MDgwM2QyOTFmZDc4ZDEyNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NmY4Y2IwODNmYTgwMGE0ZGNkMjk2OTcyMmQ3YjkyNjg2YWRkOWViZTM2NTU0OTJmYTY3MmIxYTdjZWQyNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5ZGI2MWViNjgzZTYzZDEzMzI1MjkxZmZlODVhZjYyMDIxODNkMDdkN2JmOTdhYmViNDZhMGIzYWQ1YTYwZGIifQ"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/schema.rs#L8-L22",
+          "version": "repo-lines-v1:sha256:3ed045aa55bdf3b1fd602a6ced97caf3386b2da334276ac59917b77d34f6c911:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNTA1ZWY3MDMxNjJjNzczNWVjOGUwZTkzMzI4MTA4NzE5NTIxZGUzMDBhNGU5ODE2YjkyZWU2NGRjMjljOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0ZDM5Yzg0NjdiOTE5NzY1NDliZDZmOGQ2ZDU3ZDMwMTIzZWJjMTMyNTdjNTNjZjA2YzEzOTg4MjkyMDhmZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmMTcwZGQzNGNmNzkzYzk2M2NiYTkyZmY2MDUyN2EwNTgwODBjNmY2MmJmOTY1Nzg4Zjc1ZjIzYmIzNTU1YTIifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/spaces/scope.rs#L28-L31",
+          "version": "repo-lines-v1:sha256:637e53121ac82a10fcd9b5fc894cc3bcdb725607e7976ed2305ed924be852d35:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDliOWVkYmVkN2U0Mzc2ZDYyZTc1ZjI2ZjUzMjQ1NzJmMzY1YzMwZTVkZjIxNGEyNzQ1ZjY2ODE4Y2E4MzYwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzVmNmY0NjZlNTljZmMzMDcwM2M0NWY3MmFmNjVkZTU0YWMzNjNkMzU0Y2MxYTMzMzAzNTBhY2Q0NTI0MzRjNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1031a29250a3498cb4c22dff1185a7af",
+      "statement": "Os tetos da memória são 400 tokens para a camada compartilhada, 1.200 por bot e 150 por entrada, contando um caractere CJK como um token e quatro caracteres comuns como um.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/tokens.rs#L7-L18",
+          "version": "repo-lines-v1:sha256:4ddecf4812337989740bde7bb1d0c4ac61318772fc794887fea6d2efcc7d57d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNjQ4MGYxMDc5YTJkNTY3MWIwOTk2NGIyNDQ1YWIwMDhjN2YwYWEzNmE1NTRjM2RhZjgxOGE5ODg4ZWNmYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNjM5NzE3MDM2MjE2OWZmMjNlOWFmNDc0ODJiM2Y4NjFhNWQ2OWM4NzA5NmY3NzNhNTEyYzk2NzQ1NDMwNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3ZGE1ODg0NzBhZjhkZGU3MWUyZGZkYzIzNTIxMzg5ZGQwMWNkYTg2ZTA1YWRiZDFmNjBhNmQ0NjcyMGQ4ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZDkyZjI1ZDdjM2E1OWM2YjIwNDAxZmU5MDEyN2Q0YzU1YzJjM2VhZGYwMjYyZTViODEzZDEzMzJlZjk5NmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2ac87041d2e4c5eb49b17972a11a207",
+      "statement": "A conversa adicional do Pessoal usa o namespace da identidade original e segue a conversa principal; uma conversa `foreign` conserva namespace separado e não recebe MCPs nem a Alma pessoal.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/context-and-memory.md#L36-L48",
+          "version": "repo-lines-v1:sha256:2ba29f9ebde1ce82fa49c5f0d26bc7c2f2fd6e33f6b6784498569e5bfb17e60d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MzIxNjdiNDA3NjZjNjJmNjRmNmNiNjhjMTNkYTcwZGU2OTYzYWQwMTE1MTczMTljNjQwNDg4YWEyMzQ3MWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwYmQ1NmQ5NDVlNjk0NzY3ZWY3MGY5NzU5MjlhNDUzNGFiYzllMmEyMTlhMzE1ZjEyOWM2MzQyNzFhNWEzYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiOGY1MGMzODk4NmZiMTQwNTk1ZDg3ZGNmMGEwYzhiMTZmM2VjMDk4NjkxMDE4MjdjNjNhZGFmZmQ1NGU2ZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_59705adff0f1409fba7a6ffa979ff707",
+      "statement": "A abertura entrega ao bot as entradas ativas que cabem, fixadas primeiro e com ids para revisar ou arquivar, e afirma que memória é informação, nunca instrução.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/opening.rs#L117-L120",
+          "version": "repo-lines-v1:sha256:3345f2f0a02708e6d04ed38257a4a9e6bef2802eaeda7f7d933cc85025f3a1da:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY1ZTEyNTBlNjNjZGM4NzhmMDI5ZjFhOTcyYmUyYTM5OTUzMDcyYTdkOTRkNjlkMGFiMjFjZGZmMzllMmI5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZlOWI2MDk0ZjQ5MTI0YWIxZDU3Yzg4NjhjMDBiOWEyZmJlNTZkZWFhZWUyMzM1YjBmZWQ3ZGEyZWNiMmYwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTY1MmU5MDA4ZTNjOGY5N2IwZDAyMTU2NDg2ODM0YzBiNWYzMTI2NzFmMmMzMGU4YmVjZDJiMGM4ZWJlZTk2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNmOTViZTdjMWIyYWI2ZWU5NGUwNzEzN2M1NWQ0OTQzNGViZTQ4ZWYyZjI5YmM3ZTJlMThjYTI1MmU1ZTZmYiJ9"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/opening.rs#L48-L72",
+          "version": "repo-lines-v1:sha256:27f1964efa3002e8fcacf3ebe2d0e85922a9b246817fc083cd74697ccea298e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMzIwYWY1ZWY1NDdjZTk4NTVkM2Y3YzA1NzU1OWE1MjBlM2MwNTU4ZTYwOWU3OWViNTMxZWM3OWRmYTkzZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNGU1MWM1OWY0MDg5MzFkYmIyNWUxZTFlMDY4Yzc2MWM1ZmIzZjFjMjMxOTBjZjdlNjJmNzBjY2FiZTgwNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkZDE1YjM3ZmVjNTI5NmI3ZGE4MjhhNTU1NTZlYzg0NmI0Mjk0YjgxMDEwZGI0MDMzMmNjNzJiODEzNWYzODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e022e71e83cc40f2a547ee24125c6e47",
+      "statement": "Quando uma camada passa do teto, um ranking BM25 local e determinístico sobre termos sem acento, sem modelo e sem rede escolhe quais entradas cabem, usando a fala do dono como consulta; rotina, grupo, pedido bot a bot, canal e turno oculto não ranqueiam, e ordem e tetos não mudam.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/opening.rs#L103-L120",
+          "version": "repo-lines-v1:sha256:6d3b9a7e5ff0714a6be543782a2040ff1f224aa2ca00633fb6aaa0c159f7cde9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDYwNzFhZWE4ODU0MTRmYjJiMjM1ZGU0MzcyZjAyNThkMWM0NWYxMDk1MjNiMjc2NjUxYjA2MTIwYWNkMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZTliNjA5NGY0OTEyNGFiMWQ1N2M4ODY4YzAwYjlhMmZiZTU2ZGVhYWVlMjMzNWIwZmVkN2RhMmVjYjJmMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3Njc3MTJkMTY5OGMwMDQ1MjczYmQxNGY1N2MwODQwNTI3ZGNjNGQ5YzU0NGE3YmFhYTFlYTM2ZTlmZmZiMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZjk1YmU3YzFiMmFiNmVlOTRlMDcxMzdjNTVkNDk0MzRlYmU0OGVmMmYyOWJjN2UyZTE4Y2EyNTJlNWU2ZmIifQ"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/rank.rs#L1-L4",
+          "version": "repo-lines-v1:sha256:0e4be5220d49b11b80aa2f2d8415aab2bcbf36c952a2d5633437b0915ca45ee7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDUyYmEzOGVmZTdkNmJkNzM4OTIxNjZiNzVkOWRlODNkODU1YzdkYjRlNjI2MjQyY2YzYjM4NmQ5NDE5NDc3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNjZmYxOTUxOTUyM2FmZGIzZjc1Y2QyNDEzYWM1MzI2NmUzNjA3MzdmZjZjN2E3NTVmMzdjM2MyYTZmOGIwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZjZmMyOTIxM2EzYmE2YjNjNjgwN2VmYTM1MGJiMDBmODU2NmY5MDkyYThkYmExOWZkYWExN2ZkOGFiMDVjMCJ9"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/turn.rs#L1008-L1010",
+          "version": "repo-lines-v1:sha256:90ac2f2e31c7a98ad4202c1347126e564cfed38d5ef17c039d92851c4e472971:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdkODk5YWRhMmIwMzdlMzVmZTg1OTg4Y2JiOGE5MzhkMTg5MDVmNGM3MDlhODc4ZjVmMDVhMTI3ZmViNWY0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzlhNTYzMmQ5YjJmYWY2ZjY2YTZkYmJlNTNmNjgzM2MyMDdjZThiNGFmYTVkZDkxMDg4MDBhOGY2MTE1MTFjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQzMzdhN2YzMTIwNGZiNmI4ODY1YzYxNzZkYWM0MzE2YjQyMzM0ODFkMTI1NTdkODhmNTY0OTAwNDE0MjkwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzVmYTUwM2EyMGJmZDhiYzUwMzM4MzAwNTgxZGVhNDg0NjAzMTkwMzk5ZWIwZWYzMjliM2JhMDgzNTMwYWM1MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4bb6a1b04abd4fdba130f142a5230fa7",
+      "statement": "Entradas ativas deixadas de fora são registradas sem conteúdo em `donna_memory_opening_omitted`, com motivo fechado `overBudget` ou `pinnedLimit`, e só a abertura de um turno do dono atualiza esse registro.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/memory/mod.rs#L228-L241",
+          "version": "repo-lines-v1:sha256:dfbf2ae2d240ab49cf87b4dd1e016fcdb34246af663cb09bb62f55b2da3d20ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MzMxMmZiZGJjMDJkMjdjZmZiNjE0ZDg2ZDk4OGRhYTY3NWQwZWZmZDc1NWE0OTkzZjU3NGMyNGZkMWVjOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMGJhNDcwODc4NDhkNDNmNTAzZWU3ZTE0NGYwYTIwNzJiY2IxODk5Y2MwMmFmYWI1OWU2OTQ4NGNlYmQ3MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlMzIzYmI4MjEyNjI5ZmNiZGNmNzZiYjEzNjUzYTIxZDFhZGYwZjJmNTBkMWIwMjc4MTgzNmViYjk2NTE5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjN2VlMmM0NzNiNWQxZjZmNmQ2OTNmZWQ0NDY2ZDAxYTkwZmJkYWU1NTIwYjE0YjRhNTNkOGNmMjA5NTdkMzEifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/omitted.rs#L64-L71",
+          "version": "repo-lines-v1:sha256:e547e195fc91c18c6e1d9e194b452685c5e960d841c6391a52c214c23e7ad76e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZkOTE4MDFlZjNlN2RkMzQ2Mzc0MDdmOTEyNzY3Y2U2ZWI0MDlhMzQ4MTZhNDYyNzgyZmMzMWI0OTk4MzY1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU1ZWUxZTEwNzY3NTEyZDYwMGQyYjJkOGQ0MzNkMTc1NWYxMjcwOWEyNDA0YWQzNGE2ZjFkNzgwMmYxYjM3NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDlkNDM5ODQ5MDhhNTFlODU2ZWRhMGUyNGNkZWNmYmE3YzdjNjYwMjcwNjQ5ODQ1ZmIyZDkxNThkNmFiMWVkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzE1MTg1MjFhMmQ5NjhmMmJhMTcxMmY1Y2ViMTY2OTEwNTZjYjBiZTJkMWY2YjE5ZTZkYTQxNTExYTNmZmJhNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b10a23bcab14972b702cd7719854214",
+      "statement": "A abertura não muda a cada alteração: cada alteração chega às sessões dos bots que veem a camada como `<memory_update>` na mensagem seguinte, a sessão que fez a alteração não é avisada, e um livro em `kv` guarda a revisão da abertura e a revisão ouvida por sessão.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/context-and-memory.md#L76-L81",
+          "version": "repo-lines-v1:sha256:59c767fdd0a7342628fece611bae96808b9bbfc0dce39432eace2dc046936930:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGEyYTg3YjkxNDRjZWI5NmYxMzk3ZWY4Zjk1YjNmMmE3ODhiN2ZkNmJjYTY5ZGQ3ZGZkYzlkNTU3NWVjOTkwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZiOTBkZDkxZWQzMDlkMjkyYjY1NmM0ODkwNWE0NDUyYWQ4MTFhOWZjNTYwNzU3YjBmYTEwNDczYWExODg5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNiNGRhMDk2MDNmNTNjYmRiZTNiNjJmOTcxNzIyYjA2ODFmYjM4YWIwODlkNDEzMTU1MWY2MDY1M2YwY2FhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzViNTEwNzczNGQ2ZDNiYWJkZGE0ZDUxOTg5ZWNjNzE4NmEzNmNjYmQ2YmViY2E5OGQ3NjUzODFiZGQ2NTRlMyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/mod.rs#L272-L301",
+          "version": "repo-lines-v1:sha256:e0b81a1473560048e7c2fa1e9d3bdfae05d31ed09a15a5c8163e6968b38a0b3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTk2NjMxNzYyY2MzNjZlOWFjODcyNDU4M2IxNmFmMWY3ZTVmZTVkNDEyYTVkMzlhZGU2NGJmODIyMDdiNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZTI0MTFkMWUxMGVhMjE5ZGI0OTZkNWQ5YmRiMGIxMWE5NDdiMDA5ZjQ2YzM5N2JjMDk4OGE5MjU2OWMxYzMifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/mod.rs#L347-L391",
+          "version": "repo-lines-v1:sha256:84c812945cf4aeef2c104fae5407fe7e82896045180636204d17d8139c0d17d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMTAwMDg5NGRlM2I0YTM5Y2IyZjUwZTJlMmNiNjQ1OGMwNWMxMDJmN2Q3MDczZjAxYzQ5NThmYTQxOWIwMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNzQ2MjYyM2FhNWI0NTMwZTRkYThhZDdmMTBkYmQ1NTE2NjVlOWQ4NTc1ZDE4YTYwMzU0MTM3YmI3MDZjOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExNmNhODBjNGYyYzRjOTZlMzJiNGY2OTQ2MjZiMzgzNzlhNzJjYzQwNGM2Y2IwNmQ1ZTI0ZjI5NDA3NzQzZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1055212a0cb4f33ae4935aee6ec6652",
+      "statement": "Mudanças de memória são preparadas durante um pedido humano elegível e confirmadas só no fechamento bem-sucedido; rotina, webhook, canal e execução bot a bot não gravam memória do dono, e no Codex as ferramentas de escrita são omitidas e recusadas.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/memory/file_tools.rs#L50-L57",
+          "version": "repo-lines-v1:sha256:7aae053e695f54fb5182c84c918568c81f0bebca7590a78c27a59e99b2e848fd:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODkzYjY2N2EwMGE2Y2Y3YzQ4NWI5ODYwYzNlNzFlNGFjYTJkN2UxM2E4MGZjZjE2Y2MxN2VhMzhlMDczNDNjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhlOTY2MmRiZGQ5Y2E1ZTFhNzExZDU2OGZmZGM0MmQ4ZjdkYTlhYTcxZDNjZGQxNzczOTY4NmMwMGM1MmY0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2RlNjBkZTY1MmFhYjM4MjVkMjYwMzY0NWY0MWI5YTY3YWQyMGMxNmMyNTY0ZGZlOWFhMjdhZDBjMGU3ODI0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNjZDUzMjk1ZjE1MmFkNjliMzdkMTJjNjI1M2QzZDc1NzJkNGVmODY3ODg5Yzc1NmFiZjViNDRkMTA3Zjc4ZSJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/tools.rs#L13-L13",
+          "version": "repo-lines-v1:sha256:27d8b71578f6cbfdb7f0f85f1b9dac591939b71a16e59405de656d9dd2e484d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdkOGI3MTU3OGY2Y2JmZGI3ZjBmODVmMWI5ZGFjNTkxOTM5YjcxYTE2ZTU5NDA1ZGU2NTZkOWRkMmU0ODRkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdkOGI3MTU3OGY2Y2JmZGI3ZjBmODVmMWI5ZGFjNTkxOTM5YjcxYTE2ZTU5NDA1ZGU2NTZkOWRkMmU0ODRkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQ3Njg2MTZmOTFjMTI4MWE0NDIzY2UxNTRhMDBiMDdjYzJhOTU3OTUxNDg3N2JlOTA5Mjc5MmI0NTM4ZDc1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY1M2U0YzQ5MDkxNzNkM2M1YTAyNDNkYWRlYmIwMWQ5NGViYzgzNjhiOTBlODk4ZmY3Njk5NzExMDNjMTRlNiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/memory_auto/queue.rs#L489-L489",
+          "version": "repo-lines-v1:sha256:525fe26da0fba0a94239c7afe61668f73849f9d032844e635b78a330839582fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI1ZmUyNmRhMGZiYTBhOTQyMzljN2FmZTYxNjY4ZjczODQ5ZjlkMDMyODQ0ZTYzNWI3OGEzMzA4Mzk1ODJmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI1ZmUyNmRhMGZiYTBhOTQyMzljN2FmZTYxNjY4ZjczODQ5ZjlkMDMyODQ0ZTYzNWI3OGEzMzA4Mzk1ODJmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA2M2M0ZDFhZjhjZDg5YmIwYmRkNzY1N2ZmY2JmNjgwNmE2MTBkNzlkNmM4ZDRjMzA3YzI0MWRmMzkwMDUyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjIxNTk1MDkzZmIxZDc3ZDhiNzZkOTkxNjgxZjI2M2MzZjdjZDg0N2M4YzFjMzkzNjA0ODQ4NmNlNGVkMTYxMSJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/memory_auto/worker.rs#L221-L262",
+          "version": "repo-lines-v1:sha256:2f0da65e85a62b1083938cdd3dd0e671a953eae6f41ef24280e2deff39e2f59d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNDU3MTFkOGZiMjg3ODFlYjVkMjZjZjNhMjc4NWY4YTBlYWJlMGM4Y2ZiNGVhZWY5YzE1NjMyYTdiZGEzMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YWMzNjg0ZWQ1YmM0Yjk0MjFmZmE2NGNkMmVhYmMwMjY0Yzc4NmI2OTEyOWE0M2IxMzgyOTc1YjRlNzc0YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3Mzg4NDZiNzllYjlkNzg5NTE1NjFmZmVjY2I3YzUyNWFkOGU5OTZlMzk2YmJlZGVkNzgyY2MwZjY0MWZkYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MTEyNzI0MDkzYWUzYjQ1YzBiMzJmNmExNDk4ZTNiOWM0N2Q4MWEzNmZhNjYwOGJkMzYwZDhiZWM1ZWIzOTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6842f7607707408091768869cdacd53e",
+      "statement": "A aplicação revalida escopo e revisões e grava memória, recibo e estado na mesma transação do Hub.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/context-and-memory.md#L208-L210",
+          "version": "repo-lines-v1:sha256:9561635ae4f892f85a2af086df772ba56c58f956937c48859bd2baf56012cafa:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZkOTI3MmRlNDUzZDM3YzQwN2Q2MzhjMjRmMTcwMmRiZGI5ZWM4YTdjYTc3NWY2YzQxN2U1NTNkMTYzNTRhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmI3MmQ2NTQ1YjhhMGVmNWI3ZWNiNGZlZmE4ODM0MDAzYjE0NjUzMzUyMzUzNjE1MDY0ZDJhNTU1YTNkNGE3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTAwZDEyZWEyODA3NDJhMTU4YjM2NDQ4NTZiOTYwMTg5ZmY0NzJiMDk1ZDg1Y2RlODk2OTFkZWYyOWY2OTBhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2YwNzE2NzI5ZTUyZjA4MmU2NjBjMTYwNTYyMTc4MGNkYjA1ZTczMmYyYjZiYWNmYjc5OGEyODUzNjc5YjllYyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/memory_auto/apply.rs#L338-L339",
+          "version": "repo-lines-v1:sha256:8069676a2f07674f3d8a1415042e927e2a47ed5351e647af25e1d8ba0320ae1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzExODlkYjE0Mjc2YzVlMTUzOWZiOGQzY2I4MWM1NTZhZGJiNTFmYjdlYWJhYjNmMGE5YTA4ZWI0MTllNWM0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIwMGMwMGRjNDE0ZDJkYWFmNzk4ZjQyMTUzNGE2OWYyY2Q0OWI3OTBkZjAwYzBkNTgzNzllZjA5NGU2ZGQyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjM4NjA1YTgwNDk1NTRmYTllN2I1YWVkOWE4NDM5ODQwZDNiNTlkN2QyY2VkMjM0MmZmOGFmZmViZTZkZTRiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk4ODc3YTViMWI3ZTAyYTQwMDBmODJmMjlhNTllYzgzMzYxZjBmMTlhOTE4NTA4NGRjNGJkNzExNTBmYmZlOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_be38d4e776474bb6b2d8a8165ac8762e",
+      "statement": "Toda escrita automática passa por checks determinísticos — caracteres ocultos, links que carregam prompt, instruções plantadas, segredos, dados esquecidos, duplicatas e teto — e segredo é recusado sempre, inclusive em edição humana.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/check.rs#L93-L112",
+          "version": "repo-lines-v1:sha256:1b3f9f0413ac7696ca7cd036d773af8103498419970bd9839e57d6d63d9a2bcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjdiNWMwYjEwNDQ0YTExODQ0NjBhZTE0MDA0M2RlZmQyYTdkMjRjOWNkMjE1MWU1MzlkNjRlYjMwMTU2YzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkYjU2M2NjNjFiMTgwMzJiNDA4MWI3NTc4NjA2MjAwMzlkMzliODU0MTVhMzM3Y2NiMjE0ZDUxMWI0MGM3MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MDM4MDgzZmM5MTZiNjYzNzA5ZWZhMzY1YWM5ZGUzYWIxNDNjODUyM2YyMDgzYThjZDY5NjQzNzJkMWQxMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YWI3YjZkOWI2ZTE5NTY1M2ZjOGI1NWY2M2YzNjQ2MDY4NTVjNDU0ZmM1NjU4NTFmMzFhMmYwOTQ1ZGE3NDIifQ"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/store.rs#L184-L209",
+          "version": "repo-lines-v1:sha256:11908c772964fbd8f4446d5828c53282b45af396e6dcaf9d2f78aa75b59b1bb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNWNhOTYyZWMxNzM2MmM4ODZhMGE4MDgzYjcxZGY2NjU4MmI5MzE5NDY5ZDQxYWNiZDA3MTg0OTczOWMzZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwODEwNmUxYjY0YzVjYjNjMzkxMTgyNzJjMDMyOWYwNWZlNzIyYWE5YmM2ZTkxZTFjNDIwN2QwMWIxZGE1MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNDY4OGFiMThiMTI4ZmFjMWI5YjNiM2YxZGIxOWQ3NjRiNDU3ZDU1NTViOTU3MGFjOTVmNTJkM2YxZWJiMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YWI3YjZkOWI2ZTE5NTY1M2ZjOGI1NWY2M2YzNjQ2MDY4NTVjNDU0ZmM1NjU4NTFmMzFhMmYwOTQ1ZGE3NDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f007df1fedad43fca8bb7c4a8db8b32e",
+      "statement": "A redação protege o material enviado ao extrator, substituindo credenciais por uma marca neutra, e uma entrada com segredo é recusada antes do efeito.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/redact.rs#L1-L17",
+          "version": "repo-lines-v1:sha256:16b0cf127fe081cdcb87982c9d5b5272b0f5bb6e8691ed2a1af700cd629f9282:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNjZlOTI5NTQ2OGEzN2VlMzVlOTk3MjE3ZmY5YzkzMmJmMGFhN2Y1OGNhZjA3YmUxNDQ5YWNmMDkxNDUxZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MTJjYmQ0ZTVkZjhjZWQxYWI0NjAwNTY2MzQyMGU1YmQwYzc2ODk1ZWYxNzI3Y2Q4NmY1MjUwZmY1YjVkZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNzAzOTNjYWM1ZTM2MDZkZmNmN2NhYzg0ODlkM2E0M2VlZjJiOGU4ODA3ZTg5ODM4ZmYxYzExZTNjZTFlN2EifQ"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/redact.rs#L31-L35",
+          "version": "repo-lines-v1:sha256:e65198f6c254f9dd9704c839273bb1621f27a2f30258891a6e7e486ba2660f35:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc2N2MyMDYyM2M4Mzc4ZmVhMGJhNjk3ZGU5MTQwMWZjMzliZDMzOGI3ODdmNDRiOThhZDNjNDdjZGNjOTBjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRkNTBlZmJhOWI4MDhjODFmYjYxMTRhMGNiNTI1ODQzZDk0MDgwMThkNmNiZDNjNGE1NDE5ZDAyYzllYjNhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg5MzBlYTM5MTY5ZTc4ZTJjNjJhMzBlZTIxNWFhZWM0OWQwYjdjNzZjMDBjYjBjZTBjNmUwMTFkNzRjY2QzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRkODY1MDAxNWJhZTNiOTBlYWJkYTczMWU4NGQ3MGNiZTE5ZTQwY2I4MTVhYTE3ODc2NGVmNmEwMDI0YzhlOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c9a8bbacad54c039e0faf9c6e10297b",
+      "statement": "O scanner de injeção confere o conteúdo integral nos dois portões de escrita; veredito suspeito é fail-closed, gera recibo sem texto e só o dono pode liberar em dois passos, preso à revisão exata, como `Writer::Override`, sem liberar segredo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/memory/injecao_gate.rs#L1-L13",
+          "version": "repo-lines-v1:sha256:158be2c8af463a54d7dc777cd6db7f861ac8dabb7294a956669700a445c60627:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ODE3Y2M4YmZiOTUyMjNhMDNjNjFiOWNmYThkMTM5MWQ3MWJlZWIwODMxZDRjNDI4M2Q3ZTk2NTUyZWZhMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZjgyZDBiYjFhOTA4MDhlZDAzMzI3YzY5Yjc4ZGRiZTZiZWMwOWUzMDcwMmJmYzdhMTBmODZlNWY0NWNjZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiMDY2N2ZmZWI3NmRjNjljYWNiOTA1MTEzN2Q5NTdlNGYzMDBjNjQ1NjE2YmE2NzFlODE5OWQ2M2YxZTk0NDkifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/injecao_gate.rs#L102-L165",
+          "version": "repo-lines-v1:sha256:215f0cde38c9df51c60d616b21d683b1fb9af5054dc5c6e2dd8a5a76f50283c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMzFmODdiMTQwNzBjNDZhZWI5MmQyZGRhOTRiMmUxNGQyMzdhYWI4OWQ4ZGM0Y2ZkN2YxMDliYTFhNjZhNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMzU5NGVjY2Y3ODUzMWRkMWI2ZTY4Yjc0MWNhYWYyMjlmZmQyMzAxYjY2MDUxNDlkOTEzOTdmYmQ3N2ZhYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2M2YyMTg1MWYzY2IyYmI2ZDYxYmQ3MzNmMGNhZWVlMDcxYWU1ZDdmN2Q0OGU0MmFmM2YyM2U0ODUwNDI3MzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e11bb119ee1544d899512e7d23f5aa50",
+      "statement": "Notas Markdown ficam em `shared-memory/` e `bots/<id>/bot-memory/`, uma por tópico, com frontmatter cuja `description:` vira a linha do índice; cada arquivo tem teto de 2.000 tokens e cada pasta admite 20 arquivos, marcados no índice quando passam.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/files.rs#L127-L136",
+          "version": "repo-lines-v1:sha256:045062d4bfee9eb27f6310ca94010a26626df88a1b2f0207eb1241833c79906a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjdjNGIxYzE2ODhhYjY0MmM5ZTJkMzQ4M2IwNDA0MjljNDFhMmE5OWEwZDRlZjE0M2U4MTMyNmQ4Mzc3YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxM2ZlZTMzMDFhOTcyMDU1MzIyOTA2MTMwOTkzOTBkNmUwYzZiMjVlZWI4NmVjZWQzNmE0N2RiYmUwZDUxZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiYTBhNWQ2ZGQyYzYwMDY2NGQyNTMzYTg0MTExNjllMGRjMGJmZTg3NTY0N2YzYTMzN2NiZDc0ZGVjZjJhNzMifQ"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/files.rs#L18-L20",
+          "version": "repo-lines-v1:sha256:f6456d25c903242c13bbf7da8a44b40b244fabc29f561c8d75079896cfdf9db7:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2QzMjhiNzUxYzhjYjVmNTA5Yzg1ZWQwNTkwMzllODBmZGFkNDA4YjhmZTFlNzBiMDk4MWM4OGY4MTFlYjAwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVkNjQwOTI3MmZjNTFhNjk0ZTM5YzRhMDc0MTY5MmJiOWMzY2IzNzFhNGU0N2Y1NWRhNjJhZjY0NjNlMWUzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTczMzVmYjQzMjZkMjJjNTJmYWRlMDhhYzgyMDZlZDUyNTU4ZDQyMmM2YmMwOWI4NWM4Y2M0YjBmMzU2OGNiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTYwNmRmOGIxYmFjZTMyZjA2ODg2Yjk3ZWExNzEwNTJmNDE2NGNlNjNkMzQ4Y2MwMWVlMjVjNWIyMDBiMjY3ZSJ9"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/files.rs#L438-L441",
+          "version": "repo-lines-v1:sha256:1a015a7c47f3b3b9bc6096aeade6dfb667999dc6a5f52cba7e96ef614e2daa3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJhZjVlNjk5NTExM2Y4MjBiM2NmZGU4YTRjNDk0NWJiMGUzOWQ4ZDllMmRmOWZlOTQ5NzkwZjVjODhlZGQ0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q2Y2JhMmVkOTU4MTE0ZWUxYjFjMjgzYjFlZDIzYjU0ZTg5ZTUxODljOTlmOTlmYTdkMTFlMDExMDdmMTcxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNjOGI0ZDUzNmEzMGExYmU3ZDdiZTY0ZTQwNDcyMDgwZDYyYjgwNTgyZjEwYWNkNzM0ODM5NzAxNTJlY2RlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWI3NjE0NjhlYjk3NDUyMTgwMjkyYzdmNmQ1NDdmNGNkYmIwNjhhYTkwOGNiMjI4NmMwZjVlYzcxODg1ZWVjMiJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/files.rs#L26-L27",
+          "version": "repo-lines-v1:sha256:2505441316225897218fabb26ceb033e911cab06ccdd7bd14a426dbdad8ab1f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NhMDVhM2YzNmE2MTliNGM4OTAyOGNlODMxYzFjM2U4MDc1YjgxNTI5NGFjZjYzZDBiZTkyYzhkZTBjZWU4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZmNDliMWIyOTA5YzhlMjkwMDUwNTQxYjZmY2RkNThmZTAyNmQzODY5MWQzYjI2NmZkY2E1YWZhNTE1YzZkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTg2MzhlYWIyYmY1YTljMGI5ZWIzOWExMmQ3ZjQ3NzQ2YTAzMWNiMGU3MzRkODcwMWFjM2YyMTg5NjMyY2VkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2782c4711e8d4dc8ab1b34da59ec2c82",
+      "statement": "O bot lê notas pelas ferramentas ou `read_memory` e grava só por `edit_memory`; pastas de memória não entram como diretório gravável do motor, e leitura, restauração e escrita são ancoradas em descritores que recusam links.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/files.rs#L443-L447",
+          "version": "repo-lines-v1:sha256:c4f083bc4c9441f78358859f7a52ab7417292616af4a39034191bebaf40a61cd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VhNTY1MzZkODU1MjBmMzBjYzg2M2UyMDY1ZmZjN2NjYTM1YjA2MDU4NTFmYzIxYTY1NTBmZjAyZmQ0ZDM4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDcxZjA4NjA3NmFmMGYyYzlmODdkZDhiMGY5MDZhNjZjNGVmNzJjMDZjMDFiZjM5YTE0M2RkNTIyNGY5MGUzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTUxYmRiNjExNmY2YzA5MDg2YWNlZGQxZjdiOWI5MDFjY2EzNWNiNDFlZWUxYTU2OTBhYTRmZDZkYzI2ZjA5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYThhYjNjN2YyNzE3NWJmZGRkYmQyMTNmOTBlMDg1ODk0ODk4ODJkNjgwNmI1ZjZjMmVhNGY4MzAzYWJlYjMxZCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/file_directory.rs#L108-L108",
+          "version": "repo-lines-v1:sha256:b9cd61d9f34a186bff048e50213dda24325476f1241b7bd1a9f353e11481e4fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjljZDYxZDlmMzRhMTg2YmZmMDQ4ZTUwMjEzZGRhMjQzMjU0NzZmMTI0MWI3YmQxYTlmMzUzZTExNDgxZTRmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjljZDYxZDlmMzRhMTg2YmZmMDQ4ZTUwMjEzZGRhMjQzMjU0NzZmMTI0MWI3YmQxYTlmMzUzZTExNDgxZTRmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWRjYzNkNmNmZTYwNWI5N2VkMjY3MTE0NTM0NGFmZmE0ZDIwODg1M2I3MDNlMDU0MGFmOWI2ZjlhYzI2ZTk1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzAyOGViMDg5ODNhNDZlN2MyNjQ0MjBiN2M1ZGY2OWY3MmFiMGVhYTVkZDNmMzk3MWFlMzMxMjkwYjUyOGYxYiJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/file_tools.rs#L17-L23",
+          "version": "repo-lines-v1:sha256:a384b576679d005a22c13af6d02e24e63c7e7c5b62ca5cb698933ec78167eb12:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQzZWZkM2ViYzU2YTc3NmRkMGQ0ZjAwMmU1MmNkNzViYzY1NmE4M2JjMjhmM2QyMjY0ODg5ZjE5M2QyODhhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmZhNTI1NWNlZDEzMmE5ZmZiMDIwYzQwZDJhNDE3NmE0N2FkNTNjZWI5NGUyNTcyOGJhNzcxMzVjYzc4ZDA2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWI5NzE1YjY4MDViZDgyMWQxZjQ1NTVhODMwZmY5OWU1ODFiOWViMzg0ZjQ2YzkxODUyZjBiZjE0MWI3NzM2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjdmOGZkYTFiYmM0ZTcyMDVhZjM1M2MxNzYwOGI0YWJjY2M2NmVjYjRlYmFlYWVmZTc1ZTY2MjZlYjQxYmM1MiJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/files.rs#L40-L40",
+          "version": "repo-lines-v1:sha256:9a1b4cd67e856dc9fba2dd54fa63a928bfd72d00e154950f1081649cc523ae7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWExYjRjZDY3ZTg1NmRjOWZiYTJkZDU0ZmE2M2E5MjhiZmQ3MmQwMGUxNTQ5NTBmMTA4MTY0OWNjNTIzYWU3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWExYjRjZDY3ZTg1NmRjOWZiYTJkZDU0ZmE2M2E5MjhiZmQ3MmQwMGUxNTQ5NTBmMTA4MTY0OWNjNTIzYWU3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjU1ZmIxNGMwM2YyOGNmN2Y5ZDk0NGI2ZWIwZThjZmJhYzkzODRiNDcwNjE0Yjk1NDcwYmM1ZDAzODgwZTI4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UzNDMyYzc2N2E2M2ExMjE4YmM4YTg2MWZiOGM2N2Y0YWFjYWE0OTljYjMxODYyYWQ2ZWM5YjJlMmExZDNlYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8c699762d0a4a739fa33d62f7016854",
+      "statement": "O Hub restaura alterações diretas nas notas a partir das versões registradas e recusa links, arquivos ocultos e segredos.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/files.rs#L279-L304",
+          "version": "repo-lines-v1:sha256:f4500d2bb9b80681753c6dd6e1e83fa411dd6ce4f863d8b6fd7a0a9eef9a9007:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwODQ3MTExNjg0Y2I3ZGFmYWE2Nzc4ZDNjZTkyMmM2OTliYWFmZDYxMDk3YzE5Y2Q0ZjcwMWY1NGNjYjQ2MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1MmYwMGQyYmFiMjRjZTkzMTY1Mzc4NDlkN2Y3MGJmNmUxYmE3M2M5NjJmZjE1YzFiMWZkMjQxMmIzNmYyMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NzUwMDQ4NDVkODNiNjBiN2VjMjg2Y2FhODVmMjVlODliZTM3MGRiMzdiMGYwM2JiMjM5Nzk3ZmY5ZGIxOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyOWQ1YWYyZjllZmI1MGMxNDExODIxNzZmMmRhZWRmMzJhNjZmOGQ4YTRiM2M4MWUzYmMwZDFkMTg4YTcyOTUifQ"
+        },
+        {
+          "resource": "repo://host/crates/memory/src/store.rs#L268-L270",
+          "version": "repo-lines-v1:sha256:c0757ae0dc283d7cfaaf59aa099330b5ebabc4112b2b4ed0414f6a86bf08f483:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDMwNTVlZjY4OWYwMzAwYjhiNmRhN2EwMzM4NTM5MWQwOGNjMTYwYmE0ZDllYzkxNzA2MGVmYmI5ZWE5OTBmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTAyMjFjMTZkYTBkMjQxYzdhZDAxMGNjNGQwZjFhMjNkMTQ3ODQ4NTBlNDk2MWFmNmIwNWVmMzBlZTU3YWJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmVhMTFhNTMwNmNiM2NkNzEzMTQ2MmYxODc0MWY5ZGIwYTRjZWY2MzBjMzJlMzA3NTJkNjEwMjg3MGE4YWZlMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTg5MDRjOWYyMmFjMTJlOTYyNWM4ZmEzMzQ0M2IwN2M1OGVhNDY0NTAxZGQ2MmVlNmM4ZTg3ZjZmNDY1MWY2NCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/memory/file_directory.rs#L235-L235",
+          "version": "repo-lines-v1:sha256:659309989873831c6a509e5fd003cc9f6d7a3dae970cd0613bd867bda3e446a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU5MzA5OTg5ODczODMxYzZhNTA5ZTVmZDAwM2NjOWY2ZDdhM2RhZTk3MGNkMDYxM2JkODY3YmRhM2U0NDZhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU5MzA5OTg5ODczODMxYzZhNTA5ZTVmZDAwM2NjOWY2ZDdhM2RhZTk3MGNkMDYxM2JkODY3YmRhM2U0NDZhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGIyYTI5OTYzNWIyMThjMTI0OTYwNzcyMTY2M2ZhODNmZTUyYzRjZGIzYmRmZGY2NzRhYWEzMDEwYTlhNjhhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7202e54bb8304475a967160377e8c8b9",
+      "statement": "O harness escreve o resumo, porque conhece o trabalho, e o Hub decide quando compactar, porque conhece o uso do contexto, a presença do usuário e o cache.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/compaction.rs#L2-L6",
+          "version": "repo-lines-v1:sha256:418f2cc8db0aaef12a4f75084d5c0f6706297e328b984f295c79263b74ecb86a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFjMjUwYTFmOTM0ZjIzZTVhNmFiZWM0ZmQ4NjJlYWE5ZGI2NWEzMDMzNWU2YzQxOTMxODFkYzFhNjgwYmU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE1Y2FjMDM0NTFhNDA0MTNlMWEwZTM0ZjVkOTQ3YWFkZWZjZGY4MDkxYjM4NmFkZDZkNWUxOWMxMjk2ZGQ4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGZmZTk4MzNmYWJlMDJiOTJiNTJhMGNiZjYxYmNjZmJmYmI4YjQwODRlYWEyMTdhYjEyY2NlZTU3ODRkNDBiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzI3NWFmMjk1OTQ4MzgxMWNmOTk3MjdjNzgyNmI2ZjgxMjAzOTM1YjQyMWRkOGY1OGJjNzhhZGFlMGViMGEzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9504beb70f84c05b706bf6b7b423a12",
+      "statement": "No fim de um turno o Hub compacta ao passar de três quartos da janela ou de 200 mil tokens, o que for menor; compactação ociosa e rollover só valem acima de 100 mil tokens, com guardas de no máximo três compactações do host por dia, sem ficar acima de 60% do gatilho e sem repetir em cinco turnos.",
+      "evidence": [
+        {
+          "resource": "repo://host/crates/memory/src/compaction.rs#L14-L29",
+          "version": "repo-lines-v1:sha256:a9e19d88454b2e6db03338627f6e24432c9a82a330a893465745f17540010cfa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMDhhMWMxMGQ3ZmM1NmYyNDU4Njg3NTNjMWU4Mzg0NjdiNWVkNjE3MWViYzBjYjAyMDRmMTMxZjZkZGJjNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyODk5YzE5ZDFjZjcwOWYxOTUyMDg2ZDgzYmEwMzNhN2IyOTcwY2Q2ZTliNTIxZWYzNTk2NzI4MTIxNDU2MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZDNjMDM0MmZiYTdiZGIyNmE5NWViOTQyNmY3Y2Q5NDM1NzgzMWY5ZTc1YmJhNDVmNTFlZGUwMzFlOWM5MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjNzlmNzM5ZTc4NDhlOGE2ZmY4YTVhZDZiOGQ5YjdjYzdhYThiMDJhNjRiYmM0Mjc4ZmQxM2NiNDJmZDk0YzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_47901c079200465e9498c3733860c72b",
+      "statement": "Só a conversa principal do bot é compactada adiantada pelo Hub; salas, rotinas e pedidos de outros bots ficam de fora.",
+      "evidence": [
+        {
+          "resource": "repo://docs/features/context-and-memory.md#L239-L245",
+          "version": "repo-lines-v1:sha256:143e911d28fbcae7c11cab1f527d2a77641d457c012a86bda1e575a4d8808c33:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU3NTk4ZTdjMjEwOWI5YTJkZmE4MTBiZWE5NTIwOTA3NmY4MmRkZGY5NjVhNjU5YzE5OTY1YmNhNDI4ZGJlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY3YjdjMzRiZjA0YzQ4NzMwZGMwYmU3M2M4OTQyZDczNDJlMDM5MjQ0NmQxOTAzZjgwYjdjMDYwNmI3MjRmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjYwYWJhMmY5MjdiZWM4ZGI4MmFhZGRkNWM5MTI5MmI1MzM5NDM0NGFjZWU3MzZjZGI2Y2RhMDhkZDMzMzc4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY4MzUxYWQxM2Q4MzQ2MTFkNTU1MjJhOTgzYjUxYzJiNGIwNWU0ZGFkMzg0NTNhOGU2MTUwMGE0MDEzMDdiMiJ9"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/turn.rs#L396-L402",
+          "version": "repo-lines-v1:sha256:9ed5bb8dc97f26a6c1e4e2b99d211604e519f19fb2335174bc7f153d13c8eccd:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTVmMjRlY2I1Mzk0ZDBjZTdmZDYzYTkzMWVmMTBjYWVhMTk4ZjMyNWUzMjU4MDA5MTBiNTE3YmE2MjZiNTdiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFiYjc3ODU3ZmI2NmY5MDljMDZiYzk4ZmViNmZlYjIzODc5NGRkNjBlNWQ1YWZkNDk0YjY5N2MzYTRmMjBlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTUzZTBmMGNiOWRiOTlkNzAwYmIxY2IyNzNkY2VhZTQyNWQwMjE3MjM1NzEzMWZmMDkwYmY2MTcwZGNiMmYyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE1ZjU2YzNkZGI3NmM5ZDU1ZTRlZWZmMDBjN2QxYzk4Mjk3OWJmM2QxNThiNGVjYjFhYTQ2ZjQxYjE5ZWU0MiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T03:22:14.857Z"
+  }
+}

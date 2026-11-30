@@ -287,6 +287,50 @@ pub(crate) fn bind_account(
     Ok(())
 }
 
+/// Fora do Open, sem conta no padrão do bot, fixa na seleção o login do Codex deste computador, o perfil com que a
+/// principal roda sem conta. Só o Codex: o executor dele roda na cópia selada em que a identidade foi provada; nos
+/// outros motores o executor leria a pasta original, que pode trocar depois da prova. Sem esse login conectado, a
+/// seleção continua sem conta e a extra recusa no envio.
+pub(crate) fn bind_computer_login(c: &Connection, engine: &mut SessionEngine) -> Result<()> {
+    if engine.account_id.is_some() || engine.backend != "codex" {
+        return Ok(());
+    }
+    let registry = crate::fork::engine_accounts::Registry::load_db(c)?;
+    engine.account_id = registry
+        .computer_login(&engine.backend)
+        .filter(|account| crate::fork::engine_accounts::copia_selada::applies(account))
+        .map(|account| account.id.clone());
+    Ok(())
+}
+
+/// A seleção que uma extra criada antes de existir o login do computador no cadastro passa a ter (sem conta a extra
+/// recusa, então nunca executou): a efetiva com esse login. Só leitura. Escolha própria, próxima pendente, conta já
+/// fixada ou login ausente → `None`.
+pub(crate) fn computer_login_for(c: &Connection, session: &str) -> Result<Option<SessionEngine>> {
+    let (effective, next): (Option<String>, Option<String>) = c
+        .query_row("SELECT engine_choice, engine_next FROM donna_bot_sessions WHERE id=?1", [session], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .optional()?
+        .ok_or_else(|| anyhow!("unknown_session"))?;
+    let Some(mut engine) = effective.as_deref().map(parse).transpose()? else { return Ok(None) };
+    if next.is_some() || engine.account_id.is_some() || engine.source != EngineSource::BotDefault {
+        return Ok(None);
+    }
+    bind_computer_login(c, &mut engine)?;
+    Ok(engine.account_id.is_some().then_some(engine))
+}
+
+/// Grava `computer_login_for` na transação autorizada do envio, junto com a mensagem: recusado o envio, nada fica.
+pub(crate) fn bind_computer_login_on(c: &Connection, session: &str) -> Result<()> {
+    let Some(engine) = computer_login_for(c, session)? else { return Ok(()) };
+    c.execute(
+        "UPDATE donna_bot_sessions SET engine_choice=?2 WHERE id=?1 AND engine_next IS NULL AND engine_choice IS NOT NULL",
+        params![session, serde_json::to_string(&engine)?],
+    )?;
+    Ok(())
+}
+
 /// Grava o retrato do padrão numa sessão recém-criada do Pessoal (principal ou extra), na transação do chamador.
 /// Fora do Pessoal não grava. Padrão fora do formato recusa a criação da extra; na principal, fica NULL e ela segue
 /// a fonte canônica.
@@ -301,6 +345,8 @@ pub(crate) fn snapshot_on_create(
     let mut engine = SessionEngine::snapshot(&cfg);
     if !principal && crate::environment::Environment::is_open() {
         bind_account(c, &cfg, &mut engine, reconnecting)?;
+    } else if !principal {
+        bind_computer_login(c, &mut engine)?;
     }
     if let Err(error) = engine.check() {
         if principal {
@@ -491,6 +537,39 @@ pub(crate) fn set(
         return Err(crate::remote::cloud::Conflict("session_revision_conflict").into());
     }
     Ok((from, engine))
+}
+
+#[cfg(test)]
+#[test]
+fn aba_nova_so_fixa_o_login_do_codex_deste_computador() {
+    use crate::LockExt;
+    use crate::fork::engine_accounts::{Backend, probe::default_profile};
+    let store = crate::store::Store::open(std::path::Path::new(":memory:")).unwrap();
+    let conta = |id: &str, backend: Backend| {
+        serde_json::json!({"id":id,"backend":backend.id(),"billing":"subscription","state":"connected",
+            "launch":{"kind":"cli_profile","executable":"/bin/false","directory":default_profile(backend)},
+            "scope":"owner","quotaIdentity":null,"verifiedAt":1,"subscriptionProof":null,"models":[]})
+    };
+    let (codex, claude) = (format!("ac_{}", "c".repeat(64)), format!("ac_{}", "d".repeat(64)));
+    let registry = serde_json::json!({"salt":uuid::Uuid::new_v4().to_string(),"accounts":[
+        conta(&codex, Backend::Codex), conta(&claude, Backend::Claude)]});
+    store.kv_set(crate::fork::engine_accounts::SLOT, &registry.to_string()).unwrap();
+    let db = store.db.locked();
+    let fixar = |backend: &str| {
+        let mut engine = SessionEngine {
+            schema_version: 2,
+            source: EngineSource::BotDefault,
+            account_id: None,
+            backend: backend.into(),
+            model: None,
+            model_options: BTreeMap::new(),
+            fast_mode: false,
+        };
+        bind_computer_login(&db, &mut engine).unwrap();
+        engine.account_id
+    };
+    assert_eq!(fixar("codex"), Some(codex));
+    assert_eq!(fixar("claude"), None, "o Claude leria a pasta original, que pode trocar depois da prova");
 }
 
 #[cfg(test)]

@@ -1,10 +1,14 @@
 use crate::remote::crypto;
 use anyhow::{Context, Result, ensure};
 use ed25519_dalek::SigningKey;
+use rusqlite::{Connection, params};
+use std::time::Instant;
+use zeroize::Zeroizing;
 
-const WORKER: &str = "mexerica-composio-enroll-worker-v1";
-const APARELHO: &str = "mexerica-composio-enroll-device-v1";
-const HUB: &str = "mexerica-composio-enroll-hub-v1";
+const WORKER: &str = "mexerica-composio-enroll-worker-v2";
+const APARELHO: &str = "mexerica-composio-enroll-device-v2";
+const HUB: &str = "mexerica-composio-enroll-hub-v2";
+const REGISTRO: &str = "mexerica-composio-pairing-record-v2";
 const MAX_INTEIRO: i64 = 9_007_199_254_740_991;
 const TTL_MS: i64 = 120_000;
 
@@ -20,7 +24,7 @@ struct Vinculo {
     titular: String,
     aparelho: [u8; 32],
     geracao_ancora: i64,
-    epoca_pareamento: u64,
+    epoca_pareamento: i64,
 }
 
 #[derive(Clone)]
@@ -30,6 +34,7 @@ struct Desafio {
     hub: [u8; 32],
     aparelho: [u8; 32],
     geracao_ancora: i64,
+    epoca_pareamento: i64,
     inscricao: Inscricao,
     nonce: [u8; 32],
     emitido: i64,
@@ -49,6 +54,7 @@ impl Desafio {
             &crypto::b64(&self.hub),
             &crypto::b64(&self.aparelho),
             &self.geracao_ancora.to_string(),
+            &self.epoca_pareamento.to_string(),
             operacao,
             &anterior.to_string(),
             &crypto::b64(&self.nonce),
@@ -68,6 +74,7 @@ impl Desafio {
         }
         ensure!(
             (1..=MAX_INTEIRO).contains(&self.geracao_ancora)
+                && (1..=MAX_INTEIRO).contains(&self.epoca_pareamento)
                 && match self.inscricao {
                     Inscricao::Criacao => true,
                     Inscricao::Reinscricao { geracao_revogada } => (1..=MAX_INTEIRO).contains(&geracao_revogada),
@@ -87,6 +94,7 @@ impl Desafio {
                 && self.titular == vinculo.titular
                 && self.aparelho == vinculo.aparelho
                 && self.geracao_ancora == vinculo.geracao_ancora
+                && self.epoca_pareamento == vinculo.epoca_pareamento
                 && self.hub == hub.verifying_key().to_bytes()
                 && self.inscricao == modo,
             "desafio fora do vínculo de inscrição"
@@ -99,9 +107,41 @@ struct Pendente {
     vinculo: Vinculo,
     desafio: Desafio,
     observado: i64,
+    iniciado: Instant,
+    admitido: Option<([u8; 32], [u8; 32])>,
+}
+
+struct Confianca<'a> {
+    admin: &'a [u8; 32],
+    worker: &'a [u8; 32],
+    chave_pareada: &'a [u8; 32],
+    hub: &'a SigningKey,
+    modo: Inscricao,
 }
 
 impl Pendente {
+    fn aceitar_registrado(
+        registro: &RegistroAparelho,
+        confianca: &Confianca<'_>,
+        vinculo: Vinculo,
+        desafio: Desafio,
+        prova_worker: &[u8; 64],
+        agora: i64,
+    ) -> Result<Self> {
+        registro.conferir(confianca.admin, confianca.worker, confianca.chave_pareada, &vinculo, &desafio)?;
+        let mut p = Self::aceitar(
+            vinculo,
+            desafio,
+            Some(confianca.worker),
+            prova_worker,
+            confianca.hub,
+            confianca.modo,
+            agora,
+        )?;
+        p.admitido = Some((registro.chave_pareada, registro.dono));
+        Ok(p)
+    }
+
     fn aceitar(
         vinculo: Vinculo,
         desafio: Desafio,
@@ -118,7 +158,7 @@ impl Pendente {
             "as chaves de inscrição têm papéis distintos"
         );
         crypto::verify(raiz, &desafio.bytes(WORKER), prova_worker)?;
-        Ok(Self { vinculo, desafio, observado: agora })
+        Ok(Self { vinculo, desafio, observado: agora, iniciado: Instant::now(), admitido: None })
     }
 
     fn confirmar(
@@ -135,8 +175,144 @@ impl Pendente {
         crypto::verify(&self.vinculo.aparelho, &self.desafio.bytes(APARELHO), prova_aparelho)?;
         Ok(crypto::sign(hub, &self.desafio.bytes(HUB)))
     }
+
+    fn consumir_on(
+        self,
+        tx: &Connection,
+        obter_vinculo: impl FnOnce(&Connection) -> Result<Option<Vinculo>>,
+        hub: &SigningKey,
+        prova_aparelho: &[u8; 64],
+        agora: impl FnOnce() -> i64,
+    ) -> Result<[u8; 64]> {
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS fork_composio_desafios_consumidos(
+               nonce BLOB PRIMARY KEY NOT NULL CHECK(length(nonce) = 32)
+             ) STRICT;",
+        )?;
+        let atual = obter_vinculo(tx)?;
+        let nonce = self.desafio.nonce;
+        let decorrido_ms = u64::try_from(self.iniciado.elapsed().as_millis())?;
+        let prova = self.confirmar(atual.as_ref(), hub, prova_aparelho, agora(), decorrido_ms)?;
+        ensure!(
+            tx.execute("INSERT OR IGNORE INTO fork_composio_desafios_consumidos(nonce) VALUES(?1)", params![nonce])?
+                == 1,
+            "desafio já consumido"
+        );
+        Ok(prova)
+    }
+
+    #[cfg(test)]
+    fn consumir(
+        self,
+        db: &mut Connection,
+        obter_vinculo: impl FnOnce(&Connection) -> Result<Option<Vinculo>>,
+        hub: &SigningKey,
+        prova_aparelho: &[u8; 64],
+        agora: impl FnOnce() -> i64,
+    ) -> Result<[u8; 64]> {
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let prova = self.consumir_on(&tx, obter_vinculo, hub, prova_aparelho, agora)?;
+        tx.commit()?;
+        Ok(prova)
+    }
+
+    fn confirmar_pareado(
+        self,
+        hub: &crate::hub::Hub,
+        caller: &crate::api::devices::Caller,
+        prova_aparelho: &[u8; 64],
+    ) -> Result<[u8; 64]> {
+        use crate::api::devices::Caller;
+        use crate::fork::{autoridade::Autoridade, sessao_clerk::vinculo::Papel};
+        use crate::store::Scope;
+
+        let (chave, dono) = self.admitido.context("sem registro independente")?;
+        let chave_pareada = crypto::b64(&chave);
+        let autoridade = Autoridade::de_requisicao(caller).context("sem pedido pareado")?;
+        let sessao = autoridade.sessao().context("sem sessão do titular")?;
+        ensure!(
+            matches!(caller, Caller::Device { scopes, .. } if scopes.contains(&Scope::Control))
+                && caller.device_key() == chave_pareada
+                && sessao.papel() == Papel::Dono
+                && crypto::sha256(&[b"mexerica-composio-owner-v2\0", sessao.sub().as_bytes()]) == dono,
+            "titular ou aparelho divergente"
+        );
+        let entry = keyring::Entry::new("app.mexerica.hub.composio-enrollment", &hub.identity.computer_id())
+            .map_err(|_| anyhow::anyhow!("chave de inscrição indisponível"))?;
+        let chave_hub = chave_do_hub(&entry, &self.desafio.hub)?;
+        let vinculo = self.vinculo.clone();
+        Autoridade::proprio_with_db(hub, caller, |tx, geracao| {
+            self.consumir_on(
+                tx,
+                |_| Ok((geracao == Some(vinculo.epoca_pareamento)).then_some(vinculo)),
+                &chave_hub,
+                prova_aparelho,
+                crate::store::now_ms,
+            )
+        })
+    }
 }
 
+struct RegistroAparelho {
+    vinculo: Vinculo,
+    chave_pareada: [u8; 32],
+    dono: [u8; 32],
+    vence: i64,
+    assinatura: [u8; 64],
+}
+
+impl RegistroAparelho {
+    fn bytes(&self) -> Vec<u8> {
+        let v = &self.vinculo;
+        [
+            REGISTRO,
+            &v.ambiente,
+            &v.titular,
+            &crypto::b64(&self.chave_pareada),
+            &crypto::b64(&v.aparelho),
+            &crypto::b64(&self.dono),
+            &v.geracao_ancora.to_string(),
+            &v.epoca_pareamento.to_string(),
+            &self.vence.to_string(),
+        ]
+        .join("\0")
+        .into_bytes()
+    }
+
+    fn conferir(
+        &self,
+        raiz_admin: &[u8; 32],
+        raiz_worker: &[u8; 32],
+        chave_pareada: &[u8; 32],
+        local: &Vinculo,
+        desafio: &Desafio,
+    ) -> Result<()> {
+        ensure!(
+            raiz_admin != raiz_worker
+                && raiz_admin != chave_pareada
+                && raiz_admin != &local.aparelho
+                && raiz_admin != &desafio.hub
+                && raiz_worker != chave_pareada
+                && local.aparelho != *chave_pareada
+                && desafio.hub != *chave_pareada
+                && self.chave_pareada == *chave_pareada
+                && self.vinculo == *local
+                && (desafio.vence..=MAX_INTEIRO).contains(&self.vence),
+            "registro independente inválido"
+        );
+        crypto::verify(raiz_admin, &self.bytes(), &self.assinatura)
+    }
+}
+
+fn chave_do_hub(entry: &keyring::Entry, esperada: &[u8; 32]) -> Result<SigningKey> {
+    let bytes = Zeroizing::new(entry.get_secret().map_err(|_| anyhow::anyhow!("chave de inscrição indisponível"))?);
+    let privada: &[u8; 32] = bytes.as_slice().try_into().context("chave de inscrição inválida")?;
+    let signing = SigningKey::from_bytes(privada);
+    ensure!(&signing.verifying_key().to_bytes() == esperada, "chave de inscrição divergente");
+    Ok(signing)
+}
+
+#[cfg(test)]
 struct Cenario {
     desafio: Desafio,
     vinculo: Vinculo,
@@ -145,6 +321,7 @@ struct Cenario {
     hub: SigningKey,
 }
 
+#[cfg(test)]
 impl Cenario {
     fn novo() -> Self {
         let raiz = SigningKey::from_bytes(&crypto::random());
@@ -163,6 +340,7 @@ impl Cenario {
             hub: hub.verifying_key().to_bytes(),
             aparelho: vinculo.aparelho,
             geracao_ancora: vinculo.geracao_ancora,
+            epoca_pareamento: vinculo.epoca_pareamento,
             inscricao: Inscricao::Criacao,
             nonce: crypto::random(),
             emitido: 100,
@@ -226,6 +404,7 @@ fn inscricao_recusa_sem_raiz_sem_prazo_ou_com_troca_de_destino() {
         Desafio { titular: "outra_conta".into(), ..d.clone() },
         Desafio { hub: c.aparelho.verifying_key().to_bytes(), ..d.clone() },
         Desafio { aparelho: c.hub.verifying_key().to_bytes(), ..d.clone() },
+        Desafio { epoca_pareamento: d.epoca_pareamento + 1, ..d.clone() },
         Desafio { vence: d.emitido + TTL_MS + 1, ..d.clone() },
     ] {
         assert!(c.aceitar(outro, Inscricao::Criacao, 110).is_err());
@@ -252,18 +431,96 @@ fn reinscricao_serializa_a_geracao_revogada_no_transcrito() {
         hub: [1; 32],
         aparelho: [2; 32],
         geracao_ancora: 6,
+        epoca_pareamento: 19,
         inscricao: Inscricao::Reinscricao { geracao_revogada: 17 },
         nonce: [3; 32],
         emitido: 100,
         vence: 200,
     };
     let esperado = concat!(
-        "mexerica-composio-enroll-worker-v1\0teste\0titular_opaco\0",
+        "mexerica-composio-enroll-worker-v2\0teste\0titular_opaco\0",
         "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE\0",
         "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI\0",
-        "6\0replace\x0017\0",
+        "6\x0019\0replace\x0017\0",
         "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM\0",
         "100\x00200",
     );
     assert_eq!(d.bytes(WORKER), esperado.as_bytes());
+}
+
+#[test]
+fn registro_independente_de_aparelho_e_exigido() {
+    let c = Cenario::novo();
+    let admin = SigningKey::from_bytes(&crypto::random());
+    let chave_pareada = SigningKey::from_bytes(&crypto::random()).verifying_key().to_bytes();
+    let mut registro = RegistroAparelho {
+        vinculo: c.vinculo.clone(),
+        chave_pareada,
+        dono: crypto::sha256(&[b"mexerica-composio-owner-v2\0", b"ficticio"]),
+        vence: 200,
+        assinatura: [0; 64],
+    };
+    let adm = |r: &RegistroAparelho, chave: &[u8; 32]| {
+        let admin_pub = admin.verifying_key().to_bytes();
+        let worker_pub = c.raiz.verifying_key().to_bytes();
+        Pendente::aceitar_registrado(
+            r,
+            &Confianca {
+                admin: &admin_pub,
+                worker: &worker_pub,
+                chave_pareada: chave,
+                hub: &c.hub,
+                modo: Inscricao::Criacao,
+            },
+            c.vinculo.clone(),
+            c.desafio.clone(),
+            &crypto::sign(&c.raiz, &c.desafio.bytes(WORKER)),
+            110,
+        )
+    };
+    registro.assinatura = crypto::sign(&c.raiz, &registro.bytes());
+    assert!(adm(&registro, &chave_pareada).is_err());
+    registro.assinatura = crypto::sign(&admin, &registro.bytes());
+    assert!(adm(&registro, &chave_pareada).is_ok());
+    assert!(adm(&registro, &c.vinculo.aparelho).is_err());
+    registro.vence = 199;
+    registro.assinatura = crypto::sign(&admin, &registro.bytes());
+    assert!(adm(&registro, &chave_pareada).is_err());
+}
+
+#[test]
+fn consumo_resiste_a_corrida_e_reabertura_do_banco() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("consumo.sqlite");
+    let mut c = Cenario::novo();
+    c.desafio.vence = c.desafio.emitido + TTL_MS;
+    let confirmar = || {
+        let mut db = Connection::open(&path).unwrap();
+        let pendente = c.aceitar(c.desafio.clone(), Inscricao::Criacao, 110).unwrap();
+        let prova_aparelho = crypto::sign(&c.aparelho, &c.desafio.bytes(APARELHO));
+        pendente.consumir(&mut db, |_| Ok(Some(c.vinculo.clone())), &c.hub, &prova_aparelho, || 111).is_ok()
+    };
+    let barreira = std::sync::Barrier::new(2);
+    let correr = || {
+        barreira.wait();
+        confirmar()
+    };
+    std::thread::scope(|s| {
+        let a = s.spawn(correr);
+        let b = correr();
+        assert_ne!(a.join().unwrap(), b);
+    });
+    assert!(!confirmar());
+}
+
+#[test]
+fn chave_do_hub_nao_e_regenerada_quando_falta_ou_diverge() {
+    let credencial = keyring::mock::MockCredential::default();
+    let entry = keyring::Entry::new_with_credential(Box::new(credencial));
+    let signing = SigningKey::from_bytes(&crypto::random());
+    let publica = signing.verifying_key().to_bytes();
+    assert!(chave_do_hub(&entry, &publica).is_err());
+    entry.set_secret(signing.as_bytes()).unwrap();
+    assert!(chave_do_hub(&entry, &publica).is_ok());
+    assert!(chave_do_hub(&entry, &[0; 32]).is_err());
 }
