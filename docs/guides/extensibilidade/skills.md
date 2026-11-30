@@ -1,6 +1,6 @@
 # Skills na Mexerica
 
-[Índice](/developers/api-e-mcp/visao-geral) · [Segurança](seguranca.md) · [Fontes de skills](fontes.md#skills)
+[Índice](README.md) · [Segurança](seguranca.md) · [Fontes de skills](fontes.md#skills)
 
 Uma skill registra como conduzir um trabalho. Sua descrição ajuda o motor a
 decidir quando ler as instruções; não constitui um gatilho determinístico nem

@@ -1,6 +1,6 @@
 # Fontes do guia de extensibilidade da Mexerica
 
-[Índice](/developers/api-e-mcp/visao-geral)
+[Índice](README.md)
 
 **Consulta: 04/11/2026 (UTC), para todas as fontes abaixo.** Este inventário
 registra as fontes oficiais usadas neste guia.
@@ -93,7 +93,7 @@ distintos.
 
 O inventário local usa `host/src/mcp.rs`, `host/src/market/`,
 `host/src/guard_hub/mcp/` e `host/src/agent/bot/session.rs` na base indicada no
-[índice](/developers/api-e-mcp/visao-geral). Os contratos de produto são
+[índice](README.md). Os contratos de produto são
 [credenciais](../../features/connector-credentials.md),
 [marketplace](../../features/marketplace.md) e o
 plano de Conectores.

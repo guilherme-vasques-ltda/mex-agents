@@ -13,7 +13,11 @@ import { ContextoAjuste } from '../contexto/ContextoAjuste'
 
 const mod = isMac ? '⌘' : 'Ctrl'
 
-export function ConversaSettings() {
+/**
+ * `basica`: Conversas e voz (envio, limites, arquivar, o medidor de contexto). `avancada`: Avançado > Conversa (o gatilho
+ * de compressão e as conversas paradas, e as Skills no menu /).
+ */
+export function ConversaSettings({ parte = 'basica' }: { parte?: 'basica' | 'avancada' }) {
   const t = useT()
   const idioma = useIdioma()
   const open = window.codync.appScheme === 'mexerica-open'
@@ -26,19 +30,23 @@ export function ConversaSettings() {
   ]
   return (
     <div {...superficieIdioma(idioma)} className="idioma-superficie" style={{ display: 'contents' }}><CardForm>
-      <CardSection title={t('conversa.envio.titulo')} footer={sendFooter(sendMode, t)}>
-        <ValueRow label={t('conversa.envio.atalho')} detail={t('conversa.envio.atalhoDetalhe')}>
-          <ChoicePicker language={superficieIdioma(idioma)} selection={sendMode} options={options} onChange={setSendMode} />
-        </ValueRow>
-      </CardSection>
-      {/* DON-907 C4: lida e gravada no Hub (docs/reference/design/don-907-c4/README.md). */}
-      <LimitesDeUsoSection />
-      {/* DON-907 C5: o prazo é do Hub (docs/reference/design/don-907-c5/README.md). */}
-      {!open && <ArquivarSozinhoSection />}
-      {!open && <ContextoAjuste />}
-      {!open && <CardSection title={t('conversa.avancado.titulo')}>
-        <SwitchRow title={t('conversa.avancado.skillsMenu')} detail={t('conversa.avancado.skillsMenuDetalhe')} on={slashSkills} onChange={setSlashSkills} />
-      </CardSection>}
+      {parte === 'basica' ? <>
+        <CardSection title={t('conversa.envio.titulo')} footer={sendFooter(sendMode, t)}>
+          <ValueRow label={t('conversa.envio.atalho')} detail={t('conversa.envio.atalhoDetalhe')}>
+            <ChoicePicker language={superficieIdioma(idioma)} selection={sendMode} options={options} onChange={setSendMode} />
+          </ValueRow>
+        </CardSection>
+        {/* DON-907 C4: lida e gravada no Hub (docs/reference/design/don-907-c4/README.md). */}
+        <LimitesDeUsoSection />
+        {/* DON-907 C5: o prazo é do Hub (docs/reference/design/don-907-c5/README.md). */}
+        {!open && <ArquivarSozinhoSection />}
+        {!open && <ContextoAjuste parte="medidor" />}
+      </> : <>
+        {!open && <ContextoAjuste parte="gatilho" />}
+        {!open && <CardSection title={t('conversa.avancado.titulo')}>
+          <SwitchRow title={t('conversa.avancado.skillsMenu')} detail={t('conversa.avancado.skillsMenuDetalhe')} on={slashSkills} onChange={setSlashSkills} />
+        </CardSection>}
+      </>}
     </CardForm></div>
   )
 }

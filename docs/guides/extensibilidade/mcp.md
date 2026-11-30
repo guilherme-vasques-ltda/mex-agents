@@ -1,6 +1,6 @@
 # MCP na Mexerica
 
-[Índice](/developers/api-e-mcp/visao-geral) · [Segurança](seguranca.md) · [Fontes MCP](fontes.md#mcp)
+[Índice](README.md) · [Segurança](seguranca.md) · [Fontes MCP](fontes.md#mcp)
 
 MCP conecta um aplicativo a ferramentas e dados usando JSON-RPC 2.0. O host MCP
 coordena clientes que conversam com servidores; esse papel do padrão não deve

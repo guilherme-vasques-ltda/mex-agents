@@ -11,6 +11,8 @@ import { ConectarInline } from '../contas-ia/ConectarInline'
 import { LEARNINGS, LearningStore, automaticoDisponivel, modelFamily, modelNotices, modelPatch, type Learning } from './model'
 import { CAMPOS, SobreVoceStore, identidade, type Campo } from './sobre-voce'
 import { useEstadoDaPagina } from '../../settings/estado-pagina'
+import { SemCapacidade } from '../ajustes/SemCapacidade'
+import { useVisaoPorSpace } from '../ajustes/use-visao'
 import './memoria-ajustes.css'
 
 const STATE = { connected: 'memoria.modelo.conta.conectada', unverified: 'memoria.modelo.conta.naoConfirmada', unavailable: 'memoria.modelo.conta.indisponivel', disconnected: 'memoria.modelo.conta.desconectada' } as const
@@ -30,10 +32,12 @@ export function MemoriaPage() {
   const idioma = useIdioma()
   const [computer, setComputer] = useEstadoDaPagina('memoria/computador', () => app.selectedStore?.computer.id ?? (app.computers.length === 1 ? app.computers[0]!.id : ''))
   const host = computer ? app.store(computer) : null
+  // "Sobre você" é do Space: sem o contrato do Hub, só o Pessoal o lê (modo legado); outro Space vê o aviso.
+  const visao = useVisaoPorSpace('memoriaPerfil', host)
   return <div className="memoria-ajustes idioma-superficie" {...superficieIdioma(idioma)}>
     {app.computers.length > 1 && <label className="memoria-computador"><span>{t('memoria.computador')}</span>
       <ChoicePicker language={superficieIdioma(idioma)} selection={computer} options={[{ id: '', label: t('memoria.computador.escolha') }, ...app.computers.map((c) => ({ id: c.id, label: c.name }))]} onChange={setComputer} /></label>}
-    {host ? <><SemConexao host={host} /><SobreVoceCard key={`sv-${computer}`} host={host} /><MemoriaCard key={computer} host={host} /></> : <p className="memoria-nota">{t('memoria.computador.escolha')}</p>}
+    {host ? <><SemConexao host={host} />{visao === 'completo' ? <SobreVoceCard key={`sv-${computer}`} host={host} /> : <SemCapacidade />}<MemoriaCard key={computer} host={host} /></> : <p className="memoria-nota">{t('memoria.computador.escolha')}</p>}
   </div>
 }
 
