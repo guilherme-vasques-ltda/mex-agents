@@ -20,6 +20,7 @@ usuário. Visão geral e limites desta cópia: [README.md](README.md).
 | `packaging/cua-driver/` | Fixação (`driver.json`) e verificação (`fetch.mjs`) do driver de controle de computador |
 | `docs/` | Arquitetura, guias, manual do harness e vetores de teste |
 | `brand/` | Ativos de marca |
+| `enterprise/` | Licença dos futuros recursos de organização (Elastic License 2.0; o resto é Apache-2.0, veja [LICENSING.md](LICENSING.md)). Ainda não há recurso implementado ali, e o Hub compila e roda sem ela |
 | `openwiki/` | Memória técnica dos agentes (wiki com Claims e evidências do código); a documentação oficial segue em `docs/` |
 
 ## OpenWiki e Mintlify

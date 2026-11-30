@@ -82,6 +82,7 @@ pub(crate) mod decisor;
 pub(crate) mod delegacao;
 pub(crate) mod doctor;
 pub(crate) mod donna_fixa;
+pub(crate) mod edicao;
 pub mod engine_accounts;
 pub mod engine_setup;
 pub(crate) mod enrollment;

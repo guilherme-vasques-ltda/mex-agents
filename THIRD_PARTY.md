@@ -22,6 +22,7 @@ Não é parecer jurídico.
 - Fixture de teste com o esquema do wacli (MIT) em `host/src/fork/whatsapp/wacli_fixture.sql`.
 - `LICENSE` de Exa e de Supabase (MIT), empacotada pelo Hub com as skills de conector em `host/catalogo/skills/`.
 - Skills inteiras de terceiros no catálogo do Hub (`host/src/fork/skill_catalog/registry.json`), com a licença de cada uma.
+- Texto da Elastic License 2.0 em `enterprise/LICENSE`, copiado sem alteração de https://www.elastic.co/licensing/elastic-license (licença da pasta `enterprise/`, não de um componente de terceiros).
 - pi-mono (MIT) vendorizado em `motor/vendor/pi-mono/`, com as dependências npm do motor (Anthropic, OpenAI, Google).
 - Fontes da interface (SIL OFL 1.1, texto ao lado de cada arquivo) em `apps/desktop/src/renderer/assets/fonts/`.
 - Pacotes npm de produção do desktop listados em `packaging/avisos/INVENTARIO-DEPENDENCIAS.md`, incluindo `lucide` (ISC), `@noble/ciphers` (MIT), `@noble/curves` (MIT), `@noble/hashes` (MIT), `@clerk/clerk-js` (MIT) e `electron-updater` (MIT).
