@@ -121,7 +121,7 @@ export function responderOf(store: ResponderStore, device: () => string = origin
       if (store.envioBloqueado?.(chatId)) { store.avisarEnvioBloqueado?.(chatId); return null }
       const failed = previous ? store.allEntries(chatId).find((e) => e.data.clientNonce === previous && e.data.status === 'failed') : undefined
       if (failed) store.discard(failed)
-      const nonce = failed && failed.data.text === text ? previous! : crypto.randomUUID()
+      const nonce = failed && failed.data.text === text.trim() ? previous! : crypto.randomUUID()
       if (store.send(text, chatId, { ...answerOptions(text, origin, device()), nonce }) === 'bloqueado') return null
       return nonce
     },

@@ -73,7 +73,8 @@ test('B1: falha de envio devolve o campo com o texto e o aviso; tentar de novo u
   assert.equal(view.editable, true, 'campo liberado; o componente mantém o texto digitado')
   assert.equal(view.alert, 'torre.resp.naoEnviada', 'o mesmo aviso do chat')
   assert.equal(view.button, 'torre.tentarDeNovo')
-  assert.equal(r.answer('rota', 'Reserva o do centro.', origin, nonce), nonce)
+  f.entries[0]!.data.text = 'Reserva o do centro.'
+  assert.equal(r.answer('rota', '  Reserva o do centro.\n', origin, nonce), nonce, 'espaço nas bordas não muda o conteúdo enviado')
   assert.equal(f.entries.length, 1, 'a entrada falha sai antes do reenvio: uma mensagem só')
   assert.equal(f.sent[1]![2].nonce, nonce)
   assert.equal(r.sendState('rota', nonce), 'sending')
