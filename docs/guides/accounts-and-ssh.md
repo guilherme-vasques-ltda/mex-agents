@@ -1,6 +1,6 @@
 # Accounts, device approval and SSH
 
-O desktop usa a API de conta (`apps/desktop/src/main/account.ts`), com token protegido pelo `safeStorage` e OAuth no navegador do sistema. Os clientes móveis são mantidos separadamente.
+O desktop usa a API de conta (`apps/desktop/src/main/account.ts`), com token protegido pelo `safeStorage` e OAuth no navegador do sistema. Os clientes móveis ficam em `apps/mobile/`.
 
 ## Configuration
 

@@ -133,7 +133,8 @@
               "architecture/overview",
               "architecture/conversation-runtime",
               "architecture/desktop-app",
-              "architecture/file-structure"
+              "architecture/file-structure",
+              "architecture/onde-fica-cada-parte"
             ]
           },
           {

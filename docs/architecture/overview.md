@@ -83,4 +83,4 @@ Remote screen uses the channel for signaling and WebRTC for media/input. Cloudfl
 
 Client/host compatibility uses mutual minimum versions (`minApp` / `minHost`, see compatibility). The channel wire version (`v=1`), pairing URL version (`v=3`) and the cloud health endpoint's service version are separate values.
 
-A configuração de conta do desktop fica em `apps/desktop/config/` e é processada por `apps/desktop/tools/account-config.mjs`. Os clientes móveis ficam em repositório separado.
+A configuração de conta do desktop fica em `apps/desktop/config/` e é processada por `apps/desktop/tools/account-config.mjs`. Os clientes móveis ficam em `apps/mobile/`.
