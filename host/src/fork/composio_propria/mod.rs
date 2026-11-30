@@ -171,7 +171,8 @@ async fn estado(store: &Store, space: &str) -> Result<Value> {
     }
 }
 
-/// Chave e geração nova na mesma transação; o cache da geração anterior sai junto.
+/// Chave e geração nova na mesma transação que confere o Space: um salvamento que termina depois da exclusão do Space
+/// não recria o registro. O cache da geração anterior sai junto.
 fn gravar(store: &Store, space: &str, chave: &str) -> Result<String> {
     let selada = crate::market::vault::seal(store, &slot_chave(space), chave)?;
     let geracao = uuid::Uuid::new_v4().to_string();
@@ -179,6 +180,7 @@ fn gravar(store: &Store, space: &str, chave: &str) -> Result<String> {
     {
         let mut db = store.db.locked();
         let transacao = db.transaction()?;
+        crate::fork::spaces::store::require_space(&transacao, space)?;
         crate::market::vault::write_sealed(&transacao, &slot_chave(space), &selada)?;
         transacao.execute(
             "INSERT INTO kv(k,v) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET v=?2",
@@ -195,14 +197,21 @@ fn gravar(store: &Store, space: &str, chave: &str) -> Result<String> {
 /// Volta ao modo gerenciado: apaga a chave e a geração do Space e o cache das conexões lidas com ela. Não abre o
 /// cofre: funciona com ele trancado.
 fn remover(store: &Store, space: &str) -> Result<()> {
-    let geracao = store.kv_read(&slot_geracao(space))?;
-    {
-        let mut db = store.db.locked();
-        let transacao = db.transaction()?;
-        transacao
-            .execute("DELETE FROM kv WHERE k IN (?1, ?2)", rusqlite::params![slot_chave(space), slot_geracao(space)])?;
-        transacao.commit()?;
-    }
+    let mut db = store.db.locked();
+    let transacao = db.transaction()?;
+    apagar_do_space(&transacao, space)?;
+    transacao.commit()?;
+    Ok(())
+}
+
+/// Apaga a chave, a geração e o cache do Space na transação de quem chama; a exclusão do Space usa a mesma.
+pub(crate) fn apagar_do_space(c: &rusqlite::Connection, space: &str) -> Result<()> {
+    let geracao: Option<String> = rusqlite::OptionalExtension::optional(c.query_row(
+        "SELECT v FROM kv WHERE k=?1",
+        [slot_geracao(space)],
+        |r| r.get(0),
+    ))?;
+    c.execute("DELETE FROM kv WHERE k IN (?1, ?2)", rusqlite::params![slot_chave(space), slot_geracao(space)])?;
     if let Some(geracao) = geracao {
         CACHE.locked().remove(&geracao);
     }

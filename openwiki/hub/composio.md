@@ -27,7 +27,7 @@ O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-
 
 ## Chave própria por Space
 
-O módulo `composio_propria` atende três métodos do app: `composioPropria`, `composioPropriaSalvar` e `composioPropriaRemover`. A chave fica selada no cofre, num registro por Space. A rota do Space é `Gerenciada` só quando não há chave guardada: com chave guardada e cofre trancado ou ilegível, a resposta é o erro `cofre_trancado`, nunca a conta gerenciada. A lista de conexões lida vale por 60 segundos.
+O módulo `composio_propria` atende três métodos do app: `composioPropria`, `composioPropriaSalvar` e `composioPropriaRemover`. A chave fica selada no cofre, num registro por Space. A rota do Space é `Gerenciada` só quando não há chave guardada: com chave guardada e cofre trancado ou ilegível, a resposta é o erro `cofre_trancado`, nunca a conta gerenciada. A lista de conexões lida vale por 60 segundos. A exclusão do Space apaga a chave e a geração na mesma transação, e o cliente HTTP não segue redirect.
 
 No Hub sem conta, os três métodos ficam só para o dono local.
 

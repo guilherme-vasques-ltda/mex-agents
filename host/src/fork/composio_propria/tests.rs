@@ -194,6 +194,52 @@ async fn trocar_a_chave_descarta_o_cache_da_anterior() {
     assert_eq!(estado["apps"][0]["toolkit"], "notion");
 }
 
+#[tokio::test]
+async fn redirect_do_composio_nao_leva_a_chave_para_outra_origem() {
+    let hub = hub_de_prova();
+    let (destino, pedidos_destino) = api().await;
+    let alvo = format!("{destino}/connected_accounts");
+    let app =
+        axum::Router::new().fallback(move || {
+            let alvo = alvo.clone();
+            async move {
+                (axum::http::StatusCode::TEMPORARY_REDIRECT, [(axum::http::header::LOCATION, alvo)]).into_response()
+            }
+        });
+    let escuta = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origem = format!("http://{}", escuta.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(escuta, app).await.unwrap() });
+
+    let erro = chamar(&hub, &origem, "composioPropriaSalvar", json!({"chave": VALIDA})).await.unwrap_err().to_string();
+    assert!(erro.starts_with("composio_indisponivel"), "um 3xx é falha, não é seguido: {erro}");
+    assert_eq!(pedidos_destino.load(Ordering::SeqCst), 0, "a chave não chega à outra origem");
+    assert_eq!(hub.store.kv_read(&slot("composio-propria", PESSOAL)).unwrap(), None);
+}
+
+#[test]
+fn salvamento_que_termina_depois_da_exclusao_do_space_nao_recria_o_registro() {
+    let hub = hub_de_prova();
+    let excluido = "33333333-3333-4333-8333-333333333333";
+    let erro = gravar(&hub.store, excluido, VALIDA).unwrap_err();
+    assert!(erro.to_string().contains("space_not_found"), "{erro}");
+    assert_eq!(hub.store.kv_read(&slot("composio-propria", excluido)).unwrap(), None);
+    assert_eq!(hub.store.kv_read(&slot("composio-propria.geracao", excluido)).unwrap(), None);
+}
+
+#[test]
+fn apagar_do_space_tira_chave_geracao_e_cache_so_daquele_space() {
+    let hub = hub_de_prova();
+    let geracao = gravar(&hub.store, PESSOAL, VALIDA).unwrap();
+    CACHE.locked().insert(geracao.clone(), Lida { apps: Vec::new(), em: Instant::now() });
+    let outro = "44444444-4444-4444-8444-444444444444";
+    hub.store.kv_set(&slot("composio-propria", outro), "selada-ficticia").unwrap();
+    apagar_do_space(&hub.store.db.locked(), PESSOAL).unwrap();
+    assert_eq!(hub.store.kv_read(&slot("composio-propria", PESSOAL)).unwrap(), None);
+    assert_eq!(hub.store.kv_read(&slot("composio-propria.geracao", PESSOAL)).unwrap(), None);
+    assert!(!CACHE.locked().contains_key(&geracao));
+    assert!(hub.store.kv_read(&slot("composio-propria", outro)).unwrap().is_some());
+}
+
 #[test]
 fn so_este_computador_chama_os_metodos() {
     use crate::api::devices::permit;

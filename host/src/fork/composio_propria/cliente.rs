@@ -2,6 +2,7 @@
 //! cabeçalho `x-api-key`; nenhuma falha a repete nem repete a resposta do Composio.
 use super::App;
 use serde_json::Value;
+use std::sync::LazyLock;
 use std::time::Duration;
 
 const API: &str = "https://backend.composio.dev/api/v3.1";
@@ -100,16 +101,23 @@ fn slug_valido(slug: &str) -> bool {
     (1..=64).contains(&slug.len()) && slug.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
+/// Sem seguir redirect: a chave vai no cabeçalho e não pode acompanhar um 3xx para outra origem. Um 3xx é
+/// `Indisponivel`.
+fn http() -> &'static reqwest::Client {
+    static CLIENTE: LazyLock<reqwest::Client> = LazyLock::new(|| {
+        reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .expect("TLS setup failed: install the ca-certificates package")
+    });
+    &CLIENTE
+}
+
 async fn pagina(chave: &str, consulta: &[(&str, String)]) -> Result<Value, Falha> {
     let url = reqwest::Url::parse_with_params(&format!("{}/connected_accounts", api_base()), consulta)
         .map_err(|_| Falha::Indisponivel)?;
-    let resposta = crate::http()
-        .get(url)
-        .header("x-api-key", chave)
-        .timeout(TIMEOUT)
-        .send()
-        .await
-        .map_err(|_| Falha::Indisponivel)?;
+    let resposta =
+        http().get(url).header("x-api-key", chave).timeout(TIMEOUT).send().await.map_err(|_| Falha::Indisponivel)?;
     match resposta.status().as_u16() {
         200..=299 => resposta.json::<Value>().await.map_err(|_| Falha::RespostaInvalida),
         401 | 403 => Err(Falha::ChaveRecusada),
