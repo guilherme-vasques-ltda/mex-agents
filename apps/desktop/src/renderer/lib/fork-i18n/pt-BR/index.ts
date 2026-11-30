@@ -24,6 +24,7 @@ import { textos as projetos } from './projetos.ts'
 import { textos as propostas } from './propostas.ts'
 import { textos as conversaCusto } from './conversa/custo.ts'
 import { textos as conversaFila } from './conversa/fila.ts'
+import { textos as conversaPdfSenha } from './conversa/pdfSenha.ts'
 import { textos as conversaAprovacao } from './conversa/aprovacao.ts'
 import { textos as conversaCompositor } from './conversa/compositor.ts'
 import { textos as conversaMensagens } from './conversa/mensagens.ts'
@@ -117,6 +118,7 @@ export const ptBR = {
   ...conversaArquivar,
   ...conversaCusto,
   ...conversaFila,
+  ...conversaPdfSenha,
   ...conversaAprovacao,
   ...conversaCompositor,
   ...conversaMensagens,

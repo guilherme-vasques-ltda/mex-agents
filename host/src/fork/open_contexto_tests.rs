@@ -316,3 +316,20 @@ fn resumo_grande_demais_e_recusado_sem_truncar() {
     assert_eq!(parse_summary("RESUMO:\nok\n").unwrap(), "ok");
     assert!(parse_summary("sem formato").is_err());
 }
+
+#[test]
+fn clear_recusa_a_aba_com_pdf_liberado_e_a_previa_fica_com_a_mensagem() {
+    let (hub, dir) = hub_de_teste();
+    v4(&hub, "conta-a", "t-a", "p");
+    let root = crate::chat::uploads::root(&hub.store.bot("bot-a").unwrap().unwrap().config);
+    let id = crate::chat::fork_attachments::test_upload(&root, true);
+    let data = json!({"text": "anexo", "status": "sent", "deliveredThread": "t-a",
+        "attachments": [{"id": id, "name": "extrato.pdf"}]});
+    hub.add_entry(&Lane::main("bot-a"), EntryKind::User, 1, &data).unwrap();
+    let error = clear_as(&hub, "conta-a").unwrap_err();
+    assert_eq!(error.to_string(), "clear_unproven_messages");
+    assert_eq!(count(&hub, None), 1, "a mensagem com o anexo fica");
+    assert!(root.join(&id).exists(), "a prévia segue com a mensagem que a cita");
+    let _ = std::fs::remove_dir_all(root.join(&id));
+    let _ = std::fs::remove_dir_all(dir);
+}

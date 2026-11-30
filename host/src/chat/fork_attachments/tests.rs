@@ -263,7 +263,7 @@ fn texto_com_codificacao_e_conteudo_sem_autoridade() {
 fn tamanho_corrompido_e_formato_desconhecido_falham_sem_perder_o_original() {
     let file = tempfile::tempfile().unwrap();
     file.set_len(MAX_INPUT + 1).unwrap();
-    let saved: Value = serde_json::from_slice(&prepare(file, Path::new("grande.pdf"), None).unwrap()).unwrap();
+    let saved: Value = serde_json::from_slice(&prepare(file, Path::new("grande.pdf"), None, None).unwrap()).unwrap();
     assert!(saved["preview"]["status"].as_str().unwrap().contains("acima do limite"));
     assert_eq!(saved["preview"]["code"], "grande_demais");
     for name in ["invalido.pdf", "invalido.docx", "invalido.xlsx", "invalido.xls"] {
@@ -362,6 +362,7 @@ fn cada_motivo_tem_codigo_e_mensagem_com_o_detalhe() {
         (Motivo::PaginasNaoLidas, "paginas_nao_lidas"),
         (Motivo::SemTexto, "sem_texto"),
         (Motivo::ProtegidoPorSenha, "protegido_por_senha"),
+        (Motivo::SenhaIncorreta, "senha_incorreta"),
         (Motivo::Corrompido, "corrompido"),
         (Motivo::GrandeDemais, "grande_demais"),
         (Motivo::TempoEsgotado, "tempo_esgotado"),
@@ -448,6 +449,60 @@ fn pdf_com_senha_tem_motivo_proprio() {
     let (_, _, preview) = upload("protegido.pdf", &data);
     assert_eq!(preview["code"], "protegido_por_senha", "{preview}");
     assert!(preview["status"].as_str().unwrap().contains("protegido por senha"));
+}
+
+fn pdf_cifrado(senha: &str) -> Vec<u8> {
+    let mut doc = Document::load_mem(&pdf(true)).unwrap();
+    doc.trailer.set("ID", vec![Object::string_literal(vec![1u8; 16]), Object::string_literal(vec![1u8; 16])]);
+    let state = lopdf::EncryptionState::try_from(lopdf::EncryptionVersion::V2 {
+        document: &doc,
+        owner_password: "dono-ficticio",
+        user_password: senha,
+        key_length: 128,
+        permissions: lopdf::Permissions::all(),
+    })
+    .unwrap();
+    doc.encrypt(&state).unwrap();
+    let mut data = Vec::new();
+    doc.save_to(&mut data).unwrap();
+    data
+}
+
+#[test]
+fn senha_do_pdf_libera_o_texto_sem_ficar_guardada() {
+    let senha = "senha-ficticia-42";
+    let (home, meta, preview) = upload("extrato.pdf", &pdf_cifrado(senha));
+    assert_eq!(preview["code"], "protegido_por_senha", "{preview}");
+    let root = home.path().canonicalize().unwrap();
+    let path = super::super::uploads::path_of(&root, &meta).unwrap();
+    assert!(needs_password(&path));
+    assert!(unlock(&path, "").is_err());
+    assert!(unlock(&path, &"x".repeat(MAX_PASSWORD + 1)).is_err());
+    let (code, prepared) = unlock(&path, "senha-errada").unwrap();
+    assert_eq!(code, "senha_incorreta");
+    assert!(prepared.is_none());
+    assert!(needs_password(&path), "senha errada mantém a prévia anterior");
+    let (code, prepared) = unlock(&path, senha).unwrap();
+    assert_eq!(code, "lido");
+    write_unlocked(&path, &prepared.unwrap()).unwrap();
+    assert!(!needs_password(&path));
+    let saved = read_prepared(&path).unwrap();
+    assert!(saved["preview"]["text"].as_str().unwrap().contains("Saldo ficticio"), "{saved}");
+    assert_eq!(saved[UNLOCKED], true, "a prévia lida com a senha fica marcada para a limpeza");
+    assert!(visual_valid(&path, &meta, &saved) || saved["visualTag"].is_null());
+    let sidecar = std::fs::read(path.parent().unwrap().join(SIDECAR)).unwrap();
+    assert!(!sidecar.windows(senha.len()).any(|w| w == senha.as_bytes()));
+    assert!(unlock(&path, senha).is_err(), "sem senha pendente");
+}
+
+#[test]
+fn tentativas_de_senha_tem_limite_por_anexo() {
+    let id = uuid::Uuid::new_v4().to_string();
+    for _ in 0..UNLOCK_TRIES {
+        assert!(unlock_attempt(&id));
+    }
+    assert!(!unlock_attempt(&id));
+    assert!(unlock_attempt(&uuid::Uuid::new_v4().to_string()));
 }
 
 #[test]

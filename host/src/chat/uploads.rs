@@ -80,6 +80,11 @@ pub fn append(root: &Path, upload: &str, name: &str, offset: u64, data: &[u8], d
     Ok(done.then(|| json!({"id": upload, "name": path.file_name().map(|n| n.to_string_lossy()), "size": end})))
 }
 
+/// The finished upload is a PDF waiting for its password.
+pub fn needs_password(root: &Path, upload: &str) -> bool {
+    resolve(root, upload).is_ok_and(|(path, _)| super::fork_attachments::needs_password(&path))
+}
+
 /// A finished upload: its path and chat metadata.
 pub fn resolve(root: &Path, upload: &str) -> Result<(PathBuf, Value)> {
     #[cfg(unix)]

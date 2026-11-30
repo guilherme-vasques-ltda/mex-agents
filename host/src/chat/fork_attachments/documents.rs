@@ -100,10 +100,23 @@ fn decode(data: &[u8]) -> Result<(Cow<'_, str>, &str)> {
     Ok((text, encoding.name()))
 }
 
-pub(super) fn pdf(data: &[u8]) -> Result<Pdf> {
-    let document =
-        lopdf::Document::load_mem_with_options(data, lopdf::LoadOptions::with_max_decompressed_size(8 * 1024 * 1024))?;
-    ensure!(!document.is_encrypted(), Falha(Motivo::ProtegidoPorSenha, "PDF com senha"));
+pub(super) fn pdf(data: &[u8], password: Option<&str>) -> Result<Pdf> {
+    let mut options = lopdf::LoadOptions::with_max_decompressed_size(8 * 1024 * 1024);
+    options.password = password.map(str::to_owned);
+    let document = match lopdf::Document::load_mem_with_options(data, options) {
+        Err(lopdf::Error::InvalidPassword) if password.is_some() => {
+            anyhow::bail!(Falha(Motivo::SenhaIncorreta, "senha não confere"))
+        }
+        loaded => loaded?,
+    };
+    ensure!(
+        !document.is_encrypted(),
+        if password.is_some() {
+            Falha(Motivo::SenhaIncorreta, "senha não confere")
+        } else {
+            Falha(Motivo::ProtegidoPorSenha, "PDF com senha")
+        }
+    );
     let pages = document.get_pages();
     ensure!(!pages.is_empty(), Falha(Motivo::Corrompido, "PDF sem páginas"));
     let room = super::MAX_TEXT - 64;

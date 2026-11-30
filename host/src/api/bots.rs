@@ -303,14 +303,59 @@ pub(super) async fn call(
             let (offset, done) = (b["offset"].as_u64().unwrap_or(0), b["done"] == true);
             let authority = crate::fork::autoridade::Autoridade::de_requisicao(caller).cloned();
             let hub = hub.clone();
-            let attachment = tokio::task::spawn_blocking(move || {
+            let (attachment, needs_password) = tokio::task::spawn_blocking(move || {
                 #[cfg(test)]
                 crate::fork::sessoes::call_tests::before_effect(&hub.store, "upload_write");
                 crate::fork::autoridade::Autoridade::no_efeito(&hub, authority.as_ref(), || Ok(()))?;
-                crate::chat::uploads::append(&root, &id, &name, offset, &data, done)
+                let attachment = crate::chat::uploads::append(&root, &id, &name, offset, &data, done)?;
+                let needs_password = attachment.is_some() && crate::chat::uploads::needs_password(&root, &id);
+                if attachment.is_some() {
+                    let ttl = crate::chat::fork_attachments::UNSENT_TTL;
+                    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, ttl);
+                }
+                anyhow::Ok((attachment, needs_password))
             })
             .await??;
-            json!({"attachment": attachment})
+            if needs_password {
+                json!({"attachment": attachment, "needsPassword": true})
+            } else {
+                json!({"attachment": attachment})
+            }
+        }
+        // Senha de um PDF anexado, digitada no campo do app: o Hub prepara o PDF de novo com ela e a descarta.
+        // A senha nunca vai ao motor, ao modelo, ao log nem ao disco. Resposta: `{code, needsPassword}`.
+        "unlockUpload" => {
+            let mut b = b;
+            let password = zeroize::Zeroizing::new(match b.get_mut("password").map(Value::take) {
+                Some(Value::String(password)) => password,
+                _ => anyhow::bail!("missing password"),
+            });
+            let bot = str_arg(&b, "botId")?.to_owned();
+            let row = hub.store.bot(&bot)?.filter(|r| !r.deleted);
+            let root = crate::chat::uploads::root(&row.ok_or_else(|| anyhow!("unknown bot"))?.config);
+            let id = str_arg(&b, "uploadId")?.to_ascii_lowercase();
+            uuid::Uuid::parse_str(&id).context("invalid upload")?;
+            let authority = crate::fork::autoridade::Autoridade::de_requisicao(caller).cloned();
+            let hub = hub.clone();
+            let (code, needs_password) = tokio::task::spawn_blocking(move || {
+                use crate::fork::autoridade::Autoridade;
+                Autoridade::no_efeito(&hub, authority.as_ref(), || Ok(()))?;
+                let (path, _) = crate::chat::uploads::resolve(&root, &id)?;
+                anyhow::ensure!(crate::chat::fork_attachments::needs_password(&path), "anexo sem senha pendente");
+                anyhow::ensure!(
+                    crate::chat::fork_attachments::unlock_attempt(&id),
+                    "too many password attempts; wait a few minutes"
+                );
+                let (code, prepared) = crate::chat::fork_attachments::unlock(&path, &password)?;
+                drop(password);
+                if let Some(prepared) = prepared {
+                    crate::chat::fork_attachments::save_unlocked(&hub, &bot, &path, &prepared, authority.as_ref())?;
+                    return anyhow::Ok((code, false));
+                }
+                anyhow::Ok((code, true))
+            })
+            .await??;
+            json!({"code": code, "needsPassword": needs_password})
         }
         // A sent file, back in chunks (chat previews on other devices).
         "readUpload" => {

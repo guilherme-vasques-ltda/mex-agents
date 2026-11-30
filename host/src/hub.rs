@@ -811,6 +811,11 @@ impl Hub {
         crate::fork::times::check_bot_deletion(&self.store, id)?;
         let tower_change = crate::fork::control_tower::deletion(self, id)?;
         let led = crate::fork::lider_canal::led_by(&self.store, id)?;
+        let uploads = self
+            .store
+            .bot(id)?
+            .filter(|row| row.config.context.is_none())
+            .map(|row| crate::chat::uploads::root(&row.config));
         let committed = {
             // A exclusão é recusada com reserva de resposta da Open viva; com o fence retido só até o fim do commit,
             // um turno concorrente espera `RUNNING` e recusa ao ver o bot apagado (RUNNING antes das travas do Hub).
@@ -843,6 +848,12 @@ impl Hub {
                 && error.kind() != std::io::ErrorKind::NotFound
             {
                 tracing::warn!(error = %error, "couldn't remove a deleted bot's shared files");
+            }
+            if let Some(uploads) = uploads
+                && let Err(error) = std::fs::remove_dir_all(&uploads)
+                && error.kind() != std::io::ErrorKind::NotFound
+            {
+                tracing::warn!(error = %error, "couldn't remove a deleted bot's uploads");
             }
         });
         // A deleted bot leaves its groups; what it said there stays.

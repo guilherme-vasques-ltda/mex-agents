@@ -790,6 +790,7 @@ pub(crate) const SEM_CERCA: &[&str] = &[
     "stop",
     "newSession",
     "upload",
+    "unlockUpload",
     "donnaConversationUpload",
     "reorderBots",
     "donnaConversationRead",

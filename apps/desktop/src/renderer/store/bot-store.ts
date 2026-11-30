@@ -26,6 +26,7 @@ import { BotSync, sleep } from './bot-sync'
 import type { SessionIntent } from './fork-sessions'
 import { botEditorUpdate } from '@shared/bot-autonomy'
 import { bloqueioSenha, destinoSenha, type ResultadoEnvio } from './fork-senha-bloqueio'
+import { pdfSenha } from './fork-pdf-senha'
 import { erroDoEnvio, recusaOpen, respostaEmAndamento } from '../views/fork/spaces/erro-envio'
 
 export { builtInBackendName, type Connection } from './bot-mirror'
@@ -161,7 +162,15 @@ export class BotStore extends BotSync {
             for (const file of pending) {
               const id = crypto.randomUUID()
               this.uploadsEmCurso++
-              try { await client.upload(botId, id, file.name, file.data) } finally { this.uploadsEmCurso-- }
+              let needsPassword = false
+              try { ({ needsPassword } = await client.upload(botId, id, file.name, file.data)) } finally { this.uploadsEmCurso-- }
+              if (needsPassword) {
+                await pdfSenha.pedir(file.name, async (senha) => {
+                  try { return await client.unlockUpload(botId, id, senha) ? 'errada' : 'aberto' } catch (error) {
+                    return String(error instanceof Error ? error.message : error).includes('too many password attempts') ? 'limite' : 'falhou'
+                  }
+                }).catch(() => { throw new Error(traduzir(idiomaAtual(), 'conversa.pdfSenha.falhou')) })
+              }
               cacheAttachment(id, file.data)
               ids.push(id)
             }

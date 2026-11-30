@@ -266,13 +266,22 @@ export class HostClient {
   /** Bytes per `upload` call: base64 of it stays well under the channel's 1 MiB message. */
   static uploadChunk = 384 * 1024
 
+  /** `needsPassword`: o Hub parou num PDF com senha e aceita `unlockUpload` para este anexo. */
   async upload(botId: string, uploadId: string, name: string, data: Uint8Array) {
     let offset = 0
+    let needsPassword = false
     do {
       const end = Math.min(offset + HostClient.uploadChunk, data.length)
-      await this.call('upload', { botId, uploadId, name, data: toBase64(data.subarray(offset, end)), offset, done: end === data.length }, 60_000)
+      const res = await this.call<{ needsPassword?: boolean } | null>('upload', { botId, uploadId, name, data: toBase64(data.subarray(offset, end)), offset, done: end === data.length }, 60_000)
+      needsPassword = res?.needsPassword === true
       offset = end
     } while (offset < data.length)
+    return { needsPassword }
+  }
+
+  /** Leva a senha de um PDF anexado ao Hub, que prepara o texto de novo; `true` quando a senha não abriu o arquivo. */
+  async unlockUpload(botId: string, uploadId: string, password: string) {
+    return (await this.call<{ needsPassword: boolean }>('unlockUpload', { botId, uploadId, password }, 60_000)).needsPassword
   }
 
   async readUpload(botId: string, uploadId: string) {

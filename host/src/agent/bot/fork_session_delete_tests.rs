@@ -293,3 +293,73 @@ async fn excluir_extra_preserva_checkpoint_finalizado_da_irma() {
     assert!(sessions::get(&hub.store.db.locked(), &sister).unwrap().is_some());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[tokio::test]
+async fn excluir_extra_apaga_o_pdf_liberado_que_so_ela_cita() {
+    let (hub, _dir) = fixture();
+    let (id, sister) = (extra(&hub), extra(&hub));
+    let root = crate::chat::uploads::root(&hub.store.bot("b").unwrap().unwrap().config);
+    let only = crate::chat::fork_attachments::test_upload(&root, true);
+    let shared = crate::chat::fork_attachments::test_upload(&root, true);
+    let locked = crate::chat::fork_attachments::test_upload(&root, false);
+    let plain = uuid::Uuid::new_v4().to_string();
+    std::fs::create_dir_all(root.join(&plain)).unwrap();
+    std::fs::write(root.join(&plain).join("nota.txt"), b"ficticio").unwrap();
+    let cite = |ids: &[&String]| json!({"text":"anexo","status":"sent","attachments":ids.iter().map(|id| json!({"id":id,"name":"extrato.pdf"})).collect::<Vec<_>>()});
+    hub.store.insert_entry(&lane(&id), EntryKind::User, 1, &cite(&[&only, &shared, &locked, &plain])).unwrap();
+    hub.store.insert_entry(&lane(&sister), EntryKind::User, 2, &cite(&[&shared])).unwrap();
+    let r = request(&hub, &id);
+    let mut actor = actor_of(&hub);
+    rpc(&mut actor, &crate::api::devices::Caller::Local, &r).await.unwrap();
+    assert!(!root.join(&only).exists(), "o texto liberado que só a extra citava sai");
+    assert!(root.join(&shared).exists(), "anexo ainda citado em outra aba fica");
+    assert!(!root.join(&locked).exists(), "o PDF ainda trancado sai e não pode mais ser lido depois");
+    assert!(root.join(&plain).exists(), "anexo sem senha fica como estava");
+    let path = root.join(&locked).join("extrato.pdf");
+    let late = crate::chat::fork_attachments::save_unlocked(&hub, "b", &path, b"{}", None);
+    assert!(late.is_err(), "um desbloqueio atrasado não recria a prévia");
+    assert!(!root.join(&locked).exists());
+}
+
+#[tokio::test]
+async fn previa_liberada_de_envio_abortado_expira() {
+    let (hub, _dir) = fixture();
+    let root = crate::chat::uploads::root(&hub.store.bot("b").unwrap().unwrap().config);
+    let abandoned = crate::chat::fork_attachments::test_upload(&root, true);
+    let sent = crate::chat::fork_attachments::test_upload(&root, true);
+    let locked = crate::chat::fork_attachments::test_upload(&root, false);
+    let data = json!({"text":"anexo","status":"sent","attachments":[{"id":sent,"name":"extrato.pdf"}]});
+    hub.store.insert_entry(&lane(&extra(&hub)), EntryKind::User, 1, &data).unwrap();
+    let ttl = crate::chat::fork_attachments::UNSENT_TTL;
+    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, ttl);
+    assert!(root.join(&abandoned).exists(), "prévia recente pode ser de um envio em curso");
+    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, Duration::ZERO);
+    assert!(!root.join(&abandoned).exists(), "prévia sem mensagem depois do prazo sai");
+    assert!(root.join(&sent).exists(), "prévia citada por uma mensagem fica");
+    assert!(root.join(&locked).exists(), "PDF ainda trancado não tem texto em claro e fica");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn excluir_extra_nao_segura_emit_lock_enquanto_espera_a_barreira() {
+    let (hub, _dir) = fixture();
+    let id = extra(&hub);
+    let root = crate::chat::uploads::root(&hub.store.bot("b").unwrap().unwrap().config);
+    let only = crate::chat::fork_attachments::test_upload(&root, true);
+    let data = json!({"text":"anexo","status":"sent","attachments":[{"id":only,"name":"extrato.pdf"}]});
+    hub.store.insert_entry(&lane(&id), EntryKind::User, 1, &data).unwrap();
+    let (held, wait) = std::sync::mpsc::channel();
+    let other = hub.clone();
+    let holder = std::thread::spawn(move || {
+        let _boundary = other.store.memory_boundary.locked();
+        held.send(()).unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        let _emit = other.emit_lock.locked();
+    });
+    wait.recv().unwrap();
+    let r = request(&hub, &id);
+    let mut actor = actor_of(&hub);
+    let done = tokio::time::timeout(Duration::from_secs(10), rpc(&mut actor, &crate::api::devices::Caller::Local, &r));
+    done.await.expect("a exclusão não trava contra quem segura a barreira e pede o emit_lock").unwrap();
+    holder.join().unwrap();
+    assert!(!root.join(&only).exists());
+}
