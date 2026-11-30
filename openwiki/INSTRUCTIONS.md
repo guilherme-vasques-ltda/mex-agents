@@ -7,7 +7,7 @@ aponte para eles em vez de copiar o conteúdo.
 
 ## Como manter
 
-- Depois de mudar código que uma Claim cita, rode `node tools/openwiki-evidencias.mjs`: ele recalcula as evidências sem modelo e sem rede e sai com 1 se alguma estiver velha. Corrija o trecho citado, e o texto da página se o fato mudou, em vez de apagar a Claim.
+- Depois de mudar código que uma Claim cita, rode `node tools/openwiki-evidencias.mjs`: ele recalcula as evidências sem modelo e sem rede e sai com 1 se alguma estiver velha. A CI roda essa mesma conferência (teste em `tools/ci-workflow.test.mjs`, passo "Ferramentas de CI") e reprova o PR que deixar evidência velha. Corrija o trecho citado, e o texto da página se o fato mudou, em vez de apagar a Claim.
 - Não rode `openwiki --update` com modelo pago nem aceite o bloco ou o workflow que a ferramenta cria: a wiki é mantida à mão, com página e Claims juntas.
 
 ## Para que serve
