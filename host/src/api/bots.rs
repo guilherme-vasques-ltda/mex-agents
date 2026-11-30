@@ -309,6 +309,10 @@ pub(super) async fn call(
                 crate::fork::autoridade::Autoridade::no_efeito(&hub, authority.as_ref(), || Ok(()))?;
                 let attachment = crate::chat::uploads::append(&root, &id, &name, offset, &data, done)?;
                 let needs_password = attachment.is_some() && crate::chat::uploads::needs_password(&root, &id);
+                if attachment.is_some() {
+                    let ttl = crate::chat::fork_attachments::UNSENT_TTL;
+                    crate::chat::fork_attachments::forget_unsent(&hub.store, &root, ttl);
+                }
                 anyhow::Ok((attachment, needs_password))
             })
             .await??;

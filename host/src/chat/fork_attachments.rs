@@ -909,6 +909,28 @@ pub(crate) fn forget_unlocked(store: &crate::store::Store, root: &Path, ids: &[S
     }
 }
 
+/// Prévia lida com a senha que nenhuma mensagem cita há mais de `UNSENT_TTL`: o envio foi abortado (por exemplo, a
+/// resposta do `unlockUpload` se perdeu e o app não enviou). Apagada com a mesma regra de `forget_unlocked`.
+pub(crate) const UNSENT_TTL: std::time::Duration = std::time::Duration::from_secs(60 * 60);
+
+pub(crate) fn forget_unsent(store: &crate::store::Store, root: &Path, ttl: std::time::Duration) {
+    let Ok(dirs) = std::fs::read_dir(root) else { return };
+    let stale = dirs
+        .flatten()
+        .filter_map(|dir| {
+            let id = dir.file_name().into_string().ok()?;
+            uuid::Uuid::parse_str(&id).ok()?;
+            let age = std::fs::symlink_metadata(dir.path().join(SIDECAR)).ok()?.modified().ok()?.elapsed().ok()?;
+            (age >= ttl).then_some(id)
+        })
+        .filter(|id| {
+            super::uploads::resolve(root, id)
+                .is_ok_and(|(path, _)| read_prepared(&path).is_ok_and(|saved| saved[UNLOCKED] == true))
+        })
+        .collect::<Vec<_>>();
+    forget_unlocked(store, root, &stale);
+}
+
 /// Grava a prévia que `unlock` devolveu, no lugar da anterior, só com o bot vivo. A barreira é a mesma da exclusão do
 /// bot: a gravação termina antes do commit da exclusão, e a limpeza que vem depois dele a apaga, ou não acontece.
 pub(crate) fn save_unlocked(

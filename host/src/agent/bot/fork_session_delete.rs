@@ -14,7 +14,7 @@ impl Actor {
         let lane = Lane { chat: request.bot_id.clone(), session: Some(request.session_id.clone()) };
         ensure!(!self.lane_busy(&lane), "session_busy");
         crate::fork::donna_fixa::pedido::antes_de_gravar(&self.hub.store);
-        let event = {
+        let (event, uploads) = {
             let _emit = self.hub.emit_lock.locked();
             let (event, uploads) = original.with_db(&self.hub, None, |c| {
                 let uploads = crate::chat::fork_attachments::cited_on(
@@ -25,13 +25,13 @@ impl Actor {
                 Ok((excluir::delete_on(c, request)?, uploads))
             })?;
             let _ = self.hub.events.send(event.clone());
-            crate::chat::fork_attachments::forget_unlocked(
-                &self.hub.store,
-                &crate::chat::uploads::root(&self.cfg),
-                &uploads,
-            );
-            event
+            (event, uploads)
         };
+        crate::chat::fork_attachments::forget_unlocked(
+            &self.hub.store,
+            &crate::chat::uploads::root(&self.cfg),
+            &uploads,
+        );
         // A remoção durável já confirmou. Nenhum turno/espera desta lane pode estar rodando.
         let slot = format!("session:{}", request.session_id);
         self.hub.pontes.revogar_slot(&self.cfg.id, Some(&slot));
