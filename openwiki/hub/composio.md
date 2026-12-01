@@ -37,7 +37,7 @@ Antes da assinatura no app, a confirmação nativa exige uma marca persistente p
 
 ## Atestado do canal gerenciado
 
-O Hub tem um modo de canal separado da inscrição e do despacho geral. Ele confere a prova `channel` do Worker contra o contexto administrativo, a concessão do Mac, o vínculo pessoal, a geração esperada e o desafio de uso único do Space local. A chave opaca do Space é calculada no Hub com a chave de inscrição existente. O canal não recebe JWT Clerk nem emite sessão, vínculo de Space ou credencial; o app ainda não chama esse modo.
+O Hub tem um modo de canal separado da inscrição e do despacho geral. Ele confere a prova `channel` do Worker contra o contexto administrativo, a concessão do Mac, o vínculo pessoal, a geração esperada e o desafio de uso único do Space local. A chave opaca do Space é calculada no Hub com a chave de inscrição existente. O processo principal do Mac tem um fluxo interno que exige registro ativo e usa JWT Clerk só no Worker, com uma assinatura da chave que abriu o canal. O canal não emite sessão, vínculo de Space ou credencial. O fluxo ainda não está ligado à interface nem à fonte gerenciada.
 
 ## Chave própria por Space
 

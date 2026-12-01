@@ -4,6 +4,7 @@ import { matchesDeployment } from './pins'
 import type { Principal } from './principal'
 
 type Platform = 'ios' | 'macos' | 'linux' | 'windows' | 'android'
+export type ComposioExecutionChallenge = { challenge: string; localSpaceKey: string; hubKey: string; hubGeneration: number; deadline: number }
 export type ClaimProof = { computerId: string; signKey: string; boxKey: string; sig: string; name: string; platform: 'macos' | 'linux' | 'windows'; device?: string | null; version: string }
 export type AccountIntent =
   | { kind: 'health' }
@@ -26,9 +27,10 @@ export type AccountIntent =
   | { kind: 'composioEnrollmentRecovery'; context: string; generation: number }
   | { kind: 'composioEnrollmentChallenge'; operation: 'create' | 'replace'; hubKey: string }
   | { kind: 'composioEnrollmentConfirm'; nonce: string; deviceSignature: string; hubSignature: string }
+  | ({ kind: 'composioExecutionAuthorization'; signature: string } & ComposioExecutionChallenge)
 export type AccountResult = { kind: 'ok'; value: Record<string, unknown> } | { kind: 'notSent' | 'unknown' | 'unavailable' } | { kind: 'refused'; status: number; code: string }
 
-type Route = { method: 'GET' | 'POST' | 'DELETE'; path: string; body?: object; signed?: 'sign' | 'register' }
+type Route = { method: 'GET' | 'POST' | 'DELETE'; path: string; body?: object; signed?: 'sign' | 'register'; composioSignature?: string }
 const id = (value: unknown, prefix: string) => typeof value === 'string' && new RegExp(`^${prefix}[A-Za-z0-9_-]{1,60}$`).test(value)
 const computer = (value: unknown) => typeof value === 'string' && unb64url(value, 16) !== null
 const bytes = (value: unknown, count: number) => unb64url(value, count) !== null
@@ -79,6 +81,13 @@ function route(intent: AccountIntent): Route | null {
       return keys(intent, ['kind', 'nonce', 'deviceSignature', 'hubSignature']) && bytes(intent.nonce, 32) &&
         bytes(intent.deviceSignature, 64) && bytes(intent.hubSignature, 64)
         ? { method: 'POST', path: '/v1/composio/enrollment', body: { nonce: intent.nonce, deviceSignature: intent.deviceSignature, hubSignature: intent.hubSignature } } : null
+    case 'composioExecutionAuthorization': {
+      const { challenge, localSpaceKey, hubKey, hubGeneration, deadline, signature } = intent
+      if (!keys(intent, ['kind', 'challenge', 'localSpaceKey', 'hubKey', 'hubGeneration', 'deadline', 'signature']) ||
+          !bytes(challenge, 32) || !bytes(localSpaceKey, 32) || !bytes(hubKey, 32) || !bytes(signature, 64) ||
+          !Number.isSafeInteger(hubGeneration) || hubGeneration <= 0 || !Number.isSafeInteger(deadline) || deadline <= Date.now()) return null
+      return { method: 'POST', path: '/v1/composio/execution-authorizations', body: { challenge, localSpaceKey, hubKey, hubGeneration, deadline }, composioSignature: signature }
+    }
     default: return null
   }
 }
@@ -129,12 +138,13 @@ export class AccountApi {
         headers.Authorization = `Bearer ${token}`
       }
       if (payload) headers['Content-Type'] = 'application/json'
+      if (route.composioSignature) headers['Mexerica-Composio-Device'] = route.composioSignature
       if (route.signed) {
         const signer = await this.signerFor(route.signed)
         if (!this.principal.current()) return { kind: 'notSent' }
         headers['Codync-Sig'] = signatureHeader(signer, route.method, url, payload)
       }
-      if (!this.principal.current()) return { kind: 'notSent' }
+      if (!this.principal.current() || (intent.kind === 'composioExecutionAuthorization' && intent.deadline <= Date.now())) return { kind: 'notSent' }
       sent = true
       const response = await fetch(url, { method: route.method, headers, body: payload, redirect: 'error', signal: AbortSignal.timeout(20_000) })
       if (!this.principal.current()) return { kind: 'unknown' }

@@ -42,7 +42,7 @@ O app oficial para Mac envia o envelope do Worker nas duas chamadas A2. A config
 
 ### Modo de atestado do Composio gerenciado
 
-`composioExecutionChallenge` e `composioExecutionAuthorize` ficam fora do despacho geral e da inscrição. A primeira mensagem abre esse modo somente pelo relay com a concessão A2 do Mac e vínculo pessoal. A segunda consome o desafio do próprio canal, verifica a prova do Worker e fecha a conexão. Qualquer outro método ou mensagem com assinatura, cancelamento ou prova de posse é erro de protocolo. O teste de atestado não prova inscrição, emissão de credencial ou execução.
+`composioExecutionChallenge` e `composioExecutionAuthorize` ficam fora do despacho geral e da inscrição. A primeira mensagem, com apenas o Space local, abre esse modo somente pelo relay com a concessão A2 do Mac e vínculo pessoal. O Hub usa a época que capturou ao abrir a conexão e a reconfere no desafio e na autorização. A segunda mensagem consome o desafio do próprio canal, verifica a prova do Worker e fecha a conexão. Qualquer outro método ou mensagem com assinatura, cancelamento ou prova de posse é erro de protocolo. O teste de atestado não prova inscrição, emissão de credencial ou execução.
 
 ## Autorização de aparelho
 

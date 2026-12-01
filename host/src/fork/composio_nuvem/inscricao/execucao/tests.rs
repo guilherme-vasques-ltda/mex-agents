@@ -127,22 +127,18 @@ impl Cenario {
     }
 
     fn pedido(&self) -> Value {
-        json!({"workspaceEpoch": self.hub.workspace.atual(), "localSpaceId": self.space})
+        json!({"localSpaceId": self.space})
     }
 
     fn iniciar(&self, config: Config, b: Value) -> Result<(Pendente, Value)> {
-        Pendente::iniciar_com(
-            &self.hub,
-            &self.caller,
-            self.hub.workspace.atual(),
-            now_ms() + TTL / 2,
-            b,
-            config,
-            |esperada| {
-                assert_eq!(esperada, self.hub_key.verifying_key().as_bytes());
-                Ok(self.hub_key.clone())
-            },
-        )
+        self.iniciar_na_epoca(config, self.hub.workspace.atual(), b)
+    }
+
+    fn iniciar_na_epoca(&self, config: Config, epoch: u64, b: Value) -> Result<(Pendente, Value)> {
+        Pendente::iniciar_com(&self.hub, &self.caller, epoch, now_ms() + TTL / 2, b, config, |esperada| {
+            assert_eq!(esperada, self.hub_key.verifying_key().as_bytes());
+            Ok(self.hub_key.clone())
+        })
     }
 
     fn desafio(&self) -> (Pendente, Value) {
@@ -272,14 +268,16 @@ fn contexto_espaco_e_epoca_precisam_ser_locais_e_atuais() {
     b["localSpaceId"] = "space-inexistente".into();
     assert!(c.iniciar(config(), b).is_err());
     let mut b = c.pedido();
-    b["workspaceEpoch"] = (c.hub.workspace.atual() + 1).into();
+    b["workspaceEpoch"] = c.hub.workspace.atual().into();
     assert!(c.iniciar(config(), b).is_err());
     let (p, _) = c.desafio();
     let prova = c.prova(&p, |_| {});
+    let epoca_original = c.hub.workspace.atual();
     {
         let db = c.hub.store.db.locked();
         workspace::bump_on(&db).unwrap();
     }
+    assert!(c.iniciar_na_epoca(config(), epoca_original, c.pedido()).is_err());
     assert!(p.autorizar(&c.hub, prova).is_err());
     let time = Cenario::novo();
     vincular(&time.hub, &vinculo_time());
