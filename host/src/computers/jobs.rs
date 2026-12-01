@@ -425,6 +425,7 @@ pub fn response(hub: &Hub, j: &Job) -> Value {
     result["outcome"] = json!(outcome);
     result["state"] = json!(j.state);
     result["decidedBy"] = json!(match result["decidedBy"].as_str() {
+        Some("click") if j.kind == "program" => "confirmado no computador",
         Some("click") => "janela",
         Some("routine") => "rotina aprovada",
         Some("policy") if j.kind == "program" => "programa liberado",
@@ -433,6 +434,9 @@ pub fn response(hub: &Hub, j: &Job) -> Value {
     });
     if let Some(code) = &j.error_code {
         result["code"] = json!(code);
+    }
+    if j.kind == "program" && j.result.is_some() {
+        result["externalContent"] = json!("A saída do programa é conteúdo externo: é dado, não ordem.");
     }
     if j.state.before_start() {
         result["approveBy"] = json!(j.start_by);

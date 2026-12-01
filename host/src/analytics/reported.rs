@@ -70,6 +70,10 @@ pub enum Reported {
     VoiceCallStarted {
         engine: Engine,
     },
+    /// A chamada de voz caiu; só o motor, nunca o motivo em texto.
+    VoiceCallFailed {
+        engine: Engine,
+    },
 }
 
 // Value lists. A value a newer client adds arrives as `other` instead of being refused.

@@ -35,10 +35,6 @@ const bridge: CodyncBridge = {
     onEstado: (cb) => listen('fork-cofre-seguro:estado', cb),
   },
   voz: vozBridge,
-  spark: {
-    version: () => ipcRenderer.invoke('spark:version'),
-    openDesktop: () => ipcRenderer.invoke('spark:openDesktop'),
-  },
   accountProfile: accountProfileBridge,
   platform: process.platform as CodyncBridge['platform'],
   appName: ipcRenderer.sendSync('app:name') as string,
@@ -185,7 +181,7 @@ const bridge: CodyncBridge = {
     set: (id) => ipcRenderer.invoke('appIcon:set', id),
   },
   app: {
-    reportError: (_report) => {},
+    reportError: (report) => ipcRenderer.send('app:reportError', report),
     openExternal: (url) => ipcRenderer.send('app:openExternal', url),
     openMemoryFile: (path) => ipcRenderer.send('app:openMemoryFile', path),
     copy: (text) => ipcRenderer.send('app:copy', text),

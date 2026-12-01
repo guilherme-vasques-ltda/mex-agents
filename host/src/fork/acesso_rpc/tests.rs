@@ -232,6 +232,7 @@ fn verificar_portas(fontes: &[(String, String)]) -> Result<(), String> {
     let variavel = re(r#"\w+\["m"\]\s*(?:==|!=)\s*([a-z_][a-z0-9_]*)\b"#);
     let partida = re(r#"match\s+\w+\["m"\]\.as_str\(\)\s*\{"#);
     let braco = re(r#"Some\("([^"]+)"\)"#);
+    let alternativas = re(r#"\bmatches!\(\s*\w+\["m"\]\.as_str\(\)\s*,\s*Some\(("[^"]+"(?:\s*\|\s*"[^"]+")*)\)\s*\)"#);
     let lista = re(r#"\w+\["m"\]\.as_str\(\)\.filter\(\|\w+\|\s*((?:\w+::)*[A-Z][A-Z0-9_]*)\.contains\("#);
     let repasse = re(r#"let\s+Some\(\w+\)\s*=\s*\w+\["m"\]\.as_str\(\)\s*\{"#);
     let quadro = re(r#"\w+\["m"\]\.(?:is_object|clone)\(\)"#);
@@ -264,6 +265,10 @@ fn verificar_portas(fontes: &[(String, String)]) -> Result<(), String> {
             formas += 1;
             let topo = nivel_um(&codigo[m.end()..]);
             nomes.extend(braco.captures_iter(&topo).map(|b| b[1].to_owned()));
+        }
+        for c in alternativas.captures_iter(&codigo) {
+            formas += 1;
+            nomes.extend(aspas.captures_iter(&c[1]).map(|a| a[1].to_owned()));
         }
         for c in lista.captures_iter(&codigo) {
             formas += 1;
@@ -345,6 +350,11 @@ fn porta_nova_sem_declaracao_reprova() {
     let novo = "fn f(v: &Value) { if v[\"m\"] == \"outraPorta\" {} }".to_owned();
     let erro = verificar_portas(&[("api/novo.rs".to_owned(), novo)]).unwrap_err();
     assert!(erro.contains("outraPorta (api/novo.rs)") && erro.contains("leituras do nome"), "{erro}");
+    let com_porta =
+        canal.replacen(r#"| "composioEnrollmentConfirm""#, r#"| "composioEnrollmentConfirm" | "portaNova""#, 1);
+    assert_ne!(com_porta, canal, "o ponto de inserção mudou");
+    let erro = verificar_portas(&[("remote/channel.rs".to_owned(), com_porta)]).unwrap_err();
+    assert!(erro.contains("portaNova (remote/channel.rs) é atendido fora do dispatch sem declaração"), "{erro}");
 }
 
 /// O texto entre o `(` em `inicio` e o `)` que o fecha.

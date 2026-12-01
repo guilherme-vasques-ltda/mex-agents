@@ -17,12 +17,16 @@ import { deviceSigner } from './device-keys'
 import { b64url, computerIdOf, unb64url, verifyEd25519 } from './crypto'
 import { Enrollment, type EnrollmentEffect } from './enroll'
 import { Connection } from './connection'
-import { reconcilePin } from './pins'
+import { prepareOfficialPin, reconcilePin } from './pins'
+import type { bindOfficialPairing } from './fork-official-pairing'
+import type { officialComposioEnrollment } from './fork-composio-enrollment-main'
 import type { BootstrapService } from './bootstrap-service'
 import { managedAction } from './managed-connection'
 import { ManagedPoll, type PollOutcome } from './managed-poll'
 
 type Factory = NonNullable<ReturnType<typeof registerForkCloud>>
+type PairingBinding = typeof bindOfficialPairing
+const pairingIntents = new Set<ForkCloudIntent['kind']>(['state', 'registerDevice', 'reconcileRegistration', 'discover', 'startRemote', 'check', 'confirm', 'cancel', 'disconnect', 'reconcilePin'])
 type LocalSource = { personalProfile?(id:string):import('./personal-ssh').PersonalSshProfile|null; captureLocal(profileId: string, current: () => boolean): CapturedSSHLocal | null }
 type Directory = { computerId: string; signKey: string; name: string }
 type Uncertainty = { kind: 'registration' | 'enrollment'; computerId?: string; operationId?: string; phase?: EnrollmentEffect['phase'] | 'claim' | 'claimRequest'; publicationId?: string; publicationHash?: string }
@@ -57,7 +61,8 @@ function intentOf(value: unknown): ForkCloudIntent | null {
       case 'personalApprove':case 'personalCheck':case 'personalReconcile':case 'personalCancel': {const v=record(value,['kind','attemptId']);return v && typeof v.attemptId==='string' && /^[A-Za-z0-9_-]{22}$/.test(v.attemptId) ? {kind:k.value,attemptId:v.attemptId}:null}
       case 'registerDevice': { const v = record(value, ['kind', 'name']); return v && text(v.name, 100) ? { kind: 'registerDevice', name: v.name } : null }
       case 'startLocal': { const v = record(value, ['kind', 'profileId', 'claim']); return v && text(v.profileId, 128) && typeof v.claim === 'boolean' ? { kind: 'startLocal', profileId: v.profileId, claim: v.claim } : null }
-      case 'startRemote': case 'connect': case 'reconcilePin': { const v = record(value, ['kind', 'computerId']); return v && unb64url(v.computerId, 16) && typeof v.computerId === 'string' ? { kind: k.value, computerId: v.computerId } : null }
+      case 'startRemote': case 'connect': case 'reconcilePin':
+      case 'composioPrepare': case 'composioStatus': case 'composioConfirm': { if (k.value === 'composioStatus' && record(value, ['kind'])) return { kind: 'composioStatus' }; const v = record(value, ['kind', 'computerId']); return v && unb64url(v.computerId, 16) && typeof v.computerId === 'string' ? { kind: k.value, computerId: v.computerId } : null }
       case 'check': case 'cancel': { const v = record(value, ['kind', 'attemptId']); return v && typeof v.attemptId === 'string' && !!unb64url(v.attemptId, 16) ? { kind: k.value, attemptId: v.attemptId } : null }
       case 'confirm': { const v = record(value, ['kind', 'attemptId', 'code']); return v && typeof v.attemptId === 'string' && !!unb64url(v.attemptId, 16) && typeof v.code === 'string' && /^[0-9]{6}$/.test(v.code) ? { kind: 'confirm', attemptId: v.attemptId, code: v.code } : null }
       case 'checkBootstrap': case 'proveBootstrap': case 'reconcileBootstrap': { const v = record(value, ['kind', 'bootstrapId']); return v && typeof v.bootstrapId === 'string' && !!unb64url(v.bootstrapId, 16) ? { kind: k.value, bootstrapId: v.bootstrapId } : null }
@@ -219,7 +224,7 @@ export class ForkCloudService {
   private arrivalOrder = 0
   private readonly epochChanged = () => { this.managedPaused=false; this.invalidate(); this.set('signedOut') }
 
-  constructor(private readonly account: AccountService, private readonly factory: Factory, private readonly local: LocalSource, private readonly onChange: (value: ForkCloudResult) => void = () => {}) {
+  constructor(private readonly account: AccountService, private readonly factory: Factory, private readonly local: LocalSource, private readonly onChange: (value: ForkCloudResult) => void = () => {}, private readonly bindPairing?: PairingBinding) {
     this.state = { kind: 'signedOut', epoch: account.sessionEpoch, attemptId: '' }
     account.on('epoch', this.epochChanged)
   }
@@ -336,11 +341,24 @@ export class ForkCloudService {
       return p.current() && !!now && now.deviceId === binding.deviceId && now.deviceKey === binding.deviceKey && b64url(signer.publicKey) === binding.deviceKey
     } catch { return false }
   }
-  private takeState(p: Principal, attempt: Enrollment, value: ForkCloudState) {
+  private async takeState(p: Principal, attempt: Enrollment, value: ForkCloudState) {
     if (!p.current() || this.attempt !== attempt || value.epoch !== p.seal.epoch || value.attemptId !== attempt.id) return
-    const safe: ForkCloudState = { kind: value.kind, epoch: value.epoch, attemptId: value.attemptId,
+    let safe: ForkCloudState = { kind: value.kind, epoch: value.epoch, attemptId: value.attemptId,
       ...(value.computerId ? { computerId: value.computerId } : {}), ...(value.code ? { code: value.code } : {}), ...(value.deadline ? { deadline: value.deadline } : {}), ...(value.readUnavailable ? { readUnavailable: true as const } : {}) }
     this.rememberAttempt(p, attempt)
+    if (this.bindPairing && safe.kind === 'linked') {
+      const principal = this.attemptPrincipal
+      const grant = attempt.publishedA2Grant
+      const current = () => !!principal?.current() && p.current() && this.attempt === attempt
+      const bound = principal && grant && await this.bindPairing(this.account, principal, attempt.computerId, grant, current).catch(() => false)
+      if (!bound && p.seal.epoch === this.account.sessionEpoch && this.attempt === attempt) {
+        this.markUncertain(p, 'enrollment', attempt.computerId)
+        safe = { ...safe, kind: 'unknown' }
+      }
+      if (this.attempt !== attempt) return
+      this.attempt = null; this.attemptPrincipal = null
+      if (!p.current()) return
+    }
     this.state = safe
     if (attempt.ended || safe.kind === 'linked') { this.attempt = null; this.attemptPrincipal = null }
     this.emit()
@@ -351,13 +369,13 @@ export class ForkCloudService {
   }
   private async createAttempt(p: Principal, target: Directory, local?: CapturedSSHLocal) {
     if (!p.current() || (local && !local.current())) return
-    const attempt = new Enrollment(p, target.computerId, target.signKey, local)
+    const attempt = new Enrollment(p, target.computerId, target.signKey, local, !!this.bindPairing)
     this.attempt = attempt
     this.attemptPrincipal = p
     const result = await attempt.start()
     this.rememberAttempt(p, attempt)
     if (!p.current() || this.attempt !== attempt) return
-    this.takeState(p, attempt, result)
+    await this.takeState(p, attempt, result)
   }
   private async startLocal(p: Principal, profileId: string, claim: boolean) {
     const op = freshId()
@@ -499,7 +517,7 @@ export class ForkCloudService {
 
   async invoke(input: unknown, callerCurrent: () => boolean = () => true): Promise<ForkCloudResult> {
     const intent = intentOf(input)
-    if (!intent) return this.reject()
+    if (!intent || this.bindPairing && !pairingIntents.has(intent.kind)) return this.reject()
     if (intent.kind==='personalLinkDisconnect') {
       const p=this.captured(callerCurrent);if(!p?.current())return this.reject()
       const channel=this.personalLinkChannel, owner=this.personalLinkChannelOwner
@@ -560,7 +578,12 @@ export class ForkCloudService {
         return this.output()
       } catch { return this.reject() } finally {this.busy=false}
     }
-    if (intent.kind === 'state') { await this.pollManaged(callerCurrent); return this.output() }
+    if (intent.kind === 'state') {
+      if (!this.bindPairing) await this.pollManaged(callerCurrent)
+      else if (this.state.kind === 'signedOut' && this.captured(callerCurrent)?.current()) this.set('needsLink')
+      return this.output()
+    }
+    if (this.bindPairing && this.busy) return this.reject()
     if (intent.kind === 'cancel') {
       if (!this.attempt || this.attempt.id !== intent.attemptId) return this.reject()
       this.invalidate(); this.set('notSent'); return this.output()
@@ -597,7 +620,7 @@ export class ForkCloudService {
         const platform = process.platform === 'darwin' ? 'macos' : process.platform === 'linux' ? 'linux' : process.platform === 'win32' ? 'windows' : null
         if (!platform) { this.set('notSent'); return this.output() }
         const write = this.beginWrite(p, { kind: 'registration', operationId: freshId() })
-        const result = await this.factory.registerDevice(intent.name, platform)
+        const result = await this.factory.registerDevice(intent.name, platform, this.bindPairing ? p : undefined)
         this.finishWrite(write, result.kind === 'unknown')
         if (!p.current()) return this.output()
         if (result.kind === 'registered' && p.bootstrapAvailable) await this.restoreBootstrap(p)
@@ -605,7 +628,7 @@ export class ForkCloudService {
         this.set(result.kind === 'registered' ? 'needsLink' : result.kind === 'unavailable' ? 'error' : result.kind)
       } else if (intent.kind === 'reconcileRegistration') {
         if (this.attempt || this.connection) return this.reject()
-        const result = await this.factory.reconcileRegistration()
+        const result = await this.factory.reconcileRegistration(this.bindPairing ? p : undefined)
         if (!p.current()) return this.output()
         if (result.kind === 'registered') {
           this.uncertainties.delete(p.namespace)
@@ -627,7 +650,7 @@ export class ForkCloudService {
         if (health.kind !== 'ok') { this.set('deploymentChanged'); return this.output() }
         const entries = await this.list(p, api)
         if (!p.current()) return this.output()
-        if (!entries) { this.set('error'); return this.output() }
+        if (!entries || this.bindPairing && entries.length > 1) { this.set('error'); return this.output() }
         this.found = entries; this.foundEpoch = p.seal.epoch; this.foundBinding = JSON.stringify(this.account.verifiedDeviceBinding(p.seal)); this.set(entries.length ? 'needsLink' : 'noHub')
       } else if (intent.kind === 'startLocal' || intent.kind === 'startRemote') {
         if (this.attempt || this.connection) return this.reject()
@@ -636,6 +659,17 @@ export class ForkCloudService {
           if (!(await this.bound(p)) || !p.current()) { if (p.current()) this.set('needsLink'); return this.output() }
           const entries = this.foundEpoch === p.seal.epoch && this.foundBinding === JSON.stringify(this.account.verifiedDeviceBinding(p.seal)) ? this.found.filter(row => row.computerId === intent.computerId) : []
           if (entries.length !== 1) { this.set('needsLink'); return this.output() }
+          if (this.bindPairing) {
+            try {
+              if (!(await prepareOfficialPin(p, intent.computerId, entries[0].signKey, new AccountApi(p)))) return this.reject()
+            } catch (error) {
+              if ((error as NodeJS.ErrnoException).code !== 'PIN_PUBLICATION_PENDING' || !p.current()) throw error
+              this.remember(p, { kind: 'enrollment', phase: 'publication', computerId: intent.computerId, operationId: freshId() })
+              this.set('unknown', '', intent.computerId)
+              return this.output()
+            }
+          }
+          if (!p.current()) return this.reject()
           await this.createAttempt(p, entries[0])
         }
       } else if (intent.kind === 'check' || intent.kind === 'confirm') {
@@ -644,7 +678,7 @@ export class ForkCloudService {
         const result = intent.kind === 'check' ? await attempt.check() : await attempt.confirmCode(intent.code)
         this.rememberAttempt(p, attempt)
         if (!p.current() || this.attempt !== attempt) return this.output()
-        this.takeState(p, attempt, result)
+        await this.takeState(p, attempt, result)
       } else if (intent.kind === 'reconcilePin') {
         if (this.connection || uncertainty?.kind === 'registration' || uncertainty && uncertainty.phase !== 'publication' || uncertainty?.computerId && uncertainty.computerId !== intent.computerId || !(await this.bound(p)) || !p.current()) return this.reject()
         if (this.attempt) {
@@ -652,19 +686,20 @@ export class ForkCloudService {
           if (attempt.computerId !== intent.computerId || attempt.pendingEffect?.phase !== 'publication') return this.reject()
           const result = await attempt.check()
           this.rememberAttempt(p, attempt)
-          if (p.current() && this.attempt === attempt) this.takeState(p, attempt, result)
+          if (p.current() && this.attempt === attempt) await this.takeState(p, attempt, result)
           return this.output()
         }
+        if (this.bindPairing && (uncertainty?.phase !== 'publication' || uncertainty.computerId !== intent.computerId)) return this.reject()
         const write = this.beginWrite(p, { kind: 'enrollment', computerId: intent.computerId, operationId: uncertainty?.operationId ?? freshId(), phase: 'publication', publicationId: uncertainty?.publicationId, publicationHash: uncertainty?.publicationHash })
         const expected = write.value.publicationId && write.value.publicationHash ? { attemptId: write.value.publicationId, sha256: write.value.publicationHash } : undefined
         const pin = await reconcilePin(p, intent.computerId, expected, (identity) => {
           write.value.publicationId = identity.attemptId; write.value.publicationHash = identity.sha256
-        })
+        }, !!this.bindPairing)
         if (!p.current()) { this.finishWrite(write, true); return this.output() }
         if (!pin || uncertainty && !pin.reconciled) { this.finishWrite(write, !!uncertainty); return this.reject() }
         this.finishWrite(write, false)
         this.uncertainties.delete(p.namespace)
-        this.set('linked', '', intent.computerId)
+        this.set(this.bindPairing ? 'unknown' : 'linked', '', intent.computerId)
       } else if (intent.kind === 'connect') {
         if (this.connection || this.attempt && this.state.kind !== 'linked') return this.reject()
         if (!(await this.bound(p)) || !p.current()) return this.reject()
@@ -701,7 +736,7 @@ function trusted(event: IpcMainInvokeEvent | IpcMainEvent, windows: BrowserWindo
 }
 /** Ocioso por 5 min: sem leitura de rede; a volta é percebida por checagem local. */
 const AWAY_IDLE_S = 300
-export function registerForkCloudService(account: AccountService, factory: Factory, local: LocalSource, windows: () => BrowserWindow[], urls: string[], visible: () => boolean = () => true) {
+export function registerForkCloudService(account: AccountService, factory: Factory, local: LocalSource, windows: () => BrowserWindow[], urls: string[], visible: () => boolean = () => true, bindPairing?: PairingBinding, enrollComposio?: typeof officialComposioEnrollment) {
   type Entry = { event: IpcMainEvent; connectionId: string; sub: Subscription | null; cleanup: () => void }
   const subscriptions = new Map<string, Entry>()
   const key = (event: IpcMainEvent, id: string) => `${event.sender.id}:${id}`
@@ -761,9 +796,61 @@ export function registerForkCloudService(account: AccountService, factory: Facto
       if (window.isDestroyed() || window.webContents.isDestroyed()) continue
       const frame = window.webContents.mainFrame
       const allowed = urls.some(url => { try { const u = new URL(url); return (u.protocol === 'file:' && u.host === '' || ['http:', 'https:'].includes(u.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) && frame.url.split('#')[0] === url.split('#')[0] } catch { return false } })
-      if (allowed) window.webContents.send('forkCloud:change', value)
+      if (allowed) window.webContents.send('forkCloud:change', enrollComposio && bindPairing ? { ...value, composioAvailable: true } : value)
     }
+  }, bindPairing)
+  let enrollingComposio = false
+  let enrollmentTurn = 0
+  let uncertain: { epoch: number; computerId: string } | null = null
+  let retiredAfterFenceEpoch: number | null = null
+  ipcMain.handle('forkCloud:invoke', async (event, ...args: unknown[]) => {
+    const denied = () => ({ registration: 'unavailable' as const, recovery: null, state: { kind: 'notSent', epoch: account.sessionEpoch, attemptId: '' }, computers: [] })
+    if (!live(event) || args.length !== 1) return denied()
+    const frame = event.senderFrame, epoch = account.sessionEpoch
+    if (bindPairing) watchDocument(event.sender)
+    const document = documentOf(event.sender)
+    const current = () => live(event) && event.senderFrame === frame && account.sessionEpoch === epoch &&
+      (!bindPairing || !loading(event.sender) && documentOf(event.sender) === document)
+    if (!current()) return denied()
+    const intent = intentOf(args[0])
+    if (intent?.kind === 'composioPrepare' || intent?.kind === 'composioStatus' || intent?.kind === 'composioConfirm') {
+      const window = bindPairing && windows().find(w => !w.isDestroyed() && w.webContents === event.sender)
+      if (!enrollComposio || !window || enrollingComposio || !window.isVisible() || window.isMinimized())
+        return { ...denied(), composioEnrollment: 'refused' }
+      const unresolved = uncertain?.epoch === epoch && (intent.computerId === undefined || uncertain.computerId === intent.computerId)
+      if ((unresolved || retiredAfterFenceEpoch === epoch) && intent.kind !== 'composioStatus') return { ...denied(), composioEnrollment: 'unknown' }
+      if (retiredAfterFenceEpoch === epoch && !capturePrincipal(account)?.current()) return { ...denied(), composioEnrollment: 'unknown' }
+      const turn = enrollmentTurn
+      const stillCurrent = () => current() && turn === enrollmentTurn && !window.isDestroyed() && window.isVisible() && !window.isMinimized()
+      enrollingComposio = true
+      try {
+        const observed = intent.kind === 'composioStatus' && retiredAfterFenceEpoch === epoch
+          ? 'retired' : await enrollComposio(account, window, intent, stillCurrent)
+        const status = (observed === 'retired' && intent.kind !== 'composioStatus') ||
+          (observed === 'active' && intent.computerId === undefined) ? 'refused' : observed
+        if (status === 'unknown' && intent.kind === 'composioConfirm') uncertain = { epoch, computerId: intent.computerId }
+        const live = stillCurrent()
+        if (status === 'retired' && account.sessionEpoch === epoch) {
+          uncertain = null
+          retiredAfterFenceEpoch = live ? null : epoch
+        } else if (live && intent.kind === 'composioStatus' && status === 'active' && unresolved) uncertain = null
+        if (unresolved && uncertain) return { ...denied(), composioEnrollment: 'unknown' }
+        return { ...denied(), composioEnrollment: live ? status : intent.kind === 'composioConfirm' ? 'unknown' : 'refused' }
+      } catch {
+        if (intent.kind === 'composioConfirm') uncertain = { epoch, computerId: intent.computerId }
+        return { ...denied(), composioEnrollment: unresolved || intent.kind === 'composioConfirm' ? 'unknown' : 'refused' }
+      } finally { enrollingComposio = false }
+    }
+    if (intent?.kind === 'disconnect') enrollmentTurn++
+    if (enrollingComposio && intent?.kind !== 'state' && intent?.kind !== 'disconnect') return denied()
+    const result = await service.invoke(args[0], current)
+    if (!(args[0] && typeof args[0] === 'object' && (args[0] as { kind?: unknown }).kind === 'state')) poll?.now()
+    return current() ? enrollComposio && bindPairing ? { ...result, composioAvailable: true } : result : denied()
   })
+  if (bindPairing) {
+    app.once('will-quit', () => { ipcMain.removeHandler('forkCloud:invoke'); service.dispose() })
+    return service
+  }
   // Runs in Electron main even when the customer has not opened the Computers
   // screen. A session/offer/device fence is rechecked before every action.
   // Pace and pauses: managed-poll.ts (DON-863).
@@ -782,14 +869,6 @@ export function registerForkCloudService(account: AccountService, factory: Facto
   for (const e of ['unlock-screen','resume'] as const) powerMonitor.on(e as 'resume',back)
   account.on('epoch',signedIn)
   if (visible()) read.now(); else read.pause()
-  ipcMain.handle('forkCloud:invoke', async (event, ...args: unknown[]) => {
-    const denied = () => ({ registration: 'unavailable' as const, recovery: null, state: { kind: 'notSent', epoch: account.sessionEpoch, attemptId: '' }, computers: [] })
-    if (!live(event) || args.length !== 1) return denied()
-    const frame = event.senderFrame, epoch = account.sessionEpoch
-    const result = await service.invoke(args[0], () => live(event) && event.senderFrame === frame && account.sessionEpoch === epoch)
-    if (!(args[0] && typeof args[0] === 'object' && (args[0] as { kind?: unknown }).kind === 'state')) read.now()
-    return live(event) && event.senderFrame === frame && account.sessionEpoch === epoch ? result : denied()
-  })
   ipcMain.handle('forkCloud:call', async (event, ...args: unknown[]) => {
     if (!live(event) || args.length !== 4) return { kind: 'notSent', reason: 'notReady' }
     const frame = event.senderFrame

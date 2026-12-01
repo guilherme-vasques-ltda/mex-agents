@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import type { Entry } from '@shared/models'
 import { composioSimulado, substituicoesComposioSimulado } from './fake-composio'
 import { ConexoesNuvem } from '../views/fork/mercado/fork-ConexaoNuvem'
+import { ComposioPropriaOrigem } from '../views/fork/mercado/fork-ComposioPropria'
+import type { ComposioPropria } from '../views/fork/mercado/api'
+import type { HostClient } from '../client/host-client'
 import { Ficha } from '../views/fork/mercado/Ficha'
 import { Catalogo } from '../views/fork/mercado/Catalogo'
 import type { Servico } from '../views/fork/mercado/tipos'
@@ -35,6 +38,17 @@ const entry: Entry = {
   id: 'proposta-google', conversationId: 'conversa-exemplo', botId: 'bot-exemplo', kind: 'notice',
   seq: 1, rev: 0, turn: 1, createdAt: 0, updatedAt: 0, data: { catalogProposal: { kind: 'connection', status: 'pending' } },
 }
+const gerenciada: ComposioPropria = { spaceId: 'space-exemplo', modo: 'gerenciada', configurada: false, final: null, erro: null, apps: [] }
+let propria: ComposioPropria = gerenciada
+const clientePropria = { call: async (metodo: string, corpo: { chave?: string }) => {
+  if (metodo === 'composioPropriaSalvar') {
+    if (corpo.chave?.includes('revogada')) throw new Error('chave_recusada: recusada')
+    propria = { ...gerenciada, modo: 'propria', configurada: true, final: corpo.chave?.slice(-4) ?? null,
+      apps: [{ toolkit: 'gmail', nome: 'Gmail', ativas: 1, expiradas: 1 }, { toolkit: 'slack', nome: 'Slack', ativas: 2, expiradas: 0 }] }
+  }
+  if (metodo === 'composioPropriaRemover') propria = gerenciada
+  return propria
+} } as unknown as HostClient
 idiomaPref.set('pt-BR')
 appearancePrefs.theme.set('light')
 startAppearance()
@@ -49,7 +63,9 @@ function DemoComposio() {
       },
     }}>
       {q.has('conversa') ? <ChatRow chat={null} entry={entry} groupStart openTrace={() => {}} />
-        : aberta ? <Ficha servico={aberta} prazoDias={90} aoVoltar={() => abrir(null)} aoGerenciar={() => {}} />
+        : aberta ? <ComposioPropriaOrigem.Provider value={q.has('propria') ? { client: clientePropria, hubId: 'hub-demo' } : null}>
+          <Ficha servico={aberta} prazoDias={90} aoVoltar={() => abrir(null)} aoGerenciar={() => {}} />
+        </ComposioPropriaOrigem.Provider>
         : <Catalogo catalogo={dados} contas={[]} cofreTrancado={false} contasFalharam={false} appGoogle={null} aoTentar={() => {}} aoAbrir={abrir} aoAbrirGoogle={() => abrir(gmail)} />}
     </ConexoesNuvem.Provider>
   </main>

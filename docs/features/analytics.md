@@ -1,16 +1,27 @@
 # Telemetria na Mexerica
 
-A telemetria está desativada no host e no desktop, inclusive `release` e `dev-app`.
-Preferências herdadas e `setAnalytics(true)` não a reativam nesses componentes. O host informa
-`analytics: false`; seu envio é um no-op sem endpoint ou token.
+O Hub é o único que envia telemetria. A regra fica em `host/src/analytics/fork_telemetria.rs` e
+o que ela coleta, em linguagem de usuário, em [Telemetria](../usuarios/telemetria.mdx).
 
-O desktop descarta `track`, `reportError` e `reportHostSetupFailure`, inclusive na
-primeira instalação. iOS e site também não possuem envio ou token PostHog.
-O catálogo tipado de eventos é preservado como referência local, sem coleta.
+- **Destino:** só existe com `POSTHOG_PROJECT_TOKEN` no ambiente do Hub ou no build
+  (`option_env!`); `POSTHOG_HOST` é opcional e precisa ser `https`. Sem token, `capture` e
+  `start` não fazem nada.
+- **Conta:** sem `owner` no estado de nuvem (dono local), `capture` não enfileira nada e
+  `flush` descarta a fila. O `distinct_id` é o hash do id da conta.
+- **Modos:** `setAnalytics` grava `telemetria_completa` (`1` ou `0`); ausente vale completa.
+  `permitido` decide evento a evento, num `match` sem braço genérico.
+- **Mínima:** `$exception`, `call_failed`, `voice_call_failed` e `user_active`, cada um só com
+  as próprias chaves e sem perfil de pessoa.
+- **Sempre:** `fork_esquema::projetar` refaz cada evento com a lista fechada de chaves e
+  formatos do evento e do modo, na captura e de novo antes do envio; `$ip` vai como `0.0.0.0`
+  e `$geoip_disable` ligado. Um `$exception` leva só o tipo (de `TIPOS`, senão `Other`), o
+  mecanismo e o motivo do Electron; sem pilha, arquivo, função ou mensagem.
+- **Atividade:** o último uso fica por conta (`telemetria_ultimo_uso:<hash>`), e `capture`
+  calcula o `active` de `user_active` para a conta ligada naquela hora.
 
+O desktop leva `track` e `reportError` ao Hub (`AnalyticsQueue` e
+`main/error-reports.ts`), sem SDK nem token próprio. iOS, Android e site não enviam nada por conta
+própria.
 
-O [catálogo herdado](../reference/analytics-events.md) descreve os nomes e tipos
-originais, não uma coleta ativa da Mexerica. Não existe backend de métricas próprio
-nesta fase. Logs locais continuam seguindo os mecanismos existentes do host.
-
-No Android, o envio exige ativação nas configurações e uma chave fornecida pelo build; sem chave ou sem ativação, não há envio. O controle de telemetria só aparece quando o build fornece uma chave.
+O [catálogo herdado](../reference/analytics-events.md) descreve os nomes originais; a Mexerica só
+envia os que `permitido` libera.

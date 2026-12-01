@@ -186,13 +186,28 @@ export function createProtocolInternals(backend: CryptoBackend) {
     return { input, signed, finish }
   }
 
+  const provarPosse = async (th: Uint8Array, hubId: string, method: string, sign: (input: Uint8Array) => Uint8Array | Promise<Uint8Array>, wallTime: () => number): Promise<PossessionProof> => {
+    if (!hubId || !method || hubId.includes('\0') || method.includes('\0')) throw new HandshakeError('handshakeInvalid')
+    const ts = wallTime()
+    const nonce = b64url(random(24))
+    const input = enc.encode(['mexerica-pop-v1', hubId, b64url(th), method, String(ts), nonce].join('\0'))
+    const sig = b64url(await sign(input))
+    if (Math.abs(wallTime() - ts) > 30_000) throw new HandshakeError('handshakeInvalid')
+    return { v: 1, ts, nonce, sig }
+  }
+
   const deviceHello = (device: DeviceSigner, hostSignPub: Uint8Array, opts: { eph?: Ephemeral; n?: Uint8Array; caps?: string[] } = {}) => {
     const prepared = prepareHello(() => device.publicKey, hostSignPub, opts)
+    const finish = (welcome: { ek?: unknown; sig?: unknown }) => {
+      const { keys, th } = prepared.finish(welcome)
+      return { keys, prove: (hubId: string, method: string) => provarPosse(th, hubId, method, input => device.sign(input), Date.now) }
+    }
     return {
       hello: prepared.signed(device.sign(prepared.input)),
       finish(welcome: { ek?: unknown; sig?: unknown }): ChannelKeys {
-        return prepared.finish(welcome).keys
+        return finish(welcome).keys
       },
+      finishWithPossession: finish,
     }
   }
 
@@ -338,15 +353,8 @@ export function createProtocolInternals(backend: CryptoBackend) {
           },
           async possession(candidate: TranscriptContext, hubId: string, method: string): Promise<PossessionProof> {
             const th = transcripts.get(candidate)
-            if (!live() || !th || !hubId || !method || hubId.includes('\0') || method.includes('\0')) {
-              throw new HandshakeError('handshakeInvalid')
-            }
-            const ts = wallTime()
-            const nonce = b64url(random(24))
-            const input = enc.encode(['mexerica-pop-v1', hubId, b64url(th), method, String(ts), nonce].join('\0'))
-            const sig = b64url(await sign(input))
-            if (Math.abs(wallTime() - ts) > 30_000) throw new HandshakeError('handshakeInvalid')
-            return { v: 1, ts, nonce, sig }
+            if (!live() || !th) throw new HandshakeError('handshakeInvalid')
+            return provarPosse(th, hubId, method, sign, wallTime)
           },
           verifyCut(candidate: TranscriptContext, epoch: number, frame: TerminalFrame): { code: CutCode; epoch: number } | null {
             const th = transcripts.get(candidate)

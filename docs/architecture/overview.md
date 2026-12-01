@@ -75,7 +75,7 @@ The product currently prioritizes one computer. Existing account-scoped aggregat
 
 ## Service boundaries
 
-`cloud/` implements `/v1`, Clerk authentication, computer registration/claim, host-approved access, WebSocket relay and mailbox. `relay/` implements APNs registration tickets and push forwarding. Remote protocol defines wire details; Cloudflare testing distinguishes these paths during acceptance.
+The managed service (cloud, accounts and push relay) is closed and is not in this repository; the desktop app can run without it as local owner. The iPhone client in a release build still requires an account to connect. Remote protocol defines wire details.
 
 Remote screen uses the channel for signaling and WebRTC for media/input. Cloudflare Realtime TURN forwards encrypted media/input when a cloud connection cannot establish a direct WebRTC path. Remote screen describes the helpers and current limitations.
 
@@ -83,4 +83,4 @@ Remote screen uses the channel for signaling and WebRTC for media/input. Cloudfl
 
 Client/host compatibility uses mutual minimum versions (`minApp` / `minHost`, see compatibility). The channel wire version (`v=1`), pairing URL version (`v=3`) and the cloud health endpoint's service version are separate values.
 
-A configuração de conta do desktop fica em `apps/desktop/config/` e é processada por `apps/desktop/tools/account-config.mjs`. Os clientes móveis ficam em repositório separado.
+A configuração de conta do desktop fica em `apps/desktop/config/` e é processada por `apps/desktop/tools/account-config.mjs`. Os clientes móveis ficam em `apps/mobile/`.

@@ -86,6 +86,7 @@ do Hub tem regra própria (`MIRROR_SCHEMA`, no [AGENTS.md](AGENTS.md#convençõe
 
 ## Licença da contribuição
 
-O projeto é Apache-2.0 ([LICENSE](LICENSE)). Ao enviar um PR, você concorda em licenciar sua
-contribuição nos mesmos termos. Mande só código seu ou de fonte com licença compatível, com o
+O projeto é Apache-2.0 ([LICENSE](LICENSE)), exceto a pasta `enterprise/`, que segue a Elastic
+License 2.0 ([LICENSING.md](LICENSING.md)). Ao enviar um PR, você concorda em licenciar sua
+contribuição nos termos da parte que ela muda. Mande só código seu ou de fonte com licença compatível, com o
 crédito em [THIRD_PARTY.md](THIRD_PARTY.md) quando copiar algo.

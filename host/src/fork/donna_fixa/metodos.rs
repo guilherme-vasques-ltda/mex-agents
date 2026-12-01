@@ -147,6 +147,11 @@ pub(crate) const METODOS: &[(&str, Classe)] = &[
     ("planoCodigoTestar", LocalOnly),
     ("planoCodigoSalvar", LocalOnly),
     ("planoCodigoRemover", LocalOnly),
+    // Composio com a chave da própria pessoa: LOCAL_ONLY; nunca devolve a chave.
+    ("composioPropria", LocalOnly),
+    ("composioPropriaSalvar", LocalOnly),
+    ("composioPropriaRemover", LocalOnly),
+    ("composioPropriaConectar", LocalOnly),
     ("setAnalytics", LocalOnly),
     ("setHostAutomaticUpdates", LocalOnly),
     ("setScreenEnabled", LocalOnly),

@@ -60,6 +60,9 @@ pub fn turn_finished(
     let mut p = json!({"agent": agent, "outcome": outcome, "stop_reason": stop_reason, "source": source, "seconds": ms.max(0) / 1000});
     if let Some(e) = failure {
         let (kind, rpc) = failure_kind(e);
+        let mut extra = serde_json::Map::new();
+        extra.insert("agent".into(), super::fork_telemetria::nome_tecnico(agent).into());
+        super::fork_telemetria::chamada_falhou(hub, "model", kind, extra);
         p["error"] = kind.into();
         if let Some(rpc) = rpc {
             p["rpc_code"] = rpc.code.into();

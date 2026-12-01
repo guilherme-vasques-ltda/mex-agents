@@ -205,6 +205,7 @@ function CallSession({ botId, onSpeaking, interrupt, onEnd, onRedial }: CallProp
     }
     // A cloud engine that can't start or drops mid-call hands over to on-device voice, free.
     // voz-03: without it (Windows/Linux), the call says so and ends; "Ligar de novo" is a click away.
+    if (phase === 'failed') analytics.track({ event: 'voice_call_failed', engine: engineName.current })
     const next = phase === 'failed' ? depoisDaFalha(!!session.provider, onDeviceAvailable()) : 'nada'
     if (next === 'queda') {
       session.end() // idempotent; closes the failed engine's session before the free one starts

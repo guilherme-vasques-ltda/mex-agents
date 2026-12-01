@@ -383,6 +383,11 @@ impl Autoridade {
             if escopos.contains(&Scope::Control))
     }
 
+    pub(crate) fn inscricao_a2(&self) -> bool {
+        matches!(&self.original, Original::Dispositivo { origem: DeviceSource::Account, escopos, .. }
+            if escopos == &[Scope::A2Session])
+    }
+
     pub(crate) fn dono(&self) -> Option<&str> {
         match &self.original {
             Original::Dispositivo { dono, .. } => dono.as_deref(),

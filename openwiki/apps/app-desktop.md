@@ -56,11 +56,14 @@ Ficam no processo principal, por IPC tipado e preload estreito:
 - túneis SSH com OpenSSH do sistema, verificação de `known_hosts` e reconexão (`ssh.ts`);
 - login de conta e retorno por deep link (`account.ts`, `auth.ts`);
 - nuvem e chave de dispositivo (`cloud.ts`), atualizações (`updates.ts`);
-- captura de tela e agente de tela (`screen.ts`), fala no dispositivo (`speech.ts`), ilha (`island.ts`).
+- captura de tela e agente de tela (`screen.ts`), fala no dispositivo (`speech.ts`), ilha (`island.ts`);
+- aprovação local do executor de programas (`fork-executor-aprovacao.ts`, iniciada por `iniciarAprovacoesDoExecutor`): sem IPC nem renderer, o processo principal lê `aprovacoes/*.pedido.json` na pasta de estado padrão do executor, regrava `app.json` a cada segundo, grava `<chave>.visto.json`, mostra o diálogo nativo e grava a decisão em `<chave>.resposta.json`.
 
 O renderer só recebe o resultado. Permissões de mídia e abertura de links são filtradas por origem: navegação para fora só aceita `http:`, `https:` e `mailto:`, popups são negados e a única exceção de sistema é o IPC `app:openSettings` com endereços fixos.
 
 ## Lacunas
 
+- O app oficial com a configuração completa de relay pode buscar o Hub da conta, inclusive após um vínculo anterior, e pedir pareamento A2. Se a busca trouxer mais de um Hub, o app recusa o resultado. Com as duas raízes fixadas, o Main implementa consulta e confirmação de inscrição no Composio sem abrir conversa ou tela do Hub. Após o aceite e antes de assinar, grava uma marca durável por conta e implantação. A retomada só consulta: encerra a pendência com prova de inscrição ativa para o mesmo vínculo, chave do Hub e geração ou, mesmo sem chave pareada, com comprovante de retirada para o resumo e a geração da marca. A retirada não inscreve o Hub. Falta provar o fluxo conjunto com o DMG, chaveiro, relay, Hub e Worker.
+- O Main também define a função interna de atestado do Composio. Ela exige o Mac oficial, a inscrição ativa e o mesmo pareamento A2 usado no relay. O JWT do Clerk vai só ao Worker por HTTPS, sem IPC nem acesso pelo renderer. A função ainda não tem chamador no app.
 - A distribuição e o pipeline de publicação herdados foram removidos; o guia diz que atualização por release exige configuração e validação próprias da Mexerica. O código do app não prova um canal de atualização pronto para produção.
 - A compatibilidade do app com plataformas Apple além do que for testado em cada versão é declarada como não prometida no README, não como fato verificado pelo código.

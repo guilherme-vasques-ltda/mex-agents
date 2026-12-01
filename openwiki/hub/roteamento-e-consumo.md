@@ -32,6 +32,8 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 # Modelos, roteamento e consumo
 
+Quando o bot fixa uma conta de motor, ela é lida do registro descrito em [Contas de motor](contas-de-motor.md). Sem conta fixada, uma sessão extra de bot do Pessoal escolhe uma conta do registro na edição Open; fora dela, um bot Codex do Pessoal fixa o login do Codex deste computador, se ele estiver conectado e a cópia selada se aplicar a ele.
+
 ## Escolha fixa e resolução local
 
 A configuração de funções fica em `kv` (`fork.function-models.v1`) como um documento versionado: esquema fixo, revisão, autor da alteração e uma seleção por função. A leitura é estrita — campos desconhecidos, ids de conta ou modelo inválidos, revisão zero e funções faltando recusam o documento e preservam a seleção. A seleção fixa é conta, motor, modelo e opções; bot novo nasce com ela e sem reservas. A resolução local considera uma conta utilizável só se estiver conectada, com assinatura comprovada e sem API paga; a escolha automática pode trocar uma conta pedida inválida por outra no Space Pessoal, mas fora dele só a conta pedida vale. Os motivos de indisponibilidade são explícitos (conta ausente, desconectada, assinatura não comprovada, cota desconhecida, modelo incompatível), e a evidência de cota e capacidades vem do adaptador/Hub, nunca de payload da API ou do modelo. A tela mostra só a escolha fixa já funcional: escolha automática, reservas e guias aparecem sem controle. No Hub, as seleções de modelo por função já têm consumidores de fundo — consolidação de memória e nome de bot —, que resolvem conta e modelo a partir do documento salvo.

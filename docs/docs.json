@@ -62,7 +62,8 @@
               "features/agenda",
               "features/projetos",
               "features/delegacao",
-              "guides/executor-de-planilha"
+              "guides/executor-de-planilha",
+              "guides/executor-de-programas"
             ]
           },
           {
@@ -113,7 +114,8 @@
           {
             "group": "Privacidade",
             "pages": [
-              "usuarios/privacidade"
+              "usuarios/privacidade",
+              "usuarios/telemetria"
             ]
           }
         ]
@@ -124,7 +126,8 @@
           {
             "group": "Início",
             "pages": [
-              "developers/visao-geral"
+              "developers/visao-geral",
+              "developers/licencas"
             ]
           },
           {
@@ -133,7 +136,8 @@
               "architecture/overview",
               "architecture/conversation-runtime",
               "architecture/desktop-app",
-              "architecture/file-structure"
+              "architecture/file-structure",
+              "architecture/onde-fica-cada-parte"
             ]
           },
           {

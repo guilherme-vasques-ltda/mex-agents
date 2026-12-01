@@ -55,6 +55,10 @@ pub(crate) const FORA_DA_TABELA: &[(&str, &str)] = &[
     ("hello", "remote/channel.rs"),
     ("bootstrap.challenge", "remote/channel.rs"),
     ("bootstrap.prove", "remote/channel.rs"),
+    ("composioEnrollmentIdentity", "remote/channel.rs"),
+    ("sessionAuthenticate", "remote/channel.rs"),
+    ("composioExecutionChallenge", "remote/channel/fork_composio_execucao.rs"),
+    ("composioExecutionAuthorize", "remote/channel/fork_composio_execucao.rs"),
     ("hello", "fork/personal_bootstrap/probe.rs"),
     ("donnaPersonalSessionProof", "fork/personal_bootstrap/probe.rs"),
     ("session.open", "fork/autoridade/personal_channel.rs"),
@@ -71,6 +75,8 @@ pub(crate) const PELA_TABELA: &[(&str, &str)] = &[
     ("browserStreamAck", "remote/channel.rs"),
     ("browserStreamControl", "remote/channel.rs"),
     ("browserStreamTarget", "remote/channel.rs"),
+    ("composioEnrollmentChallenge", "remote/channel.rs"),
+    ("composioEnrollmentConfirm", "remote/channel.rs"),
     ("send", "remote/relay.rs"),
 ];
 
@@ -79,7 +85,8 @@ pub(crate) const PELA_TABELA: &[(&str, &str)] = &[
 /// leitura nova reprova até ser declarada.
 #[cfg(test)]
 pub(crate) const LEITURAS_DO_NOME: &[(&str, usize)] = &[
-    ("remote/channel.rs", 5),
+    ("remote/channel.rs", 7),
+    ("remote/channel/fork_composio_execucao.rs", 2),
     ("remote/relay.rs", 3),
     ("fork/personal_bootstrap/probe.rs", 1),
     ("fork/personal_bootstrap/relay.rs", 1),
@@ -122,7 +129,7 @@ pub(crate) const ROTAS_HTTP: &[(&str, &str, Guarda)] = &[
     ("fork/web_local.rs", "/web/auth/logout", Guarda::Propria("web.base_guard(")),
     ("fork/web_local.rs", "fallback", Guarda::Publica),
     ("fork/web_local.rs", "method_not_allowed_fallback", Guarda::Publica),
-    ("fork/whatsapp/inbox.rs", "/whatsapp/{bot}", Guarda::Propria("shared.accept(")),
+    ("fork/plugins/whatsapp/inbox.rs", "/whatsapp/{bot}", Guarda::Propria("shared.accept(")),
     ("fork/browser/turn.rs", "/mcp", Guarda::Propria("state.token.as_bytes()")),
     ("fork/claude_ponte/permissao.rs", "/mcp", Guarda::Propria("estado.segredo")),
     ("fork/microsoft_graph.rs", "fallback", Guarda::Propria("!state.chave_da_sessao(request.headers())")),
@@ -194,6 +201,10 @@ pub(crate) const SO_LOCAL: &[&str] = &[
     "checkHostUpdate",
     "claimSign",
     "cloudStatus",
+    "composioPropria",
+    "composioPropriaConectar",
+    "composioPropriaRemover",
+    "composioPropriaSalvar",
     "computerBots",
     "computerEnrollCode",
     "computerJob",

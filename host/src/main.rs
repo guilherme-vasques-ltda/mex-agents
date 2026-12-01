@@ -995,6 +995,7 @@ async fn serve(
     let web_root = web_dir.map(|dir| fork::web_local::WebConfig::validate_dir(&dir)).transpose()?;
     environment::ensure_own_port(port)?;
     environment::ensure_own_data_dir(&service::home(), &service::data_dir())?;
+    fork::edicao::iniciar(&service::data_dir());
     // C1-05: host.lock ANTES de qualquer acesso D430 e de prepare PL1; D430 nunca roda prepare PL1.
     let instance_lock = tokio::task::spawn_blocking(service::lock_host).await??;
     // Coordenação da atualização interrompida (queda): nenhum par grava antes da retomada.

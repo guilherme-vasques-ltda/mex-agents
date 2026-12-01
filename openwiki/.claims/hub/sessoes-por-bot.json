@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c5c330cf21cdbe7efa99ea9f42d3f8938cf5a3bac82db6b25e4b805e25936954",
+  "claims": [
+    {
+      "id": "claim_afc7f46f2cd68def02a39236c37f065a",
+      "statement": "As sessões moram no catálogo donna_bot_sessions; toda sessão nasce por create, a principal por ensure_principal, e nenhum outro módulo escreve na tabela.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/store.rs#L1-L3",
+          "version": "repo-lines-v1:sha256:75b04aa1096d711236ee708be4b74692ec9f229ee70335e04d58a07f99a152c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2MwNTIyNjQ4OTZkNGUwOGE5ZWZkMjMyMmJjNGNkYTMwYWQ1MzA5ZWFmYWMxN2VkYzExMDI0ZGY5Njc1ODMzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMzMTAwZjAxZGRlNzUzYmZhMWNiMzY4YzViMzgxYWUzNjJkNzM4NjVkNTkwM2QxOGNiNGU4MDkxYzAzNTQ0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTM3YzQzZTdjNzJlZTlhMDhiYjIyYjdkNTQ2MDQ2MTJkZTk2MjQ3ODU4ZmMzYzUzODBhNTZhMzc3MmI1MjYzNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_662b5dab74af76897fe43ff47993d4e5",
+      "statement": "A sessão principal de cada conversa (bot, grupo ou conversa de Space) tem o id da conversa.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/mod.rs#L1-L2",
+          "version": "repo-lines-v1:sha256:2aca352c3bafefcfd20c02ab54860373c380b50cf2f69883a687acaa7c872bc6:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU2OTVkM2FmNjExNjk1OWNjNmQxNWQ3ZGI1ZWUyZTEzNWEzYmMwYTdmNTUzYTEzZjQxNmRmYzllOTgzNzZlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgwNWRjNzEzZjM4NTI5NmNlZjkzNWJkYWYxYzE1MDMyMjUxNjZkYjIzZWFlMThlZDJiMGIzOWE0OWZiNTI4NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGQ4ZTY3NGNhMDZiNTljMWE5Njk2YjVkNjdjNWVhNjEzMmRkNTQxNGMxYzVjMjE5ZjFiYmUwZDAyNjdlNDA5NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1d44b9d0adf13bab145617a33bfdd58",
+      "statement": "O título de uma sessão tem no máximo 60 caracteres.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/store.rs#L10-L11",
+          "version": "repo-lines-v1:sha256:c11ec3098b6d3b6b93fabe2f5532d941c526ad63323f966b972b10f6d044fc4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk3OWIzNDM5MTRjMjU2NDdmYWFlYmQzM2FkOTY4NTE2MmI0MzIyNDg3NjU5YmZkMDUxNzVhNjNiNjA5NTYzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNkNjhjNGFjNzNjODczMTNiODllMzdiNDI3ZjMwOWNkYTNjZWNhMGNkOWZjODFlZjQwNzFkOWUxZmFlMTM2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThhOTU5OGM5YjQ4NDJiMTY3ODBhZjhhMzcxODJmNGM5YjBhMGM1OGIyNGNiMzA4YTg5MDgxNmFjNjMyZjY3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZkNjFhNWZlZmViMmQxMGI3MDJiNDRmZDU1NWUwMTJmNWI1ZjFkNzIzMDQ0MTZkMTE3ZTBkNGQ2NGJjNTA5ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c088631b561315ee77046c99d4db7d8",
+      "statement": "A admissão roda na mesma conexão da transação do permit, antes do claim passar de enfileirado para enviado, de forma síncrona, sem rede nem Store; se falhar, desfaz classificação, recibo, escolha, claim e permissão juntos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/admissao.rs#L1-L3",
+          "version": "repo-lines-v1:sha256:bcac0882aa8d15c63b3203296be22f83c446efaeed871ae9752d03e94362d47c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJhODgwMjA4MDhkMGExZWQ5MWQ2NDQxYTJmMmEzM2NhNmI5M2JiNWIwYTljMWI5Yzk4MTljOWMwOTk3ZTQ3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMwOTgyNWYwZTdmOTY0NWE4NTNiMjg1MjYzODc0NWE2NWRmZmY5ZTBhZDJlMzM0MDlhYzFlMWJkMjBmMjgzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzIxZGQ1ODUzM2M5ZTY2YjQ3NmVjMGE1ZGIxNTc0NTM1MmNkZTcxNWQ2NzYwMWM1MGFjMzVhYzU2MzEzNjlkMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4ed433abc8d6ff33c4000cfc493f37f",
+      "statement": "Cada conversa do Pessoal tem seleção efetiva e, se o dono trocou, uma próxima; a próxima só vira efetiva no início de um turno novo, e editar o bot depois do setup não muda o turno admitido.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/admissao.rs#L12-L21",
+          "version": "repo-lines-v1:sha256:4b9de2efe3a65ceb149d9e784d452ee12731c5e4d68d32292a854e038deb30ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYTc2ODdlNDAwZDZiMmZhNzQ5NjVjNjJjYzBjNzBkZThmYjgxMDFhODNlMDk5OTE1MTRhM2I5MTdlYjg4NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MDUxNWYxZTY1Mzg1OTBkOTRhODIyODU0NDQzMjg0OWRhNTgzNjNhODMwY2YzNzQwYjA2ZTk1MGE0NWQ4MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4N2M5MGRmZjQ0ZmJhYWYzNDM3ZTEwYTRjOGExOWIxYmFhNDQ3MjljZTY5MTFlZjFkMDMwMGZjNWVlZjA4YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MzdkMjZhZmM2YTc3ZjU4NjY3Nzg0ODgyYjAyNDRjNmViYjU2MDMzNDk4OWRiMTFhYmRmY2E1NTY3NDhhNGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_17b6bff10566b700e6896a1733ea83cc",
+      "statement": "Conta revogada falha fechado na admissão, e todo erro de retomada falha fechado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/admissao.rs#L9-L10",
+          "version": "repo-lines-v1:sha256:85a21ed393682317e2ffb382051761b50a2a8296bdd85aa04d632035006fa6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEwNjc3ZjBkMWZiZmNhYjIxMDgxYTQ0ZjhhZWI4ODdhMmJkZTRlZmQ1NzEzY2RkODY5ZDQ1YmVjNzc4ZGFjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzliOTY3NzQyODg0NGIzN2UwM2EyZjRmY2RjOTQzMjgxY2UzZWE1MmM4ODBmYTI2MDhjNjczN2E4MDNmMTg2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA2MzNkYzUxOWQzMzcwZmI4MTFlZTE4Y2Y0YmYzM2RhNjM3MjdiODBjOGI1ZTllZGM0Y2FkYjM4MTA5MTlmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzEyMmYzNmQ4MmI3NzM5Yzc1YzI5NTZiMzNlNDQzMWZkNzkxYjU5ZTE3Njg3NDNmNjY0NDdjZTI3MTI4MzlkNyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/sessoes/admissao.rs#L21-L21",
+          "version": "repo-lines-v1:sha256:a50515f1e6538590d94a8228544432849da58363a830cf3740b06e950a45d82a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUwNTE1ZjFlNjUzODU5MGQ5NGE4MjI4NTQ0NDMyODQ5ZGE1ODM2M2E4MzBjZjM3NDBiMDZlOTUwYTQ1ZDgyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUwNTE1ZjFlNjUzODU5MGQ5NGE4MjI4NTQ0NDMyODQ5ZGE1ODM2M2E4MzBjZjM3NDBiMDZlOTUwYTQ1ZDgyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA3Mzg4N2RiMzQxY2Y3YmFkMjFkY2E1MmEzYTIzZmYxNjc3MzI3NDM0ZDQzMjI0MGRjNDBkMjE3OWY0MzQwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDgzN2QyNmFmYzZhNzdmNTg2Njc3ODQ4ODJiMDI0NGM2ZWJiNTYwMzM0OTg5ZGIxMWFiZGZjYTU1Njc0OGE0ZSJ9"
+        }
+      ]
+    }
+  ]
+}

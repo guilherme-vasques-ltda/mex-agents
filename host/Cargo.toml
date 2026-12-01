@@ -43,7 +43,7 @@ path = "src/bin/codync-hostw.rs"
 
 # The memory crate builds here and is mirrored to its own repository (docs/reference/memoria/bot-memory.md#packaging).
 [workspace]
-members = ["crates/memory", "crates/mail-read"]
+members = ["crates/memory", "src/fork/plugins/mail_manager/mail-read"]
 
 [target.'cfg(target_os = "macos")'.build-dependencies]
 cc = "1"
@@ -122,7 +122,13 @@ dbus-secret-service = { version = "4.1.0", features = ["vendored"] }
 
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3.6.3", features = ["windows-native"] }
-windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_WindowsProgramming",
+] }
 
 [target.'cfg(windows)'.dev-dependencies]
 windows-sys = { version = "0.61.2", features = [

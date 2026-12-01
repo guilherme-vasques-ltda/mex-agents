@@ -31,10 +31,14 @@ pub(super) async fn executar(
     hub: Arc<Hub>,
     caller: Arc<Caller>,
     jobs: Arc<Mutex<HashMap<u64, Job>>>,
-    (tx, admissao): (mpsc::Sender<ToDevice>, super::barreira_workspace::Admissao),
+    (tx, admissao, inscricao_a2): (mpsc::Sender<ToDevice>, super::barreira_workspace::Admissao, bool),
 ) {
     let tarefa = tokio::task::id();
-    let resultado = api::dispatch(&hub, &caller, &method, b).await;
+    let resultado = if inscricao_a2 {
+        crate::fork::composio_nuvem::inscricao::call_a2(&hub, &caller, &method, &b)
+    } else {
+        api::dispatch(&hub, &caller, &method, b).await
+    };
     let resposta = ToDevice::Inner(match resultado {
         Ok(ok) => json!({"id": id, "ok": ok}),
         Err(erro) => {

@@ -29,7 +29,7 @@ do Hub que os computadores do dono já usam, sem outro transporte.
 
 ## O que o computador garante (no cliente, não no texto do pedido)
 
-- Uma única operação: criar uma planilha nova. Não apaga, move, renomeia, sobrescreve, lê
+- Na planilha, uma única operação: criar uma planilha nova. Não apaga, move, renomeia, sobrescreve, lê
   arquivos do dono nem roda comandos. Arquivo que já existe vira `file_exists`, sem abrir o
   que existe.
 - Antes de gravar, regenera a planilha a partir do conteúdo que ele mesmo validou (limites,
@@ -75,7 +75,8 @@ inode) é registrada antes de qualquer byte. Após a queda:
 - Prova só **simulada**: Hub real e executores reais em processos próprios, pastas sintéticas,
   chamada da ferramenta roteirizada, plataforma declarada por variável que só existe em build
   de depuração. Não houve teste em computador físico.
-- Só macOS: o Windows ainda não tem gravação confinada por handle, então o executor recusa lá.
+- Só macOS e Linux: o Windows ainda não tem gravação confinada por handle, então o executor recusa lá.
+  O mesmo executor também roda programas liberados; veja [programas no computador escolhido](executor-de-programas).
 - A presença enviada ao Hub é fixa (`locked:false`): o executor não detecta tela bloqueada
   nem ociosidade. A barreira real é a liberação local.
 - Não há janela nativa nem Touch ID (previstos para o ajudante nativo); o consentimento é a

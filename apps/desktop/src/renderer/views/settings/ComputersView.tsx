@@ -1,6 +1,6 @@
 // Modified from Codync v2.20.3 (Apache-2.0, github.com/leepokai/Codync); see MODIFICACOES.md.
 import { useCallback, useState } from 'react'
-import { forkFeatures } from '@shared/fork-features'
+import { forkFeatures, officialDesktop } from '@shared/fork-features'
 import type { AccountApproval, PairingInfo } from '@shared/models'
 import { DONNABOT_HUB_HOST, newSSHProfile, SSH_STORAGE_STATUS, type SSHProfile } from '@shared/ssh'
 import { Button, CardSection, IconButton, Switch } from '../../components/Controls'
@@ -81,7 +81,7 @@ export function ComputersView({ parte = 'principal' }: { parte?: 'principal' | '
           ))}
         </div> : null}
 
-        {parte !== 'principal' ? null : cloudAccess ? (
+        {parte !== 'principal' ? null : cloudAccess || officialDesktop && account.cloudURL ? (
           <CloudLinkSection />
         ) : (
           <div>
