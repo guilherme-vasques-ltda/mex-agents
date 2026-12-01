@@ -38,7 +38,7 @@ Trocar de modo, sair da conta ou entrar em outra (ou voltar para a mesma) descar
 
 ## O que nunca sai
 
-Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, telefone, chaves e senhas. O seu IP não vai dentro dos eventos, mas, como em qualquer conexão, o servidor do PostHog vê o endereço de quem envia; o projeto está configurado para descartá-lo.
+Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, telefone, chaves e senhas. O seu IP não vai dentro dos eventos, mas, como em qualquer conexão, o servidor do PostHog vê o endereço de quem envia; se ele guarda ou não esse endereço depende da configuração do servidor.
 
 Cada evento tem uma lista fechada de campos, e cada campo tem um formato fixo: sim ou não, um número, um nome de uma lista conhecida ou um nome técnico (modelo, provider). Um valor fora do formato não sai. Nos erros saem só três coisas: a categoria, de uma lista fixa (os tipos de erro padrão, como `TypeError`, e as quebras do Hub e do app; qualquer outro vira `Other`), como o erro foi capturado e, numa quebra do app, o motivo dado pelo Electron (por exemplo, falta de memória). Nome de arquivo, de função ou de classe, a mensagem e a pilha de chamadas nunca saem. O "ativo" é calculado por conta: o uso de uma conta não marca outra como ativa. O Hub confere isso quando o evento entra na fila e de novo antes de cada envio, conforme o modo do momento. Ele também pede ao PostHog para não localizar ninguém pelo IP.
 
