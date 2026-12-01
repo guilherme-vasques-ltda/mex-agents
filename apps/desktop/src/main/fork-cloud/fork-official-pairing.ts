@@ -2,7 +2,7 @@ import { officialDesktop } from '../../shared/fork-features'
 import type { AccountService } from '../fork-account/service'
 import { AccountApi } from './account-api'
 import type { Channel } from './channel'
-import { b64url, unb64url } from './crypto'
+import { b64url, unb64url, type DeviceSigner } from './crypto'
 import { deviceSigner } from './device-keys'
 import { authenticateEnrollmentChannel } from './fork-composio-enrollment-channel'
 import { readPin } from './pins'
@@ -16,7 +16,7 @@ export async function bindOfficialPairing(account: AccountService, principal: Pr
 }
 
 export async function withOfficialEnrollmentChannel<T>(account: AccountService, principal: Principal, computerId: string,
-  grantId: string, operationCurrent: () => boolean, timeout: number, run: (channel: Channel, live: () => boolean) => Promise<T>): Promise<T | null> {
+  grantId: string, operationCurrent: () => boolean, timeout: number, run: (channel: Channel, live: () => boolean, signer: DeviceSigner) => Promise<T>): Promise<T | null> {
   if (!officialDesktop || !operationCurrent() || !principal.current()) return null
   const same = account.verifiedDeviceBinding(principal.seal)
   if (!same) return null
@@ -47,7 +47,7 @@ export async function withOfficialEnrollmentChannel<T>(account: AccountService, 
         onChannel: channel => {
           if (!channel || attempted || !live()) { if (attempted || channel) finish(null); return }
           attempted = true
-          void run(channel, live).then(result => finish(live() ? result : null), () => finish(null))
+          void run(channel, live, signer).then(result => finish(live() ? result : null), () => finish(null))
         },
       })
       const deadline = setTimeout(() => finish(null), timeout)

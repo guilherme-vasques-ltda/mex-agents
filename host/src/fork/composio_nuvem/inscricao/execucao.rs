@@ -22,7 +22,6 @@ mod tests;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Pedido {
-    workspace_epoch: u64,
     local_space_id: String,
 }
 
@@ -72,6 +71,7 @@ impl Config {
 
 pub(crate) struct Pendente {
     autoridade: Arc<Autoridade>,
+    epoch: u64,
     pedido: Pedido,
     config: Config,
     desafio: Desafio,
@@ -169,6 +169,7 @@ impl Atestado {
 fn conferir_local(
     hub: &Hub,
     autoridade: &Autoridade,
+    epoch: u64,
     pedido: &Pedido,
     config: &Config,
     conferir: impl FnOnce() -> Result<()>,
@@ -179,7 +180,7 @@ fn conferir_local(
         ensure!(
             matches!(vinculo::ler_on(tx), vinculo::Estado::Vinculado(v)
                 if matches!(&v.tipo, vinculo::Tipo::Pessoal { dono: esperado } if esperado == dono))
-                && workspace::epoch_on(tx)? == pedido.workspace_epoch
+                && workspace::epoch_on(tx)? == epoch
                 && r.vinculo.ambiente == config.ambiente
                 && (1..=MAX_INTEIRO).contains(&r.vinculo.geracao_ancora)
                 && (1..=MAX_INTEIRO).contains(&r.vinculo.epoca_pareamento)
@@ -226,8 +227,7 @@ impl Pendente {
             "aparelho de execução divergente"
         );
         let pedido: Pedido = serde_json::from_value(corpo)?;
-        ensure!(pedido.workspace_epoch == epoch, "época do canal divergente");
-        conferir_local(hub, autoridade, &pedido, &config, || Ok(()))?;
+        conferir_local(hub, autoridade, epoch, &pedido, &config, || Ok(()))?;
         let chave = chave_local(&crypto::unb64_n(&config.contexto.hub_key)?)?;
         let opaca = crypto::sign(
             &chave,
@@ -244,12 +244,12 @@ impl Pendente {
         };
         ensure!(desafio.deadline > emitido, "registro expirado");
         let resposta = serde_json::to_value(&desafio)?;
-        Ok((Self { autoridade: autoridade.clone(), pedido, config, desafio, iniciado, emitido }, resposta))
+        Ok((Self { autoridade: autoridade.clone(), epoch, pedido, config, desafio, iniciado, emitido }, resposta))
     }
 
     pub(crate) fn autorizar(self, hub: &Hub, corpo: Value) -> Result<()> {
         let prova: Autorizacao = serde_json::from_value(corpo)?;
-        conferir_local(hub, &self.autoridade, &self.pedido, &self.config, || {
+        conferir_local(hub, &self.autoridade, self.epoch, &self.pedido, &self.config, || {
             let decorrido = i64::try_from(self.iniciado.elapsed().as_millis())?;
             let agora = now_ms().max(self.emitido.saturating_add(decorrido));
             prova.attestation.conferir(&self.config, &self.desafio, agora)

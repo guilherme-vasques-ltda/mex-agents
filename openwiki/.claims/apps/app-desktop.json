@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0e6c21016bc1851a20977d3a757d7245f26a551129c5343b26bcc5148cf39aaa",
+  "pageVersion": "sha256:eba176226b18ac962764be35e54f70204a25d1277cea0f3411b3e5f4f4fe1d0f",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -112,7 +112,7 @@
       "evidence": [
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L13-L16",
-          "version": "repo-lines-v1:sha256:2aa044a795f04f3647016e92057aaa876263bc51303b0b2c58553c749847ce8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVjMjlhMzc1ZWUyMDA1NjlmZTJmM2U0NzExMGQwNjgzMDlhMjU1OGFmODRlNmYzODcxNzhjYzZlZjhlYTViZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTliZWI3YmVjYTEzYjk2NzYwMDBhNWNmZGQxMDhmNTBmYTgwNDZhMDVkZDY1MzNhM2UzZjcwMGU0MDFlMzE5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJmMTE0MTQ2M2JlZjhkZjRmMWQyZjU0M2RkYTVjMTcxMWIxNzEzOGUwNjE0YzA1MzliZDA1Y2QyOWIzYTg2MSJ9"
+          "version": "repo-lines-v1:sha256:2aa044a795f04f3647016e92057aaa876263bc51303b0b2c58553c749847ce8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVjMjlhMzc1ZWUyMDA1NjlmZTJmM2U0NzExMGQwNjgzMDlhMjU1OGFmODRlNmYzODcxNzhjYzZlZjhlYTViZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTliZWI3YmVjYTEzYjk2NzYwMDBhNWNmZGQxMDhmNTBmYTgwNDZhMDVkZDY1MzNhM2UzZjcwMGU0MDFlMzE5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI3YmNmMGQ2NWIzOTlkMDJkYTcxMzc2NzE3NmUwZGU3OWRhNzQ3MzU3NGVjY2QzNzk5NGEzNjdiOTdmN2NmZiJ9"
         },
         {
           "resource": "repo://host/src/remote/channel.rs#L1148-L1155",
@@ -159,6 +159,20 @@
         {
           "resource": "repo://apps/desktop/src/main/index.ts#L438-L438",
           "version": "repo-lines-v1:sha256:a551012b8fb67a88c40695cce5585232f80aee3710b63cb0601094147950bda7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU1MTAxMmI4ZmI2N2E4OGM0MDY5NWNjZTU1ODUyMzJmODBhZWUzNzEwYjYzY2IwNjAxMDk0MTQ3OTUwYmRhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU1MTAxMmI4ZmI2N2E4OGM0MDY5NWNjZTU1ODUyMzJmODBhZWUzNzEwYjYzY2IwNjAxMDk0MTQ3OTUwYmRhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI5OWZiYTc5MjE2OGQ3NzJjNzdjYjkwMDlhOGNlMTM1NGFiODU0ZGIxMjA4YTBjMTNjNjY0Mjk5MWRkMjQ4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NlNmUxYWFjNWVlNTkzODQyYTM0MjI0ZTU1NGJkOGZjODNjZTA1MzA0NTE2N2I5MzVmYzdkN2M4NmJkYWMwZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c0ddb5cc0605e2c31ab07f0f6a711ca",
+      "statement": "A função de atestado do Composio no Main restringe o uso ao Mac oficial, consulta a inscrição ativa e usa a chave pareada no relay. O JWT vai só ao Worker por HTTPS. A função ainda não tem chamador no app.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-execution-main.ts#L10-L38",
+          "version": "repo-lines-v1:sha256:5ef3b2290226ca310ff46779c03b61df976934cee3e428f370e5d191c8be944f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMTYzMTc0MjJkYTY4YmYyOGZlNzViMWNjYTgyZjE3ZTE0NzFlOTc1YjU5NGMxNjY0NTMxZjNiZWVlNTFlZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzOTM3YTFmYmU3MjYzZDM5MjcyZWMzOWMxNzdjMTNjZTBlZjMyYzJiY2FlZmZjZWQyZmY1ZTM1MzJkNTM3NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-execution-channel.ts#L30-L71",
+          "version": "repo-lines-v1:sha256:b2d86ffb738760ecef9222bb301164b8d68e3fb98ced7ad487c09b3ecff62a0e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0M2Q3ZjIzNjYzYjU4ZTFmOWQyYjQ4NmQ0OTc0OTMzZmUzZjM3NTdiZDM2OWM4ZGVkMDMzZjk4ODNkNjQwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDVkMGRkMzVkMjdiZDJhMzkyMmQ3MTkzNjczZWMwYTJmYzIxZWYyNWIwYjYyZjY3ODFhNTcxMjNhZWQ0ZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }

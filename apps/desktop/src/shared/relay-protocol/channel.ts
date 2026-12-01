@@ -217,7 +217,8 @@ export function createChannel(proto: Protocol) {
       return true
     }
 
-    call(method: string, body: unknown = null, timeoutMs = 20_000, authorize?: () => boolean, pop?: PossessionProof): Promise<CallResult> {
+    call(method: string, body: unknown = null, timeoutMs = 20_000, authorize?: () => boolean, pop?: PossessionProof,
+      onTimeout: 'cancel' | 'local' = 'cancel'): Promise<CallResult> {
       if (this.closed) return Promise.resolve({ kind: 'notSent', reason: 'notReady' })
       // O Hub só inscreve e controla o navegador ao vivo com `browserFramesV1` aceito neste canal.
       if (method.startsWith('browserStream') && !this.framesNegotiated) return Promise.resolve({ kind: 'notSent', reason: 'notReady' })
@@ -230,7 +231,7 @@ export function createChannel(proto: Protocol) {
         const timer = setTimeout(() => {
           if (!this.pending.delete(id)) return
           // O Hub descarta a resposta; uma mutação já iniciada não é desfeita (§6.5).
-          if (!this.closed) this.send({ id, cancel: true })
+          if (onTimeout === 'cancel' && !this.closed) this.send({ id, cancel: true })
           resolve({ kind: 'unknown', reason: 'timeout' })
         }, timeoutMs)
         this.pending.set(id, { resolve, timer })

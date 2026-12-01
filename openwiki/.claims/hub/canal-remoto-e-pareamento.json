@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f35baef2983a07637d3790e754e6ac6b74789e3d660001a905f8f8bfec7a694a",
+  "pageVersion": "sha256:091ccc8c35c78dbe4ff43982c0d504e545e6a4bbeb2c76841a3cd98e05152723",
   "claims": [
     {
       "id": "claim_881541880bfc4075978de79634d2e751",
@@ -128,7 +128,7 @@
       "evidence": [
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L18-L55",
-          "version": "repo-lines-v1:sha256:537fa9dfe7cd5116c29d2aea4642937cc8be38411d1845b0942ae7b96f036338:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNjVlMjA0ODZjMTY3NWMzNjA1MzlhY2QyM2Q1MWRmZTE5NDY0ZmE5ZDJmZmUyMjM5ZGFjYjg4Y2Q5MGI5MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNGE2MDMxYjI2OTQ0NGExYTY3ZDMzYTFlNGE2ZjEyMDJiM2I4NTJhYzBjMWIzZThlNDIzNTc1MmNlM2UzZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5N2Q1MjRmN2ZhZDEwZjc0NzU2ZWY2YTg0Mzk4OTAzYWEwNjM3MDgyNWI2ZWRiNGRlZjgxNzcyOGZlMmM2NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNDU0MGEzYWRlZmM5Y2U5M2FkMTUxNmI4OTUzOWU0NDg1MmM2NDc5ZjYwNWI0ODdkOGJmMGFhYzI0NGM5YjQifQ"
+          "version": "repo-lines-v1:sha256:405f0ab9ca0e84af967896e7e3d12034c511be0b76061469843a7a5d169feb74:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNjVlMjA0ODZjMTY3NWMzNjA1MzlhY2QyM2Q1MWRmZTE5NDY0ZmE5ZDJmZmUyMjM5ZGFjYjg4Y2Q5MGI5MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNGE2MDMxYjI2OTQ0NGExYTY3ZDMzYTFlNGE2ZjEyMDJiM2I4NTJhYzBjMWIzZThlNDIzNTc1MmNlM2UzZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5N2Q1MjRmN2ZhZDEwZjc0NzU2ZWY2YTg0Mzk4OTAzYWEwNjM3MDgyNWI2ZWRiNGRlZjgxNzcyOGZlMmM2NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNDU0MGEzYWRlZmM5Y2U5M2FkMTUxNmI4OTUzOWU0NDg1MmM2NDc5ZjYwNWI0ODdkOGJmMGFhYzI0NGM5YjQifQ"
         },
         {
           "resource": "repo://host/src/remote/channel.rs#L964-L975",
@@ -202,7 +202,7 @@
     },
     {
       "id": "claim_9e5681e9c6d95d31c7484c943a101e26",
-      "statement": "A via de atestado gerenciado é exclusiva do relay com a concessão A2 do Mac; ela aceita um desafio e uma prova do Worker, sem sessão Clerk ou métodos gerais.",
+      "statement": "O Hub aceita a via de atestado do Composio apenas no relay com concessão A2, chave pareada e vínculo pessoal. Ele reconfere a época capturada pelo canal antes de emitir o desafio do Space local e de aceitar o atestado do Worker; a via não recebe sessão Clerk nem métodos gerais.",
       "evidence": [
         {
           "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L6-L39",
@@ -210,7 +210,11 @@
         },
         {
           "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L169-L258",
-          "version": "repo-lines-v1:sha256:8bcd5613ff4006852df5976bb392377bc3dfadd5bc1d9198f9e47af22d9d839e:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMmM3NTc3ZjVhYTIyNTQyMjFmMDI0MGIyYjdmOGIxZDAwYmVmZmM2ZjAzNjdkNzcxMjI2YWQ1ODZiOGVlMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:922050ac74d8f4c4bd39bff094d379dfed0e7488e7801c8fbe6f5f677e79d7f0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMmM3NTc3ZjVhYTIyNTQyMjFmMDI0MGIyYjdmOGIxZDAwYmVmZmM2ZjAzNjdkNzcxMjI2YWQ1ODZiOGVlMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://host/src/remote/channel.rs#L317-L329",
+          "version": "repo-lines-v1:sha256:a35456131ea763c0eed3d80849db9e7eb7b1fe6ae414131ee1c003dd2c726ea1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZGE1N2MyNjU2Zjg5MDY5NjU2M2YyNzc5YWJiODFjMzQ2MTBhOGRkYjkzYzliYzIyM2IyZWUyM2ZhYjA0NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1YjliNjk2NTc2NzNkNmQxNzliYjMwM2M2OTNjODEwMzdiYjYxMDBjY2UzZDFjNDBlMzY5NzkwM2E3M2IwNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNGQ0YThjZmVmZTliM2IxNTBhMDE4YTUzNDc1YTljYjJjODU2OWNiMDI2ZjNhODBmY2U5YjNiMzUzNDc2MDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjNDFhM2E0ZTFjMjIyYTBlODkyMzM5Njk4Nzc4MWRmNmMxMmIzMTU1MTY4YWE3MDg1NGRlMTAxMjIwOTQxMzgifQ"
         }
       ]
     }

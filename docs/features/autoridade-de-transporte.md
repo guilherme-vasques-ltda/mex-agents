@@ -171,15 +171,22 @@ a geração revogada exata da configuração do Hub.
 
 ## Validação de autorização para Composio gerenciado
 
-O Hub aceita `composioExecutionChallenge` com `workspaceEpoch` e
-`localSpaceId` como primeira mensagem cifrada de uma nova conexão pelo
+O Hub aceita `composioExecutionChallenge` com apenas `localSpaceId` como
+primeira mensagem cifrada de uma nova conexão pelo
 relay oficial. O Mac precisa ter a concessão A2 vigente, e o Hub precisa estar
 vinculado ao mesmo titular de um workspace pessoal. O Hub confere o contexto
 administrativo, a chave já existente no chaveiro e o Space local. A resposta
 contém um desafio aleatório, a chave pública e a geração do Hub, uma chave
 opaca para o Space e um prazo de até 30 segundos, limitado pelo tempo que
-resta do canal aberto. Este modo não usa `hubId` no corpo: a identidade do
-Hub vem do handshake cifrado. O app ainda não chama essa via.
+resta do canal aberto. A identidade do Hub vem do handshake cifrado, e o Hub
+captura a época do workspace ao abrir a conexão. O app não envia `hubId`
+nem `workspaceEpoch` nessa via.
+
+O processo principal do Mac oficial tem um fluxo interno para ler o contexto
+administrativo, exigir o registro ativo e pedir o atestado ao Worker com o
+JWT Clerk e uma assinatura da mesma chave que abriu o canal. O JWT fica na
+requisição HTTPS ao Worker. Se a resposta se perder, o fluxo não reenvia.
+Ainda não há ação de interface nem ligação com a fonte de ferramentas.
 
 `composioExecutionAuthorize` aceita só o objeto `attestation` do Worker,
 assinado para o desafio desse canal. O Hub consome o desafio mesmo se a prova
