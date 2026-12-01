@@ -107,7 +107,7 @@ impl Report {
     }
 }
 
-const MOTIVOS_DO_ELECTRON: [&str; 7] =
+pub(super) const MOTIVOS_DO_ELECTRON: [&str; 7] =
     ["abnormal-exit", "killed", "crashed", "oom", "launch-failed", "integrity-failure", "memory-eviction"];
 
 /// `reportError`: an exception this computer's own app or terminal UI caught.

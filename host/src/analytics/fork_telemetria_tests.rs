@@ -1,9 +1,12 @@
 use super::*;
 use crate::analytics::capture;
+use crate::remote::cloud::{Owner, update_status};
 use crate::store::Store;
 use serde::Deserialize as _;
 use serde_json::json;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 const TODOS: [Event; 52] = [
     Event::AppOpened,
@@ -60,13 +63,40 @@ const TODOS: [Event; 52] = [
     Event::TokensProcessed,
 ];
 
+/// Chaves que nunca podem sair, em nenhum nível do evento: conteúdo, identidade pessoal, caminhos e
+/// chaves.
+const NUNCA: [&str; 24] = [
+    "text",
+    "message",
+    "prompt",
+    "response",
+    "content",
+    "audio",
+    "transcript",
+    "file",
+    "filename_original",
+    "path",
+    "url",
+    "email",
+    "name",
+    "username",
+    "phone",
+    "$ip",
+    "ip",
+    "key",
+    "token",
+    "api_key",
+    "secret",
+    "password",
+    "args",
+    "output",
+];
+
 const ENVELOPE: [&str; 7] = ["$lib", "app_version", "env", "$os", "arch", "$geoip_disable", "$ip"];
 
 fn hub(modo: Modo) -> Arc<Hub> {
     let hub = hub_sem_conta(modo);
-    crate::remote::cloud::update_status(&hub, |s| {
-        s.owner = Some(crate::remote::cloud::Owner { user_id: "conta-teste".into(), email: None });
-    });
+    update_status(&hub, |s| s.owner = Some(conta_teste()));
     hub
 }
 
@@ -97,7 +127,7 @@ fn sujo() -> Map<String, Value> {
     p.as_object_mut().unwrap().clone()
 }
 
-fn fila(hub: &Hub) -> Vec<Value> {
+fn fila_crua(hub: &Hub) -> Vec<NaFila> {
     let mut rx = hub.analytics.rx.locked();
     let rx = rx.as_mut().unwrap();
     let mut saiu = Vec::new();
@@ -105,6 +135,14 @@ fn fila(hub: &Hub) -> Vec<Value> {
         saiu.push(e);
     }
     saiu
+}
+
+fn fila(hub: &Hub) -> Vec<Value> {
+    fila_crua(hub).into_iter().map(|e| e.corpo).collect()
+}
+
+fn conta_teste() -> Owner {
+    Owner { user_id: "conta-teste".into(), email: None }
 }
 
 fn chaves(v: &Value, achadas: &mut Vec<String>) {
@@ -205,17 +243,21 @@ fn sem_conta_nada_sai_nem_erro_nem_ativo() {
 
 #[test]
 fn trocar_para_minima_descarta_o_que_so_a_completa_permite() {
-    assert!(nome_minimo("$exception") && nome_minimo("user_active") && nome_minimo("call_failed"));
-    assert!(!nome_minimo("tokens_processed") && !nome_minimo("$identify") && !nome_minimo("turn_finished"));
+    assert!(
+        permitido(Event::Exception, Modo::Minima)
+            && permitido(Event::UserActive, Modo::Minima)
+            && permitido(Event::CallFailed, Modo::Minima)
+    );
+    assert!(!permitido(Event::TokensProcessed, Modo::Minima) && !permitido(Event::TurnFinished, Modo::Minima));
     let hub = hub(Modo::Completa);
     capture(&hub, Event::TokensProcessed, Map::new());
     chamada_falhou(&hub, "model", "timeout", Map::new());
-    let mut pendentes = fila(&hub);
-    assert!(pendentes.iter().all(|e| e["properties"]["$process_person_profile"] == true));
-    preparar_fila(&mut pendentes, Some(&id_com_hash("conta-teste")), Modo::Minima);
+    let mut pendentes = fila_crua(&hub);
+    assert!(pendentes.iter().all(|e| e.corpo["properties"]["$process_person_profile"] == true));
+    preparar_fila(&mut pendentes, hub.analytics.geracao(), Some(&id_com_hash("conta-teste")), Modo::Minima);
     assert_eq!(pendentes.len(), 1);
-    let p = &pendentes[0]["properties"];
-    assert_eq!(pendentes[0]["event"], "call_failed");
+    let p = &pendentes[0].corpo["properties"];
+    assert_eq!(pendentes[0].corpo["event"], "call_failed");
     assert_eq!(p["$process_person_profile"], false);
     assert!(p.get("computer").is_none() && p.get("$session_id").is_none());
 }
@@ -224,16 +266,140 @@ fn trocar_para_minima_descarta_o_que_so_a_completa_permite() {
 fn eventos_de_outra_conta_ou_sem_conta_nao_saem() {
     let hub = hub(Modo::Completa);
     chamada_falhou(&hub, "model", "timeout", Map::new());
-    let pendentes = fila(&hub);
+    let pendentes = fila_crua(&hub);
+    let geracao = hub.analytics.geracao();
     let mut outra = pendentes.clone();
-    preparar_fila(&mut outra, Some(&id_com_hash("outra-conta")), Modo::Completa);
+    preparar_fila(&mut outra, geracao, Some(&id_com_hash("outra-conta")), Modo::Completa);
     assert!(outra.is_empty(), "evento de outra conta saiu: {outra:?}");
     let mut sem = pendentes.clone();
-    preparar_fila(&mut sem, None, Modo::Minima);
+    preparar_fila(&mut sem, geracao, None, Modo::Minima);
     assert!(sem.is_empty(), "sem conta saiu: {sem:?}");
     let mut mesma = pendentes;
-    preparar_fila(&mut mesma, Some(&id_com_hash("conta-teste")), Modo::Completa);
+    preparar_fila(&mut mesma, geracao, Some(&id_com_hash("conta-teste")), Modo::Completa);
     assert_eq!(mesma.len(), 1);
+}
+
+#[test]
+fn erro_com_nome_ou_caminho_nao_sai_em_nenhum_modo() {
+    for modo in [Modo::Completa, Modo::Minima] {
+        let hub = hub(modo);
+        let corpo = json!({
+            "process": "desktop-renderer", "type": "Ana Souza", "mechanism": "Ana Souza", "value": "pasta-teste/ana",
+            "frames": [
+                {"function": "Ana Souza", "file": "pasta-teste/ana/notas.txt", "line": 3, "column": 1},
+                {"function": "render", "file": "pasta-teste/Ana/app.js", "line": 10, "column": 4},
+                {"function": "loadChat", "file": "out/renderer/assets/index-a1.js", "line": 99, "column": 2},
+            ],
+        });
+        crate::analytics::errors::report(&hub, &corpo).unwrap();
+        let mut forjado = Map::new();
+        forjado.insert(
+            "$exception_list".into(),
+            json!([{
+                "type": "Panic", "value": "Ana Souza em pasta-teste/ana", "mechanism": {"type": "panic"},
+                "stacktrace": {"type": "raw", "frames": [
+                    {"lang": "rust", "function": "Ana Souza", "filename": "pasta-teste/Ana Souza.rs", "lineno": 1},
+                ]},
+                "nome": "Ana",
+            }]),
+        );
+        forjado.insert("process".into(), "Ana".into());
+        capture(&hub, Event::Exception, forjado);
+        let saiu = fila(&hub);
+        assert_eq!(saiu.len(), 2, "{modo:?}");
+        for evento in &saiu {
+            sem_nada_proibido(evento);
+        }
+        let erro = &saiu[0]["properties"]["$exception_list"][0];
+        assert_eq!((erro["type"].as_str(), erro["value"].as_str()), (Some("Error"), Some("")));
+        assert_eq!(erro["mechanism"]["type"], "generic");
+        let frames = &erro["stacktrace"]["frames"];
+        assert_eq!((frames[0]["function"].as_str(), frames[0]["filename"].as_str()), (Some("?"), None));
+        assert_eq!(frames[1]["filename"], "app.js");
+        assert_eq!(
+            (frames[2]["function"].as_str(), frames[2]["filename"].as_str()),
+            (Some("loadChat"), Some("out/renderer/assets/index-a1.js"))
+        );
+        assert!(saiu[1]["properties"].get("process").is_none());
+    }
+}
+
+#[test]
+fn sair_e_voltar_ou_trocar_o_modo_derruba_a_fila_e_o_resto_segue_o_esquema() {
+    let hub = hub(Modo::Completa);
+    let conta = id_com_hash("conta-teste");
+    chamada_falhou(&hub, "model", "timeout", Map::new());
+    let mut antes = fila_crua(&hub);
+    update_status(&hub, |s| s.owner = None);
+    update_status(&hub, |s| s.owner = Some(conta_teste()));
+    preparar_fila(&mut antes, hub.analytics.geracao(), Some(&conta), hub.analytics.modo());
+    assert!(antes.is_empty(), "a fila de antes de sair voltou com a mesma conta");
+
+    chamada_falhou(&hub, "model", "timeout", Map::new());
+    let mut antes = fila_crua(&hub);
+    hub.analytics.set_enabled(&hub.store, false).unwrap();
+    hub.analytics.set_enabled(&hub.store, true).unwrap();
+    preparar_fila(&mut antes, hub.analytics.geracao(), Some(&conta), Modo::Completa);
+    assert!(antes.is_empty(), "a fila de antes da troca de modo saiu");
+
+    let mut extra = Map::new();
+    extra.insert("agent".into(), "claude".into());
+    chamada_falhou(&hub, "model", "timeout", extra);
+    let mut agora = fila_crua(&hub);
+    let p = agora[0].corpo["properties"].as_object_mut().unwrap();
+    p.insert("nome".into(), "Ana".into());
+    p.insert("area".into(), "Ana Souza".into());
+    preparar_fila(&mut agora, hub.analytics.geracao(), Some(&conta), Modo::Minima);
+    assert_eq!(agora.len(), 1);
+    let p = agora[0].corpo["properties"].as_object().unwrap();
+    for k in p.keys() {
+        assert!(k == "error" || ENVELOPE.contains(&k.as_str()) || k == "$process_person_profile", "{k} saiu na mínima");
+    }
+    sem_nada_proibido(&agora[0].corpo);
+}
+
+#[tokio::test]
+async fn envio_em_voo_e_abandonado_quando_a_autorizacao_muda() {
+    type Mudanca = fn(&Hub);
+    let mudancas: [(&str, Mudanca); 3] = [
+        ("desligar", |hub| hub.analytics.set_enabled(&hub.store, false).unwrap()),
+        ("sair", |hub| update_status(hub, |s| s.owner = None)),
+        ("trocar de conta", |hub| {
+            update_status(hub, |s| s.owner = Some(Owner { user_id: "outra-conta".into(), email: None }));
+        }),
+    ];
+    for (nome, mudar) in mudancas {
+        let hub = hub(Modo::Completa);
+        chamada_falhou(&hub, "model", "timeout", Map::new());
+        let mut pendente = fila_crua(&hub);
+        let (comecou, comecou_rx) = tokio::sync::oneshot::channel();
+        let respondeu = Arc::new(AtomicBool::new(false));
+        let r = respondeu.clone();
+        let envio = enviar_fila(&hub, &mut pendente, move |lote| async move {
+            let _ = comecou.send(lote.len());
+            std::future::pending::<()>().await;
+            r.store(true, Ordering::SeqCst);
+            true
+        });
+        let mudanca = async {
+            assert_eq!(comecou_rx.await, Ok(1));
+            mudar(&hub);
+        };
+        tokio::time::timeout(Duration::from_secs(5), async { tokio::join!(envio, mudanca) })
+            .await
+            .unwrap_or_else(|_| panic!("{nome}: o envio em voo não foi abandonado"));
+        assert!(!respondeu.load(Ordering::SeqCst));
+        assert_eq!(pendente.len(), 1, "{nome}: o lote abandonado não conta como enviado");
+        let enviados = Arc::new(Mutex::new(Vec::new()));
+        let e = enviados.clone();
+        enviar_fila(&hub, &mut pendente, move |lote| async move {
+            e.lock().unwrap().extend(lote);
+            true
+        })
+        .await;
+        assert!(enviados.lock().unwrap().is_empty(), "{nome}: saiu evento da autorização velha");
+        assert!(pendente.is_empty(), "{nome}");
+    }
 }
 
 #[test]

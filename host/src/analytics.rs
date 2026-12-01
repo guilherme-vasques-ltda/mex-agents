@@ -11,9 +11,10 @@ use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 
 pub mod errors;
+mod fork_esquema;
 pub mod fork_telemetria;
 mod lifecycle;
 mod observe;
@@ -160,6 +161,8 @@ pub struct Analytics {
     destino: Mutex<Option<fork_telemetria::Destino>>,
     ultimo_uso: Mutex<i64>,
     ultimo_gravado: Mutex<i64>,
+    /// Muda a cada troca de conta ou de modo: a fila de antes cai e um envio em curso é abandonado.
+    geracao: watch::Sender<u64>,
     tx: mpsc::UnboundedSender<Msg>,
     rx: Mutex<Option<mpsc::UnboundedReceiver<Msg>>>,
     session: Mutex<session::Session>,
@@ -168,7 +171,7 @@ pub struct Analytics {
 }
 
 enum Msg {
-    Event(Value),
+    Event(fork_telemetria::NaFila),
     /// A panic, captured off the panicking thread (`errors::report_panics`).
     Report(errors::Report),
     /// Send what's queued now and answer when done.
@@ -189,6 +192,7 @@ impl Analytics {
             }),
             ultimo_uso: Mutex::new(fork_telemetria::ultimo_uso_salvo(store)),
             ultimo_gravado: Mutex::new(0),
+            geracao: watch::Sender::new(0),
             tx,
             rx: Mutex::new(Some(rx)),
             session: Mutex::default(),
@@ -205,6 +209,10 @@ impl Analytics {
         *self.modo.locked()
     }
 
+    fn geracao(&self) -> u64 {
+        *self.geracao.borrow()
+    }
+
     /// Há token: os eventos permitidos entram na fila e saem.
     fn ligada(&self) -> bool {
         self.destino.locked().is_some()
@@ -212,8 +220,16 @@ impl Analytics {
 
     pub fn set_enabled(&self, store: &Store, on: bool) -> Result<()> {
         store.kv_set(fork_telemetria::KV_COMPLETA, if on { "1" } else { "0" })?;
-        *self.modo.locked() = if on { fork_telemetria::Modo::Completa } else { fork_telemetria::Modo::Minima };
+        let modo = if on { fork_telemetria::Modo::Completa } else { fork_telemetria::Modo::Minima };
+        if std::mem::replace(&mut *self.modo.locked(), modo) != modo {
+            self.autorizacao_mudou();
+        }
         Ok(())
+    }
+
+    /// A conta ligada ao Hub ou o modo mudou.
+    pub fn autorizacao_mudou(&self) {
+        self.geracao.send_modify(|g| *g = g.wrapping_add(1));
     }
 
     #[cfg(test)]
@@ -238,24 +254,35 @@ fn platform_of(hub: &Hub, key: &str) -> &'static str {
 }
 
 /// Queues one event when there is a token, the Hub is signed in to an account and the event may
-/// leave in the owner's mode. Without an account (local owner) nothing leaves at all. Events are
-/// linked to a hash of the account's id; only the full mode keeps person profiles.
+/// leave in the owner's mode, with only what the mode's closed schema allows (`fork_esquema`).
+/// Without an account (local owner) nothing leaves at all. Events are linked to a hash of the
+/// account's id; only the full mode keeps person profiles.
 pub fn capture(hub: &Hub, event: Event, properties: Map<String, Value>) {
     if !hub.analytics.ligada() {
         return;
     }
+    // A geração antes da conta e do modo: uma troca no meio deixa o evento numa geração velha.
+    let geracao = hub.analytics.geracao();
     let Some(owner) = hub.cloud.status().owner else { return };
     fork_telemetria::notar_uso(hub, event);
     let modo = hub.analytics.modo();
-    let Some(mut properties) = fork_telemetria::filtrar(event, modo, properties) else { return };
-    let completa = modo == fork_telemetria::Modo::Completa;
-    properties.insert("$process_person_profile".into(), completa.into());
-    queue(hub, event.name(), &fork_telemetria::id_com_hash(&owner.user_id), properties, completa);
+    if !fork_telemetria::permitido(event, modo) {
+        return;
+    }
+    queue(hub, event, geracao, &fork_telemetria::id_com_hash(&owner.user_id), properties, modo);
 }
 
-fn queue(hub: &Hub, event: &str, distinct_id: &str, mut properties: Map<String, Value>, completa: bool) {
-    fork_telemetria::limpar(&mut properties);
+fn queue(
+    hub: &Hub,
+    event: Event,
+    geracao: u64,
+    distinct_id: &str,
+    mut properties: Map<String, Value>,
+    modo: fork_telemetria::Modo,
+) {
+    let completa = modo == fork_telemetria::Modo::Completa;
     properties.extend([
+        ("$process_person_profile".into(), completa.into()),
         // Sem localização pelo IP; o IP real do pedido é trocado por um fixo.
         ("$geoip_disable".into(), true.into()),
         ("$ip".into(), "0.0.0.0".into()),
@@ -272,14 +299,16 @@ fn queue(hub: &Hub, event: &str, distinct_id: &str, mut properties: Map<String, 
             ("$session_id".into(), hub.analytics.session.locked().id(SystemTime::now()).to_string().into()),
         ]);
     }
-    let _ = hub.analytics.tx.send(Msg::Event(json!({
-        "event": event,
+    let Some(properties) = fork_esquema::projetar(event, modo, &properties) else { return };
+    let corpo = json!({
+        "event": event.name(),
         "distinct_id": distinct_id,
         // When it happened, not when its batch left; the uuid makes a resent batch count once.
         "timestamp": chrono::Utc::now().to_rfc3339(),
         "uuid": uuid::Uuid::new_v4().to_string(),
         "properties": properties,
-    })));
+    });
+    let _ = hub.analytics.tx.send(Msg::Event(fork_telemetria::NaFila { geracao, event, corpo }));
 }
 
 /// A computer's analytics key: a hash of its id, so a phone's `computer_paired` joins the
@@ -304,7 +333,7 @@ pub fn start(hub: &Arc<Hub>) {
     errors::report_panics(hub);
     let hub = hub.clone();
     tokio::spawn(async move {
-        let mut pending: Vec<Value> = Vec::new();
+        let mut pending: Vec<fork_telemetria::NaFila> = Vec::new();
         let mut tick = tokio::time::interval(FLUSH_EVERY);
         let mut active = tokio::time::interval(ACTIVE_EVERY);
         loop {
@@ -328,19 +357,15 @@ pub fn start(hub: &Arc<Hub>) {
     });
 }
 
-/// Sends what's queued; signing out drops everything, switching accounts drops the previous
-/// account's events, and turning the full mode off drops what only it allows.
-async fn flush(hub: &Hub, pending: &mut Vec<Value>) {
-    let conta = hub.cloud.status().owner.map(|o| fork_telemetria::id_com_hash(&o.user_id));
-    fork_telemetria::preparar_fila(pending, conta.as_deref(), hub.analytics.modo());
+/// Sends what's queued; any change of account or mode drops what was queued before it and
+/// abandons a batch still on its way (`fork_telemetria::enviar_fila`).
+async fn flush(hub: &Hub, pending: &mut Vec<fork_telemetria::NaFila>) {
     let destino = hub.analytics.destino.locked().clone();
     let Some(destino) = destino else {
         pending.clear();
         return;
     };
-    if !pending.is_empty() && destino.enviar(pending).await {
-        pending.clear();
-    }
+    fork_telemetria::enviar_fila(hub, pending, move |lote| async move { destino.enviar(&lote).await }).await;
 }
 
 /// Sends what's queued before the host exits, so a restart or update loses nothing.

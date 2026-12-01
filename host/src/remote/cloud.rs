@@ -225,6 +225,7 @@ pub fn update_status(hub: &Hub, f: impl FnOnce(&mut CloudStatus)) {
         crate::fork::workspace::reter_troca(hub, &s, novo.owner.as_ref().map(|o| o.user_id.as_str()));
         if novo.owner.as_ref().map(|o| &o.user_id) != s.owner.as_ref().map(|o| &o.user_id) {
             crate::fork::autoridade::epoca_dono::avancar(&hub.cloud.owner_generation);
+            hub.analytics.autorizacao_mudou();
         }
         let mudou = *s != novo;
         *s = novo;

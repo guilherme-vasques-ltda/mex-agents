@@ -146,94 +146,57 @@ pub fn permitido(event: Event, modo: Modo) -> bool {
     }
 }
 
-/// Os nomes que podem sair na mínima, para descartar da fila o que entrou antes de desligar.
-pub fn nome_minimo(nome: &str) -> bool {
-    [Event::Exception, Event::CallFailed, Event::VoiceCallFailed, Event::UserActive].iter().any(|e| e.name() == nome)
+/// Um evento na fila, com a geração da autorização (conta e modo) em que foi capturado.
+#[derive(Clone, Debug)]
+pub struct NaFila {
+    pub geracao: u64,
+    pub event: Event,
+    pub corpo: Value,
 }
 
-/// Antes de enviar: sem conta a fila inteira cai, eventos de outra conta caem, e na mínima só
-/// ficam os eventos mínimos, sem o que liga o evento ao computador, à sessão ou a um perfil.
-pub fn preparar_fila(fila: &mut Vec<Value>, conta: Option<&str>, modo: Modo) {
+/// Antes de enviar: sem conta a fila inteira cai; caem os eventos de outra geração (a conta ou o
+/// modo mudou, inclusive sair e voltar à mesma conta) e os de outra conta; o resto é refeito pelo
+/// esquema do modo atual.
+pub fn preparar_fila(fila: &mut Vec<NaFila>, geracao: u64, conta: Option<&str>, modo: Modo) {
     let Some(conta) = conta else {
         fila.clear();
         return;
     };
-    fila.retain(|e| e["distinct_id"].as_str() == Some(conta));
-    if modo == Modo::Completa {
+    fila.retain_mut(|e| {
+        if e.geracao != geracao || e.corpo["distinct_id"].as_str() != Some(conta) {
+            return false;
+        }
+        let Some(p) = e.corpo["properties"].as_object_mut() else { return false };
+        p.insert("$process_person_profile".into(), (modo == Modo::Completa).into());
+        match super::fork_esquema::projetar(e.event, modo, p) {
+            Some(projetadas) => {
+                *p = projetadas;
+                true
+            }
+            None => false,
+        }
+    });
+}
+
+/// Envia a fila preparada por `enviar`, a menos que a conta ou o modo mudem antes da resposta: aí o
+/// envio é abandonado e a fila é refeita sob a nova autorização no próximo ciclo.
+pub async fn enviar_fila<F, Fut>(hub: &Hub, fila: &mut Vec<NaFila>, enviar: F)
+where
+    F: FnOnce(Vec<Value>) -> Fut,
+    Fut: Future<Output = bool>,
+{
+    let mut mudou = hub.analytics.geracao.subscribe();
+    let geracao = *mudou.borrow_and_update();
+    let conta = hub.cloud.status().owner.map(|o| id_com_hash(&o.user_id));
+    preparar_fila(fila, geracao, conta.as_deref(), hub.analytics.modo());
+    if fila.is_empty() {
         return;
     }
-    fila.retain(|e| e["event"].as_str().is_some_and(nome_minimo));
-    for e in fila.iter_mut() {
-        if let Some(p) = e["properties"].as_object_mut() {
-            p.remove("computer");
-            p.remove("$session_id");
-            p.insert("$process_person_profile".into(), false.into());
-        }
-    }
-}
-
-/// Propriedades que nunca saem, em nenhum modo e em nenhum nível do evento: conteúdo, identidade
-/// pessoal, caminhos e chaves.
-pub const NUNCA: [&str; 24] = [
-    "text",
-    "message",
-    "prompt",
-    "response",
-    "content",
-    "audio",
-    "transcript",
-    "file",
-    "filename_original",
-    "path",
-    "url",
-    "email",
-    "name",
-    "username",
-    "phone",
-    "$ip",
-    "ip",
-    "key",
-    "token",
-    "api_key",
-    "secret",
-    "password",
-    "args",
-    "output",
-];
-
-/// As propriedades de um evento permitido no modo, ou nada. Na mínima, só as chaves do próprio
-/// erro ou do estado ativo; em todos os modos, sem nenhuma chave de `NUNCA`.
-pub fn filtrar(event: Event, modo: Modo, mut p: Map<String, Value>) -> Option<Map<String, Value>> {
-    if !permitido(event, modo) {
-        return None;
-    }
-    if modo == Modo::Minima {
-        let chaves: &[&str] = match event {
-            Event::Exception => &["$exception_list", "$exception_level", "process"],
-            Event::CallFailed => &["area", "error"],
-            Event::VoiceCallFailed => &["engine"],
-            Event::UserActive => &["active"],
-            _ => &[],
-        };
-        p.retain(|k, _| chaves.contains(&k.as_str()));
-    }
-    limpar(&mut p);
-    Some(p)
-}
-
-/// Tira de `p`, em qualquer profundidade, toda chave de `NUNCA`.
-pub fn limpar(p: &mut Map<String, Value>) {
-    p.retain(|k, _| !NUNCA.contains(&k.as_str()));
-    for v in p.values_mut() {
-        limpar_valor(v);
-    }
-}
-
-fn limpar_valor(v: &mut Value) {
-    match v {
-        Value::Object(o) => limpar(o),
-        Value::Array(a) => a.iter_mut().for_each(limpar_valor),
-        _ => {}
+    let lote = fila.iter().map(|e| e.corpo.clone()).collect();
+    tokio::select! {
+        biased;
+        _ = mudou.changed() => tracing::debug!("a autorização da telemetria mudou durante o envio"),
+        enviado = enviar(lote) => if enviado { fila.clear() },
     }
 }
 

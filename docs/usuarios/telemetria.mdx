@@ -34,11 +34,13 @@ Em **Ajustes → Ajuda e sobre → Privacidade**, desligue **Telemetria completa
 - uma vez por dia, o código com hash dizendo se você usou o app nas últimas 24 horas;
 - os erros, sem conteúdo.
 
-O que já estava na fila e não é permitido no modo desligado é descartado antes do envio.
+Trocar de modo, sair da conta ou entrar em outra (ou voltar para a mesma) descarta tudo o que estava na fila. Um envio que já estava em andamento nessa hora é abandonado.
 
 ## O que nunca sai
 
-Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, nome, telefone, chaves, senhas e o seu IP. O Hub apaga esses campos de todo evento antes de enviar e pede ao PostHog para não localizar ninguém pelo IP.
+Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, nome, telefone, chaves, senhas e o seu IP.
+
+Cada evento tem uma lista fechada de campos, e cada campo tem um formato fixo: sim ou não, um número, um nome de uma lista conhecida ou um nome técnico (modelo, provider). Um valor fora do formato não sai. Nos erros, o tipo precisa ser um nome de classe de erro, a função precisa ter cara de nome de código e o arquivo só sai se for um arquivo de código do próprio app. O Hub confere isso quando o evento entra na fila e de novo antes de cada envio, conforme o modo do momento. Ele também pede ao PostHog para não localizar ninguém pelo IP.
 
 ## Sem token, nada sai
 
