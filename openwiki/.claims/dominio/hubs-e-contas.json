@@ -117,6 +117,20 @@
       ]
     },
     {
+      "id": "claim_4cf72d184425a0e7ae94c658535bed9a",
+      "statement": "A via dedicada de atestado do Composio usa o aparelho identificado pelo handshake cifrado; o Hub confronta essa chave e a autoridade do transporte com o registro antes de interpretar o pedido.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L18-L25",
+          "version": "repo-lines-v1:sha256:5a957e2f81db026c9087f807f66c39576f63a7c614e48e718ad6f1897f11868b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGYxNmNkMDBjNmY1MmUyMmFiZGE2M2E1ZmFhZGYzNzZhMGI1Njg5ZmRjYjQyNDUxYWI3ODE2MmQwY2M0ZmE3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkyMGJjNDk2ZmUxY2I1M2I0YzQwNmEzYmVlMmM5MmZhNmMwZTExMDcyNWQ1NjlkMzZkYmYxNmYzZThlM2UyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2YwMTAxMTIzMDhkMTkxZDcyODI3YWY0ZWEzYWJjMjFjYzIzYTVjYzgzODkzNjAyOTFkNGMzNTk5YTAxYTczMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzk5NGRhYWQ2NDNiZDdlMDQ2ZDJmZGM0YzI3NDAwOTY1ZjMzZTI5MTE5MmZkM2FkYTcwMmFjN2FjOGE3NThiZCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L219-L230",
+          "version": "repo-lines-v1:sha256:30720d2485c034745b7d55592405d41927505563347f9bd5806b0feed8ff814a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YTk2Y2MzM2U4YWM2YzRkNzY5ZTRmZjRiOWRmYTJiY2RmZTMzZWRiYmFmNTFkMzgyMDVmMjk2MzQxZmI4MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZTZiMmQ5YjM2NDEwMWVmNTY5MTExNDc5ZDkyNTg1NmMxNTc1OWI5ZTIzYTI2MDY5OWQ4YWVmODMzZDM0ZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MGFkZDE0YjAwZTQ4OWI3MTg2N2ZiZDVjNWU4Y2MyMzAzY2I5YjliMmQ1ZDAxNTMxMjE2ZjQzYmZkODliOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5NjRmOTRkNjQwZjAyYjYwNTE0NTA4NDBmNTE2NDIzZTI3MWI3YWQ1ZGIwMTkwNTQ5ODE4NGJkYTQ5MTgyNDUifQ"
+        }
+      ]
+    },
+    {
       "id": "claim_baac08653de64f4f9b962c3cdabdf5a9",
       "statement": "O build Open fixa o ambiente na compilação (CODYNC_ENV=open) e usa porta 19524, serviço e pasta pessoal próprios em ~/.mexerica-open, sem importar configurações ou credenciais de outros apps.",
       "evidence": [
