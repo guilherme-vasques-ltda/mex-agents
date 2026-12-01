@@ -124,7 +124,7 @@ fn upgrade_acl_update(c: &Connection) -> Result<()> {
     Ok(())
 }
 
-fn config(c: &Connection) -> Result<Option<TrustedGeneration>> {
+pub(crate) fn config(c: &Connection) -> Result<Option<TrustedGeneration>> {
     let raw: Option<String> =
         c.query_row("SELECT config FROM bootstrap_generation WHERE singleton=1", [], |r| r.get(0)).optional()?;
     raw.map(|s| serde_json::from_str(&s).map_err(Into::into)).transpose()

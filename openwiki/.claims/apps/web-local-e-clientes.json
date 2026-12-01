@@ -131,7 +131,7 @@
       "statement": "O desktop oficial pode procurar o Hub da conta para pareamento A2 restrito quando foi configurado para o relay. O Main recusa mais de um resultado e não abre conexão de uso geral por esse caminho.",
       "evidence": [
         {
-          "resource": "repo://apps/desktop/src/main/fork-cloud/service.ts#L641-L672",
+          "resource": "repo://apps/desktop/src/main/fork-cloud/service.ts#L643-L674",
           "version": "repo-lines-v1:sha256:8e1866457d0d65091aa41154d3b0a46b00d114c6b3c73eb4293c8fc1737a4824:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZmM3Y2ZjMjNjMWZjOGI4ODI2MGYyZTcxMGUwMjk1NTc1ZTU4MmQzY2FiODVlYzE3ZGUzMTE1MjY1ODg4MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMzY4Y2NlMmU4MGE0YzBkNzAxOGRjNzYwYWFkNWY2NTkzMjQwNzVkODFmNWY0NzVlMTUzZjNmMzk0YWI5YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2Yjc5OWIyMTlhODEwZTFiMjBhYTY1YzBlNGU4NWM1OWVhNDFkMDNhMDgyM2E1NDQ4ZDYxM2EwODBjOTZiM2IifQ"
         },
         {

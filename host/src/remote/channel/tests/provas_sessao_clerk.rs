@@ -152,10 +152,15 @@ async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
     assert!(vinculado());
     assert_eq!(hub.store.device(&dk).unwrap().grant_id, device.grant_id);
     for metodo in ["composioEnrollmentChallenge", "composioEnrollmentConfirm"] {
-        assert_eq!(
-            codigo(&com_posse(&mut relay, &hub, 9, metodo, json!({})).await),
-            (&json!(403), &json!("role_insufficient"))
-        );
+        let corpo = if metodo == "composioEnrollmentConfirm" {
+            json!({"nonce": "nonce-ficticio", "deviceSignature": "assinatura-ficticia", "envelope": "{}"})
+        } else {
+            json!({"envelope": "{}"})
+        };
+        let mut sem_posse = envelope(&relay, &hub, metodo, corpo.clone());
+        sem_posse.as_object_mut().unwrap().remove("pop");
+        assert!(pedir(&mut relay, 8, sem_posse).await["err"].is_object());
+        assert_eq!(com_posse(&mut relay, &hub, 9, metodo, corpo).await["err"]["status"], 403);
     }
 
     let mut geral = conectado_via(&hub, key.clone(), Via::Relay).await;

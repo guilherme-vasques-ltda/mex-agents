@@ -19,7 +19,7 @@ export interface PedidoDePrograma {
   expiraEm: number
 }
 
-export const LIMITE_DO_PEDIDO = 512 * 1024
+export const LIMITE_DO_PEDIDO = 2 * 1024 * 1024
 const CHAVE = /^[0-9a-f]{16}$/
 
 /** A pasta `aprovacoes` do executor na pasta de dados do sistema (a mesma de `dirs::data_dir()` no Rust). */

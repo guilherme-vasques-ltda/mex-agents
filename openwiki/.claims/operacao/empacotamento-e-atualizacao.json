@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://apps/desktop/package.json#L27-L35",
-          "version": "repo-lines-v1:sha256:5a9ca4e86853c2ea1a323e185c5fc435e63007cf9467c8a1bfaf096b4c8eb892:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFkMzJmMThkOTRiMmIzN2NjMTdkOTRmMGViZjZlMTE3YmE4MWZkZTMxZjllZGVhN2ViM2UzOWZiZjBkNTNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmUzMGE4ZjJiY2Y2MWNjNTU5M2NlYWFlY2UwZDFhZWE0ZWZhMGI5ZTU1MjYwY2U1OTdlMGMzYTA0ZWYzNWRlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjg0N2I2MmIzOWEzMzcyNWM1MjRjNjVjYzY3N2Y4OTMxZWE2ODNiY2U0OTkyZDViNDg2N2Y4MTExYzMwNWJjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY3MDg1NmNhZDA2YjRhYTk1N2EzY2FkMmEwMDFjYmUzNGE4OTkyZWI5NTliYTc1M2FiYjQ2ZDE5MWE1NTI3YiJ9"
+          "version": "repo-lines-v1:sha256:5a9ca4e86853c2ea1a323e185c5fc435e63007cf9467c8a1bfaf096b4c8eb892:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFkMzJmMThkOTRiMmIzN2NjMTdkOTRmMGViZjZlMTE3YmE4MWZkZTMxZjllZGVhN2ViM2UzOWZiZjBkNTNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmUzMGE4ZjJiY2Y2MWNjNTU5M2NlYWFlY2UwZDFhZWE0ZWZhMGI5ZTU1MjYwY2U1OTdlMGMzYTA0ZWYzNWRlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGY5ZmRlOWNiNTQ2ZGJkYzE5OGYzNjAxNTEyOTdiNjQ0YzJiOWQ4ZDFmYjg1ZDE1NWUyYjI1YTcyZjk5ZWU1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY3MDg1NmNhZDA2YjRhYTk1N2EzY2FkMmEwMDFjYmUzNGE4OTkyZWI5NTliYTc1M2FiYjQ2ZDE5MWE1NTI3YiJ9"
         },
         {
           "resource": "repo://apps/desktop/tools/local-builder.cjs#L1-L27",
@@ -151,8 +151,8 @@
       "statement": "O empacotamento oficial aceita login sem relay. Para oferecer pareamento A2, fixa cloudURL, deploymentId e manifestHash no hash do pacote e recusa configurar só parte deles.",
       "evidence": [
         {
-          "resource": "repo://apps/desktop/src/shared/fork-official-account.ts#L15-L38",
-          "version": "repo-lines-v1:sha256:a58b84dc7e1e97b35830d9aabf7a08144089f66896ed7ad6ee990e98ca2d8b31:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZThkYzYwNGU2NzBlZDU4NjQwMDEyNGVkYjExZDA3ODk1YmQ3NDhkNGZlZmZmYjk1NDUxOTJhN2VjYjRjMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkY2Y4YTdmNThjMzZjNWJlOTc1ZDE4MDRiMmYyYzhmN2ZkYjNjNzlkMGMzZGI4ZTYzOTQwNGM4N2U5MWYyZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMjU5OTliZDJiOWVlZmVhNWZhMTkzYTYxN2NhMzlhYTg3ODlkODMwZGRlNWJiMWZlNGE0MGMxZDBlOTc5OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MmEwNzQwYzIxZmFlMzRjMjc2YTIwNzI2ZDJmYWQ1YmNhNzc5ZDE4NDk5ODlmZTI4M2I5NjdkOTUzZDkyNGEifQ"
+          "resource": "repo://apps/desktop/src/shared/fork-official-account.ts#L15-L43",
+          "version": "repo-lines-v1:sha256:f435ec601628dd6320e3f1cce4aa26d387e6b51f9fd9afcf42e4ee12e1b09388:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTJlYmRlODlkODg5NTE5NWIyNzliZTU4M2NlYjgyZjFiZWFmNDI1Mzg4Nzc0MjJlMjZkYTc2Mzc0ODRkZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYTM1MDU4OWRjMmIwYjI2ZjBhMTVhZjRmNzQxMWRjZjY2MzdkNTQxZjA4ZmM5MWM2YTRmZjcyMmM0MGRjODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlY2MwNTg0MGM3MDBjMDUwNGQyMWI3NWVlOTJlZmQ3MGM0NDg0NzA4N2ZiNzU0NTkyMjdkMmE3NWFkYWYxZTYifQ"
         },
         {
           "resource": "repo://apps/desktop/tools/account-config.mjs#L12-L22",

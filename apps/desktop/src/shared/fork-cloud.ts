@@ -16,7 +16,10 @@ export interface PersonalLinkState {
 export type PersonalLinkOwnStatus =
   | { readonly version: 1; readonly kind: 'unavailable'; readonly context: string; readonly reason: 'notLinked' | 'vaultUnavailable' | 'connectionUnavailable' | 'refused' | 'expired' }
   | { readonly version: 1; readonly kind: 'ownStatus'; readonly context: string; readonly hub: string; readonly device: string; readonly rights: readonly ['devices.manage', 'link.connect']; readonly state: 'active'; readonly validForMs: number }
+export type ComposioEnrollmentIntent = { kind: 'composioPrepare' | 'composioStatus' | 'composioConfirm'; computerId: string }
+export type ComposioEnrollmentStatus = 'prepared' | 'refused' | 'cancelled' | 'unknown' | 'unregistered' | 'revoked' | 'active'
 export type ForkCloudIntent =
+  | ComposioEnrollmentIntent
   | { kind: 'personalLinkStatus' | 'personalLinkDisconnect'; sourceId: string }
   | {kind:'personalLinkRoot'|'personalLinkManagement';sourceId:string}
   | {kind:'personalLinkConfirm'|'personalLinkCancel';attemptId:string}
@@ -34,7 +37,7 @@ export interface ForkCloudAttachment { readonly connectionId: string; readonly c
 export type ForkCloudRecoveryPhase = 'request' | 'reveal' | 'approval' | 'publication' | 'claim' | 'claimRequest'
 export type ForkBootstrapPhase = 'available' | 'prepared' | 'createUnknown' | 'requested' | 'openingUnknown' | 'challengeUnknown' | 'challenged' | 'proofUnknown' | 'receipt' | 'reconcileUnknown' | 'published' | 'pinUnknown' | 'complete' | 'closed'
 export interface ForkBootstrapState { readonly bootstrapId: string; readonly phase: ForkBootstrapPhase; readonly blocksOtherOperations?: boolean; readonly canStart: boolean; readonly canCheck: boolean; readonly canProve: boolean; readonly canReconcile: boolean; readonly computerId?: string; readonly deadline?: number; readonly readUnavailable?: true; readonly terminalReason?: 'canceled' | 'expired' }
-export interface ForkCloudResult { readonly personalLinkOwn?: PersonalLinkOwnStatus; readonly personalLink?: PersonalLinkState; readonly personalBootstrap?: PersonalBootstrapStatus; readonly personalAttempt?:PersonalAttemptState; readonly bootstrap?: ForkBootstrapState; readonly recoveryPhase?: ForkCloudRecoveryPhase | null; readonly recovery?: 'registration' | 'enrollment' | null; readonly registration: 'unavailable' | 'unregistered' | 'registered'; readonly state: ForkCloudState; readonly computers: readonly ForkCloudComputer[]; readonly attachment?: ForkCloudAttachment }
+export interface ForkCloudResult { readonly composioAvailable?: true; readonly composioEnrollment?: ComposioEnrollmentStatus; readonly personalLinkOwn?: PersonalLinkOwnStatus; readonly personalLink?: PersonalLinkState; readonly personalBootstrap?: PersonalBootstrapStatus; readonly personalAttempt?:PersonalAttemptState; readonly bootstrap?: ForkBootstrapState; readonly recoveryPhase?: ForkCloudRecoveryPhase | null; readonly recovery?: 'registration' | 'enrollment' | null; readonly registration: 'unavailable' | 'unregistered' | 'registered'; readonly state: ForkCloudState; readonly computers: readonly ForkCloudComputer[]; readonly attachment?: ForkCloudAttachment }
 export type ForkCloudCallResult = { kind: 'ok'; value: unknown } | { kind: 'err'; status: number; message: string; code?: string } | { kind: 'unknown'; reason: 'closed' | 'timeout' } | { kind: 'notSent'; reason: 'notReady' | 'busy' | 'tooLarge' }
 export interface ForkCloudEventsBody { since: number; client: string; spaceId?: string; kind?: 'term'; term?: string }
 /** Contrato fechado de assinatura: o terminal conserva o canal protegido existente. */
@@ -50,4 +53,3 @@ export function cloudSubscription(raw: unknown): ForkCloudEventsBody | null {
   return { since: b.since, client: b.client, ...(typeof b.spaceId === 'string' ? { spaceId: b.spaceId } : {}) }
 }
 export interface ForkCloudStreamError { status: number; message: string }
-

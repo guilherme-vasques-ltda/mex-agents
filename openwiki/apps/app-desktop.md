@@ -63,6 +63,6 @@ O renderer só recebe o resultado. Permissões de mídia e abertura de links sã
 
 ## Lacunas
 
-- Um artefato oficial com a configuração completa de relay pode buscar o Hub da conta e pedir pareamento A2. Se a busca trouxer mais de um Hub, o app recusa o resultado. O pareamento é restrito à prova de sessão: não é uma conexão remota para conversa, tela ou Composio. O código não prova que a configuração esteja ativa em uma distribuição oficial.
+- O app oficial com a configuração completa de relay pode buscar o Hub da conta, inclusive após um vínculo anterior, e pedir pareamento A2. Se a busca trouxer mais de um Hub, o app recusa o resultado. Com as duas raízes fixadas, o Main implementa consulta e confirmação de inscrição no Composio sem abrir conversa ou tela do Hub. Após o aceite no diálogo nativo e antes de assinar, o Main grava uma marca durável por conta e implantação. A retomada só consulta; quando o Worker comprova a inscrição ativa para o mesmo vínculo, a mesma chave do Hub e a geração esperada, o app encerra a pendência sem pedir confirmação de novo. Falta provar o fluxo conjunto com o DMG, chaveiro, relay, Hub e Worker.
 - A distribuição e o pipeline de publicação herdados foram removidos; o guia diz que atualização por release exige configuração e validação próprias da Mexerica. O código do app não prova um canal de atualização pronto para produção.
 - A compatibilidade do app com plataformas Apple além do que for testado em cada versão é declarada como não prometida no README, não como fato verificado pelo código.

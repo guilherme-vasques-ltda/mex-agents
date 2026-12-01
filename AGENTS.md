@@ -129,3 +129,10 @@ de um parágrafo para se explicar, mude o código (um nome melhor, um tipo, uma 
 - Ao acrescentar uma dependência, confira a licença antes de usá-la.
 - As modificações desta cópia em relação ao projeto de origem estão em
   [MODIFICACOES.md](MODIFICACOES.md); condições de uso das marcas em [TRADEMARK.md](TRADEMARK.md).
+
+## Plugins
+
+- No Hub, cada plugin tem sua própria pasta em `host/src/fork/plugins/`; a infraestrutura
+  compartilhada fica em `host/src/fork/plugins/core/`.
+- No Desktop, mantenha as telas e os testes de cada plugin em sua própria pasta dentro de
+  `apps/desktop/src/renderer/views/fork/plugins/`.

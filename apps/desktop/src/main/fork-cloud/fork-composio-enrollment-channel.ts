@@ -29,14 +29,17 @@ export async function authenticateEnrollmentChannel(channel: EnrollmentChannel, 
   return { hostId, epoch, authorized }
 }
 
-export async function openEnrollmentSession(channel: EnrollmentChannel, owner: string, tokenForHub: () => Promise<string>, current: () => boolean, grantId?: string) {
+export async function openEnrollmentSession(channel: EnrollmentChannel, owner: string, tokenForHub: () => Promise<string>, current: () => boolean, a2?: { grantId: string; envelope: string }) {
+  const payload = a2 ? { envelope: a2.envelope } : {}
+  const grantId = a2?.grantId
+  if (a2 && (!a2.envelope || Buffer.byteLength(a2.envelope) > 4096)) return null
   const session = await authenticateEnrollmentChannel(channel, owner, tokenForHub, current, grantId)
   if (!session?.authorized()) return null
   const { hostId, epoch, authorized } = session
   return {
     authorized,
-    challenge: () => channel.callWithPossession(hostId, 'composioEnrollmentChallenge', { workspaceEpoch: epoch }, timeout, authorized),
+    challenge: () => channel.callWithPossession(hostId, 'composioEnrollmentChallenge', { workspaceEpoch: epoch, ...payload }, timeout, authorized),
     confirm: (nonce: string, deviceSignature: string) => channel.callWithPossession(hostId, 'composioEnrollmentConfirm',
-      { workspaceEpoch: epoch, nonce, deviceSignature }, timeout, authorized),
+      { workspaceEpoch: epoch, nonce, deviceSignature, ...payload }, timeout, authorized),
   }
 }

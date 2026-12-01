@@ -153,9 +153,13 @@ A saída explícita ainda permite limpar o registro local sem enviá-lo à rede.
 Se a confirmação não responder a tempo, o resultado é desconhecido. Fechar o
 canal não desfaz o consumo do desafio e a confirmação não deve ser reenviada.
 
-O pareamento não libera acesso geral ao Hub nem a inscrição no Composio.
-Nesta via de conta, o Hub recusa o desafio e a confirmação; o desktop não
-envia nenhum dos dois. O caminho existente dos aparelhos locais não muda.
+O pareamento não libera acesso geral ao Hub nem inscreve o Hub no Composio.
+O Hub aceita desafio e confirmação A2 apenas pelo canal de inscrição no relay,
+com a sessão do titular, a prova de posse do canal, a geração e a concessão
+vigentes, e um contexto administrativo assinado entregue fora do desafio.
+Sem contexto válido, o Hub recusa. O app oficial para Mac envia o envelope
+assinado pelo Worker nesse canal, sem usar o envelope para escolher raízes
+ou conceder controle. O caminho dos aparelhos locais não muda.
 O A2 anterior conserva os escopos legados; a prova de sessão A2 não converte
 concessões antigas. Antes de voltar a um Hub sem suporte ao escopo de sessão
 A2, revogue essas concessões pelo Hub que as concedeu.

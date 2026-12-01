@@ -196,10 +196,40 @@ function HubRow({ cloud, computer }: { cloud: ForkCloudModel; computer: ForkClou
       <VStack grow className="settings-stack">
         <Text size="callout" weight="medium" truncate><bdi>{computer.name}</bdi></Text>
         <Text size="caption" tone="secondary">{!officialDesktop && direct ? t(`nuvem.hubs.direto.${aparelho}`) : t('nuvem.hubs.naConta')}</Text>
+        {officialDesktop && cloud.composioAvailable ? <ManagedEnrollment cloud={cloud} computerId={computer.computerId} /> : null}
       </VStack>
       <Button kind="secondary" onClick={() => void cloud.startRemote(computer)} disabled={busy}>{t('nuvem.hubs.pedirAcesso')}</Button>
       {!officialDesktop ? <Button onClick={() => void cloud.connect(computer.computerId, computer.name)} disabled={busy}>{t('nuvem.conectar')}</Button> : null}
     </div>
+  )
+}
+
+function ManagedEnrollment({ cloud, computerId }: { cloud: ForkCloudModel; computerId: string }) {
+  const t = useT()
+  const status = cloud.composioStatusOf(computerId)
+  const busy = cloud.busy !== null
+  return (
+    <VStack gap={6}>
+      <Text size="caption" weight="medium">{t('nuvem.composio.titulo')}</Text>
+      <div role="status">
+        {status ? <Text size="caption" tone="secondary">{t(`nuvem.composio.estado.${status}`)}</Text> : null}
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <Button kind="secondary" disabled={busy} onClick={() => void cloud.sendComposio('composioStatus', computerId)}>
+          {t('nuvem.composio.consultar')}
+        </Button>
+        {status !== 'unknown' && status !== 'active' ? <>
+          <Button kind="secondary" disabled={busy} onClick={() => void cloud.sendComposio('composioPrepare', computerId)}>
+            {t('nuvem.composio.preparar')}
+          </Button>
+          {status === 'unregistered' || status === 'revoked' || status === 'cancelled' ? (
+            <Button disabled={busy} onClick={() => void cloud.sendComposio('composioConfirm', computerId)}>
+              {t('nuvem.composio.confirmar')}
+            </Button>
+          ) : null}
+        </> : null}
+      </div>
+    </VStack>
   )
 }
 
@@ -282,7 +312,12 @@ function EnrollmentCard({ cloud }: { cloud: ForkCloudModel }) {
     body = (
       <>
         <StatusText line={{ text: t(`nuvem.vinculo.gravado.${aparelho}`, { nome }), tone: 'secondary' }} />
-        {officialDesktop ? null : <HStack>
+        {officialDesktop ? <>
+          {cloud.composioAvailable && s.computerId ? <ManagedEnrollment cloud={cloud} computerId={s.computerId} /> : null}
+          <HStack>
+            <Button kind="secondary" onClick={() => void cloud.discover()} disabled={busy}>{t('nuvem.hubs.procurar')}</Button>
+          </HStack>
+        </> : <HStack>
           <Button onClick={() => s.computerId && void cloud.connect(s.computerId, cloud.nameOf(s.computerId))} disabled={busy || !s.computerId}>
             {cloud.busy === 'connect' ? t('nuvem.conectando') : t('nuvem.conectar')}
           </Button>
