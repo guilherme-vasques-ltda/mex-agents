@@ -141,21 +141,21 @@ impl Cenario {
         self.iniciar(self.config("create", |_| {}).unwrap(), self.pedido()).unwrap()
     }
 
-    fn prova(&self, p: &Pendente, alterar: impl FnOnce(&mut Value)) -> Value {
-        let c = &p.config.contexto;
-        let r = &p.config.registro;
-        let d = &p.desafio;
-        let mut a = json!({
-            "kind": "channel", "environment": AMBIENTE, "ownerRef": r.vinculo.titular,
-            "deploymentId": c.deployment_id, "manifestHash": c.manifest_hash, "computerId": c.computer_id,
-            "grantId": GRANT, "hostTransportKey": c.host_transport_key, "hubKey": d.hub_key, "hubGeneration": d.hub_generation,
-            "pairedDeviceKey": pub_b64(&self.mac), "anchorGeneration": r.vinculo.geracao_ancora,
-            "pairingGeneration": r.vinculo.epoca_pareamento, "localSpaceKey": d.local_space_key, "spaceId": "",
-            "challenge": d.challenge, "credentialDigest": "", "issuedAt": now_ms(), "expiresAt": d.deadline
+    fn prova(&self, pendente: &Pendente, alterar: impl FnOnce(&mut Value)) -> Value {
+        let contexto = &pendente.config.contexto;
+        let registro = &pendente.config.registro;
+        let desafio = &pendente.desafio;
+        let mut atestado = json!({
+            "kind": "channel", "environment": AMBIENTE, "ownerRef": registro.vinculo.titular,
+            "deploymentId": contexto.deployment_id, "manifestHash": contexto.manifest_hash, "computerId": contexto.computer_id,
+            "grantId": GRANT, "hostTransportKey": contexto.host_transport_key, "hubKey": desafio.hub_key, "hubGeneration": desafio.hub_generation,
+            "pairedDeviceKey": pub_b64(&self.mac), "anchorGeneration": registro.vinculo.geracao_ancora,
+            "pairingGeneration": registro.vinculo.epoca_pareamento, "localSpaceKey": desafio.local_space_key, "spaceId": "",
+            "challenge": desafio.challenge, "credentialDigest": "", "issuedAt": now_ms(), "expiresAt": desafio.deadline
         });
-        alterar(&mut a);
+        alterar(&mut atestado);
         let campos = transcrito(
-            &a,
+            &atestado,
             &[
                 "kind",
                 "environment",
@@ -178,12 +178,12 @@ impl Cenario {
                 "expiresAt",
             ],
         );
-        a["signature"] = crypto::b64(&crypto::sign(
+        atestado["signature"] = crypto::b64(&crypto::sign(
             &self.worker,
             format!("mexerica-composio-execution-attestation-v1\0{campos}").as_bytes(),
         ))
         .into();
-        json!({"attestation": a})
+        json!({"attestation": atestado})
     }
 }
 
