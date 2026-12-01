@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3884ba3d401b7ee81665e4881b11046d7acf00279e0c6a2a12ac776c74bd3b72",
+  "pageVersion": "sha256:71152844dbf663b177fc509695d4c064a285b8dc4d8235a744c8edb3bfae1d51",
   "claims": [
     {
       "id": "claim_98797b0940204dd99cb1d474670e8193",
@@ -181,6 +181,56 @@
         {
           "resource": "repo://host/src/agent/bot/turn.rs#L128-L139",
           "version": "repo-lines-v1:sha256:c27de9511cba615fa38d4d7c4381b042cd7c22324cf7596663e84ec65a2bc148:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmOWY3NzI5MWRmMTlhMzRjMjEwMTQ3MzAxOTYzMDJhMjU3ZjUzMWI5NzNhNTc4OGFjZDkyMWE1NDI3ZDAyMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3YTBhODRlYmU1ZTVlZjllYWYyODE2YTcwMjVkOTVkMmQ4ZWQ0MzNkMTYxYWQxMzRjZmRjN2Y5NDRiNDI2MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1N2E0Njg4OGJhOTRhYmY0MDc1OGFjZjJhODQ0MjVkNmI4MjRiNTFjYTY3NWRmYTY4YTUyYWExODI3OTYzYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2cb48b4696154e81a69be3116c915ef3",
+      "statement": "Programa no computador do dono: o pedido só escolhe um nome liberado localmente, argumentos e pasta absoluta; caminho ou SHA-256 diferente do liberado nega, e shells conhecidos, conferidos pelo nome do executável, não podem ser liberados.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/computers/helper/programas/mod.rs#L124-L189",
+          "version": "repo-lines-v1:sha256:a375d79263222eba67416ad91e77238ea6410bc43b6ca2fde9e814f2c2765171:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNzYxMGYwMzQyNDc4ZmQzZDgxYjIzMTY3OGIyYmIyMzc2YzdlMTM5NTQ5OThiYmRlYmE3MTcxNWRlMjAwZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2Mzc5NDBlYWIwNjJjOWRkNGUyNWJkMTY0MWY0OTFmOGFhMDU3N2RjOTJmOTgzNjA4MTE2MGEwZDVlMWU2ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwNjIzMWZjZGIwMWFlZjM0YzU5YTIyMDZkNmU5ODMwOGY1MTZlZDQ5OTRjNDFlMjk5ZDk2NTgwYWIzMTZiOWMifQ"
+        },
+        {
+          "resource": "repo://host/src/computers/helper/programas/liberar.rs#L10-L15",
+          "version": "repo-lines-v1:sha256:52c93d5940ae00996ba4a7faffb2d98330d38866f1ce6d1b49d980b723bfcf8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOGY1ODViM2E0ODM2MmE3YmY3YmQ0ZDZmNjA4YTUxOTU3OTYxMGNmYzhhYzdlNzA4ZTY0MjM1YjVjYTQ2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODcxOThmN2YyMTk5NWFhYzI4NTZjZGQ3N2NiY2U1ZTk1NmVlMjYwNjE3ZjQ1YTYwNDlhMGExODFlOGE1NDRjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg1MzkxMzU4ODE4NmI5ODI5ODhhNmEwZWVkN2E0NzgwZmUwMGE2M2E0MTg3OGJhNzQxMGMwYjJlNTRhOTE1OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_187edadc8eeb450dbfd152a1178e655c",
+      "statement": "Programa no computador do dono: só roda com a confirmação local do dono, pelo cartão do app de desktop (resposta com a mesma chave, o mesmo código e decisao permitir) ou, só no Linux quando o ambiente do executor não tem DISPLAY nem WAYLAND_DISPLAY, pelo código digitado no terminal do executor; fora disso, com o app fechado, negado ou expirado, nada roda.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/computers/helper/programas/pedido.rs#L69-L82",
+          "version": "repo-lines-v1:sha256:a74e07ddac5ba6c2db7cb4b2e57f660d84e6fa6dc496f7e47a5cc849ec1611d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NTAyNTQ0Y2JiM2EyNDkyOTc2ODMzODJhYzcyZjM0NTQ1NTk0NWEzM2M3YjNlNmM4YTZlNDRiMGMzZGEzYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MmI5NGZmYzVmNTc5YjY4YWQ2NzAwMTlhOTI2OTRjZGRhYzg1MTIwODllZjA5OWRmODVmOGRiMDAyZGQ1MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlZGY2NDc0MjMxNzhhOGE5MTIzM2RlYTk2NWMyMWU4OTg2MThiMmRkZGNlZDUwNjk1NmExMWZhMWIxZDQ3YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjNzUyZWQ2NjA3YzJhYjI3YjdkZjU5NzJiMDhkZjdjNjRjMDk5NWMxOWI5YjY2MzcyYTMxNjcwMzhjYzZjMjcifQ"
+        },
+        {
+          "resource": "repo://host/src/computers/helper/programas/mod.rs#L392-L402",
+          "version": "repo-lines-v1:sha256:bdeaf5089f9445b8e8e5a0d331b570866ed4469c21b8846e653cb88a4153cfc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNjljOTI3NDgzZmZjNmQ3M2IyMGE4ZTJlODExMmM0OTUwNWYyNzVkMjg3MjAyMWExYWY3ZmE0ODgzNTllOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZjQ5MDFlMzZiZjE0YzgxNTJjYmRlNWE2ZDA5NTc1NDYzNTcwMDg2ZDM4NzYxOGVmY2Y3ZDg1ZmFlMzVlM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMTIyYzgzMTQ2NzEyNTI5OGYxZTIzNjRlYWZlMDljODVjOTAwYTQ4ZWRhYTBmMzY3YWQ0YTFjN2QwNGZhMWIifQ"
+        },
+        {
+          "resource": "repo://host/src/computers/helper/programas/mod.rs#L313-L315",
+          "version": "repo-lines-v1:sha256:73926ed300b7e8b836163432ed6c8ab2e783cc81292cd2e4cc033e43e7e89c6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJmYjMyZGU2N2FkMjMwNGRjNjQ2NDBkOTJiMmE0ZDBiZmI1NzViNmJmMTYwNWIzNGYyNzg2M2ZjNzIzMWZlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWVlY2EyZGQxM2Q5ZjEwYjQ1N2YwYTg2NTA3ZWQ3Y2QyMWEzZmJmMzNlMWQzZWU5OWI3MjViNTRkYjMxMjllYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjg5MDE5ODMwNGNlNDY4NDIwNzMzOGU4MTllNWQwZGRhNmY5YmViNzViMjk4OTQ3MDQ2ZmE3NDc3YjUwYjliNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cf761ac56094bfa8bffe2e8af708bcd",
+      "statement": "Programa no computador do dono: spawn direto sem shell, ambiente apagado com só variáveis de sistema, entrada vazia e grupo de processos próprio (job object no Windows).",
+      "evidence": [
+        {
+          "resource": "repo://host/src/computers/helper/programas/processo.rs#L58-L77",
+          "version": "repo-lines-v1:sha256:ff0fdbd9956839d86bd3e78e7d74e590b5006ed0ad9f32d7eecbd65890337b3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwODZiZGMzMjljODJlOGJhZjNkMTE5M2NiMDllNTNmMWZkNDVmMmYwN2Y2ZGEwZTViOTRjNDg5NzQ0NjM4MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNTYzOTAxOWRjMGU5MWQwNTY4NmQzNWFmM2I1NmI2NDlhM2FjOWJlZGNkYTIzYWExMDYyNjcxMjVjZDBkNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkMzY5OTQ3ZGY5YTNkNGIzMmY2YzUwN2Y5ZjM2MGU2MWJkMTZiZmM5NmUzYjVlOTJhMDg2NTQ4YjQxMTkwOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NzIzNTRjZjAyOWFmNGEwNTg1MjE0MmJmNDk0Y2U5YWMyOThjMTI3ODE1Yzg1NDE2NjkxZDNmZTQxMjdkMDkifQ"
+        },
+        {
+          "resource": "repo://host/src/computers/helper/programas/processo.rs#L14-L43",
+          "version": "repo-lines-v1:sha256:b22e43727f5074ff60962bf55742c157d59bade5ea51cd03df101ec36faae269:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlY2JmZmY4YmI4NjdiYzVmNzhjMDg2NGJkNDYzYjg2OTlkYTRlNGU1YTQ1NmVmZGYwNGNmZGFmN2UyYzg0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiODhlMThmODM2MzM5MmZkZDQyZDNjODVkOTYzNWViNTJhYTI3YTg3ZGY3OTk2MjA2NjFlZGIwMTY2MzlmZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2ODliN2EwODY2NDUyNjRlYjg2YTg0Y2RmMTQzMmM5NjVhN2M0MmY2YjU2MjMyM2Y5Njk5ZWYyZDFiMTM2N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZjgxYTYxNzI4ZTlmOTRhMjUzMWYxMjVjNjk0OGM4ZDY5NTQ4YWFhMmIyNjU2YWY5MDYwZWQ0ZDc5YmUxMGUifQ"
+        },
+        {
+          "resource": "repo://host/src/computers/helper/programas/processo.rs#L148-L178",
+          "version": "repo-lines-v1:sha256:dbad3a1c07bce293b1b119e501c25349bd539f3ac306012bb813c94a43f26e8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMzMzMTk3YWYyNzRhZGQ3NDlhMWRmZmVhZjNhNWI2YzBlZjg2NjczODQ1OTcxMmI4YTYwYTA3OGUxYzFjMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNTM2YmZhYjlmNjJmMDYzNmY3YzJiYTA5NjA3Mzg3NmI3NWEzMzNjMmVjYTUyNDZmODM4Mjk3MjVkNDdlMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNzZiYTk5MjE2ZTJkODdmN2I1YWRlYjg5NGY3ZWJmODY4NmY3YWE0MmIyNzBhZDFiZGE0MzcwZmU4NzJjMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzNzMyZWFkYmU3ODVjNzQ1OWI5YTY2ZDQzYzE1MDc5ODJkMGQ0ODNhZDJiOGQ0YTM5OTc2YWI1MGEyYTEzNGUifQ"
         }
       ]
     }

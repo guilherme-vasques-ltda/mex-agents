@@ -52,6 +52,8 @@ O código de pareamento é 16 bytes aleatórios em base64url, mostrado no comput
 
 O canal de pareamento aceita exatamente um `pair`, responde e fecha com `4100`. O pedido exige nome de até 100 caracteres e plataforma `ios`, `macos` ou `android` — `web` só com sessão vinculada —, além do código. O aparelho pareado por QR nasce `local`; sem sessão de nuvem recebe `Control` e `Screen`. A Web recebe só `WebChat`, com concessão de 24 horas, e a reconexão revalida o formato exato dessa concessão.
 
+O cadastro do executor de um computador (`redeem` em `host/src/computers/pairing.rs`) é outro caminho: exige nome de até 100 caracteres e plataforma `macos`, `linux` ou `windows`, e recusa uma chave já cadastrada.
+
 Sem código vivo, o Hub recusa com `PairingClosed` antes de qualquer criptografia. Código expirado, assinatura ruim, versão incompatível e excesso de tentativas têm códigos de recusa e de fechamento próprios; o app mostra uma mensagem fixa para cada um. O código de confirmação de seis dígitos (SAS) é derivado das chaves e nonces e pode ser conferido nas duas telas.
 
 ## Revogação

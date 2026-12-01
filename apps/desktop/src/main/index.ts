@@ -37,6 +37,7 @@ import { accountConfirmed as isAccountConfirmed, canPresentSurfaces } from '../s
 import { registerSSH } from './ssh'
 import { QuitLifecycle } from './quit-lifecycle'
 import { aoMudarIdiomaDoApp, definirIdiomaDoApp, idiomaDoApp, suggestedLanguage } from './fork-idioma'
+import { iniciarAprovacoesDoExecutor } from './fork-executor-aprovacao'
 import { Island, registerIslandSupported } from './island'
 import { registrarCofreSeguro } from './fork-cofre-seguro/janela'
 import { registerErrorReports, rendererReport, reportToHost } from './error-reports'
@@ -434,6 +435,7 @@ if (yieldsToInstall()) {
     if (isMac && !process.env.CODYNC_SHOW_INACTIVE && !app.isActive()) app.focus({ steal: true })
     if (!officialDesktop) updateLoginItem()
     registrarPermissoes()
+    iniciarAprovacoesDoExecutor()
     if (officialDesktop) {
       requireOfficialSession(ipcMain, () => account.officialSessionCurrent(), (event) => pedidoDoChat(event) !== null, isRc)
       session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (request, reply) => {

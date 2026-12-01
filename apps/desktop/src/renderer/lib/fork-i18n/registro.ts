@@ -94,6 +94,7 @@ export const MODULOS: readonly { readonly modulo: string; readonly prefixo: stri
   { modulo: 'sistema/conversa', prefixo: 'sistema.conversa.' },
   { modulo: 'web/login', prefixo: 'web.login.' },
   { modulo: 'computadores/mapa', prefixo: 'mapaComputadores.' },
+  { modulo: 'computadores/programa', prefixo: 'programaLocal.' },
 ]
 
 /** O módulo dono de uma chave: o de prefixo mais longo que a contém; sem nenhum, `null`. */

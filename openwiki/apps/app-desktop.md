@@ -56,7 +56,8 @@ Ficam no processo principal, por IPC tipado e preload estreito:
 - túneis SSH com OpenSSH do sistema, verificação de `known_hosts` e reconexão (`ssh.ts`);
 - login de conta e retorno por deep link (`account.ts`, `auth.ts`);
 - nuvem e chave de dispositivo (`cloud.ts`), atualizações (`updates.ts`);
-- captura de tela e agente de tela (`screen.ts`), fala no dispositivo (`speech.ts`), ilha (`island.ts`).
+- captura de tela e agente de tela (`screen.ts`), fala no dispositivo (`speech.ts`), ilha (`island.ts`);
+- aprovação local do executor de programas (`fork-executor-aprovacao.ts`, iniciada por `iniciarAprovacoesDoExecutor`): sem IPC nem renderer, o processo principal lê `aprovacoes/*.pedido.json` na pasta de estado padrão do executor, regrava `app.json` a cada segundo, grava `<chave>.visto.json`, mostra o diálogo nativo e grava a decisão em `<chave>.resposta.json`.
 
 O renderer só recebe o resultado. Permissões de mídia e abertura de links são filtradas por origem: navegação para fora só aceita `http:`, `https:` e `mailto:`, popups são negados e a única exceção de sistema é o IPC `app:openSettings` com endereços fixos.
 

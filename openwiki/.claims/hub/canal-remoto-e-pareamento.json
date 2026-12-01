@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:dc66b8ffb14d8dd89e4181a5b6b98d42fac8cb58ecb352a6915e8e7affd7156a",
+  "pageVersion": "sha256:f72d6c9c17b5ad44522408deb8fe6e43cfbb45756471374cbd0835066376321f",
   "claims": [
     {
       "id": "claim_881541880bfc4075978de79634d2e751",
@@ -187,6 +187,16 @@
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-main.ts#L23-L44",
           "version": "repo-lines-v1:sha256:3df52067725a360b628631cd66500a5b455ad7dcb0c7269b08a13089acfae735:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NGExMWQyODNjZWVkNzkxNGFmZjQ2NTEyOTNmYzI1M2Q3ZmFkMTlhNjY5N2E2MTM4OWU0MzIyYzk2MDcyNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMTUxMDIxODYyNTk1NTM4OWFiZDYxMTRkYzljNTQyNGQyMTgzOTAwZmU3OTk4ZDIyMGU3Y2JlMzk3NDU3MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ODQ0NTkwOWJjMTRkNmZiOWM0NTdiNjYwN2EzNTBkODg0YmMxMGZiZjA3OTAzOWQyMWQ4ZTRkMzhmNTJlOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyN2Y1YzY2ZTVkZjQ3MGFmMGI4ZDJkNjRmZDgxNDlmNjUxZGExMzk5NThlMWQ3ZmM2YjMxYjE1ZjdmMGE2OTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6842b1f9e3f1401d9401e395f5645a41",
+      "statement": "Cadastro do executor de um computador: redeem exige nome de até 100 caracteres e plataforma macos, linux ou windows, e recusa uma chave já cadastrada.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/computers/pairing.rs#L98-L110",
+          "version": "repo-lines-v1:sha256:76f2914abd20e29cfcb1fa7778e76babe7f0b6dc042a08a0e4bed69415173ad8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzM2FlYTA3ZjRhMzA2YjRkZDg3OTkzNDU4MGQyZDg1NmQ1YjgxNDBjMWRkYzEyNmIyYTUwMDBkNzJlZDYwOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzVkNTk3ZThhNjZjNjJhNGM2YmRmYjc3OTBhNWIzNTIwNmJiODRkNzE5OTkyOWVjM2E4MzBiYjVkODU0NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYTRjZWE0ZWY2N2E4NjAwMzgyZmI3YWI0MjY4NDE4MjQxOGVkYzkzNzE3MDcxMjEyNDM0NWJlZDVjMWIyOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMGJlZmY2ZTEyYmUwNjEwNzkxMmEwN2ViMTY5MmJlZDY5MmJkODgwYzFkZDFiMDM4YzZiODAyMmI4YWRiNzkifQ"
         }
       ]
     }

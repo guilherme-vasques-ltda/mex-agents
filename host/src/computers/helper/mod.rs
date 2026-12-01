@@ -1,9 +1,13 @@
-//! Executor de referência (lado do computador do dono) do protocolo de computadores do dono; ver docs/guides/executor-de-planilha.md.
+//! Executor de referência (lado do computador do dono) do protocolo de computadores do dono; ver docs/guides/executor-de-planilha.md
+//! e docs/guides/executor-de-programas.md.
 //!
 //! É um processo separado do Hub, com identidade e estado próprios, que fala o protocolo executor que o Hub já tem
-//! (cadastro por código, hello/poll/start/result/audit/bye). Faz UMA coisa: criar planilha nova num local que o dono
-//! liberou aqui. Não é o ajudante nativo do Mac com Touch ID (que continua previsto) nem tem shell, programa ou leitura.
+//! (cadastro por código, hello/poll/start/result/audit/bye). Faz duas coisas: criar planilha nova num local que o dono
+//! liberou aqui (só macOS e Linux) e rodar, sem shell, um programa de linha de comando que o dono liberou aqui, com a
+//! confirmação dele no terminal a cada execução. Não é o ajudante nativo do Mac com Touch ID (que continua previsto) e
+//! não tem shell nem leitura de arquivos.
 mod policy;
+pub(crate) mod programas;
 mod state;
 mod wire;
 
@@ -52,7 +56,25 @@ pub enum Action {
         #[arg(long)]
         home: Option<PathBuf>,
     },
-    /// Fica conectado ao Hub e atende pedidos de planilha; Ctrl-C desconecta.
+    /// Libera um programa de linha de comando para o bot pedir; cada execução ainda pede sua confirmação aqui.
+    AllowProgram {
+        /// Caminho absoluto do programa, ou só o nome para procurar no PATH.
+        #[arg(long)]
+        program: String,
+        /// Nome pelo qual o bot pede o programa (padrão: o nome do arquivo).
+        #[arg(long)]
+        name: Option<String>,
+        #[arg(long)]
+        home: Option<PathBuf>,
+    },
+    /// Tira a liberação de um programa.
+    DisallowProgram {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        home: Option<PathBuf>,
+    },
+    /// Fica conectado ao Hub e atende pedidos; Ctrl-C desconecta.
     Run {
         #[arg(long)]
         home: Option<PathBuf>,
@@ -71,6 +93,8 @@ pub(crate) fn state_dir(action: &Action) -> Result<PathBuf> {
         Action::Enroll { home, .. }
         | Action::Authorize { home, .. }
         | Action::Unauthorize { home, .. }
+        | Action::AllowProgram { home, .. }
+        | Action::DisallowProgram { home, .. }
         | Action::Status { home }
         | Action::Run { home }
         | Action::Revoke { home, .. } => home.clone(),
@@ -94,7 +118,8 @@ fn home(path: Option<PathBuf>) -> Result<Home> {
     Home::open(&dir)
 }
 
-/// Só o macOS grava: o Windows não tem ainda gravação confinada por handle, então o executor recusa lá.
+/// Roda no macOS, no Linux e no Windows. Planilha só grava no macOS e no Linux: o Windows não tem ainda gravação
+/// confinada por handle, então o executor recusa lá.
 /// Em build de desenvolvimento, a plataforma pode ser declarada à mão
 /// (`MEXERICA_EXECUTOR_TEST_PLATFORM`) para provar o protocolo numa máquina Linux descartável; isso é simulação.
 fn platform() -> Result<&'static str> {
@@ -104,7 +129,9 @@ fn platform() -> Result<&'static str> {
     let os: Option<String> = None;
     match os.as_deref().unwrap_or(std::env::consts::OS) {
         "macos" => Ok("macos"),
-        other => bail!("este executor só funciona no macOS ({other} não é suportado ainda)"),
+        "linux" => Ok("linux"),
+        "windows" => Ok("windows"),
+        other => bail!("este executor não funciona em {other}"),
     }
 }
 
@@ -133,6 +160,10 @@ pub async fn main(action: Action) -> Result<()> {
             println!("Liberação de {location} removida. Pedidos para esse local serão recusados.");
             Ok(())
         }
+        Action::AllowProgram { program, name, home: h } => {
+            programas::liberar::allow(&home(h)?, &program, name.as_deref())
+        }
+        Action::DisallowProgram { name, home: h } => programas::liberar::disallow(&home(h)?, &name),
         Action::Status { home: h } => status(&home(h)?),
         Action::Run { home: h } => run(&home(h)?).await,
         Action::Revoke { local_only, home: h } => revoke(&home(h)?, local_only).await,
@@ -283,9 +314,19 @@ fn status(home: &Home) -> Result<()> {
         Ok(l) => println!("Vínculo: {} ({}) no Hub {}", l.label, l.computer_id, l.url),
         Err(e) => println!("Sem vínculo: {e}"),
     }
-    match home.authorized()?.desktop {
-        Some(g) => println!("Liberado: desktop = {}", g.path),
-        None => println!("Nada liberado."),
+    let auth = home.authorized()?;
+    match (&auth.desktop, auth.programs.is_empty()) {
+        (None, true) => println!("Nada liberado."),
+        (None, false) => println!("Nenhum local liberado."),
+        (Some(g), empty) => {
+            println!("Liberado: desktop = {}", g.path);
+            if empty {
+                println!("Nenhum programa liberado.");
+            }
+        }
+    }
+    for g in &auth.programs {
+        println!("Programa liberado: {} = {} (SHA-256 {})", g.name, g.path, g.sha256);
     }
     let rows = home.audit_rows()?;
     println!("Diário: {} registros ({} já confirmados pelo Hub)", rows.len(), home.audit_acked());
@@ -348,7 +389,8 @@ fn capabilities(home: &Home) -> Value {
     if auth.desktop.is_some() {
         locations.push("desktop");
     }
-    json!({"planilha": !locations.is_empty(), "locais": locations})
+    let programs: Vec<&str> = auth.programs.iter().map(|g| g.name.as_str()).collect();
+    json!({"planilha": !locations.is_empty(), "locais": locations, "programs": programs})
 }
 fn presence() -> Value {
     json!({"appConnected":true,"locked":false,"idleSeconds":0,"stopped":false})
@@ -361,18 +403,18 @@ async fn run(home: &Home) -> Result<()> {
     let sign_pub = crypto::unb64_n::<32>(&link.sign_pub)?;
     let boot = crypto::b64(&crypto::random::<12>());
     let mut backoff = 1u64;
+    let mut prompt = programas::Prompt::local(Some(home.approvals()));
+    let caps = capabilities(home);
     println!(
-        "Executor {} conectando ao Hub {}. Locais liberados: {}",
-        link.label,
-        link.url,
-        capabilities(home)["locais"]
+        "Executor {} conectando ao Hub {}. Locais liberados: {}. Programas liberados: {}",
+        link.label, link.url, caps["locais"], caps["programs"]
     );
     loop {
         let started = std::time::Instant::now();
         let one = async {
             same_binding(home, &link)?;
             let mut session = Session::connect(&link.url, &key, &sign_pub, false).await?;
-            session_loop(&mut session, home, &boot, &link).await
+            session_loop(&mut session, home, &boot, &link, &mut prompt).await
         };
         tokio::select! {
             result = one => match result {
@@ -472,7 +514,13 @@ fn clear_job(home: &Home, link: &HubLink, id: &str) -> Result<()> {
     Ok(())
 }
 
-async fn session_loop(s: &mut Session, home: &Home, boot: &str, link: &HubLink) -> Result<()> {
+async fn session_loop(
+    s: &mut Session,
+    home: &Home,
+    boot: &str,
+    link: &HubLink,
+    prompt: &mut programas::Prompt,
+) -> Result<()> {
     let hello_body = {
         let _lock = home.lock()?;
         same_binding(home, link)?;
@@ -504,7 +552,7 @@ async fn session_loop(s: &mut Session, home: &Home, boot: &str, link: &HubLink) 
         };
         let poll = s.call("executorPoll", poll_body, Duration::from_secs(40)).await?;
         for job in poll["jobs"].as_array().into_iter().flatten() {
-            handle(s, home, job, link).await?;
+            handle(s, home, job, link, prompt).await?;
             sync_audit(s, home, link).await;
         }
         sync_audit(s, home, link).await;
@@ -558,6 +606,16 @@ async fn resend(s: &mut Session, home: &Home, link: &HubLink, id: &str) -> Resul
 fn recovered_result(home: &Home, link: &HubLink, job: &str, lease: &str) -> Result<Value> {
     let _lock = home.lock()?;
     same_binding(home, link)?;
+    if let Some(record) = home.running_record(job).filter(|r| r["kind"] == "program") {
+        return Ok(if record["phase"] == "planned" {
+            let seq = home.audit(job, "not_started", &json!({"why":"o executor caiu antes de rodar o programa"}))?;
+            json!({"jobId":job,"leaseToken":lease,"outcome":"failed","code":"not_started","decidedBy":"none","auditSeq":seq,
+                "message":"o computador reiniciou antes de rodar o programa; nada rodou"})
+        } else {
+            let seq = home.audit(job, "unknown", &json!({"why":"o executor caiu com o programa rodando"}))?;
+            json!({"jobId":job,"leaseToken":lease,"outcome":"unknown","code":"executor_restarted","decidedBy":"none","auditSeq":seq})
+        });
+    }
     let found = (|| {
         let record = home.running_record(job)?;
         if record["phase"] == "planned" {
@@ -661,13 +719,22 @@ async fn finish(s: &mut Session, home: &Home, link: &HubLink, id: &str, result: 
     Ok(())
 }
 
-async fn handle(s: &mut Session, home: &Home, job: &Value, link: &HubLink) -> Result<()> {
+async fn handle(
+    s: &mut Session,
+    home: &Home,
+    job: &Value,
+    link: &HubLink,
+    prompt: &mut programas::Prompt,
+) -> Result<()> {
     let id = job["jobId"].as_str().unwrap_or_default().to_owned();
     let lease = job["leaseToken"].as_str().unwrap_or_default().to_owned();
     let step = |state: &str| json!({"jobId":id,"leaseToken":lease,"state":state});
     if let Err(e) = s.call("executorUpdate", step("accepted"), Duration::from_secs(20)).await {
         println!("pedido {id} ignorado: {e:#}");
         return Ok(());
+    }
+    if job["kind"] == "program" {
+        return programas::pedido::handle(s, home, link, job, prompt).await;
     }
     let refuse = |code: &str, message: String, seq: u64| json!({"jobId":id,"leaseToken":lease,"outcome":"refused","code":code,"message":message,"decidedBy":"none","auditSeq":seq});
     let plan = match policy::plan(job["kind"].as_str().unwrap_or_default(), &job["spec"]) {
@@ -881,6 +948,7 @@ mod tests {
         let (dir, home) = test_home();
         home.save_authorized(&Authorized {
             desktop: Some(Grant { path: "caminho-de-teste".into(), at: crate::store::now_ms(), dev: 1, ino: 2 }),
+            programs: Vec::new(),
         })
         .unwrap();
         let before = home.auth_epoch().unwrap();

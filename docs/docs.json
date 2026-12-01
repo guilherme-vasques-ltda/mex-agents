@@ -62,7 +62,8 @@
               "features/agenda",
               "features/projetos",
               "features/delegacao",
-              "guides/executor-de-planilha"
+              "guides/executor-de-planilha",
+              "guides/executor-de-programas"
             ]
           },
           {

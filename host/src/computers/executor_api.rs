@@ -351,6 +351,8 @@ fn update(hub: &Hub, caller: &Caller, b: &Value) -> Result<Value> {
         "awaiting_approval" => {
             ensure!(matches!(j.state, Phase::Accepted | Phase::AwaitingApproval), "lease_lost: estado inválido");
             j.state = Phase::AwaitingApproval;
+            c.last_seen_at = Some(now_ms());
+            hub.store.save_computer(&c)?;
         }
         "start" => {
             crate::fork::atividades::revisao::estado::work_allowed_on(&hub.store.db.locked())?;
@@ -465,7 +467,8 @@ fn result(hub: &Hub, caller: &Caller, b: &Value) -> Result<Value> {
         }
     }
     j.result = Some(clean);
-    if j.kind == "fs.read" || j.kind == "fs.list" {
+    let program_output = j.kind == "program" && (b.get("stdout").is_some() || b.get("stderr").is_some());
+    if matches!(j.kind.as_str(), "fs.read" | "fs.list") || program_output {
         hub.computers.mark_external(&j.bot_id);
     }
     jobs::save(hub, &j)?;

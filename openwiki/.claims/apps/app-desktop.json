@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8fe2e6d6cd48a49ae8a6fba8bf1537daf386bd89dd2b6547f35dd3a4fdc9943e",
+  "pageVersion": "sha256:0e6c21016bc1851a20977d3a757d7245f26a551129c5343b26bcc5148cf39aaa",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -17,11 +17,11 @@
       "statement": "As janelas do chat são criadas com sandbox e contextIsolation ativos e usam o preload como única ponte entre renderer e Electron.",
       "evidence": [
         {
-          "resource": "repo://apps/desktop/src/main/index.ts#L165-L165",
+          "resource": "repo://apps/desktop/src/main/index.ts#L166-L166",
           "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWYxN2I2MWMwNTBjZTVjMDMwZDIzOGI2ZTMzODZlZDhlNzVkYTNjMDFkZDRmNGUxZThjZTZkY2M1MjMyYTVjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY0ZmVhMTAyMmUzNWMyODkyNzUzN2I3YzA2YTI1NDAzMmYxYjcxOWVjZGFiMDk3OTBjMTc2MmZmODAxZjQ1MSJ9"
         },
         {
-          "resource": "repo://apps/desktop/src/main/index.ts#L206-L206",
+          "resource": "repo://apps/desktop/src/main/index.ts#L207-L207",
           "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk5ZTBhNDdlZWJhNjYwNTczNjljODFjZjAyZDkxZTA1YzQ2ZGM4NGYzNWRiNzQ2OWRjNmJmNWI1YzhlNGQyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU4YzAzMmI5NDlmYjliZWU4OTEzMjVmMGYxZmJjN2E3ZThmOWZhZjMyNWZlMDZmMmU2ZmM0NTk1MWVjZWRhMyJ9"
         },
         {
@@ -141,6 +141,24 @@
         {
           "resource": "repo://apps/desktop/src/renderer/views/fork/cloud/CloudLinkSection.tsx#L44-L59",
           "version": "repo-lines-v1:sha256:d1787f0f035e50a92eb024d47edcfbb42f0fe1eb71f5b2987f451c1e47f182b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMzU5NmIxMmI2MzFhZjEwNDU5YjI5NGI2NTNkNTdmODEzOTA5YzA0MjkzODczZDY4OGI3NDg0MmQ0ZjdlZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZDkzYTRhOTdmNTRkNzVhZWI5MGM2ODY1ZmZhMmIxZjJiZDU5NGM0NDE0NGFjNzBiZTg1NjIzYjI4YTgzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNzQ5NThjNzQ2YzFmNmRjNjcyNGRjZmEyZGY1ZjE4YTc1Yzg3ZGE4YTUyYjkxYTY5ZjVkNjM1MGM2YjhkNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2MTE5OGYzOWJiYTFhNTkzNGNmZjA1ZDViNGI4ZTQ0NGEyNmY2MDYxZGRjYmM5ZjAwZmU3OGE4YzllN2NjODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1dc2bffd750b4ea7a27eaa5abe250110",
+      "statement": "Aprovação local do executor: o processo principal, iniciado com o app, lê aprovacoes/*.pedido.json na pasta de estado padrão do executor, regrava app.json a cada segundo, grava <chave>.visto.json, mostra o diálogo nativo e grava a decisão em <chave>.resposta.json, sem IPC nem renderer.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/fork-executor-aprovacao.ts#L61-L100",
+          "version": "repo-lines-v1:sha256:47cd61a35b8e1ff875811ffd262de2ae54b68c28ea6d987cc5bcc16e0d14d5d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhOWIyNzA5MjU3ODFkZjQ0ZGNlMjI4OWI3ODBjOGQxM2FlMjM1YjFmMTcxZGFjMDBmMGQ2ZDU5OWJlZTNhY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMzkxNmUwNWM2NzIwMDZkZDllMjA0OTQyMDMyNjIyODVmODc1MmQ1ZTlhZmI3NDY0ZjUyZmU4NjcyODc4ZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlNzQ0MGMwODNiZjk3NDFiZGYyNzlhZGQzMjAyMGQxNGUwZTViOGYyZDk2YTkxMzhmMGJiNTYxZDZmM2YzYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiNzY2ODhiM2FmMDJjOWQ5OWU5MDRkNTdkNzhmODQwMDU2Nzg1YWYxM2RjNGE0OGZmOTg4NmFkYjEyMGViYzMifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-executor-aprovacao.ts#L45-L53",
+          "version": "repo-lines-v1:sha256:578373d6a21522581652136a1ce3c4e8e1123564725c0d26959ce84a05964cf7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ5NjkzMzlkMDE4MWYzNGVmNjc4YTJhMzcxNjY1MmM2ZDRkMGU2NjVlMDRjZGNhMDY0ZmQzNzQxMjdhZGE3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNiNmU2YWVjZTE3N2IwMzhjMTUxMDU4NDM4ZjU1MGVjN2Q3ZGY0N2UxNDIxNjc3NGJiMDUzOTE4ZDA3YTFmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjMxNGQ2OWFkNjVmMDY4MDA1ZGJlMGZkNmM4ZDc3ODY3MjViNWU4NWVhZWU5MjU2YWE0MGI1NWYwMzAwNzM2ZSJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/index.ts#L438-L438",
+          "version": "repo-lines-v1:sha256:a551012b8fb67a88c40695cce5585232f80aee3710b63cb0601094147950bda7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU1MTAxMmI4ZmI2N2E4OGM0MDY5NWNjZTU1ODUyMzJmODBhZWUzNzEwYjYzY2IwNjAxMDk0MTQ3OTUwYmRhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU1MTAxMmI4ZmI2N2E4OGM0MDY5NWNjZTU1ODUyMzJmODBhZWUzNzEwYjYzY2IwNjAxMDk0MTQ3OTUwYmRhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI5OWZiYTc5MjE2OGQ3NzJjNzdjYjkwMDlhOGNlMTM1NGFiODU0ZGIxMjA4YTBjMTNjNjY0Mjk5MWRkMjQ4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NlNmUxYWFjNWVlNTkzODQyYTM0MjI0ZTU1NGJkOGZjODNjZTA1MzA0NTE2N2I5MzVmYzdkN2M4NmJkYWMwZSJ9"
         }
       ]
     }

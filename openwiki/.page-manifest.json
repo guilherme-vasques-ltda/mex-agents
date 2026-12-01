@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/apps/app-desktop.md": {
-      "pageVersion": "sha256:8fe2e6d6cd48a49ae8a6fba8bf1537daf386bd89dd2b6547f35dd3a4fdc9943e",
+      "pageVersion": "sha256:0e6c21016bc1851a20977d3a757d7245f26a551129c5343b26bcc5148cf39aaa",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -51,7 +51,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/canal-remoto-e-pareamento.md": {
-      "pageVersion": "sha256:dc66b8ffb14d8dd89e4181a5b6b98d42fac8cb58ecb352a6915e8e7affd7156a",
+      "pageVersion": "sha256:f72d6c9c17b5ad44522408deb8fe6e43cfbb45756471374cbd0835066376321f",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -128,7 +128,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/seguranca/fronteiras-e-guardas.md": {
-      "pageVersion": "sha256:3884ba3d401b7ee81665e4881b11046d7acf00279e0c6a2a12ac776c74bd3b72",
+      "pageVersion": "sha256:71152844dbf663b177fc509695d4c064a285b8dc4d8235a744c8edb3bfae1d51",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
