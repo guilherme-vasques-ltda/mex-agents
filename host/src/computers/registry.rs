@@ -53,7 +53,7 @@ pub fn state(hub: &Hub, c: &Computer, now: i64) -> &'static str {
 
 pub fn list(hub: &Hub, from: Option<&str>) -> Result<Value> {
     Ok(json!({"computers": hub.store.computers()?.iter().map(|c| json!({
-        "id": c.id, "name": c.label, "os": if c.platform == "macos" { "macOS" } else { "Windows" },
+        "id": c.id, "name": c.label, "os": match c.platform.as_str() { "macos" => "macOS", "linux" => "Linux", _ => "Windows" },
         "state": state(hub, c, now_ms()), "since": c.state_since.or(c.last_seen_at),
         "lastUsed": c.last_used_at, "current": from == Some(c.id.as_str()),
         "capabilities": c.capabilities, "readFolders": c.presence["readFolders"], "approval": "perguntar",

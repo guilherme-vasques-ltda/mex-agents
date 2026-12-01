@@ -106,7 +106,7 @@ impl Executor {
     }
 }
 fn hello() -> Value {
-    json!({"proto":1,"bootId":"boot-1","version":"test","platform":"macos","capabilities":{"terminal":true,"arquivos":true,"op":true},"presence":{"appConnected":true,"locked":false,"idleSeconds":0,"stopped":false,"opReady":true},"journal":[],"routines":[]})
+    json!({"proto":1,"bootId":"boot-1","version":"test","platform":"macos","capabilities":{"terminal":true,"arquivos":true,"programs":["ferramenta"]},"presence":{"appConnected":true,"locked":false,"idleSeconds":0,"stopped":false},"journal":[],"routines":[]})
 }
 
 #[tokio::test]
@@ -189,7 +189,7 @@ fn make_job_kind(hub: &Hub, c: &registry::Computer, kind: &str) -> jobs::Job {
         jobs::Request {
             kind,
             spec: if kind == "program" {
-                json!({"program":"op","args":["--version"]})
+                json!({"program":"ferramenta","args":["--version"]})
             } else {
                 json!({"command":"printf ok","shell":"login"})
             },
@@ -257,7 +257,7 @@ async fn d502_todos_exec_program_create_poll_start_e_cancel_result() {
         );
         let tool_name = if kind == "program" { "run_program" } else { "run_command" };
         let args = if kind == "program" {
-            json!({"program":"op","args":["--version"],"reason":"fixture","computer":c(&hub,&second).id})
+            json!({"program":"ferramenta","args":["--version"],"reason":"fixture","computer":c(&hub,&second).id})
         } else {
             json!({"command":"printf ok","reason":"fixture","computer":c(&hub,&second).id})
         };
