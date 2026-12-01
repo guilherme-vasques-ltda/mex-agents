@@ -29,7 +29,13 @@ O catálogo só lista as fichas `outlook` e `microsoft-365` quando o pedido é d
 
 A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnrollmentConfirm`. O despacho da API os entrega a `composio_nuvem::inscricao::call` depois da checagem de permissão do dispositivo, e os dois constam da lista de métodos de `acesso_rpc`. A janela de uma inscrição é de 120 segundos.
 
-O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. A confirmação no app oficial continua indisponível.
+O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. O artefato oficial com configuração de relay pode concluir o vínculo A2 com a sessão verificada do titular. Isso não inscreve o dispositivo no Composio: o desktop não envia desafio ou confirmação, e o Hub recusa ambos nessa via.
+
+## Chave própria por Space
+
+O módulo `composio_propria` atende três métodos do app: `composioPropria`, `composioPropriaSalvar` e `composioPropriaRemover`. A chave fica selada no cofre, num registro por Space. A rota do Space é `Gerenciada` só quando não há chave guardada: com chave guardada e cofre trancado ou ilegível, a resposta é o erro `cofre_trancado`, nunca a conta gerenciada. A lista de conexões lida vale por 60 segundos. A exclusão do Space apaga a chave e a geração na mesma transação, e o cliente HTTP não segue redirect.
+
+No Hub sem conta, os três métodos ficam só para o dono local.
 
 ## Lacunas
 

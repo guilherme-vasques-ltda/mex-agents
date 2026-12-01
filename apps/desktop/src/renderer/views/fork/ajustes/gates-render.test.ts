@@ -43,7 +43,6 @@ const bundle = await build({
       export { Catalogo } from './views/fork/mercado/Catalogo';
       export { Ficha } from './views/fork/mercado/Ficha';
       export { LinhaWacli } from './views/fork/whatsapp/PluginsPage';
-      export { SparkCliCard } from './views/fork/mail-manager/fork-spark-cli';
       export { EstadoWhatsapp } from './views/fork/whatsapp/estado';
       export { idiomaAtual, idiomaPref } from './lib/fork-i18n/estado';
       export { AppContext, StoreContext } from './store/context';
@@ -91,7 +90,6 @@ const m = module.exports as {
   Catalogo: typeof import('../mercado/Catalogo').Catalogo
   Ficha: typeof import('../mercado/Ficha').Ficha
   LinhaWacli: typeof import('../whatsapp/PluginsPage').LinhaWacli
-  SparkCliCard: typeof import('../mail-manager/fork-spark-cli').SparkCliCard
   EstadoWhatsapp: typeof import('../whatsapp/estado').EstadoWhatsapp
   idiomaAtual: typeof import('../../../lib/fork-i18n/estado').idiomaAtual
   idiomaPref: typeof import('../../../lib/fork-i18n/estado').idiomaPref
@@ -314,15 +312,6 @@ test('a linha do wacli mostra as duas vers천es e s처 oferece atualizar quando s�
   assert.match(antiga, /<button[^>]*>Atualizar<\/button>/)
   Object.assign(estado.leitura.plugin.wacli!, { state: 'ready', installedVersion: '0.26.1' })
   assert.doesNotMatch(render(), /<button/)
-})
-
-test('Spark CLI ausente n찾o deixa linha nem bot찾o nos ajustes', () => {
-  const render = (version: string | null) => m.renderToStaticMarkup(m.createElement(m.SparkCliCard, {
-    version, opening: false, failed: false, open: async () => {},
-  }))
-  assert.equal(render(null), '')
-  assert.match(render('1.4.3'), /Spark CLI.*1\.4\.3/)
-  assert.match(render('1.4.3'), /<button[^>]*>Atualizar<\/button>/)
 })
 
 test('Open: Ajustes mostra os grupos locais e esconde s처 Voz e Acesso ao computador', () => {

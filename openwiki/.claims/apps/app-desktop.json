@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:05f739eb6e3f9c3c83bc86e5b8a8cf5c46badd6839e6340606cb3a4473df4350",
+  "pageVersion": "sha256:1c47ca9e1416fcf5f64651550ecd4b8188073badacc489821549d7ba78cf9522",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -85,6 +85,24 @@
         {
           "resource": "repo://docs/architecture/desktop-app.md#L25-L25",
           "version": "repo-lines-v1:sha256:ccd8ccad5d112ecaa04b64363dc499e2bf97973dc6fd2334fd4d1f56b90b1ad5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkOGNjYWQ1ZDExMmVjYWEwNGI2NDM2M2RjNDk5ZTJiZjk3OTczZGM2ZmQyMzM0ZmQ0ZDFmNTZiOTBiMWFkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkOGNjYWQ1ZDExMmVjYWEwNGI2NDM2M2RjNDk5ZTJiZjk3OTczZGM2ZmQyMzM0ZmQ0ZDFmNTZiOTBiMWFkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ3YmNhZjUyNGVkNzAzNzJmYTNjNjRmMGU2ZGE2YWE1YWMxY2JhMTA5YTNhNTZkNDdkMzI5ZTg1YWE3ZDNmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWJlN2NjYjQ2NjViNGU1ZjdmYzg4Y2RmNzE3MzM5ZDcxMzQ1NmY3YzkzM2YzOWYzMjBjYTVlOGZmNmM1OWZmZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b7c31695cf8f4bd14bdcf387f53f248",
+      "statement": "O desktop oficial pode procurar o Hub da conta para pareamento A2 restrito quando foi configurado para o relay. O Main recusa mais de um resultado e não abre conexão de uso geral por esse caminho.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/service.ts#L641-L672",
+          "version": "repo-lines-v1:sha256:8e1866457d0d65091aa41154d3b0a46b00d114c6b3c73eb4293c8fc1737a4824:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZmM3Y2ZjMjNjMWZjOGI4ODI2MGYyZTcxMGUwMjk1NTc1ZTU4MmQzY2FiODVlYzE3ZGUzMTE1MjY1ODg4MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMzY4Y2NlMmU4MGE0YzBkNzAxOGRjNzYwYWFkNWY2NTkzMjQwNzVkODFmNWY0NzVlMTUzZjNmMzk0YWI5YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2Yjc5OWIyMTlhODEwZTFiMjBhYTY1YzBlNGU4NWM1OWVhNDFkMDNhMDgyM2E1NDQ4ZDYxM2EwODBjOTZiM2IifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-account/config.ts#L8-L15",
+          "version": "repo-lines-v1:sha256:2b8bebd8dcdf01af5f8d4625d4f608053cd432a8f2e0f6d56f7e6339fae73319:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU1NGJjNjdiNGViY2Q1M2I0M2VhZDExYWI3OTlmNDBkMTU1N2VhNGM1YTRiY2RhMWE0ZjU5MDQ0MDkyNWZjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk0NTdiOTZmODQzOWU3MjhhMDI0YzRmZGFiMWUyZWM5MzMwMjE0YzZlN2I0MGU5NDA5ZWI0NGEyZGY2Nzc3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWY0ZmM0MDZhYzEzNDc5NzcwOTUzNjljNmM2MWZmYzc5ZGJhYzI0MzM4ZjhlOGMyNDQ3ZTYyMWEwZTY0MTRlMSJ9"
+        },
+        {
+          "resource": "repo://host/src/remote/cloud.rs#L949-L969",
+          "version": "repo-lines-v1:sha256:b85397f22339755f463085e8c941022795a4c031eed0b6154ee4e0aeb8d3d0a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0YTlhZTBlZTc3MDQxZTFkNjBhMjM0ODlmZWM1NGFlZmUxYjFjMTVlOTE2MGU0MmRmYTIzODMyOGJjZmY3N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhZjYzNWJlMThlOTk0ZDRhZDdiNTA3ZTAxODU4Y2I4MzFjYjU0MWE1YzIwYzFjNTRhZThhYzg1M2Q5ODI4YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhM2RhYjY2MjNhMTRkMmFhMWM1YjdkN2U4ODBjZTg5Y2RhMGUyOWQ3MDVhYjc5NzY5ZjBkYmFmZDI1ZDNjNGMifQ"
         }
       ]
     }

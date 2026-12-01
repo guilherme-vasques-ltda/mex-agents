@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { AccountService, CloudSeal } from '../fork-account/service'
-import { accountConfig } from '../fork-account/config'
-import { buildConfig } from '../environment'
+import { accountConfig, officialRelayConfig } from '../fork-account/config'
+import { buildConfig, officialLoginConfig } from '../environment'
+import { officialDesktop } from '../../shared/fork-features'
 import { bootstrapAuthority } from './bootstrap-authority'
 import { personalBootstrapStatus } from './personal-authority'
 import type { PersonalBootstrapStatus } from '../../shared/fork-cloud'
@@ -24,19 +25,20 @@ export function namespaceFor(deployment: Deployment, userId: string): string {
 
 /** Captura uma vez a sessão real; nenhuma resposta de health escolhe a configuração. */
 export function capturePrincipal(account: AccountService): Principal | null {
-  const config = accountConfig(buildConfig)
+  const config = officialDesktop ? officialRelayConfig(officialLoginConfig) : accountConfig(buildConfig)
+  if (officialDesktop && !account.officialSessionCurrent()) return null
   const seal = account.captureCloudSession()
   if (config.kind !== 'configured' || !seal || !account.isCloudSessionCurrent(seal)) return null
   const scope = account.deviceIdentityScope()
   if (!scope || scope.origin !== config.cloudOrigin || scope.issuer !== config.issuer || scope.deploymentId !== config.deploymentId || scope.manifestHash !== config.manifestHash) return null
   const deployment = Object.freeze({ deploymentId: config.deploymentId, env: config.env, issuer: config.issuer, origin: config.cloudOrigin, manifestHash: config.manifestHash })
   const namespace = namespaceFor(deployment, seal.userId)
-  const current = () => account.isCloudSessionCurrent(seal)
+  const current = () => account.isCloudSessionCurrent(seal) && (!officialDesktop || account.officialSessionCurrent())
   const principal = Object.freeze({ seal, deployment, namespace, current, async token() {
     if (!current()) throw new Error('Account session changed.')
     const token = await account.tokenForCloud(seal)
     if (!current()) throw new Error('Account session changed.')
     return token
   } })
-  return Object.freeze({ ...principal, bootstrapAvailable: bootstrapAuthority(principal) !== null, personalBootstrapStatus: personalBootstrapStatus(principal) })
+  return officialDesktop ? principal : Object.freeze({ ...principal, bootstrapAvailable: bootstrapAuthority(principal) !== null, personalBootstrapStatus: personalBootstrapStatus(principal) })
 }

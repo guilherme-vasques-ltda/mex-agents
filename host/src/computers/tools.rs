@@ -358,9 +358,6 @@ fn capability(c: &registry::Computer, kind: &str, spec: &Value) -> Result<()> {
         "capability_missing: {} não anunciou {name}",
         c.label
     );
-    if name == "spark" {
-        ensure!(c.presence["sparkRunning"] == true, "spark_closed: abra Spark Desktop em {}", c.label);
-    }
     if name == "op" {
         ensure!(c.presence["opReady"] == true, "op_unavailable: 1Password indisponível em {}", c.label);
     }

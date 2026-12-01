@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { forkFeatures } from '@shared/fork-features'
+import { forkFeatures, officialDesktop } from '@shared/fork-features'
 import { ForkRelayTransport } from '../../../client/fork-relay-transport'
 import { useModel } from '../../../lib/observable'
 import { account } from '../../../store/account'
@@ -13,14 +13,14 @@ import { deviceLabel, ForkCloudModel } from './fork-cloud-model'
 let model: ForkCloudModel | null = null
 
 /** O modelo da janela, criado na primeira vez; null enquanto `cloudAccess` estiver desligada (nada é lido). */
-export function forkCloudModel(): ForkCloudModel | null {
-  if (!forkFeatures.cloudAccess) return null
+export function forkCloudModel(pairing = false): ForkCloudModel | null {
+  if (!forkFeatures.cloudAccess && !(pairing && officialDesktop && account.cloudURL)) return null
   return (model ??= new ForkCloudModel(window.codync.forkCloud, account, () =>
     deviceLabel(window.codync.computerName, window.codync.platform === 'darwin' ? 'Mac' : 'Computador')))
 }
 
-export function useForkCloud() {
-  const cloud = forkCloudModel()
+export function useForkCloud(pairing = false) {
+  const cloud = forkCloudModel(pairing)
   useEffect(() => cloud?.start(), [cloud])
   return useModel(cloud)
 }

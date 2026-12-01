@@ -11,10 +11,8 @@ import type { BotStore } from '../../../store/bot-store'
 import { semParametros, Superficie } from '../../settings/rotulo'
 import { PluginsPage as DetalheWhatsapp } from '../whatsapp/PluginsPage'
 import { MarcaW, useWhatsapp } from '../whatsapp/partes'
-import { MailManagerPage as DetalheMailManager, MarcaMail, useMailManager } from '../mail-manager/MailManagerPage'
 
 export const PLUGIN_WHATSAPP = 'whatsapp'
-export const PLUGIN_MAIL_MANAGER = 'mail-manager'
 
 export function PaginaPlugins({ store, aberto, onAbrir, openVoice }: {
   store: BotStore
@@ -26,14 +24,10 @@ export function PaginaPlugins({ store, aberto, onAbrir, openVoice }: {
   if (aberto === PLUGIN_WHATSAPP) {
     return <PluginAberto onVoltar={() => onAbrir(null)}><DetalheWhatsapp store={store} openVoice={openVoice} /></PluginAberto>
   }
-  if (aberto === PLUGIN_MAIL_MANAGER) {
-    return <PluginAberto onVoltar={() => onAbrir(null)}><DetalheMailManager store={store} /></PluginAberto>
-  }
   return (
     <Superficie>
       <div className="ext-plugins" role="list">
         <LinhaWhatsapp store={store} onAbrir={() => onAbrir(PLUGIN_WHATSAPP)} />
-        <LinhaMailManager store={store} onAbrir={() => onAbrir(PLUGIN_MAIL_MANAGER)} />
       </div>
       <PeDaLista />
     </Superficie>
@@ -68,12 +62,6 @@ function LinhaWhatsapp({ store, onAbrir }: { store: BotStore; onAbrir: () => voi
   const t = useT()
   const estado = useWhatsapp(store)
   return <LinhaPlugin marca={<MarcaW />} nome={t('whatsapp.ajustes.nomePlugin')} detalhe={t('extensoes.plugins.whatsapp')} ligado={estado.leitura ? estado.leitura.plugin.enabled : null} onAbrir={onAbrir} />
-}
-
-function LinhaMailManager({ store, onAbrir }: { store: BotStore; onAbrir: () => void }) {
-  const t = useT()
-  const estado = useMailManager(store)
-  return <LinhaPlugin marca={<MarcaMail />} nome={t('mailManager.nomePlugin')} detalhe={t('extensoes.plugins.mailManager')} ligado={estado.leitura ? estado.leitura.plugin.enabled : null} seloLigado="mailManager.selo.ligado" seloDesligado="mailManager.selo.desligado" onAbrir={onAbrir} />
 }
 
 /** O plugin aberto: uma linha de Voltar (e Esc) sobre a tela dele; o foco entra no Voltar. */

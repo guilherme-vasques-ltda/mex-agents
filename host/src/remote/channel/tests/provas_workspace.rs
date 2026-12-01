@@ -94,6 +94,7 @@ async fn recheck_encaminha_terminal_assinado_de_revogacao_confirmada() {
     let th = [7; 32];
     let (tx, mut rx) = mpsc::channel(1);
     let mut canal = Channel {
+        relay: false,
         porta: Porta::armada_com_anuncio(&hub, &key, th),
         hub: hub.clone(),
         tx,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ac41ac510f3f4e3338d0a31fad49b2d93c40f018690698705b2eeb52db0f9e18",
+  "pageVersion": "sha256:83dd3cd573df0a6f1c4e486b6d00ae1da04ee2889d3ed88c92e12d46c7192b1e",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -83,7 +83,7 @@
           "version": "repo-lines-v1:sha256:3f9df2e32686230c652ba89425c243210b8adf9433f5b3a900220df2db42b04f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk3ZGVjZWE5OThmNWQ4NTc4MDhiNTczZTI1YTkxZTgyMTQwZGFiNzliN2UxZTFkZWU4M2RiYzY2Y2Q5MGZkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThiYTVkNTY5NDk0NmMwMjdkOGU4OWQxZTQ5YmIxNmFjNDQwMjZkYTdjYzBmZjk3N2UyZTRiMTc4MjUyYTYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ1ZjQzNzRhZDE3ODA3ZDJjOWNhYzRjOGRjYWMyMjgxYjllZDM4MzQwY2Q5MmQ2MjM2NDdmZjUzZjgwYzhkMSJ9"
         },
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L310-L311",
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L313-L314",
           "version": "repo-lines-v1:sha256:328b4f7e2be4f018eaf6b13fd46c8ea419deb961fcb833f60cee72441b3676c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYyMWY4MGViNDM4YzhmYzc0ZTY3NzE1ZTgxZGVjNmQ2ZmEzNjU3YjRlYjQyOGY0N2RiNTk2YmIxN2JjNTUxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUyMDI0NmJiNzRhZWRjM2JkZTI3NmQ5NDc1NjQ1YmYyNzY3YzQ1OWVlZmMxOGY2OTNmMWYzZDdlNDZiODYxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThhZDlkMTg1NDgwZTdhOTA5YjBkZWQzNjE5YzgwNTdiOGRlYzRjZWY4YWUzYzVmNmRmOTFjNzcyYjhjNWFjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzcyNmMzZWVlZmY3M2E2M2M3MTFmYTMyMzg2NjFiZWM4Mjc5MjNmN2EwYzEwODc3OGMxNTMzNzczYzQ3NGJkMiJ9"
         }
       ]
@@ -199,6 +199,64 @@
         {
           "resource": "repo://host/src/market/microsoft_device.rs#L184-L192",
           "version": "repo-lines-v1:sha256:6d12913c7f6d1ec423eed25b84300cfd8fc1498b7a1cafdc484095e8fc0ceab8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQyNjVkZjZmYmQxNzMyMzJiMjYwYmU5YzI5OGY2M2JiYmIwOTI1Nzc3NDA5MmU0ZDY1OWE2Y2UwNTc5YjBiOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWM1Y2JlNjk3M2IwM2ZkNTlkMjllMzA1NzQ0YWU1YmE4NDZkN2VlYmZkYzM3ZTE5NTE4ZjYxYTUzZTFkYmYwYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d0799bfdd4a41219ddf05387e2fd73f",
+      "statement": "O vínculo A2 do desktop oficial não faz a inscrição no Composio: a via do aparelho de conta recusa desafio e confirmação.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/remote/channel.rs#L984-L989",
+          "version": "repo-lines-v1:sha256:9ff50ff1420e309afdba96cae8544eaeeefe2363e69595a5d859109681927242:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ2ZjNkOGI5YjQ0N2Y0NzIzNGZhMmVjZGU1Yzc2YTEyNmJhOTVkYzM3NGMzODViZmZiYjJjYTI3YTBhZTc0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTUzYTA3Zjc4OWIxYWI3YWJiMDE0NGQxMWU1M2ZkMGJiZjI0OTM2ZjUyMTg5ZTY4NTc0YjA1OWMzMjY1MjNmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWYyMWZkNTBmYTI1NWYwZmQ0ZDlmN2FhN2UyNzJiN2M5NmZhZWY5ODRhOTU4Njg0YTc3ZjY5ZmRiMGNmZjBmMCJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L40-L44",
+          "version": "repo-lines-v1:sha256:3cf0277bc5328be39463e08a8890ca3d94332ba20e50f3c3859e93bffb90b228:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE2YWI0NmI0OTkwYjQwYjllMWFmZTExYzAxZTE5Y2ZhYmJlOTA0YjhkMGE5ZDdjZDhjNGI2ZDI5OWU4MzA3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M4NjA1MWI4OGU1NjY0MWNkNTExODAyNDhkYTg5NjI1MGY5MDgzNTFmYmY1YTE0NTZjZDk3MzZlMmJmN2JjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBjMGUyNmJhMTMwZWJhNzU2YmVlY2U2YzJhNTg1OTRhMzI5YjUyOTgyNjBkNDAyODJjMzUwZWNlY2YwMjZiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDdiYzI3ZWI4ZTgwN2Q0NmY1Y2IyYjI1ODQxNzk3MTg2ZDlmNzUyNmUyZDVjNWM4ZWEwMzA4YWUyNjgyMDgzMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d28e90a236da78c6821f44016dd1335",
+      "statement": "composio_propria atende composioPropria, composioPropriaSalvar e composioPropriaRemover, e a lista de conexões lida vale 60 segundos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L26-L31",
+          "version": "repo-lines-v1:sha256:3c8155fb5200f4546e0eb0ef366c63a1020a9448e45c94dcf584210634852a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI5M2RlOGVkNTcyZjIyNzFkMjNlZWYwNjUzNmQyMTc1OWI5OWM0YWI3MjZiYjNhZWVmZjBhNjA2ZTRkYWMyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjMWEwYjk5YzI0MTk1ZDMzYzY4YTJjMzIyODRmMTQxMDE4Mzg4MTlkOGVjZGE0NGI4YWM2MTUxMzQ4MDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5OTU2NjNjMjJlNDZmZjcwMzAyMGE0ODZkZjlkMTc4NTdjNGMxM2RjNmM5MTNmNjQ0ZmJlN2NmN2QwYmJhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWUxNTUyMjI0NzljYjRhNmFiYWJiOTdhYTJiYjg5NzQ5NDdiOWRmNWJkMjkxNjI1MzEwYWExZDk0YjY2NmZhNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cfde2d4dc46beb1d5181222cc4ca242",
+      "statement": "A rota do Space é Gerenciada só sem chave guardada; com chave guardada e cofre trancado ou ilegível, devolve o erro cofre_trancado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L71-L86",
+          "version": "repo-lines-v1:sha256:7d7c08b63085cd6c3994c8ea5f3316518d2be70b46da7a2da3e8fac903170b91:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYTM1NWNmY2Y4YTRhMTdlODJlYTkzMjAyMTc5MGIzODhkNDQ2ZTUyOTExM2NmNTE1YTk1NjI4MGUyNTMzYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWU3NTUxNGVlY2ZiYzE2NTYyMzQwZWFlYmJjMjY0NGNkYzBjYTdhMjM1NDAwZDkwMmRmYTU5MTJiNTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f82be359803dec074a8450e1a453e68b",
+      "statement": "No Hub sem conta, os métodos de composio_propria só passam para o chamador local.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/open_hub.rs#L278-L278",
+          "version": "repo-lines-v1:sha256:fd807863e44f8974bd68e72d302482e8af87c07e14dd5727ba5b6189f2a745c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ4MDc4NjNlNDRmODk3NGJkNjhlNzJkMzAyNDgyZThhZjg3YzA3ZTE0ZGQ1NzI3YmE1YjYxODlmMmE3NDVjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ4MDc4NjNlNDRmODk3NGJkNjhlNzJkMzAyNDgyZThhZjg3YzA3ZTE0ZGQ1NzI3YmE1YjYxODlmMmE3NDVjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDVlYjFhN2JkNmQ5Njk4M2ZhZTk3ZDhhZjRlZDU1OWE5ZWNjODhkNTViMjAxNGFiYTdkMmMwNWU0MmM0ZDAyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQ3ZjJlNGRjMDcxZjdlNmFiZDRhZDE0MTUyNzRhYjYzOWQ1ZDEwYzkxMzZkOTk0NTg2ODA2NTkxM2RiNzI0YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_27c22875038333177a870b4a7192fc8d",
+      "statement": "A exclusão do Space chama composio_propria::apagar_do_space na mesma transação, e o cliente do Composio usa Policy::none para redirect.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/bot_deletion/store.rs#L507-L507",
+          "version": "repo-lines-v1:sha256:4f3c89babb9f810091d98f463d68db89324ee1c0985f81edb635ac3bbfbe8f46:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGYzYzg5YmFiYjlmODEwMDkxZDk4ZjQ2M2Q2OGRiODkzMjRlZTFjMDk4NWY4MWVkYjYzNWFjM2JiZmJlOGY0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGYzYzg5YmFiYjlmODEwMDkxZDk4ZjQ2M2Q2OGRiODkzMjRlZTFjMDk4NWY4MWVkYjYzNWFjM2JiZmJlOGY0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JkY2VkMmEwZWIwNDJjYWViNTRmOWVlMmVlNWM2ZjkyYjdmMGE5NmZmYjE3M2E5NzMyZTUyMzRmMzlmZjVkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWU2MzhjYzY5YjZmMTU0MjhhNmU3MzZiM2ViYTJjMzkzZmZmNzk2NzhiNDNkYjc5M2Q0OWEzNzRiMmE2MWNiMyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/composio_propria/cliente.rs#L109-L109",
+          "version": "repo-lines-v1:sha256:cfe7bb666fdcf69cd8f4963493b32c122846f6966c9fd51ccb3bb5f7fc9d0c66:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZlN2JiNjY2ZmRjZjY5Y2Q4ZjQ5NjM0OTNiMzJjMTIyODQ2ZjY5NjZjOWZkNTFjY2IzYmI1ZjdmYzlkMGM2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZlN2JiNjY2ZmRjZjY5Y2Q4ZjQ5NjM0OTNiMzJjMTIyODQ2ZjY5NjZjOWZkNTFjY2IzYmI1ZjdmYzlkMGM2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgxNzM1NDQ3ZjMyNTA5MDE1MGQxYzUyY2U4YTZjNGI1Y2QzMmZmMjk0MzBjNTQzMWVlZGZjNzEyOGM0NGUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTJhOTU4MTQ1OWY3ZmRmOTIwMmQ5MThlYzE5NGI0NjUzZjc2NTI4YzJmNmY1ZTg5YjBjZTM2ODkwNzQ3NGU5NSJ9"
         }
       ]
     }

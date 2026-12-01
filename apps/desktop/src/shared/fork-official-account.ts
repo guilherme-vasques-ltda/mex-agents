@@ -2,22 +2,30 @@ import { createHash } from 'node:crypto'
 
 const fields = ['clerkPublishableKey', 'clerkFrontendOrigin', 'clerkProxyOrigin', 'clerkTokenOrigin'] as const
 type PublicAccount = Record<typeof fields[number], string>
+const relayFields = ['cloudURL', 'deploymentId', 'manifestHash'] as const
+type PublicRelay = Record<typeof relayFields[number], string>
 
 function httpsOrigin(value: string) {
   if (!/^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*$/.test(value)) return false
   try { return new URL(value).origin === value } catch { return false }
 }
 
-export function officialAccount(input: unknown): (PublicAccount & { environment: 'main' }) | null {
+export function officialAccount(input: unknown): (PublicAccount & Partial<PublicRelay> & { environment: 'main' }) | null {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null
   const config = input as Record<string, unknown>
-  if (config.environment !== 'main' || Object.keys(config).length !== fields.length + 1 ||
+  const withRelay = relayFields.some(key => Object.hasOwn(config, key))
+  if (config.environment !== 'main' || Object.keys(config).length !== fields.length + 1 + (withRelay ? relayFields.length : 0) ||
       !fields.every(key => Object.hasOwn(config, key) && typeof config[key] === 'string')) return null
   const { clerkPublishableKey, clerkFrontendOrigin, clerkProxyOrigin, clerkTokenOrigin } = config as PublicAccount
   if (![clerkFrontendOrigin, clerkProxyOrigin, clerkTokenOrigin].every(httpsOrigin) || !clerkPublishableKey.startsWith('pk_live_')) return null
   const encoded = Buffer.from(`${new URL(clerkFrontendOrigin).hostname}$`).toString('base64')
   if (clerkPublishableKey !== `pk_live_${encoded}` && clerkPublishableKey !== `pk_live_${encoded.replace(/=+$/, '')}`) return null
-  return { environment: 'main', clerkPublishableKey, clerkFrontendOrigin, clerkProxyOrigin, clerkTokenOrigin }
+  const login = { environment: 'main' as const, clerkPublishableKey, clerkFrontendOrigin, clerkProxyOrigin, clerkTokenOrigin }
+  if (!withRelay) return login
+  if (!relayFields.every(key => Object.hasOwn(config, key) && typeof config[key] === 'string')) return null
+  const { cloudURL, deploymentId, manifestHash } = config as PublicRelay
+  if (!httpsOrigin(cloudURL) || !/^[A-Za-z0-9_-]{1,128}$/.test(deploymentId) || !/^[a-f0-9]{64}$/.test(manifestHash)) return null
+  return { ...login, cloudURL, deploymentId, manifestHash }
 }
 
 export function officialConfigHash(config: NonNullable<ReturnType<typeof officialAccount>>): string {
@@ -33,7 +41,7 @@ export function officialAccountPlist(plist: string) {
     const pair = /^<key>(\w+)<\/key>\s*<string>([^<]*)<\/string>\s*/.exec(remaining)
     if (!pair) return null
     const [, field, value] = pair
-    if (!fields.some(key => key === field) || Object.hasOwn(values, field)) return null
+    if (![...fields, ...relayFields].some(key => key === field) || Object.hasOwn(values, field)) return null
     values[field] = value.trim()
     remaining = remaining.slice(pair[0].length)
   }

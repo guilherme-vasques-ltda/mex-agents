@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3aa905f553c2e26ad389e12dade14812c166190c1bba6e4c170b2bea76caa07f",
+  "pageVersion": "sha256:a2a849f0a3c9eae6265efeb985a6c000de9cedfe7f30a57b4a651527d01ebb7d",
   "claims": [
     {
       "id": "claim_8b93840f17094840ad64d07358fd1ea4",
@@ -143,6 +143,20 @@
         {
           "resource": "repo://packaging/cua-driver/fetch.mjs#L20-L45",
           "version": "repo-lines-v1:sha256:5d08d517a6daf357f8e2cd394974ef6c16297cfbb69b98b70d66e7d14733be7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNDA2ZGY0MWRkMDRiMGY2MmZlZTIyODU3YThjN2VmOGM2OThhODM3MDc3MTM5ODZhMDhlNmJmZWUzZmU0ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhY2JlNmU5ZTQ2NjFiMzA0MWIzNzFkZmM2NmJkYzcxNjY4NzZlMTZmOGUzZmM5NDRmNzFjMTBhOTVlNmFjMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjYWRlOTVhMTVjZTcyNmNhN2ZkNzhmMWUwYzk1M2FlZGE2NDM2M2VkM2UwOGU0NWYzZmIyZjEzZDJiMzczMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MmZjZGE0M2MwMzUyZGM0MTFkODE1YzVhOTNlZDEyYzkxODAyMTUwN2MwOGRkNjY2ZWJlOTBjMmU1MmU4YWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a99c26ca191c23702469b64a2236627",
+      "statement": "O empacotamento oficial aceita login sem relay. Para oferecer pareamento A2, fixa cloudURL, deploymentId e manifestHash no hash do pacote e recusa configurar só parte deles.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/shared/fork-official-account.ts#L15-L38",
+          "version": "repo-lines-v1:sha256:a58b84dc7e1e97b35830d9aabf7a08144089f66896ed7ad6ee990e98ca2d8b31:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZThkYzYwNGU2NzBlZDU4NjQwMDEyNGVkYjExZDA3ODk1YmQ3NDhkNGZlZmZmYjk1NDUxOTJhN2VjYjRjMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkY2Y4YTdmNThjMzZjNWJlOTc1ZDE4MDRiMmYyYzhmN2ZkYjNjNzlkMGMzZGI4ZTYzOTQwNGM4N2U5MWYyZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMjU5OTliZDJiOWVlZmVhNWZhMTkzYTYxN2NhMzlhYTg3ODlkODMwZGRlNWJiMWZlNGE0MGMxZDBlOTc5OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MmEwNzQwYzIxZmFlMzRjMjc2YTIwNzI2ZDJmYWQ1YmNhNzc5ZDE4NDk5ODlmZTI4M2I5NjdkOTUzZDkyNGEifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/tools/account-config.mjs#L12-L22",
+          "version": "repo-lines-v1:sha256:32a87649d82c4b95774792dd76cc8ab105a7a23d14803247e954b0faa4942b3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOWQzNWEzNzZkYTk3Y2ZiOTEzM2FjYWI5MDI3YmFhOTk5MDVjZGFlMTc1ZjgwYWJlZjIwMWM0ZjUxNDY0NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMzFjOTAyYWRjOTc3YjkwZDBlMTIyNGVlZjM5NTlmYjdiMGIxYWM4YjAzMzI2ZmEyYWFiNWQxZjc5OGNhNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMjU0Y2NjZjRkNmY4YWJkODJjYTMyMTgzYjg5Mjk4ZjZmMzQ5ZTdmMTQ4MTc1MDc2NDI5YWVjOTg1MDQwMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMzY4MGM2YWRjNWJiOThlNjNkMWQ3YjAyOWMzMWYwOGQ0ZjhlOWJmM2IxNmMxM2IxM2JjMTdmNzExMDcwZWMifQ"
         }
       ]
     }
