@@ -31,16 +31,16 @@ Com a telemetria completa ligada, o Hub envia:
 
 Em **Ajustes → Ajuda e sobre → Privacidade**, desligue **Telemetria completa**. Daí em diante só saem duas coisas:
 
-- uma vez por dia, o código com hash dizendo se você usou o app nas últimas 24 horas;
+- uma vez por dia (e também quando você entra na conta ou troca o modo), o código com hash dizendo se você usou o app nas últimas 24 horas;
 - os erros, sem conteúdo.
 
-Trocar de modo, sair da conta ou entrar em outra (ou voltar para a mesma) descarta tudo o que estava na fila. Um envio que já estava em andamento nessa hora é abandonado.
+Trocar de modo, sair da conta ou entrar em outra (ou voltar para a mesma) descarta tudo o que estava na fila. Um envio que já estava em andamento nessa hora é abandonado, mas a parte que já tinha saído pode chegar ao PostHog.
 
 ## O que nunca sai
 
-Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, nome, telefone, chaves, senhas e o seu IP.
+Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, telefone, chaves e senhas. O seu IP não vai dentro dos eventos, mas, como em qualquer conexão, o servidor do PostHog vê o endereço de quem envia; o projeto está configurado para descartá-lo.
 
-Cada evento tem uma lista fechada de campos, e cada campo tem um formato fixo: sim ou não, um número, um nome de uma lista conhecida ou um nome técnico (modelo, provider). Um valor fora do formato não sai. Nos erros, o tipo precisa ser um nome de classe de erro, a função precisa ter cara de nome de código e o arquivo só sai se for um arquivo de código do próprio app. O Hub confere isso quando o evento entra na fila e de novo antes de cada envio, conforme o modo do momento. Ele também pede ao PostHog para não localizar ninguém pelo IP.
+Cada evento tem uma lista fechada de campos, e cada campo tem um formato fixo: sim ou não, um número, um nome de uma lista conhecida ou um nome técnico (modelo, provider). Um valor fora do formato não sai. Nos erros, o tipo precisa ser um nome de classe de erro, a função precisa ter cara de nome de código (um nome de função sem espaço, mesmo que pareça o nome de uma pessoa, passa) e o arquivo só sai se for um arquivo de código do próprio app. O Hub confere isso quando o evento entra na fila e de novo antes de cada envio, conforme o modo do momento. Ele também pede ao PostHog para não localizar ninguém pelo IP.
 
 ## Sem token, nada sai
 

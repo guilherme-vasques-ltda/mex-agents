@@ -182,9 +182,13 @@ impl Analytics {
     pub fn load(store: &Store) -> Self {
         let (tx, rx) = mpsc::unbounded_channel();
         Self {
-            modo: Mutex::new(fork_telemetria::Modo::da_preferencia(
-                store.kv_get(fork_telemetria::KV_COMPLETA).as_deref(),
-            )),
+            modo: Mutex::new(match store.kv_read(fork_telemetria::KV_COMPLETA) {
+                Ok(valor) => fork_telemetria::Modo::da_preferencia(valor.as_deref()),
+                Err(e) => {
+                    tracing::warn!(error = format!("{e:#}"), "preferência de telemetria ilegível; fica a mínima");
+                    fork_telemetria::Modo::Minima
+                }
+            }),
             destino: Mutex::new(if cfg!(test) || crate::environment::Environment::is_open() {
                 None
             } else {
@@ -219,9 +223,13 @@ impl Analytics {
     }
 
     pub fn set_enabled(&self, store: &Store, on: bool) -> Result<()> {
-        store.kv_set(fork_telemetria::KV_COMPLETA, if on { "1" } else { "0" })?;
         let modo = if on { fork_telemetria::Modo::Completa } else { fork_telemetria::Modo::Minima };
-        if std::mem::replace(&mut *self.modo.locked(), modo) != modo {
+        let mudou = {
+            let mut atual = self.modo.locked();
+            store.kv_set(fork_telemetria::KV_COMPLETA, if on { "1" } else { "0" })?;
+            std::mem::replace(&mut *atual, modo) != modo
+        };
+        if mudou {
             self.autorizacao_mudou();
         }
         Ok(())
@@ -323,8 +331,8 @@ pub fn computer_tag(computer_id: &str) -> String {
     })
 }
 
-/// Sends queued events in batches every `FLUSH_EVERY`, and `user_active` once a day; without a
-/// token nothing starts.
+/// Sends queued events in batches every `FLUSH_EVERY`, and `user_active` once a day and again
+/// whenever the account or the mode changes; without a token nothing starts.
 pub fn start(hub: &Arc<Hub>) {
     if !hub.analytics.ligada() {
         return;
@@ -336,6 +344,7 @@ pub fn start(hub: &Arc<Hub>) {
         let mut pending: Vec<fork_telemetria::NaFila> = Vec::new();
         let mut tick = tokio::time::interval(FLUSH_EVERY);
         let mut active = tokio::time::interval(ACTIVE_EVERY);
+        let mut autorizacao = hub.analytics.geracao.subscribe();
         loop {
             tokio::select! {
                 msg = rx.recv() => match msg {
@@ -349,6 +358,10 @@ pub fn start(hub: &Arc<Hub>) {
                 },
                 _ = tick.tick() => flush(&hub, &mut pending).await,
                 _ = active.tick() => fork_telemetria::usuario_ativo(&hub),
+                Ok(()) = autorizacao.changed() => {
+                    active.reset();
+                    fork_telemetria::usuario_ativo(&hub);
+                }
             }
             if pending.len() > MAX_PENDING {
                 pending.drain(..pending.len() - MAX_PENDING);
