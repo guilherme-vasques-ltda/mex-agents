@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4d4645e5204a02bfa2bfe6a4fccafbca2c35d332b73125db8be890740a245c6d",
+  "pageVersion": "sha256:8d7b98c8972393c2e905dec2b3f338d27643d55208f758a6797971a4fd31afdf",
   "claims": [
     {
       "id": "claim_acf6b7dd6e5051b2612d09755674bd6f",
@@ -165,6 +165,122 @@
         {
           "resource": "repo://host/src/chat/fork_attachments.rs#L29-L34",
           "version": "repo-lines-v1:sha256:27c5da25196d5d3a30fad29abf0a9733bcd49ec8140e5356b408fe94ab29cd94:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAyY2ZiNWI3MWJhOGM4NjBmZmYxM2ZiOTNhODMzOTIyZDBlMzViMmIwNTI2ZjViMzE5NDFmZGM4ZmE5OTYyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRlNjgwM2QzNDEyMzA0M2UwMTY3YTIyYTdhMWRlMjY2Yzg3MGRjMThhZjhkMzdmYzI5OWRmOTRmNTIzYjc0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYzNjRkOWRjNzQ2MDc1YTFkZmZhY2JiMDEwY2UzMDY0MjliNzhmMTRlZmZjN2RjNGJlMjRjMzkxZmQ0YmNiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2U2MDk5ZDI2Y2U0MzIxMzVkZjZlODM0ZWRlNjNlNWJmZmVjNTQ5NWRiOTUwNDdkZTVjNjc5YjIzMTVkNTZjOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f70bd4d2de879dc63e43a26e45b947c",
+      "statement": "O RPC `unlockUpload` recebe `botId`, `uploadId` e `password`, responde `{code, needsPassword}` e zera a senha ao sair do escopo e só a envia ao processo que prepara o anexo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/bots.rs#L321-L328",
+          "version": "repo-lines-v1:sha256:d7f9e818587217624598ee62f2e9afd51808d7f8fc9a98ac42a0b4f8784d2551:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWY1MTRlNTFkNmYyOTcxMTZjZjU4NWU0NTc2N2NkNGU5ZDQ0YjU3Y2UyYjA3OGVhOTlkYzJjNmFmNDQ5ODUxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU0NjJiZDg1ZWEzNTIyODIyYTlhZDNlYjI0MDk5YjAzMmExYjYyN2JlY2ZkN2M1ODMxZTk5MjdkNGJhYzQwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU3ZTQ1MjFkNzEzZTg2NjZhNTFiOWRmNTNkM2RhZTdhYzA4MzM2ZDc5YzE1ZWIwNTFkM2E3Y2ZmZDIyOGFmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5MjI5ODBkNDUyMjUwMGViNmY4MTZlZDNiOTRjYjc2MzRiMDZlMzBkNjY1MWU3ZTNlZGM4ODE0OTEyNWFlOSJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L346-L346",
+          "version": "repo-lines-v1:sha256:8c0d804212adc7039ac2b22e4d8fe720f07b84f3809670c364cf0cf50090ff98:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMwZDgwNDIxMmFkYzcwMzlhYzJiMjJlNGQ4ZmU3MjBmMDdiODRmMzgwOTY3MGMzNjRjZjBjZjUwMDkwZmY5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMwZDgwNDIxMmFkYzcwMzlhYzJiMjJlNGQ4ZmU3MjBmMDdiODRmMzgwOTY3MGMzNjRjZjBjZjUwMDkwZmY5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ4ZDc4MDc5OGY4OTU5OTBhNjFhOTliZGY2NTI1ODRiNDVmZWEzNzBhZWU1ZjM4ZDViN2MyYWUyMDQ5ZmNkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NjMDFjZDBjMjBmMDZhOThhOTU4MzhlOGQyZmY4MWQwY2E1Zjg2ZGM4MWJjOGVmNjVkM2IwOGVhODIzNzQzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L354-L354",
+          "version": "repo-lines-v1:sha256:7781b130dd6ca4969d3627b8c51c1b56a36c35a48388fcc487e563842f7c7acd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc4MWIxMzBkZDZjYTQ5NjlkMzYyN2I4YzUxYzFiNTZhMzZjMzVhNDgzODhmY2M0ODdlNTYzODQyZjdjN2FjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc4MWIxMzBkZDZjYTQ5NjlkMzYyN2I4YzUxYzFiNTZhMzZjMzVhNDgzODhmY2M0ODdlNTYzODQyZjdjN2FjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgwYjkxYjdmZjA0NGE2MDExYTc2OTQ3MmRhMjY4MzNkODc1ZTczZGE3NjE0M2FjOTU1M2IwM2M3NmQ0YjIwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2E1OGVhYTIxODQzMzk3NTQ0NGZjNTM2ZjFhNWE0NTgzOTU2YzVmMzQyZjRjYjE5MDc5MmIzNzkxZjVlODEzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L433-L462",
+          "version": "repo-lines-v1:sha256:1e8234b81d9365db0f4aec2ccfe42cc7d55dd6f76c86917e00bf3944f7c0a81b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzM2QyNzY0N2Y3MzQ1N2RkODE2MTJiZWNiY2M2NWJmYmE3ZDk3MWY4NTk0MTFmODZiZGRjYzg5ZDFkNWIyZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NWViZTYyODg0MzY4NzIwMzkxYWRhMzUyMWRmNzk0YWUzM2UwNDg4MGI3OGIyOGM4MjRmMzFlZDc0MmY4ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMDM5ODk3ZTIxZDE0ODEyNTQxYjBkYjdlZTI2MDljMGFkOWJhMDU4OTMyYmMwM2ZhYTcyZjk2NWViMDU5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YTA5MzBmOTlmZjJkOTNiZWFmZjAxODQyYmYyNWM3ODYxMzM2ODAzOTM1MTI5ZDFjZmMxMzQ2MDI0MTZlMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_193c75c55f87f8c98f2440c9d69f78be",
+      "statement": "Antes de ler o arquivo, `unlockUpload` confere o bot vivo, um `uploadId` UUID e a autoridade do chamador no mesmo passo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/bots.rs#L330-L338",
+          "version": "repo-lines-v1:sha256:e548960ef43b7e7ee55f472019e501d12b6c2945d52f6919336dfcd9684184ea:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU5OGQ0NTc4ZDk4ZWFmMjdjMDBmZDUwOTFjOWU1ODc0ZDI2OTA1MWVjZmE1NTgyNDk2MDgzN2IzMmQxZjU1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVmOTBlMjQxZDUzYTVkNjBkOWUwMDU1OGVmM2ZiODVlOWQ5ZTFlYmE2MDBhOTcxZDRkZmIwNDM3YTM2NTgzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE4YjBiYmEwNzJjNTI1MWFiMzkyYTJhMGVkZmUxMzFjNWZhNTljMmU3YmIzYzQ3YTA3MGVhMjYyNTA0Y2ViNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc4ODZjZDJlMjM1YWRkZDVjYWRlZDcwZWNiMzg5YmUzZTBjN2IxNjk1NGM5OWM3MGNkNzE1ODhmZTllMDc0NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_92a5db35924f43f8e3e607dc98b0c87f",
+      "statement": "O desbloqueio só aceita anexo com senha pendente e no máximo 5 tentativas a cada 10 minutos por upload, contadas na memória do processo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/bots.rs#L340-L344",
+          "version": "repo-lines-v1:sha256:83821016b8081f51dd71b87483c67860257a8e51a9f17e5215a690763b2f0b89:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FhMTlhYTkwNDFlMjdmZjM4NTM4MzAyNTA1ODEwZmU5MmY4NzQ0YjZhNWI5NzY0NjM5MDYxZTNjMWJiN2M0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE0MTcxMmZiNWZiYzEwYzA3NjVkOWU3YWJiNGU4ZmQ5NjJmYzE5ZTQ2MGIyMTIxZmVkMWQ0NTcyZTJiOWUyNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzMwYjg4M2Y2NjcxY2Q3YjFmM2YwNzBkNzhlOThhNWFjOTFmNmEzMmJhODBkYjc3YmFlOGIzYmUwMzMyZTVjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTAwZDc0ZGQ4ZjM1ZGZhN2UxNWViZjg1Y2ZiN2Y3YmYzMzgzM2JkN2E1NDkwMzJjOTg2ODI0MDQ3OThiNDg1NCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L43-L44",
+          "version": "repo-lines-v1:sha256:4e57569c7b0bbbac70fe2af045d34a5cffae541a7c3f7c4f97d13076bf1904bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNjZjIxYmE4MjNhYjM0NTI3YmE3ZDk3NDY2NGQwMzJkZGEyZmFkYzk2YWM3MjMzZjY5NjdkMzA5YmQ0NjA2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE1NjU5OTRmYjBjOGJjMDE1MDEwYTFhOTFlYzdhMjYyNjI4YmE3MmY5ODhkYzY4MmZiMDgyNjUyMzE5OTBkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY1Y2Y5OWI3N2E1NmNkODUwM2NiZWRkMmNjOGMwMjgyYzQ4YWNjZDYyMjNlZTViYmE2Y2JlMmYwYTQ2OTY5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTMzNTI0NmY2OWNjYmZlMGM4OGEyMjdmMjgxNmI1YTZkMDllYmQ5MWY3OTUyODAxNmU5ZTkxZWM5OTc2ZWFmYyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L794-L796",
+          "version": "repo-lines-v1:sha256:f17b2646daa5b13bb64d8a4ac276e06e2e6e89661d86d22eaebdeea0e94ff734:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRkNTdjMjNjMDg1Y2IxN2Q5YTY5NmJmZGI2MzcyYTZjMDgwZTIzYWQzYzYzYjYwZTY0OGY5ZGNjNGEzOGUyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTMyMzk4Y2QzMzBkZTA2ZmFkOTVhYTQ5MTIwZmRiNDEzNzVlYmZkYWU2ZDUzOGQzOWQzMzIyYjcwYTFjNTczNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDA5NjczZTYyYTIwMzM3OTA0YzQ0NGZkNTcwYjc2YzllYTc3NTg3ZGRjODU3MTBmMDk3ZTNkMWU5YmUzOGNjNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5b38eb940b3b8aa930deafbe20ca23d",
+      "statement": "Um PDF desbloqueado grava a prévia com a marca `unlocked: true` por `save_unlocked`; quando a senha não abre o PDF, a resposta é `needsPassword: true` e nada é gravado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L868-L868",
+          "version": "repo-lines-v1:sha256:c35a048a1675c94d64ebe7e440784b76cd58c02806d2f7ec14d49beb0a23cb3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzM1YTA0OGExNjc1Yzk0ZDY0ZWJlN2U0NDA3ODRiNzZjZDU4YzAyODA2ZDJmN2VjMTRkNDliZWIwYTIzY2IzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzM1YTA0OGExNjc1Yzk0ZDY0ZWJlN2U0NDA3ODRiNzZjZDU4YzAyODA2ZDJmN2VjMTRkNDliZWIwYTIzY2IzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjFmZGYzMjIyN2IxZGRkM2JiNmE0ZmFkMWE4MzRmOGNmMWI4MTBiZDg4MjcwMGNlOWY0OTVkM2FjMjNiNzlkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI0MjhhOTA2ZTc1ODUwMGVlZTQ0YzA1Njc5YzIyM2JjYjgyOTkyODcyZjE4YjQzMWFiN2RjODAwMWVmNGM1OCJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L347-L351",
+          "version": "repo-lines-v1:sha256:4a5daf3e1fea3918ded81afb434b5de351c3a2d738a49793d24abbf6f5513ada:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhkNjlkNjgzYWQzNWE4Zjk5ZGQzOTY1ZTYyMTFiMmQ0YWIxMTMzNzQ4NjdhOGU2ZmY2NWY0ZjgyZDkyNWZiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTI3MzAyNDAxYTQ0OTJhNTIzYzhiNTQyZTY4NzdlNjFlMzIzNmUzNWNhNmUzNjRhNWYzNmQ2YzZmYzY1ZGI2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZiYWNkNTdmNjZiZGU2YmVkZTAyMDFlYTNkNzc0N2E5MmQ2YzYwYzA2ZTM2MTg4ZmQwMWEzN2NlOGZkMzhmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWJhMjM0MTdlN2Q5NDliYjEzNmZlZTE3NWNkZGVmZDgxZjlhMWVmMDkyYjNjZjE4ZmVmYjZhNTNkNDNhZDEwZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b70d6988e2f3b03f8a31e2fe65614f14",
+      "statement": "`save_unlocked` segura a barreira da exclusão de bot, só grava para bot vivo e recusa pasta de upload que não seja filha direta da raiz de uploads do bot.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1156-L1160",
+          "version": "repo-lines-v1:sha256:0553520521eab8ad064a0ba98a6f5f78b44e760db2d257873cffdfb40e89bcb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3ZjQyOWYxZTdhMWFhNzczYmVmYjQxZGZiN2ZmMjMxNzQ1ZjY1MWIxMzYyZGUxZGQxYTVlNDU0YTdkMGUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMxMjNhYThlMmY4YTljY2NhYTdhODY5MzU2OGJmYzFjMWVlMjZlZDhhMDhhMmMzNDc0YTZlMzQ3OGIzYzBhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQwYjE3ZjE2MmNmOGQ4YjZkODZiZDVhMzI1MWVkMDY4ODc5ZmZjOTc4YTZlOTI3MDU5OTE2N2I0MzNlZTA5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVmMzZiNjRlYjgyYWNjMGY0MzVlODNkNWFlOGYyODVkZjg5MjE4MThlYzEwZGEyMDlhN2Q3MzlhYzRkMzk3MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf8143fbdd580530cf517c1a17df0ba4",
+      "statement": "Apagar uma sessão chama `forget_unlocked` com os anexos citados por ela, e a limpeza tenta apagar PDFs desbloqueados ou trancados que nenhuma mensagem cita mais; falha só gera aviso.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/fork_session_delete.rs#L30-L34",
+          "version": "repo-lines-v1:sha256:451866b4479c64cf7872943c7f5b0cb83c64332ff78fa824f0a026734eb89df3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU0MDliOTVjNDMwMGM0MTdjOTNmMjhmZmQ5MWUyZmZjMDRkMWRiMGM1MTUzYTM3NzliYWI5MmIwY2RhNWRhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU3NWM3MGQ5NDYzNjI1ZTEwNzlmZDhmYzhlZTYyYWQyZTkyYzQyYmVhYWJmZDg1Yjc4ZDhlMGE0OTc5Yjk0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNlYmY2NWRhZDc0MmYzNzQ1MjE2MDEyYWMwMDk5NzFjODY2Mjc3ODg3ZDliNzk3NTY1MWM1MWYzMzIxNDIzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM1YzU1ODJjNjFhOTIyY2FjODY0MzM2YjAzYTIxZDY1MDU4YThkYTc1NDcyZjc1YWViZDUzYjhmNWMyNjVjOSJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L886-L904",
+          "version": "repo-lines-v1:sha256:c42f888c529543e509a45ca0a3a3b64d477621d277f29da1ca01abc8b4c3d894:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZjdiZDY5YjljMDkwYmJlMzY2Y2RiODQ1MzgzMmI0N2Q4MDcwZTI4OTZjNjgzNjEwM2YwNjE3ZmI5ZmE3NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjNzViNDA1MDkxZTdiOThiNTdiOTE5ZTlhODI2NDA2ZDczMWRmMGNiNWFiNmM4YzZjNjc2NDM3MjlkYzczMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YzVhYTFlMDA3OWI3YWI1MjQ2Y2FkMGY1M2IxYWViMDk5N2U5ZWE0YThjYmY2OWEyODA4OGY3NWE0NjlhZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4789ebcb6ea6df23ea0c3904eec0f055",
+      "statement": "Cada prévia desbloqueada tem registro no `kv`: a chave é o prefixo mais a pasta do upload (raiz e id) e o valor é a raiz do bot, para a varredura achá-la mesmo depois de a raiz mudar ou o bot sair.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1030-L1034",
+          "version": "repo-lines-v1:sha256:82079b8163e026ef27454afc2a6425d9a6aa187e501008c2426d02b7fa8091e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFhMzQ3M2VlNTE4ODI0MDE0ZTJkYTNmYjJkMjM5MjBiZGI4ZmFlNDEwNGIxYTRhZjhlN2Y0MjAxM2VkOGM3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRiZmE4MTZiZTdlZDU5MzU3YzZlMzQ1MjgwODg2MjQ0YmRiODQ4MGM4OWZhNTQ5NmI0MjM1MTBiMjA4MjRhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE0OGE4MDFmMThjZGFiMTA4N2E5MDg0ZjczYTY2NDNlNWE0MDQ1MmQwZDE2NjQ2NDE2ZTBiNmExMTlkZDBiMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f3f186e73e80027a577eef26bcdde55",
+      "statement": "Apagar um bot ou grupo sem contexto calcula a raiz de uploads antes do commit e tenta remover essa pasta depois dele.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/hub.rs#L822-L826",
+          "version": "repo-lines-v1:sha256:16b56ef0630b7c79408caef642627411767d03ed2a1d4db528531f28a7c2cacb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZjMzgzNWQ4ZjQyOTI2NTBhYWQ1YjFhNTA0M2I1OTI4ZDlmMGU1N2Q1ZmFiYzhmNDA3OGY3OGE2YWE1NWQwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjIzNDRhMGRhZjQ2ODJkNWNjYjg5OWMxZmE2MmQzMGZjODIzZmU0NGE2NzIxMjE4NjViNjAzNTMxMDI2ZjA2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5NTA3N2RkZTBlZjZlYjY5YzI4NTIxZmQyOThjOGUyNTcxOGE3OWFhZjY3NWVmMmQ0MTg2YmQwMzNjZGQwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Y4NmYzYjk1MWEzMzNiNmJiYThlOWY3MDdkYjhlM2NlYjMzMjhjNjA1MmU2ZmZlNjhhMDRlMWYzNjg3ZGVhMyJ9"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L828-L841",
+          "version": "repo-lines-v1:sha256:44d3cfc639de372342abb44cf03b6bee8b51dfdadf8d18896790503053060e29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwODcwYzcxYmYxZDdiNWE3NjU1ZGI1ZjIyNDEwMGM4ZmNmYjk3ZWZmOWI4MzkzYWE0NGZkMDMxZGNhMGE4MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNDBhMTlkMjY3ODM2MTJiMzFiNzQxMWQxYzU0NmEyMzc4Njc2NDgxM2E5MzIxZDM5ZWFkODVmNGFlNmY4OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YTExOTk5YzhhZmU3ZjYxYTQzNDliN2I4NjBlMjUxY2FkNzY3MTc3YTI1ZDE1ZmZlYzhlMjhkMjQwMDUxYzUifQ"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L860-L865",
+          "version": "repo-lines-v1:sha256:1385b330b0f659f8eb0a08a300e6b68903f453c1e70fcde2f31b866079ddc402:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJmMTRlNmQyZTI1NzE2ZDhlMWMyYmEyZjUwODVmYTcyNDUzNWQzZmU4YmJhOGFmYTk0MDIwOWFjNGVmZWNkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE1NDJhNjI4MTFjMmZkZTQ1Y2Q3MGJhNTcxZGJiODE5ZmYzZDFkMGQ1MmYzNTQ1YjY5YjUzN2JlNDNhZTMyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZmMGU2NThmMjM4OWNkODU1NmE2ZDEyMWNkYWZlYmNmY2I0MTc5NWE2YzFjODA4YjYzOTEzYmYxMzlhM2QwNyJ9"
         }
       ]
     }

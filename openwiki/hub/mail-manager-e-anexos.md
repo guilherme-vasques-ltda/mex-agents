@@ -21,6 +21,16 @@ Quando o app lê um anexo com senha, a prévia fica guardada até uma mensagem a
 
 A varredura e o envio não se atropelam: o `send` confere os anexos e grava a mensagem que os cita sob a trava de leitura, e a varredura escolhe e apaga sob a trava de escrita. Assim ela nunca apaga um anexo entre a conferência e a gravação da mensagem.
 
+## Desbloqueio com senha (`unlockUpload`)
+
+O app envia a senha de um PDF pendente ao Hub pelo RPC `unlockUpload`, com `botId`, `uploadId` e `password`, e recebe `{code, needsPassword}`. A senha é zerada ao sair do escopo e só vai ao processo que prepara o anexo.
+
+Antes de ler o arquivo, o RPC confere que o bot está vivo, que `uploadId` é um UUID e que a autoridade de quem chamou vale naquele momento. Só um anexo com senha pendente é aceito, e cada upload tem no máximo 5 tentativas a cada 10 minutos. A contagem fica na memória do processo: um reinício a zera, então ela não barra força bruta durável.
+
+Se o PDF abre, o Hub grava a prévia desbloqueada com `save_unlocked`, marcada com `unlocked: true`. A gravação segura a mesma barreira da exclusão de bot e só aceita a pasta do upload como filha direta da raiz de uploads do bot. Se a senha não abre o PDF (o código não é `lido`, `parcial`, `paginas_nao_lidas` nem `sem_texto`), nada é gravado e a resposta é `needsPassword: true`.
+
+A limpeza tem dois caminhos, ambos de melhor esforço. Ao apagar uma sessão, `forget_unlocked` tenta apagar os PDFs desbloqueados ou ainda trancados que a sessão citava e que nenhuma outra mensagem cita mais. Ao apagar um bot ou grupo sem contexto, a pasta de uploads dele é removida depois do commit da exclusão. Falha em qualquer um dos dois só gera aviso no log. Cada prévia desbloqueada tem um registro no `kv`: a chave é o prefixo mais a pasta do upload (raiz e id) e o valor é a raiz, para a varredura achar a prévia mesmo depois de a raiz mudar ou o bot sair.
+
 ## Preparação de anexos
 
 O Hub prepara o anexo antes de o modelo vê-lo, num processo separado (`__prepare-attachment`, o próprio executável do Hub), e grava o resultado ao lado do arquivo (`.mexerica-prepared.json`). Aceita pdf, docx, xlsx, xls, csv, md, txt, png, jpg, jpeg, gif, webp, mp4, mov e m4v, com entrada de até 24 MiB por arquivo. Num PDF, o texto sai por página; a página que falhou fica marcada como não lida, e a página sem texto (escaneada) é renderizada como imagem quando dá, com a cobertura dita em palavras (páginas lidas, cortadas, sem texto, em imagem, fora da prévia). Quando o usuário informa a senha do PDF, as páginas sem texto não são renderizadas. Um vídeo só pode gerar quadros de prévia quando a faixa é H.264 (`avc1`) e não é fragmentada, e ainda assim a lista pode sair vazia se o vídeo passar dos limites ou falhar na decodificação; nos outros casos a prévia traz só a duração e o tamanho.
