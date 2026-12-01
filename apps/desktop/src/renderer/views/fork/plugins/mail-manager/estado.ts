@@ -1,8 +1,8 @@
 // Mail Manager: a leitura e os pedidos do dono ao Hub (`donnaMailManager` e companhia). Uma instância por Hub;
 // uma resposta antiga (outro cliente, outra leitura) nunca sobrescreve a atual. Erro de leitura ≠ lista vazia.
 
-import { Observable } from '../../../lib/observable.ts'
-import type { Mensagem } from '../bot-settings/mensagem.ts'
+import { Observable } from '../../../../lib/observable.ts'
+import type { Mensagem } from '../../bot-settings/mensagem.ts'
 import { caixasPreviaFaltantes, conferirLeitura, erroDoHub, SEM_CONEXAO_MSG, type LeituraMailManager, type PermissaoMail } from './regras.ts'
 
 export interface Chamador { call<T>(method: string, body?: unknown, timeoutMs?: number): Promise<T> }

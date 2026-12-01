@@ -1,4 +1,4 @@
-import { Observable } from '../../../lib/observable.ts'
+import { Observable } from '../../../../lib/observable.ts'
 
 export type InboxStatus =
   | { state: 'ready'; mailboxes: { mailboxId: string; label: string }[] }

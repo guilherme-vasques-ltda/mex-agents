@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Button, CardSection } from '../../../components/Controls'
-import { useIdioma, useT } from '../../../lib/fork-i18n/estado'
-import { useModel } from '../../../lib/observable'
+import { Button, CardSection } from '../../../../components/Controls'
+import { useIdioma, useT } from '../../../../lib/fork-i18n/estado'
+import { useModel } from '../../../../lib/observable'
 import { FixtureMailInboxGateway, MailInboxReadState } from './mail-inbox-fixtures'
 import './mail-inbox-read.css'
 
