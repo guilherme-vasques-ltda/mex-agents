@@ -199,6 +199,7 @@ pub(crate) const SO_LOCAL: &[&str] = &[
     "claimSign",
     "cloudStatus",
     "composioPropria",
+    "composioPropriaConectar",
     "composioPropriaRemover",
     "composioPropriaSalvar",
     "computerBots",

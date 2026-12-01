@@ -7,6 +7,7 @@ pub(crate) mod berga_delegacao;
 pub mod bootstrap;
 pub(crate) mod bridge_http;
 pub(crate) mod cadeias;
+pub(crate) mod composio_ferramentas;
 pub(crate) mod composio_propria;
 #[cfg(unix)]
 pub(crate) mod desktop_socket;

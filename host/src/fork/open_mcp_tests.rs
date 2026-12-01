@@ -617,3 +617,175 @@ async fn mcp_open_denies_wrong_origin_space_grant_and_revoked_card() {
     }
     assert_eq!(remote.sent.load(Ordering::SeqCst), 0);
 }
+
+/// A API de mentira do Composio: um app com uma conta ativa, duas ferramentas e a execução que devolve a chave no corpo
+/// (o Hub precisa tirá-la antes de o bot ver).
+async fn composio_api(
+    app: &'static str,
+    leitura: &'static str,
+    escrita: &'static str,
+    resultado: Value,
+) -> (String, Arc<AtomicUsize>) {
+    const CHAVE: &str = "chave-ficticia-composio-A1b2";
+    let executadas = Arc::new(AtomicUsize::new(0));
+    let contadas = executadas.clone();
+    let router = Router::new().fallback(move |req: axum::extract::Request| {
+        let contadas = contadas.clone();
+        let resultado = resultado.clone();
+        async move {
+            assert_eq!(req.headers()["x-api-key"], CHAVE);
+            let consulta = req.uri().query().unwrap_or_default().to_owned();
+            let caminho = req.uri().path().to_owned();
+            let corpo = match caminho.as_str() {
+                "/connected_accounts" if consulta.contains("toolkit_slugs=") => {
+                    assert!(consulta.contains(&format!("toolkit_slugs={app}")));
+                    json!({"items":[
+                        {"id":"ca_ativa","toolkit":{"slug":app},"status":"ACTIVE","user_id":"pessoa"},
+                        {"id":"ca_velha","toolkit":{"slug":app},"status":"EXPIRED"}
+                    ]})
+                }
+                "/connected_accounts" => json!({"items":[{"id":"ca_ativa","toolkit":{"slug":app},"status":"ACTIVE"}]}),
+                "/tools" => {
+                    assert!(consulta.contains(&format!("toolkit_slug={app}")));
+                    let item = |slug: &str, descricao: &str| json!({"slug":slug,"name":slug,"description":descricao,
+                        "toolkit":{"slug":app},"input_parameters":{"type":"object","properties":{"query":{"type":"string"}}}});
+                    json!({"items":[item(leitura, "Read items"), item(escrita, "Send an item")]})
+                }
+                _ => {
+                    assert_eq!(caminho, format!("/tools/execute/{leitura}"), "só a ferramenta ligada chega ao Composio");
+                    let corpo: Value = serde_json::from_slice(
+                        &axum::body::to_bytes(req.into_body(), usize::MAX).await.unwrap(),
+                    )
+                    .unwrap();
+                    assert_eq!(corpo["connected_account_id"], "ca_ativa");
+                    assert_eq!(corpo["user_id"], "pessoa");
+                    assert_eq!(corpo["arguments"], json!({"query":"amostra"}));
+                    contadas.fetch_add(1, Ordering::SeqCst);
+                    json!({"successful":true,"data":{"itens":resultado,"eco":CHAVE},"error":null})
+                }
+            };
+            Json(corpo).into_response()
+        }
+    });
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    (url, executadas)
+}
+
+/// Um bot usa um app do Composio pela chave própria do Space: lista sem cartão, chama só a ferramenta que a pessoa
+/// ligou, cada chamada pede o cartão, e a chave nunca volta ao bot.
+async fn composio_pelo_cartao(app: &'static str, leitura: &'static str, escrita: &'static str, esperado: &str) {
+    const CHAVE: &str = "chave-ficticia-composio-A1b2";
+    use crate::fork::composio_propria::{self, cliente::TEST_API};
+    if !Environment::is_open() {
+        return;
+    }
+    let (api, executadas) = composio_api(app, leitura, escrita, json!([{"titulo":esperado}])).await;
+    let conta: Connector = serde_json::from_value(json!({
+        "id":ACCOUNT,"name":"Composio","servico":"composio","tipo":"composio.propria","liberacoes":["ferramentas"],
+        "space":crate::fork::spaces::PERSONAL,"composioApp":app
+    }))
+    .unwrap();
+    let (hub, _ticket, proof) = turn_for_account(conta, "local");
+    let proof = proof.unwrap();
+    let list = json!({"account":ACCOUNT});
+    let sem_chave = TEST_API
+        .scope(
+            api.clone(),
+            run(
+                &hub,
+                &proof,
+                LIST,
+                &list,
+                None,
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                None,
+            ),
+        )
+        .await;
+    assert!(sem_chave.is_err());
+    assert_eq!(executadas.load(Ordering::SeqCst), 0, "sem chave, nada de conta gerenciada");
+
+    *hub.store.secret_key.locked() = Some(Zeroizing::new(vec![7; 32]));
+    TEST_API
+        .scope(
+            api.clone(),
+            composio_propria::call(
+                &hub,
+                &crate::api::devices::Caller::Local,
+                "composioPropriaSalvar",
+                json!({"chave":CHAVE}),
+            ),
+        )
+        .await
+        .unwrap();
+    let listed = TEST_API
+        .scope(
+            api.clone(),
+            run(
+                &hub,
+                &proof,
+                LIST,
+                &list,
+                None,
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                None,
+            ),
+        )
+        .await
+        .unwrap();
+    assert_eq!(listed["transport"], "hub");
+    assert!(!listed.to_string().contains(CHAVE));
+    link_named_fixture_tool(&hub, &proof, leitura);
+
+    let call = |tool: &str| {
+        let args = json!({"account":ACCOUNT,"tool":tool,"arguments":{"query":"amostra"}});
+        let hub = hub.clone();
+        let api = api.clone();
+        let proof = &proof;
+        async move {
+            TEST_API
+                .scope(
+                    api,
+                    run(
+                        &hub,
+                        proof,
+                        CALL,
+                        &args,
+                        None,
+                        #[cfg(any(target_os = "linux", target_os = "macos"))]
+                        None,
+                    ),
+                )
+                .await
+        }
+    };
+    assert!(call(escrita).await.is_err(), "ferramenta que a pessoa não ligou fica fora");
+    let mut events = hub.events.subscribe();
+    let (negado, ()) = tokio::join!(call(leitura), async {
+        let card = next_card(&hub, &mut events).await;
+        assert_eq!(card.data["title"], "Chamar ferramenta MCP");
+        answer(&hub, &card, "deny");
+    });
+    assert!(negado.is_err());
+    assert_eq!(executadas.load(Ordering::SeqCst), 0, "cartão negado não chega ao Composio");
+    let (result, ()) = tokio::join!(call(leitura), async {
+        let card = next_card(&hub, &mut events).await;
+        answer(&hub, &card, "allow");
+    });
+    let text = result.unwrap().to_string();
+    assert!(text.contains(esperado), "{text}");
+    assert!(!text.contains(CHAVE), "a chave do Composio não volta ao bot");
+    assert_eq!(executadas.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn mcp_open_composio_le_email_do_gmail_pelo_cartao() {
+    composio_pelo_cartao("gmail", "GMAIL_FETCH_EMAILS", "GMAIL_SEND_EMAIL", "Mensagem fictícia do Gmail").await;
+}
+
+#[tokio::test]
+async fn mcp_open_composio_busca_reuniao_do_zoom_pelo_cartao() {
+    composio_pelo_cartao("zoom", "ZOOM_LIST_MEETINGS", "ZOOM_DELETE_A_MEETING", "Reunião fictícia do Zoom").await;
+}

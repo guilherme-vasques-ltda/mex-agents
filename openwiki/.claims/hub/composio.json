@@ -55,7 +55,7 @@
       "statement": "O Hub passa o WorkerDesligado ao catálogo do mercado de contas, e o aviso da retirada diz que a conexão pelo catálogo ainda não está disponível.",
       "evidence": [
         {
-          "resource": "repo://host/src/market/contas_api.rs#L185-L185",
+          "resource": "repo://host/src/market/contas_api.rs#L182-L182",
           "version": "repo-lines-v1:sha256:bdde2274f242fd30d03cb398c39e80d96af0b959996d5c284ab27c66fef331e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkZTIyNzRmMjQyZmQzMGQwM2NiMzk4YzM5ZTgwZDk2YWYwYjk1OTk5NmQ1YzI4NGFiMjdjNjZmZWYzMzFlMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkZTIyNzRmMjQyZmQzMGQwM2NiMzk4YzM5ZTgwZDk2YWYwYjk1OTk5NmQ1YzI4NGFiMjdjNjZmZWYzMzFlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA0OTI4NmIxYTQxZmEzMzhmODY5YjNjYWM5YjRhYjM5MTczOGUyNDBmMTE4OTFjZmJkYzE0NmE2MTI3MzNiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE1NGI3MjI4OWVkMDllZGM2NzAzMDNjYzcwODgwZDA0MDRmODBkNjg2Y2RmODk4NzE1NjRlZTcyNDA2OWQzZSJ9"
         },
         {
@@ -83,7 +83,7 @@
           "version": "repo-lines-v1:sha256:3f9df2e32686230c652ba89425c243210b8adf9433f5b3a900220df2db42b04f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk3ZGVjZWE5OThmNWQ4NTc4MDhiNTczZTI1YTkxZTgyMTQwZGFiNzliN2UxZTFkZWU4M2RiYzY2Y2Q5MGZkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThiYTVkNTY5NDk0NmMwMjdkOGU4OWQxZTQ5YmIxNmFjNDQwMjZkYTdjYzBmZjk3N2UyZTRiMTc4MjUyYTYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ1ZjQzNzRhZDE3ODA3ZDJjOWNhYzRjOGRjYWMyMjgxYjllZDM4MzQwY2Q5MmQ2MjM2NDdmZjUzZjgwYzhkMSJ9"
         },
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L313-L314",
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L314-L315",
           "version": "repo-lines-v1:sha256:328b4f7e2be4f018eaf6b13fd46c8ea419deb961fcb833f60cee72441b3676c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYyMWY4MGViNDM4YzhmYzc0ZTY3NzE1ZTgxZGVjNmQ2ZmEzNjU3YjRlYjQyOGY0N2RiNTk2YmIxN2JjNTUxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUyMDI0NmJiNzRhZWRjM2JkZTI3NmQ5NDc1NjQ1YmYyNzY3YzQ1OWVlZmMxOGY2OTNmMWYzZDdlNDZiODYxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThhZDlkMTg1NDgwZTdhOTA5YjBkZWQzNjE5YzgwNTdiOGRlYzRjZWY4YWUzYzVmNmRmOTFjNzcyYjhjNWFjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzcyNmMzZWVlZmY3M2E2M2M3MTFmYTMyMzg2NjFiZWM4Mjc5MjNmN2EwYzEwODc3OGMxNTMzNzczYzQ3NGJkMiJ9"
         }
       ]
@@ -181,19 +181,19 @@
       "statement": "O catálogo só lista as fichas outlook e microsoft-365 para o dono local de um Hub Open em Linux ou macOS com o artefato da Microsoft instalado.",
       "evidence": [
         {
-          "resource": "repo://host/src/market/contas_api.rs#L151-L152",
+          "resource": "repo://host/src/market/contas_api.rs#L148-L149",
           "version": "repo-lines-v1:sha256:3611063f8a9e202cadfcd281f3190c2bc78e82d62d26ba56f48f36bd2ef97af6:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFmODQ3MGUwZjI2MDQwNmNiNmJmNWY4M2U2NDdjYzNmYzZkMGUzMTg1OTYzMGQ3YjFiMTY5OWFlNjAxOTIwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJiN2MxMGExNWNlNDA4OWZhYzQ0NDcwYzA3YjRmNWRkYWRjZjViZjg4ZDMzMzM5YjFlZDE1ZmNkOTRmODIyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmM4YzY5Y2M2MjU5NTllYThhMjZmNDNiNGU1NWQzOTA0ZDcyOWI1ZGI1MGIyYTEyZGQwNTNkN2U2N2QyMDAyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjE5MWE2NjcwM2QxZDUyMTExYmYyNWJmMGExZGI0YTNkNjZmMDg5MGRlZmZiMmI1MDMwNWQ0NWJiMDM1NzMzNyJ9"
         },
         {
-          "resource": "repo://host/src/market/contas_api.rs#L160-L160",
+          "resource": "repo://host/src/market/contas_api.rs#L157-L157",
           "version": "repo-lines-v1:sha256:e2b7f3bfd3d353cdd4ae1e7bf29ad7bf17b5b2646b0c3e5a5fbe287ae1f54bac:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJiN2YzYmZkM2QzNTNjZGQ0YWUxZTdiZjI5YWQ3YmYxN2I1YjI2NDZiMGMzZTVhNWZiZTI4N2FlMWY1NGJhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJiN2YzYmZkM2QzNTNjZGQ0YWUxZTdiZjI5YWQ3YmYxN2I1YjI2NDZiMGMzZTVhNWZiZTI4N2FlMWY1NGJhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJkOWFlOGZhN2E1Yzg3ZThhZWU2ZTIwYzEyOTE4MDVlYzRmYTQ1Zjc2NzNlMjM4NmRhOTIzM2RlYWZlYjgxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM1ZGYzODc1ZTg0NTYwNzRmNzlkZGI1ZjlmZDMzM2RjMzQ2NGEyZjdhOTdhNTZlNDRlYTcyMzY0ODIyYWY0NSJ9"
         },
         {
-          "resource": "repo://host/src/market/contas_api.rs#L170-L171",
+          "resource": "repo://host/src/market/contas_api.rs#L167-L168",
           "version": "repo-lines-v1:sha256:2430c9e9405e1e5561d63ac790c0865139e0c611bec00dff660d8462f1b2d9f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIxYTAzMjUzYTk2MDU1NGI5Njg0YzhlMGJlYzZlZGE4ZmU0MjE4YzQ2ZGQ5ODBkZGYyZDBhNDA3Zjg3OWZjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ1MzIyNzc5NGEzMjk5ZDEwNTgwYmNlYWI5NWI3ZmM4MTZjYWE1OTBlMjZlYzFkMzgyZTU1YmMxZWU1NWZiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzM2NjRhNmFjOTg4ZjVkMDBhOTcyM2U1MWMwNDg0Njg4YTU1NWQwOWVhZjgwZmU5YWMyMTkyMGM5ODA4MWZiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTBiZTkzMTVkN2JhMTY4MDZkMWUwMThkZDlmYzJmZDI3OTU1ZDYxMzc3MmI0ZGU2MDhhMTE3NjcxZjJjODg3ZiJ9"
         },
         {
-          "resource": "repo://host/src/market/contas_api.rs#L191-L191",
+          "resource": "repo://host/src/market/contas_api.rs#L188-L188",
           "version": "repo-lines-v1:sha256:8b1a03253a960554b9684c8e0bec6eda8fe4218c46dd980ddf2d0a407f879fcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIxYTAzMjUzYTk2MDU1NGI5Njg0YzhlMGJlYzZlZGE4ZmU0MjE4YzQ2ZGQ5ODBkZGYyZDBhNDA3Zjg3OWZjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIxYTAzMjUzYTk2MDU1NGI5Njg0YzhlMGJlYzZlZGE4ZmU0MjE4YzQ2ZGQ5ODBkZGYyZDBhNDA3Zjg3OWZjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjIzMzY2ZDYwZWY1YzZlMThlMWU4NTU2OWM4MmQ1ZTcwZDliOWViM2QwYzhiMjRjYjU5NTk0NDEwNTU2YmJmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTM1NzBjNTU0OWU0NTRhODM4YmY3ZGM5NWU2NWI5MTY3ZjRjNjlmZWI4Y2Y4OTJkMjEyYTY5YTIxYTk1MDY4MCJ9"
         },
         {
@@ -207,8 +207,8 @@
       "statement": "composio_propria atende composioPropria, composioPropriaSalvar e composioPropriaRemover, e a lista de conexões lida vale 60 segundos.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_propria/mod.rs#L26-L31",
-          "version": "repo-lines-v1:sha256:3c8155fb5200f4546e0eb0ef366c63a1020a9448e45c94dcf584210634852a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI5M2RlOGVkNTcyZjIyNzFkMjNlZWYwNjUzNmQyMTc1OWI5OWM0YWI3MjZiYjNhZWVmZjBhNjA2ZTRkYWMyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjMWEwYjk5YzI0MTk1ZDMzYzY4YTJjMzIyODRmMTQxMDE4Mzg4MTlkOGVjZGE0NGI4YWM2MTUxMzQ4MDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5OTU2NjNjMjJlNDZmZjcwMzAyMGE0ODZkZjlkMTc4NTdjNGMxM2RjNmM5MTNmNjQ0ZmJlN2NmN2QwYmJhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWUxNTUyMjI0NzljYjRhNmFiYWJiOTdhYTJiYjg5NzQ5NDdiOWRmNWJkMjkxNjI1MzEwYWExZDk0YjY2NmZhNyJ9"
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L26-L32",
+          "version": "repo-lines-v1:sha256:3a6982e41ced1fbf58b524c0193fcb38fd9e46f15e47ac3727dc165e65b2fea1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIxY2FkOGI0ODFlMzRlYjI1MTdkMmFhZmYzNTAzNGE1NmYwYTQ4YWNjMGM0ZGU1OTYyMWRkYjgxMDYzYmM2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjMWEwYjk5YzI0MTk1ZDMzYzY4YTJjMzIyODRmMTQxMDE4Mzg4MTlkOGVjZGE0NGI4YWM2MTUxMzQ4MDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5OTU2NjNjMjJlNDZmZjcwMzAyMGE0ODZkZjlkMTc4NTdjNGMxM2RjNmM5MTNmNjQ0ZmJlN2NmN2QwYmJhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWUxNTUyMjI0NzljYjRhNmFiYWJiOTdhYTJiYjg5NzQ5NDdiOWRmNWJkMjkxNjI1MzEwYWExZDk0YjY2NmZhNyJ9"
         }
       ]
     },
@@ -217,7 +217,7 @@
       "statement": "A rota do Space é Gerenciada só sem chave guardada; com chave guardada e cofre trancado ou ilegível, devolve o erro cofre_trancado.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_propria/mod.rs#L71-L86",
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L72-L87",
           "version": "repo-lines-v1:sha256:7d7c08b63085cd6c3994c8ea5f3316518d2be70b46da7a2da3e8fac903170b91:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYTM1NWNmY2Y4YTRhMTdlODJlYTkzMjAyMTc5MGIzODhkNDQ2ZTUyOTExM2NmNTE1YTk1NjI4MGUyNTMzYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWU3NTUxNGVlY2ZiYzE2NTYyMzQwZWFlYmJjMjY0NGNkYzBjYTdhMjM1NDAwZDkwMmRmYTU5MTJiNTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYifQ"
         }
       ]
@@ -241,7 +241,7 @@
           "version": "repo-lines-v1:sha256:4f3c89babb9f810091d98f463d68db89324ee1c0985f81edb635ac3bbfbe8f46:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGYzYzg5YmFiYjlmODEwMDkxZDk4ZjQ2M2Q2OGRiODkzMjRlZTFjMDk4NWY4MWVkYjYzNWFjM2JiZmJlOGY0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGYzYzg5YmFiYjlmODEwMDkxZDk4ZjQ2M2Q2OGRiODkzMjRlZTFjMDk4NWY4MWVkYjYzNWFjM2JiZmJlOGY0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JkY2VkMmEwZWIwNDJjYWViNTRmOWVlMmVlNWM2ZjkyYjdmMGE5NmZmYjE3M2E5NzMyZTUyMzRmMzlmZjVkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWU2MzhjYzY5YjZmMTU0MjhhNmU3MzZiM2ViYTJjMzkzZmZmNzk2NzhiNDNkYjc5M2Q0OWEzNzRiMmE2MWNiMyJ9"
         },
         {
-          "resource": "repo://host/src/fork/composio_propria/cliente.rs#L109-L109",
+          "resource": "repo://host/src/fork/composio_propria/cliente.rs#L205-L205",
           "version": "repo-lines-v1:sha256:cfe7bb666fdcf69cd8f4963493b32c122846f6966c9fd51ccb3bb5f7fc9d0c66:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZlN2JiNjY2ZmRjZjY5Y2Q4ZjQ5NjM0OTNiMzJjMTIyODQ2ZjY5NjZjOWZkNTFjY2IzYmI1ZjdmYzlkMGM2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZlN2JiNjY2ZmRjZjY5Y2Q4ZjQ5NjM0OTNiMzJjMTIyODQ2ZjY5NjZjOWZkNTFjY2IzYmI1ZjdmYzlkMGM2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgxNzM1NDQ3ZjMyNTA5MDE1MGQxYzUyY2U4YTZjNGI1Y2QzMmZmMjk0MzBjNTQzMWVlZGZjNzEyOGM0NGUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTJhOTU4MTQ1OWY3ZmRmOTIwMmQ5MThlYzE5NGI0NjUzZjc2NTI4YzJmNmY1ZTg5YjBjZTM2ODkwNzQ3NGU5NSJ9"
         }
       ]

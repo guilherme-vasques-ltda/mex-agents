@@ -18,7 +18,7 @@ export function CartaoComposioPropria() {
 function Cartao({ client, spaceId, hubId }: { client: HostClient; spaceId?: string; hubId: string | null }) {
   const t = useT()
   const idioma = useIdioma()
-  const { estado, erro, ocupado, salvar, remover } = useComposioPropria(client, spaceId, hubId)
+  const { estado, erro, ocupado, salvar, remover, nosBots, usarNosBots } = useComposioPropria(client, spaceId, hubId)
   const [chave, setChave] = useState('')
   const idErro = useId()
   const chaveInvalida = erro === 'chave_recusada' || erro === 'chave_formato'
@@ -47,6 +47,9 @@ function Cartao({ client, spaceId, hubId }: { client: HostClient; spaceId?: stri
             <HStack key={app.toolkit} gap={8}>
               <Text size="callout" tone="text" dir="auto">{app.nome}</Text>
               <Text size="caption" tone="secondary">{t('mercado.propria.contagem', { ativas: String(app.ativas), expiradas: String(app.expiradas) })}</Text>
+              {nosBots.includes(app.toolkit)
+                ? <Text size="caption" tone="secondary" role="status">{t('mercado.propria.ligado')}</Text>
+                : app.ativas === 1 ? <Button kind="secondary" disabled={ocupado} onClick={() => void usarNosBots(app.toolkit)}>{t('mercado.propria.ligar')}</Button> : null}
             </HStack>
           ))}
         </VStack>

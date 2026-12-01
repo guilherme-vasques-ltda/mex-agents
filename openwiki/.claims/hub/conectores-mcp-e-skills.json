@@ -25,7 +25,7 @@
       "statement": "Conector stdio roda pelo Hub com mcp local; remoto passa pelo proxy mcp remote; conta sem credencial, login pendente ou OAuth com escopo retido não é entregue ao motor.",
       "evidence": [
         {
-          "resource": "repo://host/src/market/mod.rs#L136-L180",
+          "resource": "repo://host/src/market/mod.rs#L139-L183",
           "version": "repo-lines-v1:sha256:d40a2c3d9fd85039a1e111058f1c4258499875d72c98afa207c1dc5b215877f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YzAyYWJkMjgyY2UzNjQ3Nzc2MGMxMTEzODc0MDk3MGZiNzQzOTY2MDM4NDczNTY4NmMyM2ZlZGIzNjZlMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMmZkMzVmNDFlZjcwZDg5MDAzODA2MjQ0MDhlNTAxOGYwYjkxNDBhNzI3YjQ0ZDM0Nzc1NDg2Nzk2NzI5Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwOGZmNDljYWQ2NTE3ZGY5MTM0M2VjNzc0MjQ0YjdhODdmY2M3YTgyZjI2NWM2ZjBjYzk4ZWMxNTlkZmNiODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYjNjZDM2ZDAxMGU2M2FmNzM2MzVmNTNjZjg4NzdlMGNkOGFlMzY4MmQ3NmFjZWM0YjMwNmIwMmU4NGFhNmMifQ"
         }
       ]
@@ -53,8 +53,8 @@
       "statement": "A lista pública do conector esconde valores de segredo, mostra só nomes das chaves e remove usuário, senha, query e fragmento da URL.",
       "evidence": [
         {
-          "resource": "repo://host/src/market/mod.rs#L181-L215",
-          "version": "repo-lines-v1:sha256:2290657ca9d8d1956f669d24488ad770b996b93b858364265d95bd5b55bf4d8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjVhNGYwYWU2OTgwZDliZTI3MmUzYzFiMTZhNGE4MWQ2MmIzMTQxMTY3MDI3NWQ1MTgyNzNlNDdkOWViOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYzBmZmRmZjQzOWEwN2VhZmU2MDJiN2E2OWVmMmEzODg4ZWIxZWM0ODQ5NzhlNmY4N2RjZjBhMTIwY2M5OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNThhNjUwZDk2MTQ4ODJjMmQ2YWM2MTVkNDFhZWI5YWFhZjdlNDk5ZmRjNzAxY2I4OWIxNDc0NTJlMDdkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NTAwNjAyMTJlMDE3OGUwZWVlYjFmMjkwZDZiM2ZmN2YxMGQyMjU1OTcxOWNmYWFlM2Q1NzNiYjZlOGIwODUifQ"
+          "resource": "repo://host/src/market/mod.rs#L184-L219",
+          "version": "repo-lines-v1:sha256:fbab23866a58b422934cfbd620d6a0fb96440fd8b5f6bd395dd08ab5d77d86ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjVhNGYwYWU2OTgwZDliZTI3MmUzYzFiMTZhNGE4MWQ2MmIzMTQxMTY3MDI3NWQ1MTgyNzNlNDdkOWViOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYzBmZmRmZjQzOWEwN2VhZmU2MDJiN2E2OWVmMmEzODg4ZWIxZWM0ODQ5NzhlNmY4N2RjZjBhMTIwY2M5OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNThhNjUwZDk2MTQ4ODJjMmQ2YWM2MTVkNDFhZWI5YWFhZjdlNDk5ZmRjNzAxY2I4OWIxNDc0NTJlMDdkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NTAwNjAyMTJlMDE3OGUwZWVlYjFmMjkwZDZiM2ZmN2YxMGQyMjU1OTcxOWNmYWFlM2Q1NzNiYjZlOGIwODUifQ"
         }
       ]
     },
