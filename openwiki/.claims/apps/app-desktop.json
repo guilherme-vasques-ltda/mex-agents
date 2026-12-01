@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cba77927c0e9eb5cace7c7e70ebac6ce3a0abcbc4f1d0e060855e4923f15a657",
+  "pageVersion": "sha256:00136fdf2fb6778ff228a8fa021aa2ca1e67e33bd36ebbb51172e5799f6620d9",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -108,7 +108,7 @@
     },
     {
       "id": "claim_060e8afc26748a7743061ca93713698e",
-      "statement": "O app não pede desafio ou confirmação de inscrição ao vincular o titular. No fluxo separado ele verifica o contexto do Worker, exige aceite nativo e grava a marca por conta e implantação antes de assinar. Se a confirmação ficar incerta, a retomada só consulta e só libera com o mesmo vínculo, Hub ativo e geração esperada.",
+      "statement": "O app não pede desafio ou confirmação de inscrição ao vincular o titular. No fluxo separado ele verifica o contexto do Worker, exige aceite nativo e grava a marca por conta e implantação antes de assinar. Se a confirmação ficar incerta, a retomada só consulta e só encerra a pendência com inscrição ativa no Worker para o mesmo vínculo, chave do Hub e geração esperada.",
       "evidence": [
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L13-L16",
