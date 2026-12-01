@@ -1,8 +1,10 @@
 # Planos de código pelo OpenCode (chave colada)
 
-Em Conexões de IA, o grupo «Planos» liga um plano de código com a chave que a pessoa cola. O motor é o OpenCode, que o
-Hub já conhece como motor de bot. Cada plano é um item do catálogo em `host/src/fork/planos_codigo/mod.rs`; a tela
-«Adicionar conexão» só lista o que o método `planosCodigo` devolve.
+Um plano de código liga um modelo do OpenCode, que o Hub já conhece como motor de bot, com a chave que a pessoa cola.
+Cada plano é um item do catálogo em `host/src/fork/planos_codigo/mod.rs`, e o método `planosCodigo` devolve os que este
+Hub oferece. A tela «Adicionar conexão» do app não lê esse método: o grupo «Planos» dela lista os motores, e só as quatro
+chaves de API (OpenAI, Anthropic, Google e OpenRouter) aparecem no app, no grupo «Chaves de API» (veja abaixo). Os
+demais planos são configurados pelos métodos do Hub.
 
 ## Planos
 
@@ -11,6 +13,11 @@ Hub já conhece como motor de bot. Cada plano é um item do catálogo em `host/s
 | OpenCode Go | `opencode-go` | `OPENCODE_API_KEY` | `GET https://opencode.ai/inference/go/v1/models` com a chave |
 | Kimi Code | `kimi-code-plan-global` | `KIMI_API_KEY` | nenhuma: lista curta da documentação, estado `acesso_nao_confirmado` |
 | GLM Coding Plan | `zai-coding-plan` | `ZHIPU_API_KEY` | nenhuma: lista curta da documentação (GLM-5.3, GLM-5.3-Flash), estado `acesso_nao_confirmado` |
+| OpenAI (chave de API) | `openai` | `OPENAI_API_KEY` | `GET https://api.openai.com/v1/models` com a chave |
+| Anthropic (chave de API) | `anthropic` | `ANTHROPIC_API_KEY` | `GET https://api.anthropic.com/v1/models?limit=1000` com a chave |
+| Google (chave de API) | `google` | `GOOGLE_GENERATIVE_AI_API_KEY` | `GET https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000` com a chave |
+| OpenRouter (chave de API) | `openrouter` | `OPENROUTER_API_KEY` | `GET https://openrouter.ai/api/v1/models/user?limit=500` com a chave (a lista do usuário, que exige a chave) |
+| Maritaca AI | `maritaca` | `MARITACA_API_KEY` | `GET https://chat.maritaca.ai/api/models` com a chave |
 
 O OpenCode Go é feito para o OpenCode e outros agentes de código, para uso próprio da conta. O uso além do limite do plano
 pode consumir o saldo da conta no OpenCode: o item traz o aviso `saldo_extra` para a tela mostrar.
@@ -47,6 +54,31 @@ OpenCode, e os modelos não entram na escolha. Ligar o plano é uma decisão reg
 fornecedor (não há método para isso): enquanto ela não vem, a conexão não é oferecida a ninguém. O provedor
 `zai-coding-plan` é o do plano de código; a chave de pagamento por uso (`zai`) é outra conexão e não faz parte deste plano.
 Quando ligado, o repasse encaminha ao plano só `chat/completions` (`https://api.z.ai/api/coding/paas/v4`).
+
+**Chaves de API da OpenAI, Anthropic, Google e OpenRouter.** Cada item traz o aviso `cobranca_por_uso`. Sem chave
+guardada, o Hub não monta o perfil do plano e o modelo do fornecedor segue o caminho de sempre do OpenCode. Com chave
+guardada, só vale o perfil isolado do plano, e qualquer falha nega a abertura. Isso vale para bots sem conta de motor
+selecionada: com uma conta selecionada (`engine_account_id`), a abertura da sessão não consulta o plano. Cada fornecedor
+recebe a chave no cabeçalho que espera: `Authorization: Bearer` (OpenAI, OpenRouter), `x-api-key` (Anthropic) ou
+`x-goog-api-key` (Google), tanto no teste quanto no repasse. O repasse encaminha só `responses` e `chat/completions`
+(OpenAI), `messages` (Anthropic), `models/*:generateContent` e `models/*:streamGenerateContent` (Google) e
+`chat/completions` (OpenRouter).
+
+No macOS, e no Linux com o Motor Mexerica desligado, os métodos de chave do app (`motorChaves`, `motorChaveTestar`,
+`motorChaveSalvar`, `motorChaveRemover`) passam para estes quatro planos: a tela de chaves de API continua a mesma, mas
+a chave vai para o plano do OpenCode do fornecedor, nunca para o Motor. Só esses quatro fornecedores são aceitos
+(`fornecedor_invalido` para os outros). A tela ainda mostra a seção de endereço próprio, mas `motorChaves` devolve a
+lista de endereços vazia e qualquer outro método de chave, inclusive salvar um endereço próprio, responde
+`motor_desligado`. No Windows não há esse desvio: os métodos de chave respondem `motor_desligado`. O grupo «Chaves de
+API» em «Adicionar conexão» aparece só no Hub deste computador, fora da edição Open, quando o Hub declara o Motor
+Mexerica ou o OpenCode entre os motores.
+
+**Maritaca AI.** O item traz o aviso `cobranca_por_uso`. O plano é marcado como personalizado (`personalizado`): o
+perfil isolado declara o provedor `maritaca` como compatível com a OpenAI (`@ai-sdk/openai-compatible`), com os modelos
+da última lista conferida pelo teste. A chave segue só pelo repasse, que encaminha apenas `chat/completions`
+(`https://chat.maritaca.ai/api`). O endereço é fixo no catálogo e nunca vem do app. O OpenCode expande `{env:...}` e
+`{file:...}` no texto da configuração, então um modelo cujo id tenha `{` ou `}` fica fora do perfil, e um nome com
+`{` ou `}` é trocado pelo id.
 
 ## Métodos (só deste computador)
 
