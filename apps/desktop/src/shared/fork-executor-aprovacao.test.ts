@@ -4,16 +4,16 @@ import { chaveDoArquivo, lerPedido, mostravel, pastaDeAprovacoes, resposta } fro
 
 const valido = {
   versao: 1, chave: '0123456789abcdef', codigo: 'AC34', programa: 'ferramenta', caminho: '/opt/ferramenta/bin/ferramenta',
-  argumentos: ['--x', '; rm -rf ~'], pasta: '/home/ana', tempoMaximoS: 30, bot: 'Berga', motivo: 'pedido do dono', expiraEm: 2_000,
+  argumentos: ['--x', '; rm -rf ~'], pasta: '/home/usuario', tempoMaximoS: 30, bot: 'Berga', motivo: 'pedido do dono', expiraEm: 2_000,
 }
 
 test('a pasta de aprovações é a mesma pasta de dados que o executor usa em cada sistema', () => {
-  assert.equal(pastaDeAprovacoes('darwin', {}, '/Users/ana'), '/Users/ana/Library/Application Support/Mexerica/executor/aprovacoes')
-  assert.equal(pastaDeAprovacoes('linux', {}, '/home/ana'), '/home/ana/.local/share/Mexerica/executor/aprovacoes')
-  assert.equal(pastaDeAprovacoes('linux', { XDG_DATA_HOME: '/dados' }, '/home/ana'), '/dados/Mexerica/executor/aprovacoes')
-  assert.equal(pastaDeAprovacoes('linux', { XDG_DATA_HOME: 'relativa' }, '/home/ana'), '/home/ana/.local/share/Mexerica/executor/aprovacoes')
-  assert.equal(pastaDeAprovacoes('win32', { APPDATA: 'C:\\Users\\ana\\AppData\\Roaming' }, 'C:\\Users\\ana'), 'C:\\Users\\ana\\AppData\\Roaming\\Mexerica\\executor\\aprovacoes')
-  assert.equal(pastaDeAprovacoes('win32', {}, 'C:\\Users\\ana'), null)
+  assert.equal(pastaDeAprovacoes('darwin', {}, '/Users/usuario'), '/Users/usuario/Library/Application Support/Mexerica/executor/aprovacoes')
+  assert.equal(pastaDeAprovacoes('linux', {}, '/home/usuario'), '/home/usuario/.local/share/Mexerica/executor/aprovacoes')
+  assert.equal(pastaDeAprovacoes('linux', { XDG_DATA_HOME: '/dados' }, '/home/usuario'), '/dados/Mexerica/executor/aprovacoes')
+  assert.equal(pastaDeAprovacoes('linux', { XDG_DATA_HOME: 'relativa' }, '/home/usuario'), '/home/usuario/.local/share/Mexerica/executor/aprovacoes')
+  assert.equal(pastaDeAprovacoes('win32', { APPDATA: 'C:\\Users\\usuario\\AppData\\Roaming' }, 'C:\\Users\\usuario'), 'C:\\Users\\usuario\\AppData\\Roaming\\Mexerica\\executor\\aprovacoes')
+  assert.equal(pastaDeAprovacoes('win32', {}, 'C:\\Users\\usuario'), null)
 })
 
 test('só pedidos completos e no prazo viram cartão', () => {

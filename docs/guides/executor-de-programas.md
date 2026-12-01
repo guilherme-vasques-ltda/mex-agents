@@ -64,7 +64,7 @@ Definida em `host/src/computers/tools.json`. O Hub não tem lista fixa de progra
   "computer": "Notebook",
   "program": "rg",
   "args": ["-n", "TODO", "src"],
-  "cwd": "/home/ana/projeto",
+  "cwd": "/home/usuario/projeto",
   "timeoutSeconds": 30,
   "reason": "procurar pendências no projeto"
 }

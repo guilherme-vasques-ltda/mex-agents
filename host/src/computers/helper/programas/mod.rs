@@ -481,11 +481,11 @@ mod tests {
         let run = Run {
             grant: ProgramGrant { name: "tool".into(), path: "/opt/tool".into(), sha256: "0".repeat(64), at: 1 },
             args: vec!["a; rm -rf ~".into(), "\u{1b}[2J\rRODAR XXXX".into(), "\u{202e}txt".into()],
-            cwd: PathBuf::from("/home/pessoa"),
+            cwd: PathBuf::from("/home/usuario"),
             timeout: Duration::from_secs(30),
         };
         let text = card(&run, &json!({"botName":"Bot\u{1b}[31m","reason":"listar"}), "AC34", 90);
-        assert!(text.contains("Programa: /opt/tool") && text.contains("Pasta de trabalho: /home/pessoa"));
+        assert!(text.contains("Programa: /opt/tool") && text.contains("Pasta de trabalho: /home/usuario"));
         assert!(text.contains("[1] «a; rm -rf ~»"));
         assert!(!text.contains('\u{1b}') && !text.contains('\r') && !text.contains('\u{202e}'));
         assert!(text.contains("\\u{1b}[2J\\u{d}RODAR XXXX") && text.contains("RODAR AC34"));
