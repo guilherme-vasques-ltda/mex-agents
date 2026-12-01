@@ -32,7 +32,7 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 # Modelos, roteamento e consumo
 
-A conta de motor que o bot usa vem do registro descrito em [Contas de motor](contas-de-motor.md).
+Quando o bot fixa uma conta de motor, ela é lida do registro descrito em [Contas de motor](contas-de-motor.md). Sem conta fixada, o registro não é lido e o lançamento usa o login de terminal.
 
 ## Escolha fixa e resolução local
 

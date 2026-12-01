@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b8b3176be917653c95d550755d20260db5829a18cacc4f8496d2f899142761f1",
+  "pageVersion": "sha256:ee7c390dd293c38b8be185a96ad3a17d42eaee1a2045cc229a5f42ff68810ddb",
   "claims": [
     {
       "id": "claim_acf6b7dd6e5051b2612d09755674bd6f",
@@ -240,7 +240,7 @@
     },
     {
       "id": "claim_cf8143fbdd580530cf517c1a17df0ba4",
-      "statement": "Apagar uma sessão chama `forget_unlocked` com os anexos citados por ela, e a limpeza apaga PDFs desbloqueados ou trancados que nenhuma mensagem cita mais.",
+      "statement": "Apagar uma sessão chama `forget_unlocked` com os anexos citados por ela, e a limpeza tenta apagar PDFs desbloqueados ou trancados que nenhuma mensagem cita mais; falha só gera aviso.",
       "evidence": [
         {
           "resource": "repo://host/src/agent/bot/fork_session_delete.rs#L30-L34",
@@ -254,7 +254,7 @@
     },
     {
       "id": "claim_4789ebcb6ea6df23ea0c3904eec0f055",
-      "statement": "Cada prévia desbloqueada tem registro no `kv` com a chave da raiz do bot, para a varredura achá-la mesmo depois de a raiz mudar ou o bot sair.",
+      "statement": "Cada prévia desbloqueada tem registro no `kv`: a chave é o prefixo mais a pasta do upload (raiz e id) e o valor é a raiz do bot, para a varredura achá-la mesmo depois de a raiz mudar ou o bot sair.",
       "evidence": [
         {
           "resource": "repo://host/src/chat/fork_attachments.rs#L1030-L1034",
@@ -264,7 +264,7 @@
     },
     {
       "id": "claim_3f3f186e73e80027a577eef26bcdde55",
-      "statement": "Apagar um bot sem contexto calcula a raiz de uploads antes do commit e remove essa pasta depois dele.",
+      "statement": "Apagar um bot ou grupo sem contexto calcula a raiz de uploads antes do commit e tenta remover essa pasta depois dele.",
       "evidence": [
         {
           "resource": "repo://host/src/hub.rs#L822-L826",

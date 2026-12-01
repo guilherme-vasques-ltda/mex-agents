@@ -9,7 +9,7 @@ tags: [sessoes, bots, admissao, catalogo]
 
 Cada conversa de bot, grupo ou Space tem uma sessão principal, com o id da própria conversa, e pode ter outras sessões. Todas ficam no catálogo `donna_bot_sessions`. Toda sessão nasce por uma única função (`create`) e a principal por `ensure_principal`; nenhum outro módulo escreve na tabela. O título tem no máximo 60 caracteres.
 
-A escolha de motor de cada conversa (efetiva e próxima) e a promoção no início do turno estão em [Contas de motor](contas-de-motor.md).
+A escolha de motor das conversas de bot do Pessoal (efetiva e próxima) e a promoção no início do turno estão em [Contas de motor](contas-de-motor.md).
 
 ## Admissão de um turno
 

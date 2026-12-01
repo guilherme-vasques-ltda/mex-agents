@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0b72083491550829b57ca4a1cd6a4b8841d4fd5eebf2c39fb9f25b02111c2e69",
+  "pageVersion": "sha256:1f0754f710bc386c7d65b523eb0cd744cdf35e022a359faa63f3a692221d1ac2",
   "claims": [
     {
       "id": "claim_e496c18079a279e5db7583e29ef66678",
@@ -46,7 +46,7 @@
     },
     {
       "id": "claim_a88bbafdf825b4615183f3f601dfe43a",
-      "statement": "Fora da edição Open, a consulta aceita só `refresh` booleano e falha com `accounts_unavailable`, preservando a configuração.",
+      "statement": "Fora da edição Open, a consulta aceita só `refresh` booleano; se a leitura autorizada falha, a resposta é `accounts_unavailable` e a configuração fica preservada.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/engine_accounts/mod.rs#L390-L391",
@@ -94,7 +94,7 @@
     },
     {
       "id": "claim_cfe22b34edf8a69e594f985b327376fa",
-      "statement": "A publicação da cópia recusa quando o motor está configurado com executável separado.",
+      "statement": "A publicação da cópia recusa quando o modo de motor separado está configurado nesta máquina.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L323-L323",
@@ -104,7 +104,7 @@
     },
     {
       "id": "claim_06708d0d04631431ce87f78a72e9b25b",
-      "statement": "A publicação só grava a cópia depois que o Codex confirma, numa pasta de prova, que o login é a mesma conta.",
+      "statement": "Antes da prova, o login só vai a uma pasta de prova apagada ao sair; a cópia definitiva é gravada depois que o Codex confirma, nessa pasta, que o login é a mesma conta do registro.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L338-L349",
@@ -124,7 +124,7 @@
     },
     {
       "id": "claim_07b260ea8afbb8912a3dffc5663d5555",
-      "statement": "A seleção efetiva e a próxima de cada conversa ficam separadas; a próxima só vira efetiva no início de um turno novo.",
+      "statement": "A seleção efetiva e a próxima de cada conversa de bot do Pessoal ficam separadas; a próxima só vira efetiva no início de um turno novo.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L7-L10",
@@ -144,11 +144,41 @@
     },
     {
       "id": "claim_ef80c0e6c8622acb7d65f786377712e6",
-      "statement": "`resolve_for_bot` lê o id da conta guardado na configuração do bot e recusa enquanto o setup da conta estiver em andamento.",
+      "statement": "`resolve_for_bot` só devolve conta quando o bot tem `engine_account_id`; sem ele, devolve nada.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/engine_accounts/managed.rs#L496-L496",
           "version": "repo-lines-v1:sha256:a595f5a9e6c96a3606417e305e154d2fa3034d479d9ef3d6869561e461035d84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU5NWY1YTllNmM5NmEzNjA2NDE3ZTMwNWUxNTRkMmZhMzAzNGQ0NzlkOWVmM2Q2ODY5NTYxZTQ2MTAzNWQ4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU5NWY1YTllNmM5NmEzNjA2NDE3ZTMwNWUxNTRkMmZhMzAzNGQ0NzlkOWVmM2Q2ODY5NTYxZTQ2MTAzNWQ4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NmNTgxOWQwYjY1ZmMyOTc2ZTk4NTlhOTI4NTUyZWViZTRlMzZiZDYzZmM1NDQ3ZDVmMTFhZTRiZjY0ZjAyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGFmYjk0M2Q1ZTAwN2Y5Y2NjMmFmYzgxZDE4MDUyOGNhNTQ4MjkwYTJhNmRiMjc2OGVkZTUwNGFjY2NhOTg2NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d81c4ce5bc0703c9248e1d59246a909",
+      "statement": "Uma falha da sondagem de um motor deixa aquele motor como `Unavailable`, sem modelos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/probe.rs#L96-L99",
+          "version": "repo-lines-v1:sha256:39e195054c3e9f98f1e84c1a5bd5745b5a2c459830bda5928d9dd3ac52859587:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg4ZDQyYjI2MGQ4MmRhMDk1MmZhY2YyYjBmYWJlOGQ5NmNlOWJjYjJjY2UwNWJhZjEzN2M0NmIyMjllY2U0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU4NWYxNjk0ZDNmNmRlNWNiZGRjYzZlMTZmNzJkYzhlOWQyODg0ZGJhNmFhYjFiN2Y5YmQyYTk0YzkyOWUwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmIyOGQ4NGJhNDMzYmQ2MzE1ZGViMWZhOGVmOWY5MmRiZjQ1YjMwYjk4YWMzZDI5ZDBiMWRmNTg3NjQzZGY2ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cdfc206e50df39fc76f53960521899bf",
+      "statement": "A publicação da cópia recusa quando o modo de motor separado está configurado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/motor_exec.rs#L66-L75",
+          "version": "repo-lines-v1:sha256:7503937202ec3efcc70cf0af8ccbc770d6a9c8cbeccea7957bec60250d62a155:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NDc2MGY2M2RiNjNlNWFhY2M3MjA5NzlhODAyNDgxMzBjMjAwYzhlNzc2MjZlZTQ4NDNlYWFiNmIxMDI1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YjBmYzM3Y2QzMDZkZWM4YzFhM2M4NGRjODQ1Mzk2Mzg0MDJiMTFjY2EzOGEyYmRjYWE5MGMxNzQzNDY0MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3OWFkMTRkMWZiMDcwMDBlOTIzYmUwNjYxMWNjZDA3YTc5ODEzZTFmYWJmODVlZDIzMDFhNzJlMGUwZWUzZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa3bae736e9314e9c4b8a760b791accd",
+      "statement": "A pasta de prova do login é apagada ao sair, com ou sem prova.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L362-L369",
+          "version": "repo-lines-v1:sha256:0c9ed8f8e14d4b910fe41aef2a9517a923775c0fe4dccb467cf4fd1d25aba078:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNlMWFiMmY5Y2JkYjkwZDVhYzk4OGE0NjcyNTAyMWRiYzVkOWUyMTg1ZmI0NTI3ZmY5NjM1MjJjOTQxMjNkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIyNTAyZjI1YzVkMDU0ZjM0ODI4NjVhODgxODJhN2Q3MGExOGQyMGYwOTcxNTM5YzVhMTYyZTE5YTljYTI1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNlYmFkNjgyNmY1MjRmMDRmMDlmODA3NGJjOWQ0NTZlYTg1OWFmZmFlZGNiMzkzZTVmZjE2ZWJkODg4MGQzMiJ9"
         }
       ]
     }

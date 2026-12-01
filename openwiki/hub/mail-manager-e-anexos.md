@@ -29,7 +29,7 @@ Antes de ler o arquivo, o RPC confere que o bot está vivo, que `uploadId` é um
 
 Se o PDF abre, o Hub grava a prévia desbloqueada com `save_unlocked`, marcada com `unlocked: true`. A gravação segura a mesma barreira da exclusão de bot e só aceita a pasta que é a raiz de uploads do bot. Se a senha não abre o PDF (o código não é `lido`, `parcial`, `paginas_nao_lidas` nem `sem_texto`), nada é gravado e a resposta é `needsPassword: true`.
 
-A limpeza tem dois caminhos. Ao apagar uma sessão, `forget_unlocked` apaga os PDFs desbloqueados ou ainda trancados que a sessão citava e que nenhuma outra mensagem cita mais. Ao apagar um bot sem contexto, a pasta de uploads dele sai do disco depois do commit da exclusão. Cada prévia desbloqueada tem um registro no `kv` com a raiz do bot, para a varredura achar a prévia mesmo depois de a raiz mudar ou o bot sair.
+A limpeza tem dois caminhos, ambos de melhor esforço. Ao apagar uma sessão, `forget_unlocked` tenta apagar os PDFs desbloqueados ou ainda trancados que a sessão citava e que nenhuma outra mensagem cita mais. Ao apagar um bot ou grupo sem contexto, a pasta de uploads dele é removida depois do commit da exclusão. Falha em qualquer um dos dois só gera aviso no log. Cada prévia desbloqueada tem um registro no `kv`: a chave é o prefixo mais a pasta do upload (raiz e id) e o valor é a raiz, para a varredura achar a prévia mesmo depois de a raiz mudar ou o bot sair.
 
 ## Preparação de anexos
 
@@ -40,4 +40,3 @@ Na hora de montar o turno, o Hub junta no prompt, no total, até 3 quadros JPEG 
 
 - Nenhum transporte real de e-mail está ligado neste repositório; só o contrato de permissões é provado.
 - O texto que o app mostra ao usuário sobre prévia expirada não está coberto aqui.
-- A remoção da pasta de uploads de um grupo não tem caminho próprio provado: a exclusão de grupo não foi lida neste recorte, e `chat/group.rs` só lê a raiz para montar o prompt.
