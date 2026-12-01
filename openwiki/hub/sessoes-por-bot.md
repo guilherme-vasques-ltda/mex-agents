@@ -9,6 +9,8 @@ tags: [sessoes, bots, admissao, catalogo]
 
 Cada conversa de bot, grupo ou Space tem uma sessão principal, com o id da própria conversa, e pode ter outras sessões. Todas ficam no catálogo `donna_bot_sessions`. Toda sessão nasce por uma única função (`create`) e a principal por `ensure_principal`; nenhum outro módulo escreve na tabela. O título tem no máximo 60 caracteres.
 
+A escolha de motor de cada conversa (efetiva e próxima) e a promoção no início do turno estão em [Contas de motor](contas-de-motor.md).
+
 ## Admissão de um turno
 
 A admissão de sessões entra como consumidor no encaixe de claim do porteiro do bot. Ela roda na mesma conexão da transação do permit, antes de o claim passar de enfileirado para enviado, de forma síncrona e sem rede, sem Store nem Hub. Se falhar, desfaz junto a classificação, o recibo, a escolha, o claim e a permissão. Todo erro de retomada falha fechado.
