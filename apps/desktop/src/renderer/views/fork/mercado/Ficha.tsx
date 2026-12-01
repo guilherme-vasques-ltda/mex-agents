@@ -11,6 +11,7 @@ import { jeitoEscolhido, jeitoRecomendado, motivosDoEmBreve, perigosasDoTipo } f
 import type { Servico, TipoConexao } from './tipos.ts'
 import { Aviso, LogoServico, PontoDeEstado, Titulo } from './pecas'
 import { CartaoConexaoNuvem, useConexaoNuvem } from './fork-ConexaoNuvem'
+import { CartaoComposioPropria } from './fork-ComposioPropria'
 import { SkillsSugeridas } from './SkillsSugeridas'
 
 const abrirFora = (url: string) => { if (URL.canParse(url)) window.codync.app.openExternal(url) }
@@ -64,6 +65,8 @@ export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar }:
           </div>
 
           {servico.aviso ? <Aviso icon="exclamationmark.triangle" alerta>{servico.aviso}</Aviso> : null}
+
+          {servico.fonte === 'composio' ? <CartaoComposioPropria /> : null}
 
           {servico.emBreve !== null ? (
             <VStack gap={8}>

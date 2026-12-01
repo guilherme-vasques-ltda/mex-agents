@@ -26,7 +26,7 @@ O Hub em Rust guarda o estado, as regras e roda os motores; app desktop, Web loc
 
 ## Mapa de componentes
 
-`host/` contém o Hub, a crate de memória e o catálogo de skills; `motor/` tem o Motor Mexerica e o Pi vendorizado; `apps/desktop/` tem o Electron/React/TypeScript, a Web local e as operações locais; `apps/screen-macos/` e `apps/screen-linux/` são os helpers de tela; `apps/mobile/` traz os clientes iOS e Android; `packaging/` reúne driver de computador, avisos de licença, ferramentas de atualização e backup; `docs/` é a documentação oficial. Não vivem aqui nuvem e relay hospedados, segredos de serviço nem contas pré-configuradas. Por padrão o app do Mac é só cliente do Hub: `forkFeatures.localHost` está desligado e o serviço do host não é criado. A chave de build `macLocalHub`, com a escolha "Neste Mac" do usuário, é o único caminho que faz o app instalar e iniciar um Hub local, e só no macOS.
+`host/` contém o Hub, a crate de memória e o catálogo de skills; `motor/` tem o Motor Mexerica e o Pi vendorizado; `apps/desktop/` tem o Electron/React/TypeScript, a Web local e as operações locais; `apps/screen-macos/` e `apps/screen-linux/` são os helpers de tela; `apps/mobile/` traz os clientes iOS e Android; `packaging/` reúne driver de computador, avisos de licença, ferramentas de atualização e backup; `docs/` é a documentação oficial; `enterprise/` define a licença (Elastic License 2.0) dos futuros recursos de organização, que ainda não existem ali (o código próprio fora dela é Apache-2.0; o código de terceiros e a arte seguem as próprias regras, ver `LICENSING.md`), e o Hub compila e roda sem ela. Não vivem aqui nuvem e relay hospedados, segredos de serviço nem contas pré-configuradas. Por padrão o app do Mac é só cliente do Hub: `forkFeatures.localHost` está desligado e o serviço do host não é criado. A chave de build `macLocalHub`, com a escolha "Neste Mac" do usuário, é o único caminho que faz o app instalar e iniciar um Hub local, e só no macOS.
 
 ## Caminhos de execução
 
@@ -39,6 +39,10 @@ Uma intenção do cliente chega à API local com chamador autenticado; despacho 
 ## Versões e estado real
 
 Compatibilidade cliente/Hub usa versões mínimas mútuas (`minApp`/`minHost`), distintas da versão do protocolo de canal e da configuração de contas. A cópia ainda não tem versão publicada nem instalador público, e nenhuma conta vem pré-configurada. Fluxos locais de build e instalação não validam instaladores de distribuição nem conversa com conta real: use apenas dados fictícios.
+
+## Onde está cada documentação
+
+O `AGENTS.md` do repositório lista as pastas e aponta `openwiki/` como a memória técnica dos agentes e `docs/` como a documentação oficial. Leia o `AGENTS.md` primeiro pelas regras; use esta wiki para saber como o sistema funciona e onde mudar, e confira no código antes de afirmar.
 
 ## Lacunas
 

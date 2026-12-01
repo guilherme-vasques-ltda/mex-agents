@@ -1149,6 +1149,7 @@ async fn open_guarda_a_chave_sem_verificar_e_recusa_1password_e_login_sem_ouvint
         identidade: None,
         cartao: None,
         candidata: None,
+        composio_app: None,
     };
     update_connectors(&hub.store, |todas| {
         todas.push(conta);

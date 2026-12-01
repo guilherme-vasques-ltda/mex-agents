@@ -133,6 +133,7 @@ fn auth(tipo: &TipoConexao) -> &'static str {
     match tipo.auth {
         Auth::Chave { .. } => "chave",
         Auth::Oauth { .. } | Auth::AppProprio { .. } => "entrar",
+        Auth::ComposioPropria => "composio",
     }
 }
 

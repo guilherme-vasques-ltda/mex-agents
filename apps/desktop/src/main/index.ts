@@ -37,9 +37,10 @@ import { accountConfirmed as isAccountConfirmed, canPresentSurfaces } from '../s
 import { registerSSH } from './ssh'
 import { QuitLifecycle } from './quit-lifecycle'
 import { aoMudarIdiomaDoApp, definirIdiomaDoApp, idiomaDoApp, suggestedLanguage } from './fork-idioma'
+import { iniciarAprovacoesDoExecutor } from './fork-executor-aprovacao'
 import { Island, registerIslandSupported } from './island'
 import { registrarCofreSeguro } from './fork-cofre-seguro/janela'
-import { registerErrorReports } from './error-reports'
+import { registerErrorReports, rendererReport, reportToHost } from './error-reports'
 import { reportHostSetupFailure } from './analytics'
 import { traduzir } from '../renderer/lib/fork-i18n/index.ts'
 import { launchAtLogin, openedAtLogin, setLaunchAtLogin, updateLoginItem } from './login-item'
@@ -66,6 +67,16 @@ registerMexeriquinhaScheme()
 const account = new AccountService()
 const host = new HostController(desktopSessionAllows)
 registerErrorReports(host)
+ipcMain.on('app:reportError', (_e, report: unknown) => {
+  const ok = rendererReport(report)
+  if (ok) reportToHost(host, ok)
+})
+app.on('render-process-gone', (_e, _contents, details) => {
+  if (details.reason !== 'clean-exit') reportToHost(host, { process: 'desktop-renderer', type: 'RendererGone', mechanism: 'render-process-gone', value: details.reason, frames: [] })
+})
+app.on('child-process-gone', (_e, details) => {
+  if (details.reason !== 'clean-exit') reportToHost(host, { process: 'desktop-main', type: 'ChildProcessGone', mechanism: 'child-process-gone', value: details.reason, frames: [] })
+})
 host.on('setupFailed', reportHostSetupFailure)
 const updates = new Updates(host)
 let chat: BrowserWindow | null = null
@@ -257,16 +268,6 @@ function registerIPC(tray: Tray) {
   registerMexeriquinhaProtocol(host)
   if (appIcon) registerAppIconIPC(appIcon, () => chat, rendererURL('chat'))
   registerVozIPC(() => chat, rendererURL('chat'), (comando) => send(comando))
-  ipcMain.handle('spark:version', async (event) => {
-    if (!desktopSessionAllows() || !pedidoDoChat(event)) return null
-    const { sparkVersion } = await import('./fork-spark')
-    return sparkVersion()
-  })
-  ipcMain.handle('spark:openDesktop', async (event) => {
-    if (!desktopSessionAllows() || !pedidoDoChat(event)) return false
-    const { openSparkDesktop } = await import('./fork-spark')
-    return openSparkDesktop()
-  })
   ipcMain.on('app:hostPort', (e) => (e.returnValue = identity.port))
   ipcMain.on('app:name', (e) => (e.returnValue = app.getName()))
   ipcMain.on('app:scheme', (e) => (e.returnValue = identity.scheme))
@@ -434,6 +435,7 @@ if (yieldsToInstall()) {
     if (isMac && !process.env.CODYNC_SHOW_INACTIVE && !app.isActive()) app.focus({ steal: true })
     if (!officialDesktop) updateLoginItem()
     registrarPermissoes()
+    iniciarAprovacoesDoExecutor()
     if (officialDesktop) {
       requireOfficialSession(ipcMain, () => account.officialSessionCurrent(), (event) => pedidoDoChat(event) !== null, isRc)
       session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (request, reply) => {
@@ -462,7 +464,16 @@ if (yieldsToInstall()) {
     // MX-209: o cartão seguro (janela própria, módulo do fork); o main resolve o Hub e busca a entrada.
     // SSH usa a captura com guardas do túnel (nunca o anexo cru); nuvem/relay não entra.
     registrarCofreSeguro({ pai: () => chat, gerais: generalWindows, hubs: { local: () => host.local, ssh: (computerId, current) => localSSH.captureRequest(computerId, current) }, url: rendererURL('cofre-seguro') })
-    if (forkFeatures.cloudAccess) {
+    if (officialDesktop) {
+      const factory = officialLoginConfig?.cloudURL ? registerForkCloud(account) : null
+      if (factory) registerForkCloudService(account, factory, { captureLocal: () => null }, () => chat ? [chat] : [], [rendererURL('chat')], undefined, async (...args) => {
+        const { bindOfficialPairing } = await import('./fork-cloud/fork-official-pairing')
+        return bindOfficialPairing(...args)
+      }, process.platform === 'darwin' && officialLoginConfig?.composioAdminRoot && officialLoginConfig.composioWorkerRoot ? async (...args) => {
+        const { officialComposioEnrollment } = await import('./fork-cloud/fork-composio-enrollment-main')
+        return officialComposioEnrollment(...args)
+      } : undefined)
+    } else if (forkFeatures.cloudAccess) {
       const factory = registerForkCloud(account)
       if (factory) registerForkCloudService(account, factory, localSSH, generalWindows, [rendererURL('chat'), rendererURL('pairing'), rendererURL('island')], () => [chat, pairing].some(w => !!w && !w.isDestroyed() && w.isVisible() && !w.isMinimized()))
     }

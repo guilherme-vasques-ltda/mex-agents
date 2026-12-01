@@ -26,6 +26,8 @@ use std::{
 use tokio::time::Instant;
 use zeroize::Zeroizing;
 
+#[path = "open_mcp_composio.rs"]
+mod composio;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[path = "open_mcp_stdio.rs"]
 mod stdio;
@@ -139,7 +141,11 @@ async fn run_live(
         return Err(PolicyDenied.into());
     }
     let saved = intent.snapshot(hub)?;
-    let transport = if super::conectores::catalogo_local::da_conta(&saved).is_some() { "stdio" } else { "http" };
+    let transport = match super::conectores::catalogo_local::da_conta(&saved) {
+        Some(artefato) if artefato.composio() => "hub",
+        Some(_) => "stdio",
+        None => "http",
+    };
     let mediation = OpenMediation {
         hub,
         turn,
@@ -174,6 +180,7 @@ async fn run_live(
             }
             OpenSession::Stdio(stdio::Session::new(hub, mediation, approval).await?)
         }
+        "hub" => OpenSession::Composio(composio::Session::new(mediation)?),
         "http" => OpenSession::Http(Session::new(mediation)?),
         _ => return Err(anyhow!("Transporte MCP indisponível")),
     };
@@ -256,6 +263,7 @@ async fn run_live(
 
 enum OpenSession<'a> {
     Http(Session<OpenMediation<'a>>),
+    Composio(composio::Session<'a>),
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     Stdio(stdio::Session<'a>),
 }
@@ -264,6 +272,7 @@ impl<'a> OpenSession<'a> {
     fn mediation_mut(&mut self) -> &mut OpenMediation<'a> {
         match self {
             Self::Http(session) => session.mediation_mut(),
+            Self::Composio(session) => &mut session.mediation,
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             Self::Stdio(session) => &mut session.mediation,
         }
@@ -273,6 +282,7 @@ impl<'a> OpenSession<'a> {
 async fn exchange(session: &mut OpenSession<'_>, frame: Value) -> Result<Value> {
     let result = match session {
         OpenSession::Http(session) => session.exchange(frame).await.map_err(|_| ()),
+        OpenSession::Composio(session) => session.exchange(frame).await.map_err(|_| ()),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         OpenSession::Stdio(session) => session.exchange(frame).await.map_err(|_| ()),
     };

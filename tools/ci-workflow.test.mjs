@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { compilarRegras, verificar } from './ci-bastidor.mjs';
 import { notify } from './ci-vazamento.mjs';
+import { conferir as conferirOpenwiki } from './openwiki-evidencias.mjs';
 import { validarVersao, filtrarChangelog, montarNotas, gerarNotasGithub, main } from './ci-release-notes.mjs';
 import { versaoSemver, aplicarVersaoPacote, conferirVersaoAsar, main as mainVersao } from './ci-release-version.mjs';
 
@@ -1161,4 +1162,10 @@ test('vazamento-semanal: download do proprio run e aviso falham fechados, sem co
     rmSync(bin, { recursive: true, force: true });
     rmSync(raiz, { recursive: true, force: true });
   }
+});
+
+test('openwiki: toda evidencia das Claims bate com o codigo', () => {
+  const { problemas } = conferirOpenwiki();
+  const lista = problemas.map((p) => `${p.pagina}  ${p.claim}  ${p.motivo}`).join('\n');
+  assert.equal(problemas.length, 0, `OpenWiki desatualizado. Para corrigir: rode \`node tools/openwiki-evidencias.mjs\` e atualize no mesmo PR as paginas e as Claims de openwiki/ que citam o codigo alterado (corrija o trecho citado, sem apagar a Claim). Pendencias:\n${lista}`);
 });

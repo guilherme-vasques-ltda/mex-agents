@@ -19,9 +19,10 @@ Não é parecer jurídico.
 - Código derivado do Codync v2.20.3 (modificações em `MODIFICACOES.md`) e trechos de commits posteriores do Codync (tabela abaixo).
 - Padrões de redação do ai-memory (MIT) em `host/crates/memory/src/redact.rs`.
 - Código do OpenMausBot (Apache-2.0) em `apps/desktop/src/renderer/lib/routine-calendar.ts`.
-- Fixture de teste com o esquema do wacli (MIT) em `host/src/fork/whatsapp/wacli_fixture.sql`.
+- Fixture de teste com o esquema do wacli (MIT) em `host/src/fork/plugins/whatsapp/wacli_fixture.sql`.
 - `LICENSE` de Exa e de Supabase (MIT), empacotada pelo Hub com as skills de conector em `host/catalogo/skills/`.
 - Skills inteiras de terceiros no catálogo do Hub (`host/src/fork/skill_catalog/registry.json`), com a licença de cada uma.
+- Texto da Elastic License 2.0 em `enterprise/LICENSE`, copiado sem alteração de https://www.elastic.co/licensing/elastic-license (licença da pasta `enterprise/`, não de um componente de terceiros).
 - pi-mono (MIT) vendorizado em `motor/vendor/pi-mono/`, com as dependências npm do motor (Anthropic, OpenAI, Google).
 - Fontes da interface (SIL OFL 1.1, texto ao lado de cada arquivo) em `apps/desktop/src/renderer/assets/fonts/`.
 - Pacotes npm de produção do desktop listados em `packaging/avisos/INVENTARIO-DEPENDENCIAS.md`, incluindo `lucide` (ISC), `@noble/ciphers` (MIT), `@noble/curves` (MIT), `@noble/hashes` (MIT), `@clerk/clerk-js` (MIT) e `electron-updater` (MIT).
@@ -48,7 +49,7 @@ Registre abaixo cada cópia de código ou de ativo de terceiros, inclusive com a
 | [OpenMausBot](https://github.com/milind-soni/OpenMausBot) | `615fe65e17f88d99f12d34682750d9ae2fa402bc` | `src/lib/routine-calendar.ts` (datas, encaixe, colunas de sobreposição, rótulo GMT) | `apps/desktop/src/renderer/lib/routine-calendar.ts` (modificado) | Apache-2.0 (aviso abaixo) | 2026-10-21 |
 | [tstack](https://github.com/t3dotgg/tstack) — Theo Browne | `1085050f3baed1ac724caa4a8166145fb2ac88af` | `skills/babysit-pr/scripts/pr-wait` | `.claude/skills/acompanhar-pr/scripts/pr-wait` (cópia sem alteração) | MIT (aviso abaixo) | 2026-11-04 |
 | [tstack](https://github.com/t3dotgg/tstack) — Theo Browne | `1085050f3baed1ac724caa4a8166145fb2ac88af` | `skills/sol-loop`, `babysit-pr`, `file-pr`, `full-send`, `full-stop` e `leaving-pr-comments` (`SKILL.md`, texto adaptado) | `AGENTS.md` (Rodadas de revisão, escopo e PR), `.claude/skills/{abrir-pr,acompanhar-pr,full-stop}/SKILL.md`, `.github/pull_request_template.md` (reescritos em PT-BR para as regras da Mexerica) | MIT (aviso abaixo) | 2026-11-04 |
-| [wacli](https://github.com/openclaw/wacli) — Peter Steinberger (v0.25.1) | `b7603b697e69be591afa83379ced1e73177604c6` | `internal/store/schema.sql` (tabelas `chats`, `contacts`, `messages`, `call_events` e índices `idx_call_events_*`) | `host/src/fork/whatsapp/wacli_fixture.sql` (cópia sem alteração; só fixture de teste do R3/R5c do WhatsApp) | MIT (aviso abaixo) | 2026-11-05 |
+| [wacli](https://github.com/openclaw/wacli) — Peter Steinberger (v0.25.1) | `b7603b697e69be591afa83379ced1e73177604c6` | `internal/store/schema.sql` (tabelas `chats`, `contacts`, `messages`, `call_events` e índices `idx_call_events_*`) | `host/src/fork/plugins/whatsapp/wacli_fixture.sql` (cópia sem alteração; só fixture de teste do R3/R5c do WhatsApp) | MIT (aviso abaixo) | 2026-11-05 |
 | [mattpocock/skills](https://github.com/mattpocock/skills) — Matt Pocock | `bbadaa631c37af594e5a05c9cefacd9956136b18` | `skills/productivity/grilling/SKILL.md` e `LICENSE` | `.agents/skills/grill-me/SKILL.md` (adaptado: nome e passo de mapeamento) e `.agents/skills/grill-me/LICENSE` | [MIT](https://github.com/mattpocock/skills/blob/bbadaa631c37af594e5a05c9cefacd9956136b18/LICENSE) | 2026-11-28 |
 | [pi-mono](https://github.com/badlogic/pi-mono) — Mario Zechner | `22fc026b872b4a7df22ffa94e8fa00b873128054` | `packages/schema/src`, `packages/telemetry/src`, `packages/agent/src`, subconjunto de `packages/ai/src` (sem catálogos gerados nem `compat`), `packages/coding-agent/src/modes/rpc/jsonl.ts` | `motor/vendor/pi-mono/packages/{schema,telemetry,ai,agent,coding-agent}/` (cópia com ganchos curtos listados em `motor/vendor/pi-mono/PATCHES.md`; `LICENSE` MIT preservado na pasta raiz da cópia) | MIT (aviso abaixo) | 2026-11-16 |
 | [@anthropic-ai/sdk](https://www.npmjs.com/package/@anthropic-ai/sdk) — Anthropic | `0.129.0` (versão fixa no `motor/package-lock.json`) | SDK oficial da Anthropic, dependência do pi-ai vendorizado | `motor/node_modules` (instalação; declaração fixa em `motor/vendor/pi-mono/packages/ai/package.json` e `motor/package-lock.json`) | MIT | 2026-11-16 |
@@ -419,17 +420,17 @@ originais: conferido nos 34 por dois decodificadores independentes (PIL e ffmpeg
 profundidade e tipo de cor) e nenhum outro bloco removido. Os originais intactos, com as credenciais, continuam no repositório de origem, na revisão
 `d6a75dd0afb0bcddc917bcebcf7c8701085fc0f9`. `brand/ARTE-HASHES.tsv` traz, para cada um, o SHA-256 da origem e o do arquivo atual.
 
-| Grupo | Onde fica | Arquivos | Licença declarada na origem |
+| Grupo | Onde fica | Arquivos | Licença declarada na origem e licença atual |
 | --- | --- | ---: | --- |
-| Mexeriquinhas (pelúcia 3D, imagens WebP e atlas) | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` | 595 | Apache-2.0 (README da biblioteca: "código, prompts e ilustrações originais para Apache 2.0") |
-| Ícones opcionais do app (Ajustes › Ícone do app) | `apps/desktop/resources/app-icons/` | 20 | Apache-2.0 para as 19 opções das rodadas 2 e 3, com o texto em `LICENSE` da pasta; `padrao.png` é o ícone oficial reduzido e não declara licença própria |
+| Mexeriquinhas (pelúcia 3D, imagens WebP e atlas) | `apps/desktop/src/renderer/lib/mexeriquinhas/assets/` | 595 | origem: Apache-2.0 (README da biblioteca: "código, prompts e ilustrações originais para Apache 2.0"); atual, desde 30/11/2026: imagens com direitos reservados (código da biblioteca segue Apache-2.0) |
+| Ícones opcionais do app (Ajustes › Ícone do app) | `apps/desktop/resources/app-icons/` | 20 | origem: Apache-2.0 para as 19 opções, `padrao.png` sem licença própria; atual, desde 30/11/2026: os 20 PNGs com direitos reservados (a `LICENSE` Apache da pasta foi trocada por `AVISO-DIREITOS-RESERVADOS.md`) |
 | Logo, mascote, símbolo, ícone do app, favicons e ícone da barra de menus | `brand/assets/logo/`, `apps/desktop/resources/{icon*,brand,tray,AppIcon.icon}`, `apps/desktop/src/renderer/assets/brand/` | 136 | nenhuma declarada na origem: marca reservada (ver `TRADEMARK.md`) |
 | Variantes e fontes do ícone do app | `brand/assets/icon/` | 185 | nenhuma declarada na origem |
 | Fundos de chat e papéis de parede | `brand/assets/fundos-chat/`, `apps/desktop/src/renderer/assets/wallpapers/` | 128 | nenhuma declarada na origem |
 | Personagens por papel (CEO, Assistente, Financeiro etc.) | `brand/assets/personagens/` | 11 | nenhuma declarada na origem ("originais do dono, 07/11/2026") |
 
-**Regra de uso (decisão do dono, 19/11/2026).** Dois grupos seguem Apache-2.0, como a origem declara: as 595 Mexeriquinhas e as 19 opções de
-ícone das rodadas 2 e 3. Todos os outros grupos da tabela (logo, mascote, símbolo, ícone do app, favicons e bandeja; variantes e fontes do ícone;
+**Regra de uso (decisão do dono, 30/11/2026).** A partir deste commit a arte própria não é mais Apache-2.0: nenhum grupo da tabela segue Apache-2.0, nem as 595 Mexeriquinhas nem as 19 opções de
+ícone das rodadas 2 e 3 (a decisão de 19/11/2026 que as mantinha em Apache-2.0 foi substituída). Todos os grupos da tabela (logo, mascote, símbolo, ícone do app, favicons e bandeja; variantes e fontes do ícone;
 fundos de chat e papéis de parede; personagens; e o `padrao.png`, que é o ícone oficial reduzido) **não** são licenciados sob Apache-2.0:
 a Mexerica reserva os direitos que tiver sobre essas imagens e não concede licença de reuso fora dela (este texto não afirma quem é o titular de direito autoral de cada uma), e o uso permitido é dentro da Mexerica como distribuída, sem reuso em outros produtos. Esta cópia não
 escolhe uma licença onde a origem não declara. A lista de caminhos de cada regra, com a decisão do dono citada, está em

@@ -245,6 +245,10 @@ async fn dispatch_pedido(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
     if crate::fork::planos_codigo::METHODS.contains(&method) {
         return crate::fork::planos_codigo::call(hub, caller, method, b).await;
     }
+    // Composio com a chave da própria pessoa, por Space: só este computador, nunca devolve a chave.
+    if crate::fork::composio_propria::METHODS.contains(&method) {
+        return crate::fork::composio_propria::call(hub, caller, method, b).await;
+    }
     // C6: catálogo interno da ponte `chat` da extra selada; só lê, nunca executa (exceção fechada).
     if crate::fork::sessoes::contexto_ferramenta::is_catalog(method, &b) {
         return crate::fork::sessoes::contexto_ferramenta::catalog(hub, caller, &b);
@@ -331,6 +335,13 @@ async fn dispatch_pedido(hub: &Arc<Hub>, caller: &Caller, method: &str, b: Value
         && let Ok(answer) = &mut result
     {
         answer["hubId"] = hub.host_id.clone().into();
+    }
+    if result.is_err()
+        && let Some(metodo) = crate::analytics::fork_telemetria::metodo_de_voz(method)
+    {
+        let mut extra = serde_json::Map::new();
+        extra.insert("method".into(), metodo.into());
+        crate::analytics::fork_telemetria::chamada_falhou(hub, "voice", "call_error", extra);
     }
     if let (Ok(answer), Some((event, properties))) = (&result, observed)
         && let Some(properties) = crate::analytics::answered(event, properties, answer)

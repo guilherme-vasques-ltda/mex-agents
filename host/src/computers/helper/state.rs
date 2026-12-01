@@ -22,6 +22,18 @@ pub struct HubLink {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Authorized {
     pub desktop: Option<Grant>,
+    /// Fica em `programas.json`, fora do `auth.json`: a versão anterior regrava o `auth.json` pela struct antiga e
+    /// descartaria a lista.
+    #[serde(skip)]
+    pub programs: Vec<ProgramGrant>,
+}
+/// Programa liberado pelo dono: vale para o arquivo neste caminho com este SHA-256. Binário trocado não herda.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProgramGrant {
+    pub name: String,
+    pub path: String,
+    pub sha256: String,
+    pub at: i64,
 }
 /// A liberação vale para ESTA pasta (dispositivo e inode no momento da confirmação), não para o nome do caminho:
 /// outra pasta comum posta no mesmo lugar não herda a liberação.
@@ -75,7 +87,19 @@ fn private_open(path: &Path, append: bool) -> Result<fs::File> {
     }
     Ok(file)
 }
-fn private_write(path: &Path, bytes: &[u8]) -> Result<()> {
+/// No Windows, `File::open` não abre pasta (exigiria `FILE_FLAG_BACKUP_SEMANTICS`) e o `rename` já é gravado no
+/// diário do NTFS; só o Unix precisa sincronizar a pasta para o nome novo sobreviver a uma queda de energia.
+fn sync_dir(dir: Option<&Path>) -> std::io::Result<()> {
+    #[cfg(unix)]
+    if let Some(dir) = dir {
+        fs::File::open(dir)?.sync_all()?;
+    }
+    #[cfg(not(unix))]
+    let _ = dir;
+    Ok(())
+}
+
+pub(crate) fn private_write(path: &Path, bytes: &[u8]) -> Result<()> {
     let tmp = path.with_extension(format!("tmp-{}", uuid::Uuid::new_v4().simple()));
     let mut options = fs::OpenOptions::new();
     options.write(true).create_new(true);
@@ -89,7 +113,7 @@ fn private_write(path: &Path, bytes: &[u8]) -> Result<()> {
         .write_all(bytes)
         .and_then(|()| f.sync_all())
         .and_then(|()| fs::rename(&tmp, path))
-        .and_then(|()| path.parent().map_or(Ok(()), |dir| fs::File::open(dir)?.sync_all()));
+        .and_then(|()| sync_dir(path.parent()));
     if written.is_err() {
         let _ = fs::remove_file(&tmp);
     }
@@ -151,7 +175,7 @@ impl Home {
             }
         }
         ensure!(fs::symlink_metadata(&marker).is_ok_and(|m| m.is_file()), "marcador do estado inválido");
-        for sub in ["outbox", "running"] {
+        for sub in ["outbox", "running", "aprovacoes"] {
             let dir = path.join(sub);
             ensure!(!is_link(&dir), "{} não pode ser um link", dir.display());
             #[cfg(unix)]
@@ -163,6 +187,10 @@ impl Home {
     }
     fn file(&self, name: &str) -> PathBuf {
         self.0.join(name)
+    }
+    /// Pedidos de confirmação para o app de desktop deste computador e as respostas dele.
+    pub fn approvals(&self) -> PathBuf {
+        self.file("aprovacoes")
     }
 
     pub fn key(&self, create: bool) -> Result<SigningKey> {
@@ -189,13 +217,20 @@ impl Home {
         private_write(&self.file("hub.json"), &serde_json::to_vec_pretty(link)?)
     }
     pub fn authorized(&self) -> Result<Authorized> {
-        match fs::read(self.file("auth.json")) {
-            Ok(bytes) => Ok(serde_json::from_slice(&bytes).context("auth.json inválido")?),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Authorized::default()),
-            Err(e) => Err(e.into()),
-        }
+        let mut auth: Authorized = match fs::read(self.file("auth.json")) {
+            Ok(bytes) => serde_json::from_slice(&bytes).context("auth.json inválido")?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Authorized::default(),
+            Err(e) => return Err(e.into()),
+        };
+        auth.programs = match fs::read(self.file("programas.json")) {
+            Ok(bytes) => serde_json::from_slice(&bytes).context("programas.json inválido")?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+            Err(e) => return Err(e.into()),
+        };
+        Ok(auth)
     }
     pub fn save_authorized(&self, auth: &Authorized) -> Result<()> {
+        private_write(&self.file("programas.json"), &serde_json::to_vec_pretty(&auth.programs)?)?;
         private_write(&self.file("auth.json"), &serde_json::to_vec_pretty(auth)?)
     }
     /// Gerações separadas: a de autorização muda ao liberar ou retirar um local; a de vínculo muda só no cadastro
@@ -340,7 +375,7 @@ impl Home {
         for name in ["audit.ack", "journal.jsonl"] {
             gone(self.file(name))?;
         }
-        for sub in ["outbox", "running"] {
+        for sub in ["outbox", "running", "aprovacoes"] {
             for entry in fs::read_dir(self.0.join(sub))? {
                 gone(entry?.path())?;
             }
@@ -370,7 +405,7 @@ impl Home {
         fs::symlink_metadata(self.file("hub.json")).is_ok()
     }
     pub fn wipe_identity(&self) -> Result<()> {
-        for name in ["identity.key", "hub.json", "auth.json"] {
+        for name in ["identity.key", "hub.json", "auth.json", "programas.json"] {
             let path = self.file(name);
             if fs::symlink_metadata(&path).is_ok() {
                 fs::remove_file(&path).with_context(|| format!("apagar {}", path.display()))?;
@@ -416,6 +451,19 @@ mod tests {
             .canonicalize()
             .unwrap_or_else(|_| std::env::temp_dir())
             .join(format!("mexerica-state-{}", uuid::Uuid::new_v4()))
+    }
+
+    #[test]
+    fn a_legacy_rewrite_of_auth_json_keeps_the_program_grants() {
+        let dir = test_dir();
+        let home = Home::open(&dir).unwrap();
+        let grant = ProgramGrant { name: "tool".into(), path: "/opt/tool".into(), sha256: "0".repeat(64), at: 1 };
+        home.save_authorized(&Authorized { desktop: None, programs: vec![grant.clone()] }).unwrap();
+        fs::write(home.file("auth.json"), r#"{"desktop":null}"#).unwrap();
+        assert_eq!(home.authorized().unwrap().programs, vec![grant]);
+        home.wipe_identity().unwrap();
+        assert_eq!(home.authorized().unwrap().programs, Vec::<ProgramGrant>::new());
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

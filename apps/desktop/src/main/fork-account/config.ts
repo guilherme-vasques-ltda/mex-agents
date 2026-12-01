@@ -1,7 +1,18 @@
+import type { officialAccount } from '../../shared/fork-official-account'
+
 /** Explicit build-time pins. Values are public configuration, never credentials. */
 export type AccountConfig =
   | { kind: 'unavailable'; reason: 'missing' | 'invalid' }
   | { kind: 'configured'; frontendOrigin: string; proxyOrigin: string; tokenOrigin: string; cloudOrigin: string; issuer: string; deploymentId: string; env: 'main' | 'dev'; manifestHash: string }
+
+export function officialRelayConfig(config: ReturnType<typeof officialAccount> | undefined): AccountConfig {
+  if (!config?.cloudURL || !config.deploymentId || !config.manifestHash) return { kind: 'unavailable', reason: 'missing' }
+  return {
+    kind: 'configured', env: 'main', issuer: config.clerkFrontendOrigin, frontendOrigin: config.clerkFrontendOrigin,
+    proxyOrigin: config.clerkProxyOrigin, tokenOrigin: config.clerkTokenOrigin, cloudOrigin: config.cloudURL,
+    deploymentId: config.deploymentId, manifestHash: config.manifestHash,
+  }
+}
 
 function origin(value: unknown): string | null {
   if (typeof value !== 'string') return null

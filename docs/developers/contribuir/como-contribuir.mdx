@@ -32,6 +32,9 @@ Rode só a verificação da parte que você mudou.
   `node tools/ci-bastidor.mjs local` ([guia](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/docs/guides/bastidor.md)).
 - **Mudança de tela:** prints de antes e depois na descrição, com dados fictícios. Se a mudança
   tem movimento, um vídeo curto.
+- **Feature visível para quem usa ou para quem integra:** atualize a documentação do Mintlify em
+  `docs/` no mesmo PR, em linguagem de usuário ou de developer. Se o código mudou algo que o
+  `openwiki/` cita, a página e as Claims acompanham no mesmo PR.
 - **Prove que funciona** seguindo o [roteiro de verificação](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/docs/verification/README.md).
 - **Dependência nova:** diga por que ela é necessária e confira a licença antes
   ([AGENTS.md → licenças](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/AGENTS.md)).
@@ -88,6 +91,7 @@ do Hub tem regra própria (`MIRROR_SCHEMA`, no [AGENTS.md](https://github.com/gu
 
 ## Licença da contribuição
 
-O projeto é Apache-2.0 ([LICENSE](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/LICENSE)). Ao enviar um PR, você concorda em licenciar sua
-contribuição nos mesmos termos. Mande só código seu ou de fonte com licença compatível, com o
+O código do projeto é Apache-2.0 ([LICENSE](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/LICENSE)), exceto a pasta `enterprise/`, que segue a Elastic
+License 2.0 ([Licenças](/developers/licencas)). A arte própria da Mexerica (imagens, ícones, Mexeriquinhas, avatares, fundos e logo) tem direitos reservados e não é Apache-2.0 ([regra da arte](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/brand/LICENCA-DA-ARTE.md)). Ao enviar um PR de código, você concorda em licenciar sua
+contribuição nos termos da parte que ela muda. Não envie arte sua para a pasta de arte sem combinar antes. Mande só código seu ou de fonte com licença compatível, com o
 crédito em [THIRD_PARTY.md](https://github.com/guilherme-vasques-ltda/mexerica-agents/blob/main/THIRD_PARTY.md) quando copiar algo.

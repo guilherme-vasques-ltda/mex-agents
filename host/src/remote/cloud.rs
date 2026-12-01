@@ -120,6 +120,7 @@ struct Request {
     /// The confirmation code (MX-149), computed with the SAS; never listed, only returned once approved and saved.
     confirm_code: Option<String>,
     transcript: Option<String>,
+    a2_session: bool,
     incarnation: [u8; 16],
     consuming: bool,
     created_at: i64,
@@ -225,6 +226,7 @@ pub fn update_status(hub: &Hub, f: impl FnOnce(&mut CloudStatus)) {
         crate::fork::workspace::reter_troca(hub, &s, novo.owner.as_ref().map(|o| o.user_id.as_str()));
         if novo.owner.as_ref().map(|o| &o.user_id) != s.owner.as_ref().map(|o| &o.user_id) {
             crate::fork::autoridade::epoca_dono::avancar(&hub.cloud.owner_generation);
+            hub.analytics.autorizacao_mudou();
         }
         let mudou = *s != novo;
         *s = novo;
@@ -532,7 +534,7 @@ pub fn apply_grants(hub: &Hub, grants: &[Grant]) -> Result<()> {
         let listed = grants.iter().position(|g| Some(&g.grant_id) == d.grant_id.as_ref() && g.device_key == d.key);
         if let Some(i) = listed {
             known[i] = true;
-            hub.store.set_lease(&d.key, until)?;
+            hub.store.renew_account_lease(&d.key, &grants[i].grant_id, until)?;
         } else {
             tracing::info!(device = d.key, "account device's grant is gone from the cloud");
             hub.revoke_device(&d.key)?;
@@ -636,6 +638,7 @@ async fn sync_requests(hub: &Hub, base: &str, list: Vec<StateRequest>) {
                         code: None,
                         confirm_code: None,
                         transcript: None,
+                        a2_session: false,
                         incarnation: crypto::random(),
                         consuming: false,
                         created_at: s.created_at,
@@ -670,12 +673,16 @@ async fn sync_requests(hub: &Hub, base: &str, list: Vec<StateRequest>) {
             }
             let Some(nd) = s.device_nonce.as_deref() else { continue };
             // The second code is computed first: without it (invalid requestId) the request is never approvable.
-            let accepted =
-                crypto::unb64_n::<32>(nd).ok().filter(|nd| crypto::sas_commit(&dk, nd) == r.commit).and_then(|nd| {
-                    crypto::access_confirm_code(&hub.identity.sign_pub(), &dk, &nd, &r.host_nonce, &r.id)
-                        .map(|confirm| (nd, confirm))
-                });
-            if let Some((nd, confirm_code)) = accepted {
+            let accepted = crypto::unb64_n::<32>(nd).ok().and_then(|nd| {
+                let a2_session = crypto::sha256(&[b"mexerica/a2/session/v1", &dk, &nd]) == r.commit;
+                if !a2_session && crypto::sas_commit(&dk, &nd) != r.commit {
+                    return None;
+                }
+                crypto::access_confirm_code(&hub.identity.sign_pub(), &dk, &nd, &r.host_nonce, &r.id)
+                    .map(|confirm| (nd, confirm, a2_session))
+            });
+            if let Some((nd, confirm_code, a2_session)) = accepted {
+                r.a2_session = a2_session;
                 r.code = Some(crypto::sas_code(&hub.identity.sign_pub(), &dk, &nd, &r.host_nonce));
                 r.confirm_code = Some(confirm_code);
                 r.transcript = Some(approval::transcript(
@@ -779,7 +786,11 @@ fn set_nonce_budget(store: &Store, sent: &[i64]) -> Result<()> {
 }
 
 fn grantable_scopes(scopes: &[Scope]) -> Vec<Scope> {
-    scopes.iter().copied().filter(|s| !matches!(s, Scope::OwnerDevices | Scope::Executor | Scope::WebChat)).collect()
+    scopes
+        .iter()
+        .copied()
+        .filter(|s| !matches!(s, Scope::OwnerDevices | Scope::Executor | Scope::WebChat | Scope::A2Session))
+        .collect()
 }
 
 #[derive(Clone)]
@@ -938,9 +949,11 @@ pub async fn decide_as(
                     platform: request.platform.clone(),
                     source: DeviceSource::Account,
                     grant_id: Some(grant.to_owned()),
-                    scopes: authority
-                        .as_ref()
-                        .map_or_else(|| vec![Scope::Control, Scope::Screen], |d| d.scopes.clone()),
+                    scopes: if request.a2_session {
+                        vec![Scope::A2Session]
+                    } else {
+                        authority.as_ref().map_or_else(|| vec![Scope::Control, Scope::Screen], |d| d.scopes.clone())
+                    },
                     lease_until: Some(now_ms() + LEASE_MS),
                     created_at: now_ms(),
                     last_seen_at: None,
@@ -1171,16 +1184,32 @@ mod tests {
 
     #[tokio::test]
     async fn access_request_needs_a_matching_reveal_before_approval() {
+        access_request_reveal_and_approval(false).await;
+    }
+
+    #[tokio::test]
+    async fn inscricao_composio_aceite_persiste_apenas_escopo_de_sessao() {
+        access_request_reveal_and_approval(true).await;
+    }
+
+    async fn access_request_reveal_and_approval(official: bool) {
         let hub = temp_hub();
         let fake = Arc::new(FakeCloud::default());
         let base = fake_cloud(fake.clone()).await;
         hub.store.kv_set("test_cloud_url", &base).unwrap();
-        let (dk, other_dk): ([u8; 32], [u8; 32]) = (crypto::random(), crypto::random());
-        let (nd, wrong): ([u8; 32], [u8; 32]) = (crypto::random(), crypto::random());
+        let (dk, other_dk) = ([42; 32], [23; 32]);
+        let (nd, wrong) = ([19; 32], [36; 32]);
         let request = |id: &str, host_nonce: Option<String>, device_nonce: Option<[u8; 32]>| {
             let dk = if id == "req_bad" { other_dk } else { dk };
-            json!({"requestId": id, "deviceKey": b64(&dk), "deviceName": "Kevin's iPhone", "platform": "ios",
-                "email": "k@example.com", "commit": b64(&crypto::sas_commit(&dk, &nd)),
+            let commit = if official && id == "req_ok" {
+                "AUvSHqxTtGb_0pApsG6E_za1UFjIHzNRCABe0G2yzWM".to_owned()
+            } else if official {
+                b64(&crypto::sha256(&[b"mexerica/a2/session/v1", &dk, &nd]))
+            } else {
+                b64(&crypto::sas_commit(&dk, &nd))
+            };
+            json!({"requestId": id, "deviceKey": b64(&dk), "deviceName": "Fixture", "platform": "macos",
+                "email": "conta@example.invalid", "commit": commit,
                 "hostNonce": host_nonce, "deviceNonce": device_nonce.map(|n| b64(&n)),
                 "createdAt": now_ms(), "expiresAt": now_ms() + 60_000})
         };
@@ -1232,6 +1261,18 @@ mod tests {
         );
         let d = hub.store.device(&b64(&dk)).unwrap();
         assert_eq!((d.source, d.grant_id.as_deref()), (DeviceSource::Account, Some("grt_new")));
+        if official {
+            assert_eq!(d.scopes, [Scope::A2Session]);
+            let mut altered = d.clone();
+            altered.scopes = vec![Scope::Control, Scope::Screen];
+            assert!(hub.store.put_device(&altered).is_err());
+            hub.store.renew_account_lease(&d.key, "grt_other", 0).unwrap();
+            assert_eq!(hub.store.device(&d.key).unwrap().lease_until, d.lease_until);
+            apply_grants(&hub, &[Grant { grant_id: "grt_new".into(), device_key: d.key.clone() }]).unwrap();
+            assert_eq!(hub.store.device(&d.key).unwrap().scopes, [Scope::A2Session]);
+        } else {
+            assert_eq!(d.scopes, [Scope::Control, Scope::Screen]);
+        }
         assert_eq!(hub.cloud.requests_json().len(), 0);
     }
 

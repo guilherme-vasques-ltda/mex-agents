@@ -117,6 +117,7 @@ async fn request_legada_admitida_antes_do_bump_nao_grava_na_transacao() {
     let (tx, mut rx) = mpsc::channel(1);
     let (prazo, _) = tokio::sync::watch::channel(None);
     let mut canal = Channel {
+        relay: false,
         porta: Porta::default(),
         hub: hub.clone(),
         tx,
@@ -130,6 +131,7 @@ async fn request_legada_admitida_antes_do_bump_nao_grava_na_transacao() {
         quadros: false,
         browser: None,
         sessao: None,
+        via: Via::Inicial,
         prazo,
         th: [0; 32],
         epoch: admissao.epoch,
@@ -293,6 +295,7 @@ async fn request_cancelada_conclui_sem_tomar_sub_ou_request_do_mesmo_id() {
     // O mesmo handle/dispatch e a fila de saída usados após abrir o frame do canal.
     // A identidade vem da autenticação real, não de um Caller fabricado pelo teste.
     let mut canal = Channel {
+        relay: false,
         porta: Porta::default(),
         hub: hub.clone(),
         tx,
@@ -306,6 +309,7 @@ async fn request_cancelada_conclui_sem_tomar_sub_ou_request_do_mesmo_id() {
         quadros: false,
         browser: None,
         sessao: None,
+        via: Via::Inicial,
         prazo: tokio::sync::watch::channel(None).0,
         th: [0; 32],
         epoch: hub.workspace.atual(),

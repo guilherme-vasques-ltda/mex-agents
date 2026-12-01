@@ -934,7 +934,7 @@ mod mascara_codigo_tests;
 mod cadeias_tests;
 
 #[cfg(test)]
-#[path = "../../fork/whatsapp/passos_tests.rs"]
+#[path = "../../fork/plugins/whatsapp/passos_tests.rs"]
 mod whatsapp_passos_tests;
 
 #[cfg(test)]

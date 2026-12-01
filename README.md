@@ -34,7 +34,7 @@ O **Hub** guarda o estado, as regras e roda os motores; o **app de desktop**, a 
 
 - Código de nuvem e relay hospedados (serviços em nuvem e versão web hospedada; a versão Web local e a demo local do desktop estão neste repositório).
 - Logos de agentes de terceiros e o logotipo da Apple: o app mostra ícones genéricos. As logos dos serviços do catálogo de conectores estão incluídas, só para identificar cada serviço, e continuam sendo marcas de seus titulares (ver [TRADEMARK.md](TRADEMARK.md) e [THIRD_PARTY.md](THIRD_PARTY.md)).
-- Arte de terceiros: os 43 ícones de agentes, o logotipo da Apple, `google.svg` e `computer-linux.svg` continuam neutros. Licenças e marca em [THIRD_PARTY.md](THIRD_PARTY.md) e [TRADEMARK.md](TRADEMARK.md). Da arte própria da Mexerica (ver "O que está aqui"), só as Mexeriquinhas e as 19 opções de ícone (`padrao.png` fora) são Apache-2.0; o resto da arte da Mexerica fica com os direitos reservados e só vale dentro da Mexerica (regra e caminhos em [brand/LICENCA-DA-ARTE.md](brand/LICENCA-DA-ARTE.md)).
+- Arte de terceiros: os 43 ícones de agentes, o logotipo da Apple, `google.svg` e `computer-linux.svg` continuam neutros. Licenças e marca em [THIRD_PARTY.md](THIRD_PARTY.md) e [TRADEMARK.md](TRADEMARK.md). Da arte própria da Mexerica (ver "O que está aqui"), nenhuma imagem é Apache-2.0 (a partir do commit de 30/11/2026 a arte, inclusive as Mexeriquinhas, os ícones opcionais e os avatares, não é mais Apache-2.0); toda ela fica com os direitos reservados (© 2026 Guilherme Vasques Ltda.) e só vale dentro da Mexerica (regra e caminhos em [brand/LICENCA-DA-ARTE.md](brand/LICENCA-DA-ARTE.md)).
 - Configuração de serviços e segredos (chaves, endereços reais, contas).
 
 ## Como verificar (sem rede de produção)

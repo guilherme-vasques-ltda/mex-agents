@@ -105,6 +105,9 @@ pub struct Connector {
     /// Login pelo navegador à espera da confirmação do dono; nunca é usado nem renovado.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) candidata: Option<crate::fork::conectores::conta_do_cartao::Candidata>,
+    /// Conta do Composio: o app dela no projeto da pessoa (`gmail`). Só o Hub grava, ao ligar o app aos bots.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) composio_app: Option<String>,
 }
 
 impl Connector {
@@ -187,6 +190,7 @@ impl Connector {
             "liberacoes": self.liberacoes,
             "space": self.space,
             "identidade": self.identidade,
+            "composioApp": self.composio_app,
             "cartao": self.cartao,
             "login": self.candidata.as_ref().map(|c| json!({"estado": "confirmar", "geracao": c.geracao, "expira": c.expira})),
             "auth": match &self.oauth {
@@ -378,6 +382,7 @@ mod tests {
             identidade: None,
             cartao: None,
             candidata: None,
+            composio_app: None,
         };
         let exe = std::path::Path::new("/bin/codync-host");
         let config = c.acp(exe, 1).unwrap();
@@ -417,6 +422,7 @@ mod tests {
             identidade: None,
             cartao: None,
             candidata: None,
+            composio_app: None,
         };
         save_connectors(&store, &[c]).unwrap();
         assert_eq!(verify::verify(&store, "exemplo-mcp", (19222, None)).await.unwrap()["status"], "ready");

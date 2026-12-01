@@ -92,6 +92,11 @@ const LOCAL_ONLY: &[&str] = &[
     "planoCodigoTestar",
     "planoCodigoSalvar",
     "planoCodigoRemover",
+    // Composio com a chave da própria pessoa: a chave é colada no próprio computador.
+    "composioPropria",
+    "composioPropriaSalvar",
+    "composioPropriaRemover",
+    "composioPropriaConectar",
     "pairing",
     "computerCall",
     "computerTools",
@@ -211,6 +216,9 @@ pub fn authorize(hub: &Hub, key: &str) -> Result<Device, RejectCode> {
         return Err(RejectCode::LeaseExpired);
     }
     let d = hub.store.device(key).ok_or(RejectCode::Unauthorized)?;
+    if d.scopes.contains(&Scope::A2Session) {
+        return Err(RejectCode::Unauthorized);
+    }
     if crate::fork::workspace::bloqueado(hub, &d) {
         return Err(RejectCode::Revoked);
     }

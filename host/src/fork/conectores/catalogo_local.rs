@@ -12,6 +12,8 @@ pub(crate) mod mac;
 pub(crate) enum Artefato {
     Binario(&'static Binario),
     Softeria(&'static str),
+    /// Servido pelo próprio Hub, sem processo: as ferramentas dos apps da conta da pessoa no Composio.
+    Composio,
 }
 
 pub(crate) struct Binario {
@@ -48,6 +50,7 @@ pub(crate) fn da_ficha(servico: &str, tipo: &str) -> Option<Artefato> {
     match tipo {
         "outlook.local" => Some(Artefato::Softeria("outlook.local")),
         "microsoft-365.local" => Some(Artefato::Softeria("microsoft-365.local")),
+        "composio.propria" => Some(Artefato::Composio),
         _ => BINARIOS.iter().find(|artefato| artefato.id == tipo).map(Artefato::Binario),
     }
 }
@@ -67,11 +70,13 @@ pub(crate) fn da_conta(conta: &Connector) -> Option<Artefato> {
     if ficha.tipo != super::catalogo_servicos::Tipo::Local {
         return None;
     }
-    da_ficha(servico, tipo)
+    let artefato = da_ficha(servico, tipo)?;
+    let app_valido = conta.composio_app.as_deref().is_some_and(crate::fork::composio_propria::app_valido);
+    (artefato.composio() == app_valido && (artefato.composio() || conta.composio_app.is_none())).then_some(artefato)
 }
 
 pub(crate) fn disponivel_no_chat(conta: &Connector) -> bool {
-    cfg!(any(target_os = "linux", target_os = "macos")) && da_conta(conta).is_some()
+    da_conta(conta).is_some_and(|a| a.composio() || cfg!(any(target_os = "linux", target_os = "macos")))
 }
 
 #[cfg(all(test, unix))]
@@ -119,10 +124,15 @@ impl Artefato {
         matches!(self, Self::Binario(_))
     }
 
+    pub(crate) fn composio(&self) -> bool {
+        matches!(self, Self::Composio)
+    }
+
     pub(crate) fn id(&self) -> &'static str {
         match self {
             Self::Binario(b) => b.id,
             Self::Softeria(id) => id,
+            Self::Composio => "composio.propria",
         }
     }
 
@@ -148,6 +158,7 @@ impl Artefato {
             Self::Softeria(_) => super::microsoft_artifact::preparar(raiz.join("mcp-artifacts")).await,
             #[cfg(not(any(target_os = "linux", target_os = "macos")))]
             Self::Softeria(_) => anyhow::bail!("Artefato MCP local indisponível nesta plataforma"),
+            Self::Composio => anyhow::bail!("O Composio é servido pelo Hub, sem processo local"),
         }
     }
 }

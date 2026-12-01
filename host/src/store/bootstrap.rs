@@ -124,7 +124,7 @@ fn upgrade_acl_update(c: &Connection) -> Result<()> {
     Ok(())
 }
 
-fn config(c: &Connection) -> Result<Option<TrustedGeneration>> {
+pub(crate) fn config(c: &Connection) -> Result<Option<TrustedGeneration>> {
     let raw: Option<String> =
         c.query_row("SELECT config FROM bootstrap_generation WHERE singleton=1", [], |r| r.get(0)).optional()?;
     raw.map(|s| serde_json::from_str(&s).map_err(Into::into)).transpose()
@@ -749,8 +749,11 @@ impl Store {
                 Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
             })?;
         let scopes: Vec<Scope> = serde_json::from_str(&row.2)?;
-        let allowed: Vec<Scope> =
-            scopes.iter().copied().filter(|s| *s != Scope::OwnerDevices && *s != Scope::Executor).collect();
+        let allowed: Vec<Scope> = scopes
+            .iter()
+            .copied()
+            .filter(|s| !matches!(s, Scope::OwnerDevices | Scope::Executor | Scope::A2Session))
+            .collect();
         ensure!(
             row.0 == "account"
                 && row.1.as_deref() == Some(decider_grant)
@@ -759,7 +762,8 @@ impl Store {
                 && !allowed.is_empty()
                 && allowed == expected_scopes
                 && device.source == DeviceSource::Account
-                && device.scopes == allowed
+                && (device.scopes == allowed
+                    || allowed.contains(&Scope::Control) && device.scopes == [Scope::A2Session])
                 && device.grant_id.is_some(),
             "deciding grant changed"
         );
@@ -1135,6 +1139,25 @@ mod tests {
         assert!(s.device("next").is_none());
         s.bootstrap_put_delegated("owner-key", "grt_owner", &[Scope::Control], &next, 2_000).unwrap();
         assert_eq!(s.device("next").unwrap().scopes, vec![Scope::Control]);
+        let screen_owner = Device {
+            key: "screen-owner".into(),
+            grant_id: Some("grt_screen_owner".into()),
+            scopes: vec![Scope::Screen, Scope::OwnerDevices],
+            ..owner
+        };
+        s.put_device(&screen_owner).unwrap();
+        let session = Device {
+            key: "session".into(),
+            grant_id: Some("grt_session".into()),
+            scopes: vec![Scope::A2Session],
+            ..next
+        };
+        assert!(
+            s.bootstrap_put_delegated("screen-owner", "grt_screen_owner", &[Scope::Screen], &session, 2_000).is_err()
+        );
+        assert!(s.device("session").is_none());
+        s.bootstrap_put_delegated("owner-key", "grt_owner", &[Scope::Control], &session, 2_000).unwrap();
+        assert_eq!(s.device("session").unwrap().scopes, vec![Scope::A2Session]);
     }
 
     // D70 do encaixe de época OAuth, sem ampliar os emissores/autoridade ACS4.

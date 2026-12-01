@@ -275,6 +275,7 @@ pub(crate) fn open_allows(caller: &Caller, method: &str, body: &Value) -> bool {
             }
         }
         _ if crate::fork::projetos::LOCAL_MANUAL_METHODS.contains(&method) => matches!(caller, Caller::Local),
+        _ if crate::fork::composio_propria::METHODS.contains(&method) => matches!(caller, Caller::Local),
         _ if crate::fork::engine_setup::open_login_method(method) => true,
         _ => false,
     }
@@ -386,6 +387,15 @@ mod tests {
             "donnaWhatsappUnknown",
         ] {
             assert!(!open_allows(&Caller::Local, method, &json!({})), "{method} continua fechado");
+        }
+    }
+
+    #[test]
+    fn open_deixa_so_o_dono_local_usar_a_chave_propria_do_composio() {
+        let device = Caller::Device { key: "aparelho".into(), scopes: vec![Scope::Control], autoridade: None };
+        for method in crate::fork::composio_propria::METHODS {
+            assert!(open_allows(&Caller::Local, method, &json!({})), "{method} é livre para o dono local");
+            assert!(!open_allows(&device, method, &json!({})), "{method} não abre para aparelho");
         }
     }
 

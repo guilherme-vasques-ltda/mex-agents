@@ -86,20 +86,35 @@ export function createChannel(proto: Protocol) {
     private readonly subs = new Map<number, Sub>()
     private readonly keys: ChannelKeys
     private readonly wire: ChannelWire
+    private readonly prove?: (hubId: string, method: string) => Promise<PossessionProof>
     /** `null` até haver 4 bytes para decidir se a mensagem é um quadro (a assinatura pode vir dividida em pedaços). */
     private binary: boolean | null = null
     private frameSink: FrameSink | null = null
     /** O Hub aceitou `browserFramesV1`; sem isso, qualquer quadro recebido quebra o canal. */
     readonly framesNegotiated: boolean
 
-    constructor(keys: ChannelKeys, wire: ChannelWire, framesNegotiated = false) {
+    constructor(keys: ChannelKeys, wire: ChannelWire, framesNegotiated = false,
+      prove?: (hubId: string, method: string) => Promise<PossessionProof>) {
       this.keys = keys
       this.wire = wire
+      this.prove = prove
       this.framesNegotiated = framesNegotiated
     }
 
     get isOpen() {
       return !this.closed
+    }
+
+    async callWithPossession(hubId: string, method: string, body: unknown, timeoutMs: number, authorize: () => boolean): Promise<CallResult> {
+      if (!this.isOpen || !this.prove || !authorize()) return { kind: 'notSent', reason: 'notReady' }
+      let pop: PossessionProof
+      try {
+        pop = await this.prove(hubId, method)
+      } catch {
+        return { kind: 'notSent', reason: 'notReady' }
+      }
+      if (!this.isOpen || !authorize()) return { kind: 'notSent', reason: 'notReady' }
+      return this.call(method, body, timeoutMs, authorize, pop)
     }
 
     /** Um quadro `f` recebido. Lança `ChannelBroken` (o canal inteiro deve ser descartado). */
@@ -202,7 +217,8 @@ export function createChannel(proto: Protocol) {
       return true
     }
 
-    call(method: string, body: unknown = null, timeoutMs = 20_000, authorize?: () => boolean, pop?: PossessionProof): Promise<CallResult> {
+    call(method: string, body: unknown = null, timeoutMs = 20_000, authorize?: () => boolean, pop?: PossessionProof,
+      onTimeout: 'cancel' | 'local' = 'cancel'): Promise<CallResult> {
       if (this.closed) return Promise.resolve({ kind: 'notSent', reason: 'notReady' })
       // O Hub só inscreve e controla o navegador ao vivo com `browserFramesV1` aceito neste canal.
       if (method.startsWith('browserStream') && !this.framesNegotiated) return Promise.resolve({ kind: 'notSent', reason: 'notReady' })
@@ -215,7 +231,7 @@ export function createChannel(proto: Protocol) {
         const timer = setTimeout(() => {
           if (!this.pending.delete(id)) return
           // O Hub descarta a resposta; uma mutação já iniciada não é desfeita (§6.5).
-          if (!this.closed) this.send({ id, cancel: true })
+          if (onTimeout === 'cancel' && !this.closed) this.send({ id, cancel: true })
           resolve({ kind: 'unknown', reason: 'timeout' })
         }, timeoutMs)
         this.pending.set(id, { resolve, timer })
@@ -318,9 +334,9 @@ export function createChannel(proto: Protocol) {
       }
       if (m.t !== 'welcome') return false
       try {
-        const keys = this.started.finish(m)
+        const { keys, prove } = this.started.finishWithPossession(m)
         const accepted = this.offeredFrames && Array.isArray(m.caps) && m.caps.includes(FRAMES_CAPABILITY)
-        this.finish({ kind: 'ready', channel: new Channel(keys, this.wire, accepted) })
+        this.finish({ kind: 'ready', channel: new Channel(keys, this.wire, accepted, prove) })
       } catch (error) {
         this.finish({ kind: 'identityMismatch', message: error instanceof HandshakeError ? error.message : HANDSHAKE_INVALID })
       }

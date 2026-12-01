@@ -30,7 +30,7 @@ No Hub, bot é uma configuração durável (`bots.config`) com identidade, Space
 
 O perfil guarda o `id`, o `spaceId`, o `kind` (`agent` ou `group`), nome, instruções e o motor. Bot de grupo não tem agente próprio; ele reúne membros e um líder de canal, e o Hub entrega aos bots do grupo. A permissão é `ask` ou `auto`, e o perfil registra se a escolha foi explícita do usuário (`permissionChosenByUser`).
 
-Bots criados por outro bot herdam a autonomia mais restritiva entre o criador e a configuração geral, a menos que o usuário tenha escolhido a permissão, e copiam as skills do criador. Bot criado pelo dono pelo app não recebe conectores, logins nem skills por padrão: essas escolhas são explícitas (D91/D166), e a criação por RPC grava `createdBy` nulo. O motor padrão é Codex quando disponível e com login; senão Claude, depois outro agente curado disponível.
+Bots criados por outro bot herdam a autonomia mais restritiva entre o criador e a configuração geral, a menos que o usuário tenha escolhido a permissão, e copiam as skills do criador. Bot criado pelo dono pelo app não recebe conectores, logins nem skills por padrão: essas escolhas são explícitas, e a criação por RPC grava `createdBy` nulo. O motor padrão é Codex quando disponível e com login; senão Claude, depois outro agente curado disponível.
 
 ## Berga em Hub novo e Hub preservado
 
