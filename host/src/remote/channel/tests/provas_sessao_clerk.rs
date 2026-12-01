@@ -153,9 +153,9 @@ async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
     assert_eq!(hub.store.device(&dk).unwrap().grant_id, device.grant_id);
     for metodo in ["composioEnrollmentChallenge", "composioEnrollmentConfirm"] {
         let corpo = if metodo == "composioEnrollmentConfirm" {
-            json!({"nonce": "nonce-ficticio", "deviceSignature": "assinatura-ficticia"})
+            json!({"nonce": "nonce-ficticio", "deviceSignature": "assinatura-ficticia", "envelope": "{}"})
         } else {
-            json!({})
+            json!({"envelope": "{}"})
         };
         let mut sem_posse = envelope(&relay, &hub, metodo, corpo.clone());
         sem_posse.as_object_mut().unwrap().remove("pop");

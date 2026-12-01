@@ -66,6 +66,34 @@ test('sem clique só há leitura: nada é registrado nem reivindicado no login o
   assert.equal(cloud.registration, 'unregistered')
 })
 
+test('a inscrição incerta só permite consulta e a resposta anterior some ao trocar de conta', async () => {
+  const { ForkCloudModel } = await load()
+  const b = bridge(), account = accountFake()
+  const cloud = new ForkCloudModel(b.api, account, () => 'Mac')
+  cloud.start()
+  b.answers[0].resolve(result(state('linked', 1, { computerId: HUB }), { composioAvailable: true }))
+  await settle()
+  const confirm = cloud.sendComposio('composioConfirm', HUB)
+  b.answers[1].reject(new Error('disconnected'))
+  await confirm
+  assert.equal(cloud.composioStatusOf(HUB), 'unknown')
+  await cloud.sendComposio('composioConfirm', HUB)
+  await cloud.sendComposio('composioPrepare', HUB)
+  assert.equal(b.sent.length, 2)
+  const read = cloud.sendComposio('composioStatus', HUB)
+  b.answers[2].resolve(result(state('notSent', 1), { composioEnrollment: 'unregistered' }))
+  await read
+  assert.equal(cloud.composioStatusOf(HUB), 'unknown')
+  assert.equal(cloud.state?.kind, 'linked')
+  const late = cloud.sendComposio('composioStatus', HUB)
+  account.bump()
+  b.answers[3].resolve(result(state('notSent', 1), { composioEnrollment: 'active' }))
+  await late
+  b.answers[4].resolve(result(state('signedOut', 2)))
+  await settle()
+  assert.equal(cloud.composioStatusOf(HUB), undefined)
+})
+
 test('A→B→A: resposta e evento da sessão anterior não voltam; o anexo some na troca', async () => {
   const { ForkCloudModel } = await load()
   const b = bridge(), account = accountFake()

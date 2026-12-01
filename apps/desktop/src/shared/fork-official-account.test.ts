@@ -16,6 +16,19 @@ const fields = {
 const plist = (values: Record<string, string>) => `<plist version="1.0"><dict>${Object.entries(values).map(([key, value]) => `<key>${key}</key><string>${value}</string>`).join('')}</dict></plist>`
 const relay = { cloudURL: 'https://relay.example.invalid', deploymentId: 'main-fixture', manifestHash: 'a'.repeat(64) }
 
+test('raízes públicas da inscrição entram juntas no hash do build oficial', () => {
+  const composioAdminRoot = Buffer.alloc(32, 1).toString('base64url')
+  const composioWorkerRoot = Buffer.alloc(32, 2).toString('base64url')
+  const config = officialAccountPlist(plist({ ...fields, ...relay, composioAdminRoot, composioWorkerRoot }))
+  assert.ok(config)
+  assert.equal(config.composioAdminRoot, composioAdminRoot)
+  assert.equal(config.composioWorkerRoot, composioWorkerRoot)
+  assert.notEqual(officialConfigHash(config), officialConfigHash(officialAccountPlist(plist({ ...fields, ...relay }))!))
+  assert.equal(officialAccountPlist(plist({ ...fields, ...relay, composioAdminRoot })), null)
+  assert.equal(officialAccountPlist(plist({ ...fields, ...relay, composioAdminRoot, composioWorkerRoot: composioAdminRoot })), null)
+  assert.equal(officialAccountPlist(plist({ ...fields, composioAdminRoot, composioWorkerRoot })), null)
+})
+
 test('login oficial não habilita pareamento sem os três campos do relay no artefato', () => {
   const login = officialAccountPlist(plist(fields))!
   assert.equal(officialRelayConfig(login).kind, 'unavailable')

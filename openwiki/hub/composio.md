@@ -29,7 +29,7 @@ O catálogo só lista as fichas `outlook` e `microsoft-365` quando o pedido é d
 
 A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnrollmentConfirm`. Na via de controle, o despacho da API os entrega a `composio_nuvem::inscricao::call` depois da checagem de permissão do dispositivo, e os dois constam da lista de métodos de `acesso_rpc`. A janela de uma inscrição é de 120 segundos.
 
-O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. O artefato oficial com configuração de relay pode concluir o vínculo A2 com a sessão verificada do titular. Isso não inscreve o Hub no Composio. O Hub aceita desafio e confirmação A2 apenas no canal dedicado via relay, sem passar pelo despacho geral. Exige `MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT`, assinado e separado do desafio, e confere o contexto também na transação de consumo do nonce. O desktop ainda não envia essas chamadas.
+O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. O pareamento A2 não inscreve o Hub. Após verificação administrativa e confirmação do titular no Mac, o app faz a inscrição com o Worker. O Hub recebe o envelope v2 apenas no canal dedicado A2 via relay, sem passar pelo despacho geral. Exige `MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT`, assinado e configurado separadamente, e confere o contexto na transação de consumo do nonce.
 
 ## Chave própria por Space
 

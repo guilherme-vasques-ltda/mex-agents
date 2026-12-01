@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:96c8e4f4dfbf36a60a270658ff687853339129fa4a12b904fd9f5ba5a2b124c5",
+  "pageVersion": "sha256:da10b59617d7951e7aafc2faf6255331a3bb789129c7f8450096402509659b01",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -204,15 +204,23 @@
     },
     {
       "id": "claim_2d0799bfdd4a41219ddf05387e2fd73f",
-      "statement": "O vínculo A2 do desktop oficial não faz a inscrição no Composio por si só. O Hub reserva a via de inscrição A2 ao canal dedicado pelo relay, e o vínculo do desktop ainda não pede desafio ou confirmação.",
+      "statement": "Vincular o desktop oficial não inscreve o Hub. O titular confirma a inscrição separadamente na janela nativa; o Main só pede o desafio depois de verificar o contexto lido do Worker.",
       "evidence": [
         {
           "resource": "repo://host/src/remote/channel.rs#L1141-L1148",
           "version": "repo-lines-v1:sha256:9de16a494efaadddfe8c37c062fe85ccf327473670d56ff58954ce5406abd9f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdmZjliMmU0NTIyODNjNWQwMWEzYTZmMDIyODM3Yzg2NGQ0MTRjNWZkZTY4MTNiOGIyMGU1NTQ1MmJiNTQ3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljMTM1OTA2NjU2MzIzZDFjNWVhNDE2NTRlZTY2YWZiNTg1YWNkY2ZhZWFjYTEyMWQ1ZTMwYmYxOTNlZWRkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxY2ZlZDgzODc4N2E3NWI4Yzk5NjBhZmNhNzBjMTQyY2UwNjZkNDg3Y2EzNTI0Y2I1Zjk4ZWY2YjFmMzdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UzNGRiZTBlZWQyZGVjZTA4Njk5NDljZTQ4MjU0NTRlN2YzNTJhNTNlNDFhMjg1ODVkYjYwZmEwMjEzNzViZCJ9"
         },
         {
-          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L40-L44",
-          "version": "repo-lines-v1:sha256:3cf0277bc5328be39463e08a8890ca3d94332ba20e50f3c3859e93bffb90b228:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE2YWI0NmI0OTkwYjQwYjllMWFmZTExYzAxZTE5Y2ZhYmJlOTA0YjhkMGE5ZDdjZDhjNGI2ZDI5OWU4MzA3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M4NjA1MWI4OGU1NjY0MWNkNTExODAyNDhkYTg5NjI1MGY5MDgzNTFmYmY1YTE0NTZjZDk3MzZlMmJmN2JjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBjMGUyNmJhMTMwZWJhNzU2YmVlY2U2YzJhNTg1OTRhMzI5YjUyOTgyNjBkNDAyODJjMzUwZWNlY2YwMjZiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDdiYzI3ZWI4ZTgwN2Q0NmY1Y2IyYjI1ODQxNzk3MTg2ZDlmNzUyNmUyZDVjNWM4ZWEwMzA4YWUyNjgyMDgzMSJ9"
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L12-L16",
+          "version": "repo-lines-v1:sha256:9d23546c2cc9c61bb96769b04f953fc8bdb4acd2f46c0f260e0bdd43a549b661:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIwYThkZWViY2E0YmM2ZDBjYzVjZmQ1NTg5MTk4YjU5NmQ2MGU2MjJiNjBiNzkyYzUwOWU1OTUwNjU0MDI3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTA2ZDU4YmZhMjU5NjY3MjZkZDQzNjNhYjE4N2YwZTgzYzI1MzhlMWMyYTdjOWYxYjEwYmI0ZjhkODNkY2Y5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJmMTE0MTQ2M2JlZjhkZjRmMWQyZjU0M2RkYTVjMTcxMWIxNzEzOGUwNjE0YzA1MzliZDA1Y2QyOWIzYTg2MSJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-flow.ts#L34-L83",
+          "version": "repo-lines-v1:sha256:d601980ad33ffc3619f273107263a0eaf935850b32735a5b9c70c5d50cf5760c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODZlZGIwN2U3MjkwZTlkYWYzMGQ5MWU0YzIzZjA1NWJiNzBjNWZmMzU3OTI2MzFkNTRkZWU5OGZkNDkzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNDk0NjA2NzFiZDQ1NzJiZWFjNzkzOGRiYzJkYzU0N2MyZjI5ZTk0YWM0ZDc3MzNmMmMyNmIzMGMxYWFjMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmYTVhOTg1MDNmYTFlOTc0MWUyMGE2OTllZTM1ZmI5NTMzNzNkMjUyMTE1OTc0MTZkZGRiZmMyY2M4M2UxNTMifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-main.ts#L36-L63",
+          "version": "repo-lines-v1:sha256:c3ac160e7b70053f1b66e3a9062e46fbfd1f4cb54b946c1c6ddd46a7d0e70136:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzEwOTdmNTQxYzBiNzc1YjdlMDYxZTI5MmZhMTVjYzY5Mjg4MTEyODJkMDczYTkxNTdkNGUyYjkzMTEyNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyODJhYjFmZGY3ZjIwMGYzZDVmZDUxZWM5YWJlOTAwYzg0NGZiMGRmNmRkYzY5NDc4MDU4NDc4N2EwYjJkNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -265,12 +273,12 @@
       "statement": "O contexto administrativo de inscrição A2 é separado do desafio e reconferido na transação que consome o nonce antes da assinatura do Hub.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/canal.rs#L138-L151",
-          "version": "repo-lines-v1:sha256:f2eaa7b64c9573be91b837028c6448894b873468eacf1c6bad98b0fb5441271a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZmI0Mzk0MzBiYzk4OWQ3OGJlMDc1ZTlkNTU2NmUzMDc3ODllNDAyN2MwM2E0NGQyOGU1ZmRkZWNmZWY3YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMWUyM2JjYjA2YmFiOGJiZjk3ZmQyNDEyMWYzMGVmZTJiNmU4NTc3NDk0YTNmYmEzODY4ZDRkYjIxMTYzMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5MTk1ZGNjZjIwODhhZmI0YTkzMzRlNjFmNDhiMmM4NjljOTUyNWZlZThhOWMzNmE1ODkzZjNhYTVlNmRmNGUifQ"
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/canal.rs#L132-L162",
+          "version": "repo-lines-v1:sha256:2c7fd547be278edc65e0985629d0cc9e374a2f97bb3b56d8aa961419008b33f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ODhiOWU2MmQ2ODdmNmE2MmI4M2QyNzFjYzZhNGE4ZGNkYjdhNjgxMTVlYjE3ZmRkZDAwNmU1Y2Q1ZThjYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMjg5MGYxM2Y2Y2JjZGMwNjMyYTA2OTZlY2Q3ODkyMDY1YjQ3NjJlZjIxZmM4NzM4ZTk3N2I3ODdjZDUxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4YmJhYTExODhjYTIwYzdjOWY3ZTlhYmQzYzcyYjMxNDc1ODk5ZjA1NTg2ZmVlYmQ3NmEyMGRmODEzNmU3NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0YTc4YmY5NDU4MDJhNDUxZTMxZjNjZDY3MTU2ZjcwMzI0MTAwN2RmODAzZTNhN2U4MjBiMGZjN2FjOGFkNTIifQ"
         },
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/canal.rs#L282-L297",
-          "version": "repo-lines-v1:sha256:3d6b685ed4296295e25d059f3ad36b2842ac69b5dbc07229d6336e77c710f92b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNDY3M2Q3ZjU1Y2UwZWVmMGQ4MzQ3M2I5ZmYxY2QxZGMwOTY0MTFmMmY3OWY3NGNhMGNlZDczMzA4NTJkYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxOGE3NWVkYzU4NjEzODkyZDE2NjFkODMxYThhY2FhNzZiMGIzYzAwMjBjNDA5ZTllNGM5ZjA2NzVmOGFiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMzYwZTc4OTM3Mjc0OTA3NjlhYzM4ZTYxMjRhNzZhMGIyOGZkZGJiZjFlYTM1ZDJiOTk4MDYzMjNiMWZjODUifQ"
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/canal.rs#L289-L303",
+          "version": "repo-lines-v1:sha256:1e03ece4a15d29dc72f5eb55c5805290f8b42936f4951c0799cd14cccf9c897a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZGQwNzgyYjdkOGMxY2U1NWQ4OTgyOWQ0YjNiZWMzMjExNDIzZDI3ZjIzYTgzZDQ3MTVhYTJhZTQyNzA1MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMmUxODM4NmE4YzE3MDRjOTVkYzY5Y2I5ZTJhZTFhMGFkOGM3ZmQ5Mzc0NGMyMDMyZmJlNjNkZWYxZjcwM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1MDQ4ODE4YzYzYTg4NDM4MTUxYWIwMzA2NjZkNmI0ZDMyMWM1Mzk4OGE1NDkyNzg4Njc5YTU5YzZiN2I2MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
         },
         {
           "resource": "repo://host/src/fork/composio_nuvem/inscricao.rs#L221-L247",

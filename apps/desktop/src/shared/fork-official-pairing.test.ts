@@ -93,9 +93,21 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
       './device-keys': { deviceSigner: async () => x.signer }, './enroll': x.mod, './connection': {}, './pins': x.pins,
     }, { Buffer, Object, URL, process })
     const frame = { url: 'file:///fixture/index.html?window=chat' }
-    const sender = { mainFrame: frame, isDestroyed: () => false, send() {}, on() {} }
+    const navigation = new Map<string, () => void>()
+    const sender = { mainFrame: frame, isDestroyed: () => false, send() {}, on(name: string, fn: () => void) { navigation.set(name, fn) } }
+    let calledEnrollment = 0
     const launch = () => registerForkCloudService(account as never, {} as never, {} as never,
-      () => [{ isDestroyed: () => false, webContents: sender }] as never, [frame.url], undefined, bindOfficialPairing)
+      () => [{ isDestroyed: () => false, isVisible: () => true, isMinimized: () => false, webContents: sender }] as never, [frame.url], undefined,
+      bindOfficialPairing, outcome === 'success' ? async (_account, _window, intent, live) => {
+        calledEnrollment++
+        assert.equal(live(), true)
+        if (intent.kind === 'composioConfirm') {
+          navigation.get('did-start-navigation')!()
+          assert.equal(live(), false)
+          return 'unknown'
+        }
+        return 'unregistered'
+      } : undefined)
     let service = launch()
     try {
       assert.deepEqual([...handles.keys()], ['forkCloud:invoke'])
@@ -141,6 +153,21 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
       assert.equal(started, outcome === 'wrongDeployment' ? 0 : 1)
       assert.equal(stopped, started)
       assert.deepEqual(requests, outcome === 'wrongDeployment' ? [] : outcome === 'superseded' ? ['composioEnrollmentIdentity'] : ['composioEnrollmentIdentity', 'sessionAuthenticate'])
+      if (outcome === 'success') {
+        assert.equal((await invoke({ kind: 'state' })).composioAvailable, true)
+        assert.equal((await invoke({ kind: 'composioConfirm', computerId: x.cid, hubKey: 'fixture' })).state.kind, 'notSent')
+        assert.equal((await handle({ sender, senderFrame: { ...frame } }, { kind: 'composioConfirm', computerId: x.cid })).state.kind, 'notSent')
+        assert.equal(calledEnrollment, 0)
+        assert.equal((await invoke({ kind: 'composioConfirm', computerId: x.cid })).composioEnrollment, 'unknown')
+        navigation.get('did-navigate')!()
+        assert.equal((await invoke({ kind: 'composioConfirm', computerId: x.cid })).composioEnrollment, 'unknown')
+        assert.equal(calledEnrollment, 1)
+        assert.equal((await invoke({ kind: 'composioStatus', computerId: x.cid })).composioEnrollment, 'unregistered')
+        assert.equal(calledEnrollment, 2)
+      } else {
+        assert.equal((await invoke({ kind: 'composioStatus', computerId: x.cid })).composioEnrollment, 'refused')
+        assert.equal(calledEnrollment, 0)
+      }
     } finally { service.dispose(); await x.clear() }
   })
 }

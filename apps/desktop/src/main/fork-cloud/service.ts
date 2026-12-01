@@ -19,6 +19,7 @@ import { Enrollment, type EnrollmentEffect } from './enroll'
 import { Connection } from './connection'
 import { prepareOfficialPin, reconcilePin } from './pins'
 import type { bindOfficialPairing } from './fork-official-pairing'
+import type { officialComposioEnrollment } from './fork-composio-enrollment-main'
 import type { BootstrapService } from './bootstrap-service'
 import { managedAction } from './managed-connection'
 import { ManagedPoll, type PollOutcome } from './managed-poll'
@@ -60,7 +61,8 @@ function intentOf(value: unknown): ForkCloudIntent | null {
       case 'personalApprove':case 'personalCheck':case 'personalReconcile':case 'personalCancel': {const v=record(value,['kind','attemptId']);return v && typeof v.attemptId==='string' && /^[A-Za-z0-9_-]{22}$/.test(v.attemptId) ? {kind:k.value,attemptId:v.attemptId}:null}
       case 'registerDevice': { const v = record(value, ['kind', 'name']); return v && text(v.name, 100) ? { kind: 'registerDevice', name: v.name } : null }
       case 'startLocal': { const v = record(value, ['kind', 'profileId', 'claim']); return v && text(v.profileId, 128) && typeof v.claim === 'boolean' ? { kind: 'startLocal', profileId: v.profileId, claim: v.claim } : null }
-      case 'startRemote': case 'connect': case 'reconcilePin': { const v = record(value, ['kind', 'computerId']); return v && unb64url(v.computerId, 16) && typeof v.computerId === 'string' ? { kind: k.value, computerId: v.computerId } : null }
+      case 'startRemote': case 'connect': case 'reconcilePin':
+      case 'composioPrepare': case 'composioStatus': case 'composioConfirm': { const v = record(value, ['kind', 'computerId']); return v && unb64url(v.computerId, 16) && typeof v.computerId === 'string' ? { kind: k.value, computerId: v.computerId } : null }
       case 'check': case 'cancel': { const v = record(value, ['kind', 'attemptId']); return v && typeof v.attemptId === 'string' && !!unb64url(v.attemptId, 16) ? { kind: k.value, attemptId: v.attemptId } : null }
       case 'confirm': { const v = record(value, ['kind', 'attemptId', 'code']); return v && typeof v.attemptId === 'string' && !!unb64url(v.attemptId, 16) && typeof v.code === 'string' && /^[0-9]{6}$/.test(v.code) ? { kind: 'confirm', attemptId: v.attemptId, code: v.code } : null }
       case 'checkBootstrap': case 'proveBootstrap': case 'reconcileBootstrap': { const v = record(value, ['kind', 'bootstrapId']); return v && typeof v.bootstrapId === 'string' && !!unb64url(v.bootstrapId, 16) ? { kind: k.value, bootstrapId: v.bootstrapId } : null }
@@ -734,7 +736,7 @@ function trusted(event: IpcMainInvokeEvent | IpcMainEvent, windows: BrowserWindo
 }
 /** Ocioso por 5 min: sem leitura de rede; a volta é percebida por checagem local. */
 const AWAY_IDLE_S = 300
-export function registerForkCloudService(account: AccountService, factory: Factory, local: LocalSource, windows: () => BrowserWindow[], urls: string[], visible: () => boolean = () => true, bindPairing?: PairingBinding) {
+export function registerForkCloudService(account: AccountService, factory: Factory, local: LocalSource, windows: () => BrowserWindow[], urls: string[], visible: () => boolean = () => true, bindPairing?: PairingBinding, enrollComposio?: typeof officialComposioEnrollment) {
   type Entry = { event: IpcMainEvent; connectionId: string; sub: Subscription | null; cleanup: () => void }
   const subscriptions = new Map<string, Entry>()
   const key = (event: IpcMainEvent, id: string) => `${event.sender.id}:${id}`
@@ -794,9 +796,12 @@ export function registerForkCloudService(account: AccountService, factory: Facto
       if (window.isDestroyed() || window.webContents.isDestroyed()) continue
       const frame = window.webContents.mainFrame
       const allowed = urls.some(url => { try { const u = new URL(url); return (u.protocol === 'file:' && u.host === '' || ['http:', 'https:'].includes(u.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) && frame.url.split('#')[0] === url.split('#')[0] } catch { return false } })
-      if (allowed) window.webContents.send('forkCloud:change', value)
+      if (allowed) window.webContents.send('forkCloud:change', enrollComposio && bindPairing ? { ...value, composioAvailable: true } : value)
     }
   }, bindPairing)
+  let enrollingComposio = false
+  let enrollmentTurn = 0
+  let uncertain: { epoch: number; computerId: string } | null = null
   ipcMain.handle('forkCloud:invoke', async (event, ...args: unknown[]) => {
     const denied = () => ({ registration: 'unavailable' as const, recovery: null, state: { kind: 'notSent', epoch: account.sessionEpoch, attemptId: '' }, computers: [] })
     if (!live(event) || args.length !== 1) return denied()
@@ -806,9 +811,31 @@ export function registerForkCloudService(account: AccountService, factory: Facto
     const current = () => live(event) && event.senderFrame === frame && account.sessionEpoch === epoch &&
       (!bindPairing || !loading(event.sender) && documentOf(event.sender) === document)
     if (!current()) return denied()
+    const intent = intentOf(args[0])
+    if (intent?.kind === 'composioPrepare' || intent?.kind === 'composioStatus' || intent?.kind === 'composioConfirm') {
+      const window = bindPairing && windows().find(w => !w.isDestroyed() && w.webContents === event.sender)
+      if (!enrollComposio || !window || enrollingComposio || !window.isVisible() || window.isMinimized())
+        return { ...denied(), composioEnrollment: 'refused' }
+      const unresolved = uncertain?.epoch === epoch && uncertain.computerId === intent.computerId
+      if (unresolved && intent.kind !== 'composioStatus') return { ...denied(), composioEnrollment: 'unknown' }
+      const turn = enrollmentTurn
+      const stillCurrent = () => current() && turn === enrollmentTurn && !window.isDestroyed() && window.isVisible() && !window.isMinimized()
+      enrollingComposio = true
+      try {
+        const status = await enrollComposio(account, window, intent, stillCurrent)
+        if (status === 'unknown' && intent.kind === 'composioConfirm') uncertain = { epoch, computerId: intent.computerId }
+        if (status === 'active' && stillCurrent() && unresolved) uncertain = null
+        return { ...denied(), composioEnrollment: stillCurrent() ? status : 'unknown' }
+      } catch {
+        if (intent.kind === 'composioConfirm') uncertain = { epoch, computerId: intent.computerId }
+        return { ...denied(), composioEnrollment: intent.kind === 'composioConfirm' ? 'unknown' : 'refused' }
+      } finally { enrollingComposio = false }
+    }
+    if (intent?.kind === 'disconnect') enrollmentTurn++
+    if (enrollingComposio && intent?.kind !== 'state' && intent?.kind !== 'disconnect') return denied()
     const result = await service.invoke(args[0], current)
     if (!(args[0] && typeof args[0] === 'object' && (args[0] as { kind?: unknown }).kind === 'state')) poll?.now()
-    return current() ? result : denied()
+    return current() ? enrollComposio && bindPairing ? { ...result, composioAvailable: true } : result : denied()
   })
   if (bindPairing) {
     app.once('will-quit', () => { ipcMain.removeHandler('forkCloud:invoke'); service.dispose() })

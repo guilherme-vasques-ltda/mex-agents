@@ -151,8 +151,8 @@
       "statement": "O empacotamento oficial aceita login sem relay. Para oferecer pareamento A2, fixa cloudURL, deploymentId e manifestHash no hash do pacote e recusa configurar só parte deles.",
       "evidence": [
         {
-          "resource": "repo://apps/desktop/src/shared/fork-official-account.ts#L15-L38",
-          "version": "repo-lines-v1:sha256:a58b84dc7e1e97b35830d9aabf7a08144089f66896ed7ad6ee990e98ca2d8b31:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZThkYzYwNGU2NzBlZDU4NjQwMDEyNGVkYjExZDA3ODk1YmQ3NDhkNGZlZmZmYjk1NDUxOTJhN2VjYjRjMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkY2Y4YTdmNThjMzZjNWJlOTc1ZDE4MDRiMmYyYzhmN2ZkYjNjNzlkMGMzZGI4ZTYzOTQwNGM4N2U5MWYyZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMjU5OTliZDJiOWVlZmVhNWZhMTkzYTYxN2NhMzlhYTg3ODlkODMwZGRlNWJiMWZlNGE0MGMxZDBlOTc5OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MmEwNzQwYzIxZmFlMzRjMjc2YTIwNzI2ZDJmYWQ1YmNhNzc5ZDE4NDk5ODlmZTI4M2I5NjdkOTUzZDkyNGEifQ"
+          "resource": "repo://apps/desktop/src/shared/fork-official-account.ts#L15-L43",
+          "version": "repo-lines-v1:sha256:f435ec601628dd6320e3f1cce4aa26d387e6b51f9fd9afcf42e4ee12e1b09388:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTJlYmRlODlkODg5NTE5NWIyNzliZTU4M2NlYjgyZjFiZWFmNDI1Mzg4Nzc0MjJlMjZkYTc2Mzc0ODRkZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYTM1MDU4OWRjMmIwYjI2ZjBhMTVhZjRmNzQxMWRjZjY2MzdkNTQxZjA4ZmM5MWM2YTRmZjcyMmM0MGRjODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlY2MwNTg0MGM3MDBjMDUwNGQyMWI3NWVlOTJlZmQ3MGM0NDg0NzA4N2ZiNzU0NTkyMjdkMmE3NWFkYWYxZTYifQ"
         },
         {
           "resource": "repo://apps/desktop/tools/account-config.mjs#L12-L22",
