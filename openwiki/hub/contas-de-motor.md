@@ -23,7 +23,7 @@ A sondagem roda sem prompt, sem login e sem ler arquivo de autenticação. Para 
 
 Em Unix, uma conta do Codex que usa o perfil de CLI deste computador pode ter o login copiado para uma pasta própria do Hub. A cópia só vale para conta sem gerenciamento e que não seja migração legada; fora de Unix, o login deste computador não é copiado.
 
-A publicação da cópia é a parte que prova a conta. Ela recusa quando o modo de motor separado está configurado nesta máquina. Em seguida grava o login numa pasta de prova, pede ao Codex a identidade desse login e só grava a cópia definitiva se o estado for conectado e a identidade for a mesma conta do registro. Se a prova falha, a cópia definitiva não é gravada; a pasta de prova é apagada ao sair, e falha ao apagá-la só gera aviso.
+A publicação da cópia é a parte que prova a conta. Ela recusa quando o modo de motor separado está configurado nesta máquina. Em seguida grava o login numa pasta de prova, pede ao Codex a identidade desse login e só grava a cópia definitiva se o estado for conectado e a identidade for a mesma conta do registro. Se a prova falha, a cópia definitiva não é gravada; o Hub tenta apagar a pasta de prova ao sair, e falha ao apagá-la só gera aviso. Se a cópia definitiva já tem os mesmos bytes, a publicação confere o cadastro e devolve essa cópia antes de criar a pasta de prova, sem nova sondagem.
 
 Uma tarefa de fundo com Codex só segue se a conta passa por `applies`. Caso contrário, a seleção recusa com o problema do Codex e não roda a tarefa.
 

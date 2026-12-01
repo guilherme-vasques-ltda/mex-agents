@@ -32,7 +32,7 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 # Modelos, roteamento e consumo
 
-Quando o bot fixa uma conta de motor, ela é lida do registro descrito em [Contas de motor](contas-de-motor.md). Sem conta fixada, o registro não é lido e o lançamento usa o login de terminal.
+Quando o bot fixa uma conta de motor, ela é lida do registro descrito em [Contas de motor](contas-de-motor.md). Sem conta fixada, a sessão extra escolhe uma conta do registro na edição Open; fora dela, fixa o login do Codex deste computador, se ele estiver conectado.
 
 ## Escolha fixa e resolução local
 

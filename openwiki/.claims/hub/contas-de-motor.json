@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1f0754f710bc386c7d65b523eb0cd744cdf35e022a359faa63f3a692221d1ac2",
+  "pageVersion": "sha256:34ff5f7bf2bb136ef2c183c6b7221af079f2613cab4bd6ff53deeece7dab2cbd",
   "claims": [
     {
       "id": "claim_e496c18079a279e5db7583e29ef66678",
@@ -174,11 +174,21 @@
     },
     {
       "id": "claim_fa3bae736e9314e9c4b8a760b791accd",
-      "statement": "A pasta de prova do login é apagada ao sair, com ou sem prova.",
+      "statement": "Ao sair, o Hub tenta apagar a pasta de prova do login, com ou sem prova; se a remoção falha, só grava aviso.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L362-L369",
           "version": "repo-lines-v1:sha256:0c9ed8f8e14d4b910fe41aef2a9517a923775c0fe4dccb467cf4fd1d25aba078:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNlMWFiMmY5Y2JkYjkwZDVhYzk4OGE0NjcyNTAyMWRiYzVkOWUyMTg1ZmI0NTI3ZmY5NjM1MjJjOTQxMjNkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIyNTAyZjI1YzVkMDU0ZjM0ODI4NjVhODgxODJhN2Q3MGExOGQyMGYwOTcxNTM5YzVhMTYyZTE5YTljYTI1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNlYmFkNjgyNmY1MjRmMDRmMDlmODA3NGJjOWQ0NTZlYTg1OWFmZmFlZGNiMzkzZTVmZjE2ZWJkODg4MGQzMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f6c2449bdf1b4369fdeb8954dfcd23c",
+      "statement": "Se a cópia definitiva já tem os mesmos bytes, a publicação confere o cadastro e devolve essa cópia sem nova sondagem.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L331-L336",
+          "version": "repo-lines-v1:sha256:d7da93d620dba990fee6012ba9f550bfd5809ef47537c544ff0d49c36b81c252:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE5MjIyYmVhZjg1ZmRiODU3ZDQ0N2QxZjNhY2E0MTM4ZGVkNTk5OTg4MDJmZWUwNjUwZTM1ODlmYWQ4NGM2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNjOWMyZWY3ODdmYjgxMmQ2YjJiNzA2ZTA2MThhMGNiZGY0ODFhZjdmMzE1MWU5ZTk5YmU5NjRkZTQyN2Y2OCJ9"
         }
       ]
     }

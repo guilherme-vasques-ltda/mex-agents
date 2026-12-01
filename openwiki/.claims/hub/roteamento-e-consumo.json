@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:afe249861ba4385b0234b76805db6890cff899e967d6bdfbe379b270790cf4e1",
+  "pageVersion": "sha256:3638d805c8253f59995d7f8a2b278be9fd9a4fbd1150c4645c29430ed24d632c",
   "claims": [
     {
       "id": "claim_1bdc1fcda11647b6affb1ad3d1bd140f",
@@ -191,6 +191,34 @@
         {
           "resource": "repo://host/src/fork/custo/ledger.rs#L10-L21",
           "version": "repo-lines-v1:sha256:2b1067f908409589623260bdb8af00f06d5656f217ce35976c08efb15151314d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OTcwZWM0MmM1MWRjNTVhMDA4OGNjZmZiZDRjOGZhMTc1N2NkYzMxMjY5MjEwNzliMzRmYjI1MTRmNDNiZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0N2QzOTgwZWFkMGI4NTUwNWRjNjUwYTNjMGQ5Y2QwZjEwZDYxYTJlYzIxZDIxN2Q1NDMwOWJmZmY2YzMzYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwM2ExOWMzMGExMjdiZDA4MzA4NTc5NzBmNTdiYWU0NmNmNGEzZWY0NmEzYzk5YzkwNjA1NmI0NGIwZDllZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NjkyY2FiNzdkMTQyZTg1YTcwMDAwZjRkYzU0YTRmYWYyMDdjMzhjYmRmOGY2YzVmYTAyMmU0ZGYxNmQ2ZmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0de1de3e8d851179dacaa8fc3539e472",
+      "statement": "Na edição Open, uma sessão extra sem conta fixada no bot escolhe uma conta do registro pela escolha de conta do bot.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L281-L288",
+          "version": "repo-lines-v1:sha256:1215883d503a14be8d9de30a2352d16ad53e01375a843a000979169806b26a19:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUwZjg5YTVhMjNlM2IwZjM2YzQ2NzdlM2UzNzhjZTc3Yjc3ZDIwYzAzYWQ3NDU4N2I4ZTYxOTFhNWFmNGJhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjExOWJlNjA4ZjdjYWRhNTZjMTNlMjU3ZDRmZjYwMzBjNGQwNThlN2U2NzMwMDliMGQyMTllZjA0M2Y4NWVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWIzNWFmNTgwZWVhNjMzOTMzMjE4YmQ3OTYwNDViZDc1MjdjNTM4ZGU3ZWNiODA1ZGZkZTVjMTQwMTI0ZmQ5OCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L344-L350",
+          "version": "repo-lines-v1:sha256:d8704dd3b8662aa5e69515a2cc818cf1d79fbab3820107d277aa6acb8151e496:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVkMDExNTBhNjczMDYxMGRhODI2ZmQyZDJmNTk0MTZhNzNhYzY1MzZkNmNkYjA1MjIwNGFhNzliMWM3YzUwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTgyNDAxZTBmZDRiMWFiMGE4ZWNmYTA0YWNlNjQ0YTgxOWY2YmIwNDUyMzZjMjVmY2NhMGM1ZTEwMTRmOTc5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzdiMjFhNTU1NjVmMGM2MTE3M2M0ZjIxYTg3MGZlMTliN2ViMDZkNTdiMjg4ZTZiNmMwYTIxMWYyNGFiNjhjNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_552935ada35f69c600bc13f636e8a327",
+      "statement": "Fora da edição Open, a sessão extra sem conta fixada no bot fixa o login do Codex deste computador, se ele estiver conectado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L294-L301",
+          "version": "repo-lines-v1:sha256:9d59704b228ce710df16625a07c0329927b8a94608214171f42a201bb6f0ac6e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRjYmUxZGY5OTlhODg5OGZkODRmZjdmODEzNzRhZWVkMGQxNzQ5MzI1Y2ZkMDRmOTZlMjIxMzIwMDdlYzM1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ1N2MyMTc3YTcwYTBlOTUyODY3ODk5N2E2NDY0YTVlZGNhYjdlZTllZjkzMDBhNWRhYjM5ZmViOTRjOWE3YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2M4ZTYxNzAyZmRhNDVhYTNjNTM2YWM0NjVmOWI5MTRjNTc5NTc3ZjBlMDhkMWYwN2JmMmFhMDZhODc1NGM2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFjNzNkMzU3OWM1OGZmOTc4ZmZjMGQ2OTQ1NDYwNDBmZDAzODMzODg2NmU5MjI5Njg2NzQ4MTc3ODQwYjA1NyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L346-L350",
+          "version": "repo-lines-v1:sha256:6bb41086c784d924079c09032f3c1ff344556851e9922aa1d141dd2b374a1b2e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ2ZTIwNzc3OWRlYTlmYWZjZTc3MjM0MzgzNmZmNTFlMWZhODBmYmU3OTFhYTRmNTg4ZWU4NTRkY2RjYWYyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODJkMzZlNWE3ZWQ4YzUwYTUzMTEwZDMwZGY0YWFmODkxMDdhMjYzNzBmMWM1YTU3Y2U3NjA4ZTljMTRiMjUwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzdiMjFhNTU1NjVmMGM2MTE3M2M0ZjIxYTg3MGZlMTliN2ViMDZkNTdiMjg4ZTZiNmMwYTIxMWYyNGFiNjhjNiJ9"
         }
       ]
     }
