@@ -10,8 +10,10 @@ export async function recoverRetiredEnrollment(api: Pick<AccountApi, 'execute'>,
     const proof = await api.execute({ kind: 'composioEnrollmentRecovery', ...pending })
     if (proof.kind !== 'ok' || !current() || Object.keys(proof.value).length !== 3 ||
         proof.value.kind !== 'retired' || proof.value.context !== pending.context || proof.value.generation !== pending.generation) return 'unknown'
+    const unchanged = await journal.read()
+    if (!current() || unchanged?.context !== pending.context || unchanged.generation !== pending.generation) return 'unknown'
     await journal.resolve()
-    return current() ? 'retired' : 'unknown'
+    return 'retired'
   } catch {
     return 'unknown'
   }

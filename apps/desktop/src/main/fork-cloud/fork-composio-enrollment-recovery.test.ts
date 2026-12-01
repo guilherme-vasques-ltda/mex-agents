@@ -68,6 +68,37 @@ test('nega falhas, respostas inexatas e troca de sessão durante a consulta', as
   assert.deepEqual(await journal.read(), pending)
 })
 
+test('uma marca substituída durante a consulta não é apagada pelo comprovante da anterior', async t => {
+  const root = await fs.mkdtemp(join(tmpdir(), 'enrollment-recovery-'))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const journal = enrollmentJournal(root, 'a'.repeat(64))
+  const replacement = { ...pending, generation: 4 }
+  await journal.begin(pending)
+  const api = { async execute(intent: AccountIntent) {
+    if (intent.kind === 'composioEnrollmentRecovery') {
+      await journal.resolve()
+      await journal.begin(replacement)
+    }
+    return ok(receipt)
+  } }
+  assert.equal(await recoverRetiredEnrollment(api, journal, () => true), 'unknown')
+  assert.deepEqual(await journal.read(), replacement)
+})
+
+test('a retirada já gravada permanece conclusiva se a janela ficar indisponível durante a remoção', async t => {
+  const root = await fs.mkdtemp(join(tmpdir(), 'enrollment-recovery-'))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const journal = enrollmentJournal(root, 'a'.repeat(64))
+  await journal.begin(pending)
+  let current = true
+  const disk = { ...journal, async resolve() {
+    current = false
+    await journal.resolve()
+  } }
+  assert.equal(await recoverRetiredEnrollment({ execute: async () => ok(receipt) }, disk, () => current), 'retired')
+  assert.equal(await journal.read(), null)
+})
+
 test('o Main consulta sem custódia e não confunde recuperação com inscrição ativa', async t => {
   const root = await fs.mkdtemp(join(tmpdir(), 'enrollment-recovery-'))
   t.after(() => fs.rm(root, { recursive: true, force: true }))

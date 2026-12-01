@@ -802,6 +802,7 @@ export function registerForkCloudService(account: AccountService, factory: Facto
   let enrollingComposio = false
   let enrollmentTurn = 0
   let uncertain: { epoch: number; computerId: string } | null = null
+  let retiredAfterFenceEpoch: number | null = null
   ipcMain.handle('forkCloud:invoke', async (event, ...args: unknown[]) => {
     const denied = () => ({ registration: 'unavailable' as const, recovery: null, state: { kind: 'notSent', epoch: account.sessionEpoch, attemptId: '' }, computers: [] })
     if (!live(event) || args.length !== 1) return denied()
@@ -817,17 +818,22 @@ export function registerForkCloudService(account: AccountService, factory: Facto
       if (!enrollComposio || !window || enrollingComposio || !window.isVisible() || window.isMinimized())
         return { ...denied(), composioEnrollment: 'refused' }
       const unresolved = uncertain?.epoch === epoch && (intent.computerId === undefined || uncertain.computerId === intent.computerId)
-      if (unresolved && intent.kind !== 'composioStatus') return { ...denied(), composioEnrollment: 'unknown' }
+      if ((unresolved || retiredAfterFenceEpoch === epoch) && intent.kind !== 'composioStatus') return { ...denied(), composioEnrollment: 'unknown' }
+      if (retiredAfterFenceEpoch === epoch && !capturePrincipal(account)?.current()) return { ...denied(), composioEnrollment: 'unknown' }
       const turn = enrollmentTurn
       const stillCurrent = () => current() && turn === enrollmentTurn && !window.isDestroyed() && window.isVisible() && !window.isMinimized()
       enrollingComposio = true
       try {
-        const observed = await enrollComposio(account, window, intent, stillCurrent)
+        const observed = intent.kind === 'composioStatus' && retiredAfterFenceEpoch === epoch
+          ? 'retired' : await enrollComposio(account, window, intent, stillCurrent)
         const status = (observed === 'retired' && intent.kind !== 'composioStatus') ||
           (observed === 'active' && intent.computerId === undefined) ? 'refused' : observed
         if (status === 'unknown' && intent.kind === 'composioConfirm') uncertain = { epoch, computerId: intent.computerId }
         const live = stillCurrent()
-        if (live && intent.kind === 'composioStatus' && (status === 'retired' || (status === 'active' && unresolved))) uncertain = null
+        if (status === 'retired' && account.sessionEpoch === epoch) {
+          uncertain = null
+          retiredAfterFenceEpoch = live ? null : epoch
+        } else if (live && intent.kind === 'composioStatus' && status === 'active' && unresolved) uncertain = null
         if (unresolved && uncertain) return { ...denied(), composioEnrollment: 'unknown' }
         return { ...denied(), composioEnrollment: live ? status : intent.kind === 'composioConfirm' ? 'unknown' : 'refused' }
       } catch {
