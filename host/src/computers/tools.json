@@ -171,7 +171,7 @@
   },
   {
     "name": "run_program",
-    "description": "Roda um programa da lista do computador (spark, op) com argumentos separados, sem shell. A classe do subcomando decide se pergunta. Só na principal, com a sessão de origem em andamento; vínculo revogado ou de outra sessão é chamada vencida.",
+    "description": "Roda um programa da lista do computador (op) com argumentos separados, sem shell. A classe do subcomando decide se pergunta. Só na principal, com a sessão de origem em andamento; vínculo revogado ou de outra sessão é chamada vencida.",
     "inputSchema": {
       "type": "object",
       "required": [
@@ -186,7 +186,6 @@
         "program": {
           "type": "string",
           "enum": [
-            "spark",
             "op"
           ]
         },
