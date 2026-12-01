@@ -12,9 +12,12 @@ o que ela coleta, em linguagem de usuário, em [Telemetria](../usuarios/telemetr
   `permitido` decide evento a evento, num `match` sem braço genérico.
 - **Mínima:** `$exception`, `call_failed`, `voice_call_failed` e `user_active`, cada um só com
   as próprias chaves e sem perfil de pessoa.
-- **Sempre:** as chaves de `NUNCA` saem de qualquer nível do
-  evento; `$ip` vai como `0.0.0.0` e `$geoip_disable` ligado. A mensagem de um erro do app só
-  passa se for um motivo curto do Electron.
+- **Sempre:** `fork_esquema::projetar` refaz cada evento com a lista fechada de chaves e
+  formatos do evento e do modo, na captura e de novo antes do envio; `$ip` vai como `0.0.0.0`
+  e `$geoip_disable` ligado. Um `$exception` leva só o tipo (de `TIPOS`, senão `Other`), o
+  mecanismo e o motivo do Electron; sem pilha, arquivo, função ou mensagem.
+- **Atividade:** o último uso fica por conta (`telemetria_ultimo_uso:<hash>`), e `capture`
+  calcula o `active` de `user_active` para a conta ligada naquela hora.
 
 O desktop leva `track` e `reportError` ao Hub (`AnalyticsQueue` e
 `main/error-reports.ts`), sem SDK nem token próprio. iOS, Android e site não enviam nada por conta

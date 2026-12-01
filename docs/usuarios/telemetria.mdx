@@ -21,7 +21,7 @@ Usando o app sem entrar numa conta, o Hub não envia nenhum evento, em nenhum mo
 
 Com a telemetria completa ligada, o Hub envia:
 
-- erros e quebras do Hub e do app de desktop, com o tipo do erro e a pilha de chamadas (sem a mensagem do erro e sem caminhos do seu computador);
+- erros e quebras do Hub e do app de desktop, só com a categoria do erro (veja abaixo) e a versão do app;
 - falhas de chamadas de modelo e de voz, só pela categoria da falha;
 - quem está usando, por um código com hash da conta, nunca o nome, o e-mail ou o id original;
 - abertura do app, início do Hub, chamadas de voz começadas e terminadas, entrada e saída da conta e aparelhos pareados;
@@ -40,7 +40,7 @@ Trocar de modo, sair da conta ou entrar em outra (ou voltar para a mesma) descar
 
 Em nenhum modo: texto de mensagem, prompt, resposta, áudio, transcrição, nome ou caminho de arquivo, conteúdo de ferramenta, URL, e-mail, telefone, chaves e senhas. O seu IP não vai dentro dos eventos, mas, como em qualquer conexão, o servidor do PostHog vê o endereço de quem envia; o projeto está configurado para descartá-lo.
 
-Cada evento tem uma lista fechada de campos, e cada campo tem um formato fixo: sim ou não, um número, um nome de uma lista conhecida ou um nome técnico (modelo, provider). Um valor fora do formato não sai. Nos erros, o tipo precisa ser um nome de classe de erro, a função precisa ter cara de nome de código (um nome de função sem espaço, mesmo que pareça o nome de uma pessoa, passa) e o arquivo só sai se for um arquivo de código do próprio app. O Hub confere isso quando o evento entra na fila e de novo antes de cada envio, conforme o modo do momento. Ele também pede ao PostHog para não localizar ninguém pelo IP.
+Cada evento tem uma lista fechada de campos, e cada campo tem um formato fixo: sim ou não, um número, um nome de uma lista conhecida ou um nome técnico (modelo, provider). Um valor fora do formato não sai. Nos erros saem só três coisas: a categoria, de uma lista fixa (os tipos de erro padrão, como `TypeError`, e as quebras do Hub e do app; qualquer outro vira `Other`), como o erro foi capturado e, numa quebra do app, o motivo dado pelo Electron (por exemplo, falta de memória). Nome de arquivo, de função ou de classe, a mensagem e a pilha de chamadas nunca saem. O "ativo" é calculado por conta: o uso de uma conta não marca outra como ativa. O Hub confere isso quando o evento entra na fila e de novo antes de cada envio, conforme o modo do momento. Ele também pede ao PostHog para não localizar ninguém pelo IP.
 
 ## Sem token, nada sai
 

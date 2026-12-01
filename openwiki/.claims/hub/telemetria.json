@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:112b13d3ab15caf388c8fc5457ba2730e783e8f8d7adbfd43a2c6586db7903f0",
+  "claims": [
+    {
+      "id": "claim_ae86fe1864b9a9032c166c9155ddee12",
+      "statement": "Sem conta ligada ao Hub, capture não enfileira nada; com conta, o evento sai com o hash do id da conta.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/analytics.rs#L272-L283",
+          "version": "repo-lines-v1:sha256:a940b0f4ec30d6dfdf09ac2bb038ed53e994b6938dc6ade3ca8efd923dd3d316:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZDI0ZWNjNGU2NWNhMWYxMjc1NzRmMGUyYzFlYjMyMGU2ZGIzMzFhZWRjY2I5OTE5OTY0YzI1ZDZhODkwMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5YzFkOGI0MGI2MDY4NzNlYzcwZGMyYTg5MjM4MzY3N2Y2MzM1ZDdiZjg4MTYyNmYyZmU3Yjg0MjA3NWNkNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNzBjYzE1NWFjMjUzODI1YTk0M2FkNjU4YjA3NWNiYjZkNjY1Mzk4Zjk0NGViYWMxYTkxOWI2ODk0MTJjMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNDE5ZGRjYjZmYjNkYjM3MmNiYWYzNzFlN2I4MzRiYWUzNTNjOTdjMTQ1M2NhZjQ0MzEzY2U1MzdjNmZhNTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2a1a5c597271659126d48ca3099da46",
+      "statement": "No modo mínimo saem só $exception, call_failed, voice_call_failed e user_active, decididos num match sem braço genérico.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/analytics/fork_telemetria.rs#L94-L98",
+          "version": "repo-lines-v1:sha256:a332e8d50e8cf51a98e7010852116508cc7b2bd4554ad1a38e12daefb97d398d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ2N2VhY2FlMzRiZTE1YTJlNzk1NDU3ZDNjZTkyZTdlNjE3MWJmZGRiNWE1MWRhOTg2YzNiNjNkNzFiYzM3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA1ZWMxNGJmOTkwYzBkZjFmOWNjZmYzZDQxMWU0NGI5M2Y1MzRhODVlZWZmOTNiOTQzODg0ODdkOTViNjFmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmY0NjZjOTllNGU5MTM1MTc3NGIxZDM2NzRkN2Q3NTU2OGE5M2U4M2IzNWFlNWQyN2FmYjA4OTRkZjAyMWQ1MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_30ae096bd9be38fa231314c3c76e1e4d",
+      "statement": "Um $exception sai só com o tipo de uma lista fechada (senão Other), o mecanismo e o motivo do Electron, sem pilha, arquivo, função ou mensagem.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/analytics/fork_esquema.rs#L159-L199",
+          "version": "repo-lines-v1:sha256:8e97177065feaff02a55c85c555021d9d0b8a454d03e3112147d15439f4441d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlNjRhYjY3NTUyYTY4NTIzYjZhNmUxMGMwODk0OWJjNmM3MmVlNTg2MmQwYWYwYjYzZGE2NjFjMGU0MmEwNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2dfc1605f2d36912cced352cd80ea86",
+      "statement": "O último uso é guardado por conta e o active de user_active é calculado pelo Hub para a conta ligada naquela hora.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/analytics/fork_telemetria.rs#L236-L277",
+          "version": "repo-lines-v1:sha256:40772475407d9943c2c29fc87ebfa8826d99ab96b96f0941d9e1f9a80676d14a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMmViZWViMGRjODVjNGQwNDU5NDg0M2RiMzFhYmRiZWZiYjg5ZjlmYmY4YmMzNzZjNzY3M2NlYzg1MThhYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkY2YwMDZkOGMxNTQ5N2NmZWJhNWQ3YzVhMWQ3MzQyZjA2ZDg3NjU4ZjhhNGMyZTUyNGQzODk2MDYwNjdiNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNTcxYzQxMDFiZWZhNDNmZjEwNjUxMzMwNDA2OTcyMWFkY2I4ZDU1OTI0Y2Q0MGRkM2FlNTIxNjc5MWUzMDQifQ"
+        },
+        {
+          "resource": "repo://host/src/analytics.rs#L279-L281",
+          "version": "repo-lines-v1:sha256:d211684ebbcc376c91ca2d4f5611f123afb6d0cf18052f1b5299051f73552597:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY2MTg2MjIwZTQ0Y2VkYzU4MWY5ZGUzYTdmYzkzYmJkODdmZWQzNjhhNTNjMjNmYmY3YTNlODc3Mjk0ZGU2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWQyODlmODQyODNjOTk0Y2EwMGVmMDZmZGI0Mzk4NTBhMGZlZTMyNGFjYWU4YjYxZDY2YjA3MjA5NGQwNGRlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTIyNzVlMmE1MGQyNTQxYTQ5MDk4YmY3YmQ2Y2E0MTZjM2Q0YzRlYWEzOWIzNWMzZjUxYWYyNTg2ZWViZjYyZiJ9"
+        }
+      ]
+    }
+  ]
+}

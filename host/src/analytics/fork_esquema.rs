@@ -157,7 +157,22 @@ fn versao(t: &str) -> bool {
         && t.chars().all(|c| c.is_ascii_alphanumeric() || ".-+".contains(c))
 }
 
-const TIPOS_DA_PLATAFORMA: [&str; 4] = ["Panic", "RendererGone", "ChildProcessGone", "NonError"];
+/// Os únicos tipos de erro que saem pelo nome: os padrão do JavaScript e os da plataforma. Qualquer
+/// outro sai como `Other`.
+const TIPOS: [&str; 12] = [
+    "Error",
+    "TypeError",
+    "RangeError",
+    "ReferenceError",
+    "SyntaxError",
+    "EvalError",
+    "URIError",
+    "AggregateError",
+    "Panic",
+    "RendererGone",
+    "ChildProcessGone",
+    "NonError",
+];
 const MECANISMOS: [&str; 7] = [
     "panic",
     "onerror",
@@ -167,71 +182,18 @@ const MECANISMOS: [&str; 7] = [
     "render-process-gone",
     "child-process-gone",
 ];
-const MAX_FRAMES: usize = 50;
 
-/// A `$exception_list` com um erro, refeita só com o que cabe: o tipo é uma classe de erro ou um
-/// tipo da plataforma, o valor é um motivo do Electron ou o literal de um panic sem caminho, e cada
-/// frame leva função com forma de identificador e arquivo do próprio código.
+/// A `$exception_list` com um erro, refeita só com categorias de listas fechadas: o tipo, o
+/// mecanismo e, no app, o motivo do Electron. Nome de arquivo, de função ou de classe e a pilha
+/// nunca saem, venham de onde vierem.
 fn erros(v: &Value) -> Option<Value> {
     let [e] = v.as_array()?.as_slice() else { return None };
-    let tipo = e["type"].as_str().filter(|t| tipo_de_erro(t)).unwrap_or("Error");
-    let valor = e["value"].as_str().filter(|v| MOTIVOS_DO_ELECTRON.contains(v) || (tipo == "Panic" && literal(v)));
+    let tipo = e["type"].as_str().filter(|t| TIPOS.contains(t)).unwrap_or("Other");
+    let valor = e["value"].as_str().filter(|v| MOTIVOS_DO_ELECTRON.contains(v)).unwrap_or_default();
     let mecanismo = e["mechanism"]["type"].as_str().filter(|m| MECANISMOS.contains(m)).unwrap_or("generic");
-    let frames = e["stacktrace"]["frames"].as_array().map_or(&[][..], Vec::as_slice);
-    let frames: Vec<Value> = frames[frames.len().saturating_sub(MAX_FRAMES)..].iter().filter_map(frame).collect();
     Some(json!([{
         "type": tipo,
-        "value": valor.unwrap_or_default(),
+        "value": valor,
         "mechanism": {"type": mecanismo, "handled": false, "synthetic": false},
-        "stacktrace": {"type": "raw", "frames": frames},
     }]))
-}
-
-fn tipo_de_erro(t: &str) -> bool {
-    let identificador = t.len() <= 60
-        && t.starts_with(|c: char| c.is_ascii_alphabetic())
-        && t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
-    TIPOS_DA_PLATAFORMA.contains(&t) || (identificador && (t.ends_with("Error") || t.ends_with("Exception")))
-}
-
-/// O texto de um panic escrito no código, sem nada que pareça caminho, endereço ou e-mail.
-fn literal(v: &str) -> bool {
-    v.chars().count() <= 300 && v.chars().all(|c| c.is_alphanumeric() || " -_.,;'()!?".contains(c))
-}
-
-fn frame(f: &Value) -> Option<Value> {
-    let lang = f["lang"].as_str().filter(|l| ["rust", "javascript"].contains(l))?;
-    let funcao = f["function"]
-        .as_str()
-        .filter(|s| (1..=100).contains(&s.len()) && s.chars().all(|c| c.is_ascii_alphanumeric() || "_$.<>".contains(c)))
-        .unwrap_or("?");
-    Some(json!({
-        "platform": "custom",
-        "lang": lang,
-        "function": funcao,
-        "filename": f["filename"].as_str().and_then(arquivo),
-        "lineno": f["lineno"].as_u64(),
-        "colno": f["colno"].as_u64(),
-        "resolved": true,
-        "in_app": f["in_app"].as_bool().unwrap_or(false),
-    }))
-}
-
-/// Um arquivo do código: o caminho a partir de uma raiz do repositório, senão só o nome, e só com
-/// extensão de código.
-fn arquivo(f: &str) -> Option<String> {
-    const RAIZES: [&str; 5] = ["src", "out", "host", "apps", "motor"];
-    const EXTENSOES: [&str; 8] = ["rs", "js", "mjs", "cjs", "ts", "tsx", "jsx", "html"];
-    let segmento = |s: &str| {
-        !s.is_empty() && !s.starts_with('.') && s.chars().all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
-    };
-    let segmentos: Vec<&str> = f.split('/').collect();
-    let nome = *segmentos.last()?;
-    let codigo = nome.rsplit_once('.').is_some_and(|(_, ext)| EXTENSOES.contains(&ext));
-    if !segmento(nome) || !codigo {
-        return None;
-    }
-    let do_repositorio = RAIZES.contains(&segmentos[0]) && segmentos.iter().all(|s| segmento(s));
-    let caminho = if do_repositorio { f } else { nome };
-    Some(caminho.to_owned())
 }

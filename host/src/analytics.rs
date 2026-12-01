@@ -159,8 +159,8 @@ pub struct Analytics {
     modo: Mutex<fork_telemetria::Modo>,
     /// Sem destino (sem token), nada entra na fila nem sai.
     destino: Mutex<Option<fork_telemetria::Destino>>,
-    ultimo_uso: Mutex<i64>,
-    ultimo_gravado: Mutex<i64>,
+    /// Por conta (id com hash).
+    ultimo_uso: Mutex<HashMap<String, fork_telemetria::Uso>>,
     /// Muda a cada troca de conta ou de modo: a fila de antes cai e um envio em curso é abandonado.
     geracao: watch::Sender<u64>,
     tx: mpsc::UnboundedSender<Msg>,
@@ -194,8 +194,7 @@ impl Analytics {
             } else {
                 fork_telemetria::Destino::do_ambiente()
             }),
-            ultimo_uso: Mutex::new(fork_telemetria::ultimo_uso_salvo(store)),
-            ultimo_gravado: Mutex::new(0),
+            ultimo_uso: Mutex::default(),
             geracao: watch::Sender::new(0),
             tx,
             rx: Mutex::new(Some(rx)),
@@ -265,19 +264,23 @@ fn platform_of(hub: &Hub, key: &str) -> &'static str {
 /// leave in the owner's mode, with only what the mode's closed schema allows (`fork_esquema`).
 /// Without an account (local owner) nothing leaves at all. Events are linked to a hash of the
 /// account's id; only the full mode keeps person profiles.
-pub fn capture(hub: &Hub, event: Event, properties: Map<String, Value>) {
+pub fn capture(hub: &Hub, event: Event, mut properties: Map<String, Value>) {
     if !hub.analytics.ligada() {
         return;
     }
     // A geração antes da conta e do modo: uma troca no meio deixa o evento numa geração velha.
     let geracao = hub.analytics.geracao();
     let Some(owner) = hub.cloud.status().owner else { return };
-    fork_telemetria::notar_uso(hub, event);
+    let conta = fork_telemetria::id_com_hash(&owner.user_id);
+    fork_telemetria::notar_uso(hub, &conta, event);
     let modo = hub.analytics.modo();
     if !fork_telemetria::permitido(event, modo) {
         return;
     }
-    queue(hub, event, geracao, &fork_telemetria::id_com_hash(&owner.user_id), properties, modo);
+    if matches!(event, Event::UserActive) {
+        properties.insert("active".into(), fork_telemetria::ativa(hub, &conta).into());
+    }
+    queue(hub, event, geracao, &conta, properties, modo);
 }
 
 fn queue(

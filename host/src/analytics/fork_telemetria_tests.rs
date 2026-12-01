@@ -284,10 +284,10 @@ fn erro_com_nome_ou_caminho_nao_sai_em_nenhum_modo() {
     for modo in [Modo::Completa, Modo::Minima] {
         let hub = hub(modo);
         let corpo = json!({
-            "process": "desktop-renderer", "type": "Ana Souza", "mechanism": "Ana Souza", "value": "pasta-teste/ana",
+            "process": "desktop-renderer", "type": "AnaSouzaError", "mechanism": "Ana Souza", "value": "pasta-teste/ana",
             "frames": [
                 {"function": "Ana Souza", "file": "pasta-teste/ana/notas.txt", "line": 3, "column": 1},
-                {"function": "render", "file": "pasta-teste/Ana/app.js", "line": 10, "column": 4},
+                {"function": "AnaSouza", "file": "pasta-teste/AnaSouza/app.js", "line": 10, "column": 4},
                 {"function": "loadChat", "file": "out/renderer/assets/index-a1.js", "line": 99, "column": 2},
             ],
         });
@@ -310,17 +310,19 @@ fn erro_com_nome_ou_caminho_nao_sai_em_nenhum_modo() {
         for evento in &saiu {
             sem_nada_proibido(evento);
         }
-        let erro = &saiu[0]["properties"]["$exception_list"][0];
-        assert_eq!((erro["type"].as_str(), erro["value"].as_str()), (Some("Error"), Some("")));
-        assert_eq!(erro["mechanism"]["type"], "generic");
-        let frames = &erro["stacktrace"]["frames"];
-        assert_eq!((frames[0]["function"].as_str(), frames[0]["filename"].as_str()), (Some("?"), None));
-        assert_eq!(frames[1]["filename"], "app.js");
-        assert_eq!(
-            (frames[2]["function"].as_str(), frames[2]["filename"].as_str()),
-            (Some("loadChat"), Some("out/renderer/assets/index-a1.js"))
-        );
+        for evento in &saiu {
+            let erro = &evento["properties"]["$exception_list"][0];
+            assert_eq!(erro["value"], "", "{modo:?}");
+            assert!(erro.get("stacktrace").is_none(), "{modo:?}");
+        }
+        assert_eq!(saiu[0]["properties"]["$exception_list"][0]["type"], "Other");
+        assert_eq!(saiu[1]["properties"]["$exception_list"][0]["type"], "Panic");
+        assert_eq!(saiu[0]["properties"]["$exception_list"][0]["mechanism"]["type"], "generic");
         assert!(saiu[1]["properties"].get("process").is_none());
+        let lote = serde_json::to_string(&saiu).unwrap();
+        for nome in ["Ana", "pasta-teste", "app.js", "loadChat", "index-a1", "notas"] {
+            assert!(!lote.contains(nome), "{modo:?}: {nome} chegou ao lote");
+        }
     }
 }
 
@@ -416,11 +418,36 @@ fn do_app_so_sai_motivo_do_electron() {
 #[test]
 fn uso_recente_conta_mesmo_sem_gravar_de_novo() {
     let hub = hub(Modo::Completa);
-    notar_uso(&hub, Event::MessageSent);
-    *hub.analytics.ultimo_uso.locked() -= 10;
-    let antes = *hub.analytics.ultimo_uso.locked();
-    notar_uso(&hub, Event::MessageSent);
-    assert!(*hub.analytics.ultimo_uso.locked() > antes);
+    let conta = id_com_hash("conta-teste");
+    notar_uso(&hub, &conta, Event::MessageSent);
+    hub.analytics.ultimo_uso.locked().get_mut(&conta).unwrap().visto -= JANELA_ATIVO + 10;
+    assert!(!ativa(&hub, &conta));
+    notar_uso(&hub, &conta, Event::MessageSent);
+    assert!(ativa(&hub, &conta));
+}
+
+#[test]
+fn uso_de_uma_conta_nao_deixa_outra_ativa() {
+    for modo in [Modo::Completa, Modo::Minima] {
+        let hub = hub(modo);
+        capture(&hub, Event::MessageSent, Map::new());
+        update_status(&hub, |s| s.owner = Some(Owner { user_id: "outra-conta".into(), email: None }));
+        fila(&hub);
+        let mut fingido = Map::new();
+        fingido.insert("active".into(), true.into());
+        capture(&hub, Event::UserActive, fingido);
+        usuario_ativo(&hub);
+        let saiu = fila(&hub);
+        assert_eq!(saiu.len(), 2, "{modo:?}");
+        for evento in &saiu {
+            assert_eq!(evento["distinct_id"], id_com_hash("outra-conta"), "{modo:?}");
+            assert_eq!(evento["properties"]["active"], false, "{modo:?}: o uso da conta A marcou a B");
+        }
+        update_status(&hub, |s| s.owner = Some(conta_teste()));
+        fila(&hub);
+        usuario_ativo(&hub);
+        assert_eq!(fila(&hub)[0]["properties"]["active"], true, "{modo:?}");
+    }
 }
 
 #[test]

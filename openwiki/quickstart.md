@@ -44,6 +44,7 @@ Esta wiki é memória técnica para agentes de código, com afirmações ligadas
 - Agendamento e checagem silenciosa: [Rotinas, agenda e heartbeat](hub/rotinas-e-heartbeat.md).
 - Extensões: [Conectores, MCP e skills](hub/conectores-mcp-e-skills.md), [Composio](hub/composio.md).
 - E-mail, anexos e sessões: [Mail Manager e anexos](hub/mail-manager-e-anexos.md), [Sessões por bot](hub/sessoes-por-bot.md).
+- Telemetria e PostHog: [Telemetria](hub/telemetria.md).
 
 ## Mudar clientes e motor
 - App desktop e Web local: [App desktop](apps/app-desktop.md), [Web local e clientes](apps/web-local-e-clientes.md).

@@ -7,10 +7,11 @@ use super::Event;
 use crate::LockExt as _;
 use crate::hub::Hub;
 use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 
 /// Escolha do dono: "1" telemetria completa, "0" mínima. Ausente vale completa.
 pub const KV_COMPLETA: &str = "telemetria_completa";
-/// Último uso (mensagem enviada ou turno terminado), em segundos UNIX; só local.
+/// Prefixo do último uso de cada conta (mensagem enviada ou turno terminado), em segundos UNIX; só local.
 const KV_ULTIMO_USO: &str = "telemetria_ultimo_uso";
 /// Quem usou nas últimas 24 horas conta como ativo.
 const JANELA_ATIVO: i64 = 24 * 60 * 60;
@@ -225,35 +226,54 @@ fn agora() -> i64 {
     chrono::Utc::now().timestamp()
 }
 
-pub fn ultimo_uso_salvo(store: &crate::store::Store) -> i64 {
-    store.kv_get(KV_ULTIMO_USO).and_then(|v| v.parse().ok()).unwrap_or(0)
+/// O último uso de uma conta: visto em memória e gravado no Store no máximo uma vez por hora.
+#[derive(Clone, Copy)]
+pub struct Uso {
+    visto: i64,
+    gravado: i64,
 }
 
-/// Guarda que o usuário usou o app agora (para `user_active`), no máximo uma escrita por hora.
-pub fn notar_uso(hub: &Hub, event: Event) {
+fn kv_uso(conta: &str) -> String {
+    format!("{KV_ULTIMO_USO}:{conta}")
+}
+
+/// O uso da conta `conta` (id com hash), lido do Store na primeira vez.
+fn uso_da_conta<'a>(hub: &Hub, usos: &'a mut HashMap<String, Uso>, conta: &str) -> &'a mut Uso {
+    usos.entry(conta.to_owned()).or_insert_with(|| Uso {
+        visto: hub.store.kv_get(&kv_uso(conta)).and_then(|v| v.parse().ok()).unwrap_or(0),
+        gravado: 0,
+    })
+}
+
+/// Guarda que a conta `conta` usou o app agora (para `user_active`), no máximo uma escrita por hora.
+pub fn notar_uso(hub: &Hub, conta: &str, event: Event) {
     if !matches!(event, Event::MessageSent | Event::TurnFinished) {
         return;
     }
     let agora = agora();
-    *hub.analytics.ultimo_uso.locked() = agora;
     {
-        let mut gravado = hub.analytics.ultimo_gravado.locked();
-        if agora - *gravado < 60 * 60 {
+        let mut usos = hub.analytics.ultimo_uso.locked();
+        let uso = uso_da_conta(hub, &mut usos, conta);
+        uso.visto = agora;
+        if agora - uso.gravado < 60 * 60 {
             return;
         }
-        *gravado = agora;
+        uso.gravado = agora;
     }
-    if let Err(e) = hub.store.kv_set(KV_ULTIMO_USO, &agora.to_string()) {
+    if let Err(e) = hub.store.kv_set(&kv_uso(conta), &agora.to_string()) {
         tracing::warn!(error = format!("{e:#}"), "não deu para guardar o último uso");
     }
 }
 
-/// `user_active`: o usuário (por hash) e se usou o app nas últimas 24 horas.
+/// Se a conta `conta` usou o app nas últimas 24 horas.
+pub fn ativa(hub: &Hub, conta: &str) -> bool {
+    agora() - uso_da_conta(hub, &mut hub.analytics.ultimo_uso.locked(), conta).visto < JANELA_ATIVO
+}
+
+/// `user_active`: o usuário (por hash) e se ele usou o app nas últimas 24 horas; `capture` mede
+/// a atividade da conta que está ligada ao Hub na hora.
 pub fn usuario_ativo(hub: &Hub) {
-    let ativo = agora() - *hub.analytics.ultimo_uso.locked() < JANELA_ATIVO;
-    let mut p = Map::new();
-    p.insert("active".into(), ativo.into());
-    super::capture(hub, Event::UserActive, p);
+    super::capture(hub, Event::UserActive, Map::new());
 }
 
 /// `tokens_processed`: o agente, o provider, o modelo e as contagens que o motor informou ao fim
