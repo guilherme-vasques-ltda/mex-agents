@@ -2,7 +2,7 @@ import type { ChaveTexto, Tradutor } from '../../../lib/fork-i18n/index.ts'
 import type { Mensagem } from '../bot-settings/mensagem.ts'
 // whatsapp R5 (D297): o que a tela mostra a partir da leitura do Hub (`donnaWhatsapp`, R1) e as regras que
 // ela repete para não oferecer o que o Hub recusaria. Quem decide continua sendo o Hub
-// (host/src/fork/whatsapp/store.rs); aqui é só leitura, texto e limite de controle. Sem React nem I/O.
+// (host/src/fork/plugins/whatsapp/store.rs); aqui é só leitura, texto e limite de controle. Sem React nem I/O.
 
 export type Modo = 'donna_only' | 'per_bot'
 /** MX-18: "peço antes" (cartão) ou "sozinho" dentro dos limites, só em conversa marcada. */

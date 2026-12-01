@@ -47,7 +47,7 @@ A deduplicação e a conferência da entrega continuam obrigatórias: envio ince
 ## O que o Hub guarda
 
 - **Plugin ligado ou desligado**, desligado por padrão. É a instalação `whatsapp`
-  do registro de plugins (`host/src/fork/plugins`), uma por Hub.
+  do registro de plugins (`host/src/fork/plugins/core`), uma por Hub.
 - **Modo**: "Só o Berga" (código `donna_only`) (padrão) ou "Um número por bot".
 - **Por bot** (tabela própria `donna_whatsapp_bots`):
 

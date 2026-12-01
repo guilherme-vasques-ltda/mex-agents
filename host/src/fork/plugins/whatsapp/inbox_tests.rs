@@ -161,7 +161,7 @@ async fn text_arrives_by_the_signed_notice_as_external_content_and_bad_notices_a
     tokio::time::sleep(Duration::from_millis(300)).await;
     assert_eq!(shown(&f), Vec::<Value>::new());
     // De fora do computador: recusado mesmo com a assinatura certa.
-    let outside = "10.0.0.5:5000".parse().unwrap();
+    let outside = "192.0.2.1:5000".parse().unwrap();
     assert!(!f.hub.whatsapp.inbox().accept(outside, DONNA, Some(&sign(&secret, body)), body));
     assert_eq!(shown(&f), Vec::<Value>::new());
     // Aviso certo: acorda a leitura do wacli.db.
