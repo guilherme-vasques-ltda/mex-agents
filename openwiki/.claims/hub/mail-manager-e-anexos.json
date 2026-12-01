@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5802576e75e585c8e91ae9b3f8718d0ad2b0be7e137960d44c28dceba5a68ee5",
+  "pageVersion": "sha256:b8b3176be917653c95d550755d20260db5829a18cacc4f8496d2f899142761f1",
   "claims": [
     {
       "id": "claim_acf6b7dd6e5051b2612d09755674bd6f",
@@ -216,7 +216,7 @@
     },
     {
       "id": "claim_f5b38eb940b3b8aa930deafbe20ca23d",
-      "statement": "Um PDF desbloqueado grava a prévia com a marca `unlocked: true` por `save_unlocked`; sem texto lido, a resposta é `needsPassword: true` e nada é gravado.",
+      "statement": "Um PDF desbloqueado grava a prévia com a marca `unlocked: true` por `save_unlocked`; quando a senha não abre o PDF, a resposta é `needsPassword: true` e nada é gravado.",
       "evidence": [
         {
           "resource": "repo://host/src/chat/fork_attachments.rs#L868-L868",

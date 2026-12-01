@@ -27,7 +27,7 @@ O app envia a senha de um PDF pendente ao Hub pelo RPC `unlockUpload`, com `botI
 
 Antes de ler o arquivo, o RPC confere que o bot está vivo, que `uploadId` é um UUID e que a autoridade de quem chamou vale naquele momento. Só um anexo com senha pendente é aceito, e cada upload tem no máximo 5 tentativas a cada 10 minutos. A contagem fica na memória do processo: um reinício a zera, então ela não barra força bruta durável.
 
-Se o PDF abre, o Hub grava a prévia desbloqueada com `save_unlocked`, marcada com `unlocked: true`. A gravação segura a mesma barreira da exclusão de bot e só aceita a pasta que é a raiz de uploads do bot. Se a preparação não devolve texto lido, nada é gravado e a resposta é `needsPassword: true`.
+Se o PDF abre, o Hub grava a prévia desbloqueada com `save_unlocked`, marcada com `unlocked: true`. A gravação segura a mesma barreira da exclusão de bot e só aceita a pasta que é a raiz de uploads do bot. Se a senha não abre o PDF (o código não é `lido`, `parcial`, `paginas_nao_lidas` nem `sem_texto`), nada é gravado e a resposta é `needsPassword: true`.
 
 A limpeza tem dois caminhos. Ao apagar uma sessão, `forget_unlocked` apaga os PDFs desbloqueados ou ainda trancados que a sessão citava e que nenhuma outra mensagem cita mais. Ao apagar um bot sem contexto, a pasta de uploads dele sai do disco depois do commit da exclusão. Cada prévia desbloqueada tem um registro no `kv` com a raiz do bot, para a varredura achar a prévia mesmo depois de a raiz mudar ou o bot sair.
 

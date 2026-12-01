@@ -144,7 +144,7 @@
     },
     {
       "id": "claim_ef80c0e6c8622acb7d65f786377712e6",
-      "statement": "`resolve_for_bot` lê a conta do bot a partir do registro.",
+      "statement": "`resolve_for_bot` lê o id da conta guardado na configuração do bot e recusa enquanto o setup da conta estiver em andamento.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/engine_accounts/managed.rs#L496-L496",
