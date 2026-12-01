@@ -235,4 +235,5 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.composio.estado.unregistered": "此 Hub 已准备好，可以确认登记。",
   "nuvem.composio.estado.revoked": "之前的登记已撤销。您可以确认替换用的 Hub。",
   "nuvem.composio.estado.active": "此 Hub 已登记到托管连接器。",
+  "nuvem.composio.estado.retired": "服务已确认之前的登记不再有效。确认新的登记前，请先查询当前 Hub。",
 }

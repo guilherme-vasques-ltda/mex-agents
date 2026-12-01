@@ -12,6 +12,7 @@ import { openEnrollmentSession } from './fork-composio-enrollment-channel'
 import { enrollManagedHub } from './fork-composio-enrollment-flow'
 import { enrollmentJournal } from './fork-composio-enrollment-journal'
 import { enrollmentCustody } from './fork-composio-enrollment-keys'
+import { recoverRetiredEnrollment } from './fork-composio-enrollment-recovery'
 import { withOfficialEnrollmentChannel } from './fork-official-pairing'
 import { capturePrincipal } from './principal'
 
@@ -24,11 +25,14 @@ export async function officialComposioEnrollment(account: AccountService, window
   const current = () => callerCurrent() && !window.isDestroyed() && p.current()
   const principal = { ...p, current }
   const journal = enrollmentJournal(app.getPath('userData'), principal.namespace)
+  const api = new AccountApi(principal)
+  const recover = () => recoverRetiredEnrollment(api, journal, current)
   try {
     const { computerId } = intent
+    if (computerId === undefined) return recover()
     if (intent.kind === 'composioPrepare' && await journal.read()) return 'unknown'
     const custody = await enrollmentCustody(account, principal, computerId, current)
-    if (!custody || !current()) return await journal.read() ? 'unknown' : 'refused'
+    if (!custody || !current()) return intent.kind === 'composioStatus' ? recover() : await journal.read() ? 'unknown' : 'refused'
     if (intent.kind === 'composioPrepare') {
       const publicKey = await custody.preparePublic()
       if (!current()) return 'refused'
@@ -36,11 +40,11 @@ export async function officialComposioEnrollment(account: AccountService, window
       return 'prepared'
     }
     const deviceKey = await custody.readPublic()
-    if (!current()) return 'refused'
+    if (!current()) return await journal.read() ? 'unknown' : 'refused'
     const { env: environment, deploymentId, manifestHash } = principal.deployment
     const { grantId, hostTransportKey, pairedDeviceKey } = custody
     const result = await enrollManagedHub({
-      api: new AccountApi(principal), current, journal, recheckKey: custody.readPublic, sign: custody.confirm,
+      api, current, journal, recheckKey: custody.readPublic, sign: custody.confirm,
       installed: { adminRoot, workerRoot, environment, deploymentId, manifestHash, owner: p.seal.userId, computerId,
         grantId, hostTransportKey, pairedDeviceKey, deviceKey },
       confirmNative: async (operation, hubKey) => {
@@ -61,8 +65,10 @@ export async function officialComposioEnrollment(account: AccountService, window
           return session ? run(session) : null
         }),
     }, intent.kind === 'composioStatus' ? 'status' : 'confirm')
+    if (intent.kind === 'composioStatus' && result.kind === 'unknown') return await recover() === 'retired' ? 'retired' : 'unknown'
     return result.kind
   } catch {
+    if (intent.kind === 'composioStatus') return recover()
     try { return await journal.read() ? 'unknown' : 'refused' }
     catch { return 'unknown' }
   }

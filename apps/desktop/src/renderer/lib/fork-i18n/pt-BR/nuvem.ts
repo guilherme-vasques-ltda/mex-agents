@@ -232,4 +232,5 @@ export const textos = {
   "nuvem.composio.estado.unregistered": "Hub pronto para confirmar a inscrição.",
   "nuvem.composio.estado.revoked": "A inscrição anterior foi revogada. Você pode confirmar o Hub substituto.",
   "nuvem.composio.estado.active": "Hub inscrito nos conectores gerenciados.",
+  "nuvem.composio.estado.retired": "O serviço confirmou que a inscrição anterior não está mais em vigor. Consulte o Hub atual antes de confirmar outra inscrição.",
 } as const

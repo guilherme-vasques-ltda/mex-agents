@@ -39,12 +39,16 @@ const avisoChave = (n: Notice) => (n === 'notSent' ? (`nuvem.aviso.notSent.${apa
  */
 export function CloudLinkSection() {
   const cloud = useForkCloud(true)
+  const account = useAccount()
   const t = useT()
   if (!cloud) return null
+  const recoveryWithoutHub = officialDesktop && account.isSignedIn && cloud.composioAvailable &&
+    (cloud.registration !== 'registered' || !cloud.computers.length && !(cloud.state?.kind === 'linked' && cloud.state.computerId))
   return (
     <div>
       <SectionHeader title={t('nuvem.secao')} />
       <CloudBody cloud={cloud} />
+      {recoveryWithoutHub ? <Card><ManagedEnrollment cloud={cloud} /></Card> : null}
       <Reveal show={cloud.notice !== null}>
         <Text as="div" size="caption" tone="attention" role="status">{cloud.notice ? t(avisoChave(cloud.notice)) : null}</Text>
       </Reveal>
@@ -204,7 +208,7 @@ function HubRow({ cloud, computer }: { cloud: ForkCloudModel; computer: ForkClou
   )
 }
 
-function ManagedEnrollment({ cloud, computerId }: { cloud: ForkCloudModel; computerId: string }) {
+function ManagedEnrollment({ cloud, computerId }: { cloud: ForkCloudModel; computerId?: string }) {
   const t = useT()
   const status = cloud.composioStatusOf(computerId)
   const busy = cloud.busy !== null
@@ -218,7 +222,7 @@ function ManagedEnrollment({ cloud, computerId }: { cloud: ForkCloudModel; compu
         <Button kind="secondary" disabled={busy} onClick={() => void cloud.sendComposio('composioStatus', computerId)}>
           {t('nuvem.composio.consultar')}
         </Button>
-        {status !== 'unknown' && status !== 'active' ? <>
+        {computerId && status !== 'unknown' && status !== 'active' ? <>
           <Button kind="secondary" disabled={busy} onClick={() => void cloud.sendComposio('composioPrepare', computerId)}>
             {t('nuvem.composio.preparar')}
           </Button>

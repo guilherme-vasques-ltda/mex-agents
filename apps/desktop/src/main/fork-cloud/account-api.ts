@@ -23,6 +23,7 @@ export type AccountIntent =
   | { kind: 'bootstrapRead'; bootstrapId: string }
   | { kind: 'bootstrapReconcile'; bootstrapId: string }
   | { kind: 'composioEnrollmentContext' }
+  | { kind: 'composioEnrollmentRecovery'; context: string; generation: number }
   | { kind: 'composioEnrollmentChallenge'; operation: 'create' | 'replace'; hubKey: string }
   | { kind: 'composioEnrollmentConfirm'; nonce: string; deviceSignature: string; hubSignature: string }
 export type AccountResult = { kind: 'ok'; value: Record<string, unknown> } | { kind: 'notSent' | 'unknown' | 'unavailable' } | { kind: 'refused'; status: number; code: string }
@@ -67,6 +68,10 @@ function route(intent: AccountIntent): Route | null {
         ? { method: 'POST', path: `/v1/bootstrap/intents/${intent.bootstrapId}/reconcile`, signed: 'sign' } : null
     case 'composioEnrollmentContext':
       return keys(intent, ['kind']) ? { method: 'GET', path: '/v1/composio/enrollment/context' } : null
+    case 'composioEnrollmentRecovery':
+      return keys(intent, ['kind', 'context', 'generation']) && typeof intent.context === 'string' && /^[0-9a-f]{64}$/.test(intent.context) &&
+        Number.isSafeInteger(intent.generation) && intent.generation > 0
+        ? { method: 'POST', path: '/v1/composio/enrollment/recovery', body: { context: intent.context, generation: intent.generation } } : null
     case 'composioEnrollmentChallenge':
       return keys(intent, ['kind', 'operation', 'hubKey']) && ['create', 'replace'].includes(intent.operation) && bytes(intent.hubKey, 32)
         ? { method: 'POST', path: '/v1/composio/enrollment/challenge', body: { operation: intent.operation, hubKey: intent.hubKey } } : null
@@ -136,6 +141,7 @@ export class AccountApi {
       const value: unknown = await response.json()
       if (!this.principal.current()) return { kind: 'unknown' }
       if (!value || typeof value !== 'object' || Array.isArray(value)) return { kind: 'unknown' }
+      if (intent.kind === 'composioEnrollmentRecovery' && response.ok && response.status !== 200) return { kind: 'unknown' }
       if (!response.ok) {
         const error = (value as { error?: { code?: unknown } }).error
         // Both producers of this code in bootstrapCreate are before INSERT.
