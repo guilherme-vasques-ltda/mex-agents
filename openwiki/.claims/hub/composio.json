@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d41dc233edb28f71cb1f9acacc937f673b32a64fcb66db40e4c863607c2c5e61",
+  "pageVersion": "sha256:4a488f891471c93fdbe71d9a640078668c3717be2c90e0ac024cf16be2a7507a",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -294,11 +294,25 @@
     },
     {
       "id": "claim_5bf3be086eeeb7873a23a45c23750fbe",
-      "statement": "A fonte de ferramentas é a interface Fonte com listar e executar; sem chave própria a conta dá erro composio_sem_chave, sem volta para a gerenciada; a lista vai até 56 KiB e o resultado até 30 KiB.",
+      "statement": "A fonte de ferramentas é a interface Fonte com listar, conexao e executar; sem chave própria a conta dá erro composio_sem_chave, sem volta para a gerenciada; a lista vai até 56 KiB e o resultado até 30 KiB.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/composio_ferramentas/mod.rs#L16-L37",
-          "version": "repo-lines-v1:sha256:c0c6f83001002092cf27590b753eff917fb875f19590041f4ecf769d2001fecf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYWUzN2I2YjdmMTkwMGNiM2ZlOTk0MDZlM2ZmYzgyYTg2M2U5MTIyZDVmOTJiZDZkNTE0NmM1NGViYjI1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNjY3OWU1NmUzMDMwNjFiNThiZmY3MmM3MjZhNzliZjhjODkwOWQzNmE5ZTM1YWE5Mzg2Y2M1ZGFiNWVmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YmFkYzQyMzljNDY4Y2ZhMzJmMjAxNmM5NjkwZTMwYWRjNWI3ZDE5OTQ0YWM2OGRiZWQ1MDAwN2Q5YWY5NzQifQ"
+          "version": "repo-lines-v1:sha256:f348e7584986ede1433a528b0e78ae47f95072b72a2d657002f8bdc802d64a86:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYWUzN2I2YjdmMTkwMGNiM2ZlOTk0MDZlM2ZmYzgyYTg2M2U5MTIyZDVmOTJiZDZkNTE0NmM1NGViYjI1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZGQyNjA0NTE1NTFiODk3ZmUwNzgwZmFiM2RhZjE1NTAyMTUwNDQ0MzUxMWU4NTA3MGQyYjA1ODQ0MDU3ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNjY3OWU1NmUzMDMwNjFiNThiZmY3MmM3MjZhNzliZjhjODkwOWQzNmE5ZTM1YWE5Mzg2Y2M1ZGFiNWVmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjNGU2NTU1NDM1ODA2ZDkyOGMzY2ZkYWE5NDRmNzRmNzcwMzYwMjUxNmY1YTY3NjVlNTAyYjkyZDE1ZmU1MmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52238f368d6b440b9990d6c4452d8e67",
+      "statement": "Numa chamada do Composio, a sessão espera a trava, confere a chave, lê a conta ativa e só então confere de novo a aprovação (prazo, revogação, uso único e os mesmos argumentos) antes de executar; se mudou, nega sem enviar.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/open_mcp_composio.rs#L43-L53",
+          "version": "repo-lines-v1:sha256:8b8db78ae7ff3552ec92d71cd89d18863069de351e1fc344b84c4276403f365a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3Yjk1NTg3ZDQwYjRmZjI4YzNlZGRjY2RlMmEwMWRkODkxZjAxNjg3OGJiMjgxY2I2MzMxYjNiYWE0MTc4MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2OTFjYzE1NGEwMzdmNzQ0NDc2MWQ3ZWE2MDlmOTBhOTViM2E4YjM4YTQ0ZTE3YjQ5NmU4MzUwYzdjNjUwZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwYzUzNjM3NDhjODVlMzY0MzM2NzIyZTUxNWJmYzk2YzUxNTY5Zjg5YzIzZDdlYmU4MWNiMTViMWIzNWI2NWQifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/open_mcp_composio.rs#L62-L69",
+          "version": "repo-lines-v1:sha256:46b4fd4f7a804fa872c6a9ca132679aa50bfdd2dec518012e72a6805e2310fb2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM0NzM4ZjJjNGE0NDc3M2YzMDQ4ODE1MGU5NWM2NzcyZDQwMDMzZjgwMzkwMGM0N2Q1NDk4Y2ViNTkwYzdmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE0YjNiMmMwNzg3MWFkMDUxNGFhMzFmMDA4OTliYzcyMDI3ODllYTVlMzBiOTA3OGQzZjUxMTg0Yjc3MDRjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA3NTQ3NTRlNmQzODNjN2MyZGY3NzlmNWQwYjUxOGNmNzZmYzEzMjgyOGU4NWEwNWQ1ZmRmN2MyZWEwNWMyMCJ9"
         }
       ]
     },

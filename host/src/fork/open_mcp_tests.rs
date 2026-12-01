@@ -673,9 +673,23 @@ async fn composio_api(
     (url, executadas)
 }
 
+/// O que muda enquanto uma chamada aprovada espera a vez de enviar ao Composio.
+#[derive(Clone, Copy)]
+enum Espera {
+    Vence,
+    Revoga,
+}
+
 /// Um bot usa um app do Composio pela chave própria do Space: lista sem cartão, chama só a ferramenta que a pessoa
-/// ligou, cada chamada pede o cartão, e a chave nunca volta ao bot.
-async fn composio_pelo_cartao(app: &'static str, leitura: &'static str, escrita: &'static str, esperado: &str) {
+/// ligou, cada chamada pede o cartão, e a chave nunca volta ao bot. Com `espera`, a aprovação vence ou é revogada
+/// enquanto a chamada espera a trava, e nada chega ao Composio.
+async fn composio_pelo_cartao(
+    app: &'static str,
+    leitura: &'static str,
+    escrita: &'static str,
+    esperado: &str,
+    espera: Option<Espera>,
+) {
     const CHAVE: &str = "chave-ficticia-composio-A1b2";
     use crate::fork::composio_propria::{self, cliente::TEST_API};
     if !Environment::is_open() {
@@ -707,7 +721,7 @@ async fn composio_pelo_cartao(app: &'static str, leitura: &'static str, escrita:
     assert!(sem_chave.is_err());
     assert_eq!(executadas.load(Ordering::SeqCst), 0, "sem chave, nada de conta gerenciada");
 
-    *hub.store.secret_key.locked() = Some(Zeroizing::new(vec![7; 32]));
+    hub.store.secret_key.locked().get_or_insert_with(|| Zeroizing::new(vec![7; 32]));
     TEST_API
         .scope(
             api.clone(),
@@ -763,6 +777,29 @@ async fn composio_pelo_cartao(app: &'static str, leitura: &'static str, escrita:
     };
     assert!(call(escrita).await.is_err(), "ferramenta que a pessoa não ligou fica fora");
     let mut events = hub.events.subscribe();
+    if let Some(espera) = espera {
+        let (result, ()) = tokio::join!(call(leitura), async {
+            let card = next_card(&hub, &mut events).await;
+            let trava = composio_propria::operacao().await;
+            answer(&hub, &card, "allow");
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            match espera {
+                Espera::Vence => {
+                    tokio::time::pause();
+                    tokio::time::advance(Duration::from_secs(61)).await;
+                    tokio::time::resume();
+                }
+                Espera::Revoga => {
+                    ferramentas::gravar_desligamento(&hub.store.db.locked(), &proof.lane().chat, ACCOUNT, leitura)
+                        .unwrap();
+                }
+            }
+            drop(trava);
+        });
+        assert!(result.is_err());
+        assert_eq!(executadas.load(Ordering::SeqCst), 0, "aprovação que mudou na espera não chega ao Composio");
+        return;
+    }
     let (negado, ()) = tokio::join!(call(leitura), async {
         let card = next_card(&hub, &mut events).await;
         assert_eq!(card.data["title"], "Chamar ferramenta MCP");
@@ -782,10 +819,20 @@ async fn composio_pelo_cartao(app: &'static str, leitura: &'static str, escrita:
 
 #[tokio::test]
 async fn mcp_open_composio_le_email_do_gmail_pelo_cartao() {
-    composio_pelo_cartao("gmail", "GMAIL_FETCH_EMAILS", "GMAIL_SEND_EMAIL", "Mensagem fictícia do Gmail").await;
+    composio_pelo_cartao("gmail", "GMAIL_FETCH_EMAILS", "GMAIL_SEND_EMAIL", "Mensagem fictícia do Gmail", None).await;
+}
+
+#[tokio::test]
+async fn mcp_open_composio_nega_aprovacao_vencida_na_espera() {
+    composio_pelo_cartao("gmail", "GMAIL_FETCH_EMAILS", "GMAIL_SEND_EMAIL", "", Some(Espera::Vence)).await;
+}
+
+#[tokio::test]
+async fn mcp_open_composio_nega_aprovacao_revogada_na_espera() {
+    composio_pelo_cartao("gmail", "GMAIL_FETCH_EMAILS", "GMAIL_SEND_EMAIL", "", Some(Espera::Revoga)).await;
 }
 
 #[tokio::test]
 async fn mcp_open_composio_busca_reuniao_do_zoom_pelo_cartao() {
-    composio_pelo_cartao("zoom", "ZOOM_LIST_MEETINGS", "ZOOM_DELETE_A_MEETING", "Reunião fictícia do Zoom").await;
+    composio_pelo_cartao("zoom", "ZOOM_LIST_MEETINGS", "ZOOM_DELETE_A_MEETING", "Reunião fictícia do Zoom", None).await;
 }

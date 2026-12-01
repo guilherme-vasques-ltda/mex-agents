@@ -29,11 +29,11 @@ impl<'a> Session<'a> {
 
     pub(super) async fn exchange(&mut self, frame: Value) -> Result<Option<Value>> {
         let mcp_method = http::method(&frame)?.to_owned();
-        let (generation, ()) = self.mediation.authorize_send(&frame, &mcp_method, || ())?;
-        self.mediation.intent.validate_live(self.mediation.hub)?;
-        self.mediation.record_send(&mcp_method, generation);
-        if mcp_method == "notifications/initialized" {
-            return Ok(None);
+        if mcp_method == "notifications/initialized" || mcp_method == "initialize" {
+            self.autorizar(&frame, &mcp_method)?;
+            if mcp_method == "notifications/initialized" {
+                return Ok(None);
+            }
         }
         let result = if mcp_method == "initialize" {
             json!({
@@ -44,16 +44,28 @@ impl<'a> Session<'a> {
             let _operacao = composio_propria::operacao().await;
             self.chave_vigente()?;
             if mcp_method == "tools/list" {
+                self.autorizar(&frame, &mcp_method)?;
                 json!({"tools": self.fonte.listar(&self.app).await?})
             } else if mcp_method == "tools/call" {
                 let ferramenta = frame["params"]["name"].as_str().context("Ferramenta MCP inválida")?;
-                self.fonte.executar(&self.app, ferramenta, &frame["params"]["arguments"]).await?
+                let conexao = self.fonte.conexao(&self.app).await?;
+                self.autorizar(&frame, &mcp_method)?;
+                self.fonte.executar(&conexao, ferramenta, &frame["params"]["arguments"]).await?
             } else {
                 bail!("Método MCP indisponível no Composio")
             }
         };
         let response = json!({"jsonrpc": "2.0", "id": frame["id"], "result": result});
         self.mediation.observe(response, &mcp_method).await
+    }
+
+    /// Confere a aprovação (prazo, revogação, uso único e os mesmos argumentos) e a marca como usada. Numa chamada,
+    /// roda depois da trava e da consulta à conexão, sem nenhuma espera até o envio ao Composio.
+    fn autorizar(&mut self, frame: &Value, mcp_method: &str) -> Result<()> {
+        let (generation, ()) = self.mediation.authorize_send(frame, mcp_method, || ())?;
+        self.mediation.intent.validate_live(self.mediation.hub)?;
+        self.mediation.record_send(mcp_method, generation);
+        Ok(())
     }
 
     /// A chave desta sessão ainda é a do Space: removida ou trocada, nada mais sai por ela, nem uma ação já aprovada.

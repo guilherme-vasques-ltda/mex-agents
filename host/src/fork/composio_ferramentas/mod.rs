@@ -22,10 +22,14 @@ const RESULTADO_MAX: usize = 30 * 1024;
 const PROFUNDIDADE_MAX: usize = 10;
 
 pub(crate) trait Fonte {
+    /// A conexão do app em que uma ferramenta roda.
+    type Conexao;
     /// As ferramentas do app, no formato MCP (`name`, `title`, `description`, `inputSchema`), sempre na mesma ordem.
     async fn listar(&self, app: &str) -> Result<Vec<Value>>;
-    /// Executa a ferramenta na conta do app e devolve o resultado MCP (`content`, `isError`).
-    async fn executar(&self, app: &str, ferramenta: &str, argumentos: &Value) -> Result<Value>;
+    /// A conexão ativa do app, lida antes do envio: só consulta, nada é executado.
+    async fn conexao(&self, app: &str) -> Result<Self::Conexao>;
+    /// Executa a ferramenta na conexão e devolve o resultado MCP (`content`, `isError`).
+    async fn executar(&self, conexao: &Self::Conexao, ferramenta: &str, argumentos: &Value) -> Result<Value>;
 }
 
 /// A fonte da conta: a chave própria do Space da conta. Sem chave, é erro: não há volta para a conta gerenciada.
@@ -49,6 +53,8 @@ impl Propria {
 }
 
 impl Fonte for Propria {
+    type Conexao = cliente::ContaAtiva;
+
     async fn listar(&self, app: &str) -> Result<Vec<Value>> {
         let falha = |f: cliente::Falha| anyhow!(f.mensagem());
         cliente::conta_ativa(&self.chave, app).await.map_err(falha)?;
@@ -57,11 +63,14 @@ impl Fonte for Propria {
         Ok(montar_lista(app, &importantes, &todas))
     }
 
-    async fn executar(&self, app: &str, ferramenta: &str, argumentos: &Value) -> Result<Value> {
+    async fn conexao(&self, app: &str) -> Result<cliente::ContaAtiva> {
+        cliente::conta_ativa(&self.chave, app).await.map_err(|f| anyhow!(f.mensagem()))
+    }
+
+    async fn executar(&self, conexao: &cliente::ContaAtiva, ferramenta: &str, argumentos: &Value) -> Result<Value> {
         ensure!(nome_valido(ferramenta) && argumentos.is_object(), "Ferramenta do Composio inválida");
-        let falha = |f: cliente::Falha| anyhow!(f.mensagem());
-        let conta = cliente::conta_ativa(&self.chave, app).await.map_err(falha)?;
-        let resposta = cliente::executar(&self.chave, ferramenta, &conta, argumentos).await.map_err(falha)?;
+        let resposta =
+            cliente::executar(&self.chave, ferramenta, conexao, argumentos).await.map_err(|f| anyhow!(f.mensagem()))?;
         Ok(resultado(&resposta))
     }
 }
