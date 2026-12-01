@@ -315,12 +315,15 @@ fn status(home: &Home) -> Result<()> {
         Err(e) => println!("Sem vínculo: {e}"),
     }
     let auth = home.authorized()?;
-    match auth.desktop {
-        Some(g) => println!("Liberado: desktop = {}", g.path),
-        None => println!("Nenhum local liberado."),
-    }
-    if auth.programs.is_empty() {
-        println!("Nenhum programa liberado.");
+    match (&auth.desktop, auth.programs.is_empty()) {
+        (None, true) => println!("Nada liberado."),
+        (None, false) => println!("Nenhum local liberado."),
+        (Some(g), empty) => {
+            println!("Liberado: desktop = {}", g.path);
+            if empty {
+                println!("Nenhum programa liberado.");
+            }
+        }
     }
     for g in &auth.programs {
         println!("Programa liberado: {} = {} (SHA-256 {})", g.name, g.path, g.sha256);
