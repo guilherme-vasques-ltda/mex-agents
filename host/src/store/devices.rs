@@ -28,6 +28,7 @@ pub enum Scope {
     Executor,
     #[serde(rename = "owner.devices")]
     OwnerDevices,
+    A2Session,
 }
 
 /// One row of the authorized-device table (spec §4.3).
@@ -131,6 +132,16 @@ impl Store {
     }
 
     /// Extends an account device's lease (the cloud still lists its grant).
+    pub fn renew_account_lease(&self, key: &str, grant: &str, until: i64) -> Result<()> {
+        let c = self.db.locked();
+        c.execute(
+            "UPDATE devices SET lease_until = ?3 WHERE key = ?1 AND grant_id = ?2 AND source = 'account'",
+            params![key, grant, until],
+        )?;
+        Ok(())
+    }
+
+    #[cfg(test)]
     pub fn set_lease(&self, key: &str, until: i64) -> Result<()> {
         let c = self.db.locked();
         c.execute("UPDATE devices SET lease_until = ?2 WHERE key = ?1", params![key, until])?;
@@ -261,6 +272,19 @@ impl Store {
 
 /// Grava (ou, para uma chave pareada de novo, atualiza) o aparelho na Tx do chamador.
 pub(crate) fn put_device_on(c: &rusqlite::Connection, d: &Device) -> Result<()> {
+    let restricted = d.scopes.contains(&Scope::A2Session);
+    anyhow::ensure!(
+        !restricted || d.source == DeviceSource::Account && d.scopes == [Scope::A2Session] && d.grant_id.is_some(),
+        "invalid A2 session grant"
+    );
+    if let Some(previous) = device_on(c, &d.key)?
+        && (restricted || previous.scopes.contains(&Scope::A2Session))
+    {
+        anyhow::ensure!(
+            previous.source == d.source && previous.scopes == d.scopes && previous.grant_id == d.grant_id,
+            "revoke the existing device grant before changing A2 authority"
+        );
+    }
     c.execute(
         "INSERT INTO devices(key, name, platform, source, grant_id, scopes, lease_until, created_at)
          VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)

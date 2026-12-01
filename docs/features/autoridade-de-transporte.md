@@ -112,20 +112,50 @@ nativo, e a caixa protegida continua indisponível.
 ## Canal restrito de inscrição do Composio
 
 Na primeira mensagem cifrada de uma conexão nova, um dispositivo com pareamento
-vigente e escopo de controle pode pedir `composioEnrollmentIdentity` a um Hub
-vinculado. A resposta identifica o Hub no mesmo canal cuja chave foi conferida
+vigente e escopo de controle ou, no relay, de sessão A2 pode pedir
+`composioEnrollmentIdentity` a um Hub vinculado. A resposta identifica o Hub
+no mesmo canal cuja chave foi conferida
 no handshake. O identificador não vem do relay e não é o ID do computador.
 
-O pedido reserva o canal para a sessão, a leitura do desafio e a confirmação
-da inscrição. Outros métodos, assinaturas de eventos e cancelamentos fecham o
-canal. A abertura da sessão exige o identificador exato, a prova de posse
-daquele canal e uma sessão válida ligada ao dispositivo. O cliente compara o
-identificador devolvido após a abertura da sessão antes de aceitar as respostas
-de inscrição. Consultar a identidade não autoriza nenhuma assinatura.
+O pedido reserva o canal para a inscrição. Outros métodos, assinaturas de
+eventos e cancelamentos fecham o canal. A abertura da sessão exige o
+identificador exato e a prova de posse daquele canal. Consultar a identidade
+não autoriza nenhuma assinatura.
+
+Quando o artefato oficial inclui a configuração de relay, é possível pedir
+acesso em **Ajustes → Computadores** e conferir o código de seis dígitos com
+o titular (pareamento A2). O app oferece o Hub da conta apenas quando a busca
+retorna uma única identidade válida; não escolhe entre vários resultados.
+O pedido oficial usa um compromisso distinto. O Hub só aprova após conferir
+a revelação e grava apenas o escopo de sessão A2, sem controle nem tela.
+Depois da gravação do recibo, o app usa a chave do Hub desse recibo no
+handshake cifrado e envia o `grantId` junto da prova de posse e da sessão
+Clerk. O Hub exige origem de conta com escopo de sessão A2, relay vigente, a mesma
+concessão e geração, vínculo pessoal e o mesmo titular na nuvem e na sessão.
+Reconfere isso antes de gravar o titular na geração atual, sem trocar chave
+nem concessão. O desktop só mostra o vínculo concluído após receber e conferir
+a resposta. Se a resposta se perder, conserva o recibo e não reenvia a prova.
+Depois de um reinício, é possível concluir a gravação do recibo interrompida
+sem repetir a aprovação nem a autenticação no Hub. Isso não confirma o vínculo
+remoto. Para refazer o pareamento, revogue a concessão antiga no Hub e
+compare um novo código.
+
+Para disponibilizar esse fluxo, o artefato oficial de conta precisa trazer
+`cloudURL` (origem HTTPS), `deploymentId` e `manifestHash` (64 caracteres
+hexadecimais minúsculos) juntos. O empacotamento inclui os três no hash
+compilado. Se nenhum dos três campos estiver presente, um artefato válido só
+de login continua a permitir login, mas não oferece pareamento. Uma
+configuração parcial é inválida. O health do relay só confere os valores já
+fixados no artefato; não altera a configuração.
+Se a configuração mudar, uma sessão guardada para outro relay não é restaurada.
+A saída explícita ainda permite limpar o registro local sem enviá-lo à rede.
 
 Se a confirmação não responder a tempo, o resultado é desconhecido. Fechar o
 canal não desfaz o consumo do desafio e a confirmação não deve ser reenviada.
 
-Isso não disponibiliza a inscrição no app oficial. Uma concessão do relay,
-mesmo com uma chave do Hub verificada, não substitui a ligação do dispositivo
-ao titular que o Hub exige para abrir a sessão.
+O pareamento não libera acesso geral ao Hub nem a inscrição no Composio.
+Nesta via de conta, o Hub recusa o desafio e a confirmação; o desktop não
+envia nenhum dos dois. O caminho existente dos aparelhos locais não muda.
+O A2 anterior conserva os escopos legados; a prova de sessão A2 não converte
+concessões antigas. Antes de voltar a um Hub sem suporte ao escopo de sessão
+A2, revogue essas concessões pelo Hub que as concedeu.

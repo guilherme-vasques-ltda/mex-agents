@@ -452,7 +452,13 @@ if (yieldsToInstall()) {
     // MX-209: o cartão seguro (janela própria, módulo do fork); o main resolve o Hub e busca a entrada.
     // SSH usa a captura com guardas do túnel (nunca o anexo cru); nuvem/relay não entra.
     registrarCofreSeguro({ pai: () => chat, gerais: generalWindows, hubs: { local: () => host.local, ssh: (computerId, current) => localSSH.captureRequest(computerId, current) }, url: rendererURL('cofre-seguro') })
-    if (forkFeatures.cloudAccess) {
+    if (officialDesktop) {
+      const factory = officialLoginConfig?.cloudURL ? registerForkCloud(account) : null
+      if (factory) registerForkCloudService(account, factory, { captureLocal: () => null }, () => chat ? [chat] : [], [rendererURL('chat')], undefined, async (...args) => {
+        const { bindOfficialPairing } = await import('./fork-cloud/fork-official-pairing')
+        return bindOfficialPairing(...args)
+      })
+    } else if (forkFeatures.cloudAccess) {
       const factory = registerForkCloud(account)
       if (factory) registerForkCloudService(account, factory, localSSH, generalWindows, [rendererURL('chat'), rendererURL('pairing'), rendererURL('island')], () => [chat, pairing].some(w => !!w && !w.isDestroyed() && w.isVisible() && !w.isMinimized()))
     }

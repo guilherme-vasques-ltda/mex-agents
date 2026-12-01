@@ -63,9 +63,13 @@ References:
 ## Desktop: computers, approvals and SSH
 
 The desktop app attaches this computer's host and its SSH computers over loopback; they
-follow into whichever account is active. The account's other computers are not reached
-directly (the encrypted channel wasn't ported to the desktop app), so their
-"Ask for access" rows show status only. An older copy of a computer the app uses shows
+follow into whichever account is active. An official desktop build configured for
+the relay can find the account's single Hub and use **Ask for access** to send a
+pairing request. This checks the Hub's identity and pairs the device to the
+verified account owner; it doesn't open remote chats or enable Composio.
+To pair again after a device key changes, first revoke the previous grant from
+the Hub. The app keeps the old receipt and requires a new code comparison.
+An older copy of a computer the app uses shows
 *Older copy · last seen …* with *Remove from account* (`DELETE /v1/computers/{id}`, confirmed
 first). See [desktop app](../architecture/desktop-app.md).
 
@@ -98,4 +102,3 @@ stops with a message instead of retrying. The remote command searches Homebrew,
 Build with normal simulator signing for Clerk Keychain access. Test Google consent, cancellation, restoration, two-account switching, per-account cache isolation and sign-out on real test accounts. Build success cannot verify Clerk Dashboard state.
 
 For SSH, verify first-contact fingerprints and changed-key rejection. With ProxyJump/ProxyCommand, establish trust in a terminal first. The app checks that the local forwarding listener belongs to its SSH process. The desktop app is not a phone-to-SSH gateway.
-

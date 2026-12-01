@@ -32,6 +32,8 @@ export const deviceHello = wire.deviceHello
 export const sealFrame = wire.sealFrame
 export const openFrame = wire.openFrame
 export const sasCommit = wire.sasCommit
+export const officialA2Commit = (device: Uint8Array, nonce: Uint8Array) =>
+  wire.sha256(wire.concat(Buffer.from('mexerica/a2/session/v1'), device, nonce))
 export const sasCode = wire.sasCode
 export const CHUNK = wire.CHUNK
 export { HandshakeError } from '../../shared/relay-protocol/protocol.ts'

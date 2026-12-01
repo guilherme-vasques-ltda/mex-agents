@@ -7,7 +7,7 @@ function object(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
 }
 
-export async function openEnrollmentSession(channel: EnrollmentChannel, owner: string, tokenForHub: () => Promise<string>, current: () => boolean) {
+export async function authenticateEnrollmentChannel(channel: EnrollmentChannel, owner: string, tokenForHub: () => Promise<string>, current: () => boolean, grantId?: string) {
   const live = () => channel.isOpen && current()
   if (!live()) return null
   const identity = await channel.call('composioEnrollmentIdentity', {}, timeout, live)
@@ -17,7 +17,8 @@ export async function openEnrollmentSession(channel: EnrollmentChannel, owner: s
       hostId.length > 256 || !hostId.trim() || /[\x00-\x1f\x7f]/.test(hostId)) return null
   const sessionToken = await tokenForHub()
   if (!live() || !sessionToken) return null
-  const authenticated = await channel.callWithPossession(hostId, 'sessionAuthenticate', { hostId, sessionToken }, timeout, live)
+  const authenticated = await channel.callWithPossession(hostId, 'sessionAuthenticate',
+    grantId === undefined ? { hostId, sessionToken } : { hostId, sessionToken, grantId }, timeout, live)
   const session = authenticated.kind === 'ok' ? object(authenticated.value) : null
   const epoch = session?.workspaceEpoch
   const expiresAt = session?.expiresAt
@@ -25,6 +26,13 @@ export async function openEnrollmentSession(channel: EnrollmentChannel, owner: s
       session.role !== 'owner' || typeof epoch !== 'number' || !Number.isSafeInteger(epoch) || epoch < 0 ||
       typeof expiresAt !== 'number' || !Number.isSafeInteger(expiresAt) || expiresAt <= Date.now()) return null
   const authorized = () => live() && Date.now() < expiresAt
+  return { hostId, epoch, authorized }
+}
+
+export async function openEnrollmentSession(channel: EnrollmentChannel, owner: string, tokenForHub: () => Promise<string>, current: () => boolean, grantId?: string) {
+  const session = await authenticateEnrollmentChannel(channel, owner, tokenForHub, current, grantId)
+  if (!session?.authorized()) return null
+  const { hostId, epoch, authorized } = session
   return {
     authorized,
     challenge: () => channel.callWithPossession(hostId, 'composioEnrollmentChallenge', { workspaceEpoch: epoch }, timeout, authorized),
