@@ -144,11 +144,9 @@ impl Config {
         if raw.len() > 4096 {
             return None;
         }
-        let contexto = match env("MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT") {
-            Some(raw) if raw.len() <= 4096 => Some(serde_json::from_str(&raw).ok()?),
-            Some(_) => return None,
-            None => None,
-        };
+        let contexto = env("MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT")
+            .filter(|raw| raw.len() <= 4096)
+            .and_then(|raw| serde_json::from_str(&raw).ok());
         Some(Self { admin, worker, ambiente, modo, envelope: serde_json::from_str(&raw).ok()?, contexto })
     }
 
@@ -618,6 +616,10 @@ mod tests {
         assert!(Config::carregar(|k| env.get(k).cloned()).is_none());
         env.insert("MEXERICA_COMPOSIO_ADMIN_ROOT_KEY", admin);
         assert!(Config::carregar(|k| env.get(k).cloned()).is_some());
+        for invalid in ["{}".to_owned(), " ".repeat(4097)] {
+            env.insert("MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT", invalid);
+            assert!(Config::carregar(|k| env.get(k).cloned()).expect("configuração legada").contexto.is_none());
+        }
         let mut v1 = envelope;
         v1["challenge"].as_object_mut().expect("desafio").remove("pairingGeneration");
         env.insert("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE", v1.to_string());

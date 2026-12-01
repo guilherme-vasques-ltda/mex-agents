@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/apps/app-desktop.md": {
-      "pageVersion": "sha256:1c47ca9e1416fcf5f64651550ecd4b8188073badacc489821549d7ba78cf9522",
+      "pageVersion": "sha256:b5f3d708318dddf34a12e2652d39c4f76a1f326784c2e181027cbe1ec51de196",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -142,7 +142,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/composio.md": {
-      "pageVersion": "sha256:93e2865fee1bd11849a2bc3baa8cdd4c809e234ca564e37790382e5e1a175d70"
+      "pageVersion": "sha256:96c8e4f4dfbf36a60a270658ff687853339129fa4a12b904fd9f5ba5a2b124c5"
     },
     "/openwiki/hub/mail-manager-e-anexos.md": {
       "pageVersion": "sha256:4d4645e5204a02bfa2bfe6a4fccafbca2c35d332b73125db8be890740a245c6d"

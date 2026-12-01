@@ -39,5 +39,5 @@ No Hub sem conta, os três métodos ficam só para o dono local.
 
 ## Lacunas
 
-- **Google e Microsoft 100% pelo Composio, conectores próprios congelados.** É decisão de produto. O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados. Para a Microsoft, o código não mostra trava nem bandeira que desligue o conector próprio, e o repositório não prova como o congelamento é aplicado: o conector aparece no catálogo nas condições da seção anterior, e todos os escopos declarados são de leitura. Para o Google, esta página não descreve o conector próprio.
+- **Conectores de Google e Microsoft.** O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados. Para a Microsoft, o código não mostra trava nem bandeira que desligue o conector próprio, e o repositório não prova como o congelamento é aplicado: o conector aparece no catálogo nas condições da seção anterior, e todos os escopos declarados são de leitura. Para o Google, esta página não descreve o conector próprio.
 - **Conexão pelo catálogo.** Sem worker, nenhum serviço é conectado por aqui; o que o worker real fará não está neste repositório.
