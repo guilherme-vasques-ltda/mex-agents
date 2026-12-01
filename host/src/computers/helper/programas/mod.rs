@@ -153,7 +153,10 @@ pub fn plan(
     };
     let cwd = match &spec["cwd"] {
         Value::Null => match home {
-            Some(h) => h.to_path_buf(),
+            Some(h) => match local_prefix(h) {
+                Ok(()) => h.to_path_buf(),
+                Err(why) => return no("cwd_invalid", why),
+            },
             None => return no("cwd_invalid", "pasta pessoal desconhecida"),
         },
         Value::String(s) => match local_dir(s) {
@@ -189,7 +192,12 @@ pub fn unchanged(grant: &ProgramGrant) -> Result<(), Refusal> {
 pub fn shown(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
-        if c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}') {
+        if c.is_control()
+            || matches!(
+                c,
+                '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}'
+            )
+        {
             out.extend(c.escape_unicode());
         } else {
             out.push(c);
@@ -261,19 +269,30 @@ fn local_dir(s: &str) -> Result<PathBuf, &'static str> {
     if path.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
         return Err("a pasta de trabalho não pode ter ..");
     }
+    local_prefix(path)?;
+    Ok(path.to_path_buf())
+}
+
+/// No Windows, só letra de unidade local; `\\?\C:\` chega aqui apenas pela pasta pessoal canonicalizada, porque o texto
+/// do pedido com duas barras no início já foi recusado.
+#[cfg_attr(not(windows), allow(clippy::unnecessary_wraps))]
+fn local_prefix(path: &Path) -> Result<(), &'static str> {
     #[cfg(windows)]
     {
+        use std::path::Prefix::{Disk, VerbatimDisk};
         let Some(std::path::Component::Prefix(prefix)) = path.components().next() else {
             return Err("a pasta de trabalho precisa começar pela letra de uma unidade");
         };
-        let std::path::Prefix::Disk(letter) = prefix.kind() else {
+        let (Disk(letter) | VerbatimDisk(letter)) = prefix.kind() else {
             return Err("a pasta de trabalho não pode ser de rede nem de dispositivo");
         };
         if !local_drive(letter) {
             return Err("a pasta de trabalho precisa estar numa unidade local");
         }
     }
-    Ok(path.to_path_buf())
+    #[cfg(not(windows))]
+    let _ = path;
+    Ok(())
 }
 
 /// `GetDriveTypeW` lê o tipo da unidade na tabela local do Windows, sem abrir nada nela; unidade de rede mapeada,
@@ -354,7 +373,14 @@ impl Prompt {
         if let (Some(dir), Some(key)) = (&self.app, self.shown.take()) {
             let _ = std::fs::remove_file(dir.join(format!("{key}.pedido.json")));
             let _ = std::fs::remove_file(dir.join(format!("{key}.resposta.json")));
+            let _ = std::fs::remove_file(dir.join(format!("{key}.visto.json")));
         }
+    }
+    /// O app grava `<chave>.visto.json` antes de abrir o cartão: no macOS, o cartão sem janela-mãe trava o app até a
+    /// resposta e o `app.json` para de ser regravado, mas o cartão continua na tela até o prazo.
+    fn app_showing(&self) -> bool {
+        let (Some(dir), Some(key)) = (&self.app, &self.shown) else { return false };
+        std::fs::symlink_metadata(dir.join(format!("{key}.visto.json"))).is_ok_and(|m| m.is_file())
     }
     fn app_open(&self) -> bool {
         self.app.as_ref().is_some_and(|dir| {
@@ -381,7 +407,7 @@ impl Prompt {
             if let Some(decision) = self.app_answer(code) {
                 return Some(decision);
             }
-            if self.terminal.is_none() && !self.app_open() {
+            if self.terminal.is_none() && !self.app_open() && !self.app_showing() {
                 return Some(Decision::Unavailable);
             }
             let now = tokio::time::Instant::now();
@@ -611,8 +637,15 @@ mod tests {
             "app fechado e sem terminal"
         );
 
-        std::fs::write(dir.join("app.json"), "{}").unwrap();
         let key = prompt.shown.clone().unwrap();
+        let seen = dir.join(format!("{key}.visto.json"));
+        std::fs::write(&seen, "{}").unwrap();
+        assert_eq!(
+            prompt.next("AC34", deadline(), slice).await,
+            Some(Decision::Expired),
+            "cartão na tela com o app travado espera o prazo"
+        );
+        std::fs::write(dir.join("app.json"), "{}").unwrap();
         let request: Value =
             serde_json::from_slice(&std::fs::read(dir.join(format!("{key}.pedido.json"))).unwrap()).unwrap();
         assert_eq!(
@@ -637,7 +670,7 @@ mod tests {
         assert_eq!(prompt.next("AC34", deadline(), slice).await, Some(Decision::Approved));
 
         prompt.close();
-        assert!(!dir.join(format!("{key}.pedido.json")).exists() && !answer.exists());
+        assert!(!dir.join(format!("{key}.pedido.json")).exists() && !answer.exists() && !seen.exists());
         let _ = std::fs::remove_dir_all(dir);
     }
 

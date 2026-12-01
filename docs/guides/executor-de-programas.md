@@ -5,7 +5,8 @@ Quem roda é o executor do computador (`donnabot-host executor`), o mesmo da
 [planilha no computador escolhido](executor-de-planilha). O Hub não aprova nada sozinho: cada execução
 mostra um cartão no próprio computador e só roda se você permitir ali.
 
-Funciona no macOS, no Linux e no Windows.
+Funciona no macOS, no Linux e no Windows. Os testes automáticos cobrem as regras do pedido e a execução do
+processo; o fluxo completo pelo cartão do app ainda não tem teste automático em cada sistema.
 
 ## Para quem usa
 
@@ -18,10 +19,11 @@ donnabot-host executor allow-program --program rg
 ```
 
 `--program` aceita o caminho absoluto ou só o nome (procurado no `PATH`). Use `--name` para escolher o
-nome pelo qual o bot pede o programa; o padrão é o nome do arquivo. O executor mostra o caminho real e a
+nome pelo qual o bot pede o programa; o padrão é o nome do arquivo sem `.exe` (`rg.exe` vira `rg`). O executor mostra o caminho real e a
 impressão digital (SHA-256) do arquivo e pede que você digite `LIBERAR`.
 
-- Shells (`sh`, `bash`, `zsh`, `cmd`, `powershell` e outros) não podem ser liberados.
+- Shells conhecidos (`sh`, `bash`, `zsh`, `cmd`, `powershell` e outros) não podem ser liberados; a conferência é pelo
+  nome do arquivo.
 - No Windows só entram arquivos `.exe`. Arquivos `.bat` e `.cmd` são recusados, porque passam pelo `cmd.exe`.
 - Se o arquivo mudar (atualização, troca), a liberação deixa de valer até você liberar de novo.
 
@@ -42,15 +44,15 @@ no próprio computador:
   é negado**, mesmo que o executor esteja num terminal.
 - **Linux sem interface gráfica:** o cartão aparece no terminal do executor. Para permitir, digite `RODAR`
   seguido do código mostrado; qualquer outra resposta, ou nenhuma no prazo, nega. Sem terminal interativo (por
-  exemplo, executor como serviço), não há onde confirmar e todo pedido é negado.
+  exemplo, executor como serviço) e sem o app de desktop aberto, não há onde confirmar e todo pedido é negado.
 
 O app só vê os pedidos do executor que usa a pasta de estado padrão (sem `--home`).
 
 ### O que o bot recebe
 
 O código de saída, a saída padrão e a saída de erro, até 24 KiB juntas (com aviso quando corta). Essa saída é
-tratada como conteúdo externo: o bot a lê como dado, não como ordem. Se o programa passar do tempo máximo
-(padrão 30 s, até 120 s), ele e todos os processos que abriu são encerrados.
+marcada como conteúdo externo para o bot. Se o programa passar do tempo máximo (padrão 30 s, até 120 s), o
+executor encerra o grupo de processos dele (o job object no Windows).
 
 ## Para quem desenvolve
 
@@ -70,10 +72,11 @@ Definida em `host/src/computers/tools.json`. O Hub não tem lista fixa de progra
 }
 ```
 
-`cwd` é opcional (padrão: a pasta pessoal) e precisa ser absoluto. Até 64 argumentos de até 4096 caracteres.
+`cwd` é opcional (padrão: a pasta pessoal) e precisa ser absoluto e local: caminho de rede (`\\servidor\pasta`)
+ou de dispositivo é recusado. Até 64 argumentos de até 4096 caracteres cada.
 O resultado traz `exitCode`, `stdout`, `stderr`, `program` (nome, caminho e SHA-256), `cwd` e, quando
-corta, `truncated`. Tempo esgotado volta como `unknown` com `code: "timeout"`, porque o programa pode ter
-feito parte do trabalho.
+corta, `truncated`. Tempo esgotado volta com `code: "timeout"` e resultado desconhecido (`state: "unknown"`,
+`outcome: "unknown_outcome"`), porque o programa pode ter feito parte do trabalho.
 
 ### O que o computador garante
 
@@ -85,7 +88,7 @@ O código fica em `host/src/computers/helper/programas/`.
   `\\?\`, `\\.\`) e, no Windows, numa unidade local. Só depois do sim do dono o executor abre a pasta e confere
   caminho e hash do programa, e de novo logo antes de rodar; qualquer diferença nega.
 - **Aprovação por execução, fail-closed:** o executor grava o pedido em `aprovacoes/<chave>.pedido.json`, na
-  pasta de estado dele (privada), com uma chave aleatória e um código de uso único. O app de desktop do mesmo
+  pasta de estado dele (no macOS e no Linux, só o dono lê), com uma chave aleatória e um código de uso único. O app de desktop do mesmo
   computador, que regrava `aprovacoes/app.json` a cada segundo enquanto está aberto, mostra o cartão e grava
   `<chave>.resposta.json` com `decisao: "permitir"` ou `"negar"`. Só roda se chave e código baterem e a
   decisão for permitir; arquivo estranho ou grande demais nega. O terminal (`RODAR <código>`) só conta no
@@ -96,7 +99,8 @@ O código fica em `host/src/computers/helper/programas/`.
 - **Ambiente enxuto:** o ambiente do executor é apagado; ficam só variáveis de sistema como `PATH`, `HOME`,
   idioma e pasta temporária. Nada do Hub passa para o programa. A entrada padrão é vazia.
 - **Árvore de processos:** grupo de processos próprio no macOS e no Linux, job object no Windows; no prazo,
-  a árvore inteira morre.
+  o executor encerra esse grupo ou job. Um descendente que saia do grupo (por exemplo, com `setsid`) não é
+  alcançado.
 - **Saída limitada:** 16 KiB de saída padrão e o resto até 24 KiB de erro; o executor continua lendo e
   descartando o excesso para o programa não travar.
 

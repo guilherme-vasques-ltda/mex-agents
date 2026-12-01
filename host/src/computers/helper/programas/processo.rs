@@ -1,5 +1,5 @@
 //! Execução direta, sem shell: o binário liberado recebe cada argumento como está, num ambiente enxuto, com prazo e
-//! saída limitada. No prazo, a árvore inteira de processos morre (grupo de processos no Unix, job object no Windows).
+//! saída limitada. No prazo, o grupo de processos (no Unix) ou o job object (no Windows) é encerrado.
 use std::ffi::OsString;
 use std::path::Path;
 use std::process::Stdio;
@@ -48,13 +48,20 @@ pub struct Output {
     pub stderr_truncated: bool,
 }
 
+/// O programa já pode ter rodado quando a falha vem depois de criado: quem chama não pode dizer que ele não iniciou.
+#[derive(Debug)]
+pub enum Failed {
+    NotStarted(std::io::Error),
+    AfterStart(std::io::Error),
+}
+
 pub async fn run(
     program: &Path,
     args: &[String],
     cwd: &Path,
     env: &[(String, OsString)],
     timeout: Duration,
-) -> std::io::Result<Output> {
+) -> Result<Output, Failed> {
     let mut cmd = tokio::process::Command::new(program);
     cmd.args(args)
         .current_dir(cwd)
@@ -68,12 +75,12 @@ pub async fn run(
     cmd.process_group(0);
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000);
-    let mut child = cmd.spawn()?;
-    let tree = Tree::adopt(&child)?;
+    let mut child = cmd.spawn().map_err(Failed::NotStarted)?;
+    let tree = Tree::adopt(&child).map_err(Failed::AfterStart)?;
     let out = tokio::spawn(capped(child.stdout.take(), STDOUT_CAP));
     let err = tokio::spawn(capped(child.stderr.take(), STDERR_CAP));
     let (exit_code, timed_out) = if let Ok(status) = tokio::time::timeout(timeout, child.wait()).await {
-        (status?.code(), false)
+        (status.map_err(Failed::AfterStart)?.code(), false)
     } else {
         tree.kill();
         let _ = child.wait().await;

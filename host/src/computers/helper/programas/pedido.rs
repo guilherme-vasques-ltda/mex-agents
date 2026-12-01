@@ -156,13 +156,27 @@ pub async fn handle(s: &mut Session, home: &Home, link: &HubLink, job: &Value, p
             fit(&mut result);
             result
         }
-        Err(e) => {
+        Err(processo::Failed::NotStarted(e)) => {
             let seq = {
                 let _lock = home.lock()?;
                 same_binding(home, link)?;
                 home.audit(&id, "failed", &json!({"code":"spawn_failed"}))?
             };
             closed("failed", "spawn_failed", &format!("o programa não iniciou: {e}"), "click", seq)
+        }
+        Err(processo::Failed::AfterStart(e)) => {
+            let seq = {
+                let _lock = home.lock()?;
+                same_binding(home, link)?;
+                home.audit(&id, "unknown", &json!({"code":"failed_after_start"}))?
+            };
+            closed(
+                "unknown",
+                "failed_after_start",
+                &format!("o programa iniciou e foi encerrado por erro: {e}; pode ter feito parte do trabalho"),
+                "click",
+                seq,
+            )
         }
     };
     finish(s, home, link, &id, result).await

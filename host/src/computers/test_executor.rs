@@ -424,6 +424,19 @@ async fn resolution_offline_revocation_never_queue_or_fallback() {
 }
 
 #[tokio::test]
+async fn waiting_for_approval_keeps_the_computer_online() {
+    let hub = hub();
+    let mut d = Executor::enroll(&hub).await;
+    let j = delivered(&hub, &mut d).await;
+    assert_eq!(update(&mut d, &j, "accepted").await["ok"]["go"], true);
+    let mut stale = c(&hub, &d);
+    stale.last_seen_at = Some(now_ms() - ONLINE - 1);
+    hub.store.save_computer(&stale).unwrap();
+    assert_eq!(update(&mut d, &j, "awaiting_approval").await["ok"]["go"], true);
+    assert_eq!(update(&mut d, &j, "start").await["ok"]["go"], true);
+}
+
+#[tokio::test]
 async fn start_deadline_unknown_late_result_and_no_repeat() {
     let hub = hub();
     let mut d = Executor::enroll(&hub).await;

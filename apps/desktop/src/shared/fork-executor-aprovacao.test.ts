@@ -37,6 +37,7 @@ test('só o arquivo de pedido com chave hexadecimal é lido', () => {
 test('controle e marcas de direção aparecem escapados no cartão', () => {
   assert.equal(mostravel('a\nb\u202ec'), 'a\\u{a}b\\u{202e}c')
   assert.equal(mostravel('; rm -rf ~'), '; rm -rf ~')
+  assert.equal(mostravel('a\u2060b\ufeff'), 'a\\u{2060}b\\u{feff}')
 })
 
 test('a resposta repete chave e código do pedido e só "permitir" libera', () => {

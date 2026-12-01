@@ -50,7 +50,7 @@ export function lerPedido(conteudo: string, agora: number): PedidoDePrograma | n
   const argumentos = v.argumentos
   if (v.versao !== 1 || typeof v.chave !== 'string' || !CHAVE.test(v.chave) || !texto(v.codigo, 16)) return null
   if (!texto(v.programa, 64) || !texto(v.caminho, 4096) || !texto(v.pasta, 4096)) return null
-  if (!Array.isArray(argumentos) || argumentos.length > 64 || !argumentos.every((a) => typeof a === 'string' && a.length <= 4096)) return null
+  if (!Array.isArray(argumentos) || argumentos.length > 64 || !argumentos.every((a) => typeof a === 'string' && [...a].length <= 4096)) return null
   if (typeof v.tempoMaximoS !== 'number' || typeof v.expiraEm !== 'number' || v.expiraEm <= agora) return null
   return {
     chave: v.chave, codigo: v.codigo, programa: v.programa, caminho: v.caminho, argumentos: argumentos as string[], pasta: v.pasta,
@@ -62,7 +62,7 @@ export function lerPedido(conteudo: string, agora: number): PedidoDePrograma | n
 
 /** Caracteres de controle e de direção aparecem escapados: um argumento não reescreve nem esconde o resto do cartão. */
 export function mostravel(valor: string): string {
-  return valor.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`)
+  return valor.replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`)
 }
 
 export function resposta(pedido: PedidoDePrograma, permitir: boolean): string {

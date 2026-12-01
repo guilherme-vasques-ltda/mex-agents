@@ -42,19 +42,28 @@ pub(super) fn migrate(c: &Connection) -> Result<()> {
 }
 
 /// A restrição de plataforma não muda com ALTER no SQLite: a tabela é refeita com as mesmas linhas, numa só
-/// transação, para aceitar computadores Linux.
+/// transação, para aceitar computadores Linux. Os gatilhos que citam a tabela saem antes e voltam iguais depois,
+/// porque o SQLite recusa o RENAME enquanto um gatilho de outra tabela aponta para a tabela que ainda não existe.
 fn allow_linux(c: &Connection) -> Result<()> {
     let sql: String =
         c.query_row("SELECT sql FROM sqlite_master WHERE type='table' AND name='donna_computers'", [], |r| r.get(0))?;
     if !sql.contains("CHECK(platform IN ('macos','windows'))") {
         return Ok(());
     }
+    let triggers: Vec<(String, String)> = c
+        .prepare("SELECT name, sql FROM sqlite_master WHERE type='trigger' AND sql LIKE '%donna_computers%'")?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    let drop = triggers.iter().map(|(name, _)| format!("DROP TRIGGER \"{name}\";")).collect::<Vec<_>>().join("\n");
+    let create = triggers.iter().map(|(_, sql)| format!("{sql};")).collect::<Vec<_>>().join("\n");
     let rebuild = format!(
         "SAVEPOINT plataforma_linux;
+        {drop}
         CREATE TABLE donna_computers_nova{COMPUTERS_COLUMNS};
         INSERT INTO donna_computers_nova({COMPUTERS_FIELDS}) SELECT {COMPUTERS_FIELDS} FROM donna_computers;
         DROP TABLE donna_computers;
         ALTER TABLE donna_computers_nova RENAME TO donna_computers;
+        {create}
         RELEASE plataforma_linux;"
     );
     if let Err(e) = c.execute_batch(&rebuild) {
@@ -298,6 +307,12 @@ mod tests {
                 os_version TEXT, arch TEXT, app_version TEXT, capabilities TEXT NOT NULL DEFAULT '{}',
                 presence TEXT NOT NULL DEFAULT '{}', enrolled_at INTEGER NOT NULL, last_seen_at INTEGER,
                 last_used_at INTEGER, state_since INTEGER, removed_at INTEGER, last_boot_id TEXT);
+             CREATE TABLE devices(key TEXT); CREATE TABLE acesso(target TEXT);
+             CREATE TRIGGER aparelho_removido BEFORE DELETE ON devices
+             BEGIN DELETE FROM acesso WHERE target IN (SELECT id FROM donna_computers WHERE device_key=OLD.key); END;
+             CREATE TRIGGER computador_removido AFTER UPDATE OF removed_at ON donna_computers
+             WHEN NEW.removed_at IS NOT NULL BEGIN DELETE FROM acesso WHERE target=NEW.id; END;
+             INSERT INTO devices VALUES('k1'); INSERT INTO acesso VALUES('mac'),('win');
              INSERT INTO donna_computers(id,device_key,label,platform,enrolled_at,capabilities,last_boot_id)
                 VALUES('mac','k1','Mac','macos',1,'{\"planilha\":true}','boot-1'),('win','k2','PC','windows',2,'{}',NULL);",
         )
@@ -324,5 +339,8 @@ mod tests {
         assert_eq!((rows[1].0.as_str(), rows[2].1.as_str()), ("win", "linux"));
         migrate(&db).unwrap();
         assert_eq!(db.query_row("SELECT COUNT(*) FROM donna_computers", [], |r| r.get::<_, i64>(0)).unwrap(), 3);
+        db.execute_batch("DELETE FROM devices WHERE key='k1'; UPDATE donna_computers SET removed_at=9 WHERE id='win';")
+            .unwrap();
+        assert_eq!(db.query_row("SELECT COUNT(*) FROM acesso", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
     }
 }
