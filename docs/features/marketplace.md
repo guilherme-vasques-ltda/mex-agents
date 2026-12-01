@@ -31,6 +31,18 @@ O botão **Credenciais** e o atalho **N instalados · Conectores e skills** fica
 
 ## Composio (integração dedicada removida)
 
+### Fonte de nuvem no catálogo
+
+O Composio aparece em **Extensões → Conectores → Em breve** como uma fonte de conectores de nuvem. A conexão gerenciada pela conta da Mexerica está desligada: a ficha não oferece login nem conexão direta por MCP. O único jeito de usar o Composio hoje é com a sua própria chave (veja [Usar a sua própria conta do Composio](#usar-a-sua-própria-conta-do-composio)). Os outros conectores continuam com os mesmos caminhos de conexão.
+
+Na resposta de `marketCatalogo`, `fonte` identifica a origem da ficha: `composio` para a fonte de nuvem e `mexerica` para as demais fichas. A ficha do Composio traz só o jeito `composio.propria`, e o Hub devolve `conectavel: false` para ela; `fonte` não concede autorização.
+
+O Hub também devolve `nuvem: {disponivel: false, substituicoes: []}` com o serviço desligado. Isso mantém as fichas próprias na lista, sem sugerir uma conexão gerenciada. A projeção de teste só indica uma substituição quando o toolkit está disponível e a ficha gerenciada é conectável, da origem Composio e está com conferência vigente. A lista completa continua disponível para identificar as contas próprias.
+
+**Fluxo de conexão em teste no Desktop.** Uma projeção simulada do Hub usa o mesmo cartão na ficha de Extensões e na conversa. O aviso de privacidade aparece antes de iniciar. O cartão só mostra a conta como conectada após consultar a tentativa pelo Hub; a volta do navegador, por si só, não confirma a conexão. Uma conta ativa usa um nome neutro, como Google 1, quando o perfil não fornece um e-mail confirmado. Sem prova de escopo, o cartão mostra que as permissões ainda não foram confirmadas; isso não libera ações que exigem escopo. Com escopos confirmados, o cartão pode mostrar permissões faltantes. Ele também mostra quais bots usam a conta. Quando o serviço está desligado, o cartão mostra indisponibilidade, sem botão nem tentativa por outro conector. Se expirar, **Reconectar** inicia outra tentativa. O Desktop não recebe link OAuth nem fala diretamente com o Composio. Sem a projeção, o fluxo gerenciado não aparece e as conexões existentes continuam como antes. O simulado não conecta contas reais.
+
+**Lista principal e Avançado, no simulado.** Quando o Hub apresentar uma opção gerenciada disponível e indicar quais fichas próprias ela substitui, essas fichas próprias ficam em **Avançado**. A busca abre essa seção quando encontra uma ficha própria. No cenário de Google e Microsoft, Canva continua na lista principal e as contas antigas continuam em **Minhas contas**. A conferência da ficha gerenciada usa a janela do catálogo (90 dias); se vencer ou a sessão não puder conectar, a tela não oculta o caminho próprio. Isso não troca nem reconecta contas automaticamente.
+
 ### Google e Microsoft gerenciados (indisponíveis)
 
 O Hub não abre links de conexão nem envia ações ao Composio nesse modo. Os conectores próprios continuam como estão.
@@ -57,13 +69,13 @@ No iOS, a chave de confirmação de software fica no Chaveiro, sem sincronizaç�
 
 ### Usar a sua própria conta do Composio
 
-Se você já tem uma conta no Composio, a Mexerica pode ler os apps que você conectou nela. Abra **Extensões → Conectores**, entre na ficha de qualquer app do Composio e, no cartão **Usar a minha conta do Composio**, cole a chave de API do seu projeto e toque em **Salvar e conferir**.
+Se você já tem uma conta no Composio, a Mexerica pode ler os apps que você conectou nela. Abra **Extensões → Conectores**, entre na ficha do Composio, no bloco **Em breve**, e, no cartão **Usar a minha conta do Composio**, cole a chave de API do seu projeto e toque em **Salvar e conferir**.
 
-- A chave vale só para o Space aberto. Outro Space continua com a conta da Mexerica até você colar uma chave nele também.
+- A chave vale só para o Space aberto. Cada outro Space precisa da própria chave colada nele.
 - O Hub confere a chave na hora, perguntando ao Composio quais contas o seu projeto já tem. Se o Composio recusar, nada é guardado.
 - Com a chave salva, o cartão mostra o final dela (os quatro últimos caracteres) e os apps conectados no seu projeto, com quantas contas estão ativas e quantas precisam ser reconectadas.
-- Se a sua chave falha ou é revogada, o cartão mostra o erro e não troca para a conta da Mexerica. A conexão pela conta da Mexerica, no cartão de cima, continua separada e funciona como antes.
-- **Voltar para a conta da Mexerica** apaga a chave do cofre e a lista de conexões guardada. Excluir o Space também apaga a chave dele.
+- Se a sua chave falha ou é revogada, o cartão mostra o erro e não troca para a conta da Mexerica. Enquanto a conexão gerenciada pela conta da Mexerica estiver desligada, não há outro caminho para os apps do Composio sem uma chave válida.
+- **Voltar para a conta da Mexerica** apaga a chave do cofre e a lista de conexões guardada; com a conexão gerenciada desligada, o Space fica sem acesso ao Composio. Excluir o Space também apaga a chave dele.
 
 A chave vai cifrada para o cofre do Hub e nunca volta para a tela, para os bots, para o log ou para a conversa.
 
@@ -103,7 +115,7 @@ Para quem desenvolve: são quatro métodos da API do Hub, só no próprio comput
 
 A integração dedicada anterior do Composio foi apagada: não há mais chave de projeto, usuário, catálogo de apps, contas conectadas, apelidos, `select_account`, servidor MCP embutido `composio` nem os métodos daquela integração na API. A ficha do MCP oficial do Composio aparece como **Em breve** no catálogo.
 
-**Migração única na partida do Hub** (`host/src/fork/composio_retirada.rs`, marcada em `migration.composio-retirado.v1`): numa única transação, apaga só o registro `composio` do cofre (chave, configuração, cache de contas e apelidos), sem tocar no resto do cofre e sem ler ou imprimir segredo; tira das listas de conectores dos bots (inclusive o principal, pelo caminho do dono e com os gatilhos de proteção ligados) os ids de conta `composio-<app>-ca_<conta>`, mexendo só em `connectors`; e grava um aviso único na conversa principal de um bot do dono: "O Composio agora é um conector comum; conecte de novo pelo catálogo se quiser." Um MCP comum salvo pelo dono, mesmo com id `composio-…` sem o trecho `-ca_`, continua ligado. Instalações sem dados do Composio não recebem aviso. A marca e o aviso entram na mesma transação: se a migração falhar ou o processo cair no meio, nada fica gravado e a próxima partida repete tudo, inclusive o aviso; a falha é só registrada no log e não impede o Hub de iniciar. Depois da marca, a migração nunca roda de novo.
+**Migração única na partida do Hub** (`host/src/fork/composio_retirada.rs`, marcada em `migration.composio-retirado.v1`): numa única transação, apaga só o registro `composio` do cofre (chave, configuração, cache de contas e apelidos), sem tocar no resto do cofre e sem ler ou imprimir segredo; tira das listas de conectores dos bots (inclusive o principal, pelo caminho do dono e com os gatilhos de proteção ligados) os ids de conta `composio-<app>-ca_<conta>`, mexendo só em `connectors`; e grava um aviso único na conversa principal de um bot do dono: "A integração antiga do Composio foi removida. A conexão pelo catálogo ainda não está disponível." Um MCP comum salvo pelo dono, mesmo com id `composio-…` sem o trecho `-ca_`, continua ligado. Instalações sem dados do Composio não recebem aviso. A marca e o aviso entram na mesma transação: se a migração falhar ou o processo cair no meio, nada fica gravado e a próxima partida repete tudo, inclusive o aviso; a falha é só registrada no log e não impede o Hub de iniciar. Depois da marca, a migração nunca roda de novo.
 
 The desktop and iPhone installed count is labeled **Connectors & skills** (no desktop da Mexerica, **Conectores e skills**), and opens a library with that same title. It includes connected apps (stored as connectors), but excludes agents. The desktop shows harness setup in Settings → AI accounts, under Motores no Hub; the terminal (TUI) retains its general harness catalogue. The terminal already separates these categories and does not show a combined installed count.
 
