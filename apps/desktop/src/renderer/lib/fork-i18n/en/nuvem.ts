@@ -235,4 +235,5 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.composio.estado.unregistered": "This Hub is ready for enrollment confirmation.",
   "nuvem.composio.estado.revoked": "The previous enrollment was revoked. You can confirm the replacement Hub.",
   "nuvem.composio.estado.active": "Hub enrolled for managed connectors.",
+  "nuvem.composio.estado.retired": "The service confirmed the previous enrollment is no longer in effect. Check the current Hub before confirming another enrollment.",
 }

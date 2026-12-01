@@ -235,4 +235,5 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.composio.estado.unregistered": "هذا الـ Hub جاهز لتأكيد التسجيل.",
   "nuvem.composio.estado.revoked": "أُلغي التسجيل السابق. يمكنك تأكيد الـ Hub البديل.",
   "nuvem.composio.estado.active": "تم تسجيل الـ Hub للموصلات المُدارة.",
+  "nuvem.composio.estado.retired": "أكدت الخدمة أن التسجيل السابق لم يعد ساريًا. تحقق من الـ Hub الحالي قبل تأكيد تسجيل آخر.",
 }

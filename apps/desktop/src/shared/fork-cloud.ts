@@ -16,8 +16,9 @@ export interface PersonalLinkState {
 export type PersonalLinkOwnStatus =
   | { readonly version: 1; readonly kind: 'unavailable'; readonly context: string; readonly reason: 'notLinked' | 'vaultUnavailable' | 'connectionUnavailable' | 'refused' | 'expired' }
   | { readonly version: 1; readonly kind: 'ownStatus'; readonly context: string; readonly hub: string; readonly device: string; readonly rights: readonly ['devices.manage', 'link.connect']; readonly state: 'active'; readonly validForMs: number }
-export type ComposioEnrollmentIntent = { kind: 'composioPrepare' | 'composioStatus' | 'composioConfirm'; computerId: string }
-export type ComposioEnrollmentStatus = 'prepared' | 'refused' | 'cancelled' | 'unknown' | 'unregistered' | 'revoked' | 'active'
+export type ComposioEnrollmentIntent = { kind: 'composioPrepare' | 'composioConfirm'; computerId: string }
+  | { kind: 'composioStatus'; computerId?: string }
+export type ComposioEnrollmentStatus = 'prepared' | 'refused' | 'cancelled' | 'unknown' | 'unregistered' | 'revoked' | 'active' | 'retired'
 export type ForkCloudIntent =
   | ComposioEnrollmentIntent
   | { kind: 'personalLinkStatus' | 'personalLinkDisconnect'; sourceId: string }

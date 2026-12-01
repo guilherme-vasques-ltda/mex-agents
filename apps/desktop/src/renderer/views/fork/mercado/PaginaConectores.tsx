@@ -76,7 +76,8 @@ export function PaginaConectores({ ativa = true, pedidoAdicionar = 0 }: { ativa?
   }
   if (vista.tipo === 'ficha' && servicoAberto && catalogo) {
     return (
-      <ComposioPropriaOrigem.Provider value={{ client: store.connectedClient ?? null, spaceId: store.spaceId, hubId: hub }}>
+      <ComposioPropriaOrigem.Provider value={{ client: store.connectedClient ?? null, spaceId: store.spaceId, hubId: hub,
+        nosBots: contas.flatMap((c) => (c.composioApp ? [c.composioApp] : [])), reler: () => mercado.ler() }}>
         <Ficha servico={servicoAberto} prazoDias={catalogo.prazoConferenciaDias} aoVoltar={() => setVista({ tipo: 'lista' })}
           aoGerenciar={() => mudarAba('contas')} aoConectar={(tipo) => conectar(servicoAberto, tipo)} />
       </ComposioPropriaOrigem.Provider>

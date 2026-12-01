@@ -19,7 +19,31 @@
     "https://docs.composio.dev/docs/sessions-via-mcp"
   ],
   "aviso": "Quando esta fonte for ativada, os dados das ações passam pelo Composio.",
-  "tipos": [],
+  "tipos": [
+    {
+      "id": "composio.propria",
+      "tipo": "local",
+      "rotulo": "Com a sua chave do Composio",
+      "mantidoPor": "Composio",
+      "url": "",
+      "auth": {
+        "modo": "composio_propria"
+      },
+      "grupos": [
+        {
+          "id": "ferramentas",
+          "rotulo": "Ferramentas que você ligar em cada bot",
+          "escopos": [],
+          "ferramentas": [],
+          "padrao": true,
+          "disponivel": true,
+          "imposicao": "filtro"
+        }
+      ],
+      "recomendado": false,
+      "disponivel": true
+    }
+  ],
   "emBreve": "Os conectores por esta fonte de nuvem ainda estão desligados.",
   "skillsOficiais": [
     {

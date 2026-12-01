@@ -207,8 +207,9 @@ fn composio_e_fonte_de_nuvem_sem_caminho_de_conexao() {
     assert_eq!(servico("canva").unwrap().fonte, Fonte::Mexerica);
     let ficha = serde_json::to_value(composio).unwrap();
     assert_eq!(ficha["fonte"], "composio");
-    assert_eq!(ficha["tipos"], json!([]));
-    assert!(!composio.conectavel());
+    assert_eq!(ficha["tipos"].as_array().map(Vec::len), Some(1));
+    assert_eq!(ficha["tipos"][0]["id"], "composio.propria");
+    assert!(!composio.conectavel(), "os apps do Composio não se conectam pelo catálogo");
     assert!(composio.exigir_conectavel("composio.oficial_oauth", dia(composio.conferida_em)).is_err());
     assert!(composio.aviso.is_some_and(|a| a.contains("passam pelo Composio")));
 }

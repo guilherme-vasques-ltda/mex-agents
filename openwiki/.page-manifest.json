@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/apps/app-desktop.md": {
-      "pageVersion": "sha256:422f7c564969522195abbab702f68560a5d37a4d83a22604e3e1f8d7981b34ff",
+      "pageVersion": "sha256:0e6c21016bc1851a20977d3a757d7245f26a551129c5343b26bcc5148cf39aaa",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -51,14 +51,14 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/canal-remoto-e-pareamento.md": {
-      "pageVersion": "sha256:1abe5a27c3a73e71db0deaeff2dc11e7300aaf12a4f0a602370fea377edab04f",
+      "pageVersion": "sha256:f72d6c9c17b5ad44522408deb8fe6e43cfbb45756471374cbd0835066376321f",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/conectores-mcp-e-skills.md": {
-      "pageVersion": "sha256:243d6e7a8db0f00cd6c9a1cc2d5ea8f5a8c1caa9400fbfcdd1cab8ae805bb905",
+      "pageVersion": "sha256:c8115008cfdfcd333213e8c5c6c0561f03eeec9cc1750ae39903d985bd78b010",
       "completedBy": "coding-agent",
       "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
       "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
@@ -142,7 +142,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/composio.md": {
-      "pageVersion": "sha256:10f1f194da1c6f1ff6d2fd5479974e6292e1eafaa571173d58f9d6e196943c57"
+      "pageVersion": "sha256:33501a821963e2b181de55b9f9c0279a5f2a5c08b14c9519ac689a723f56d37e"
     },
     "/openwiki/hub/mail-manager-e-anexos.md": {
       "pageVersion": "sha256:4d4645e5204a02bfa2bfe6a4fccafbca2c35d332b73125db8be890740a245c6d"

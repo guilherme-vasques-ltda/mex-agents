@@ -182,7 +182,7 @@ pub(crate) fn conectar_aprovado(
 ) -> Result<Value> {
     let ficha = catalogo::servico(pedido.servico)
         .ok_or_else(|| anyhow!("servico_desconhecido: não há ficha para `{}`.", pedido.servico))?;
-    conectar_com(store, ficha, pedido, catalogo::hoje(), Some(cartao), efeito)
+    conectar_com(store, ficha, pedido, catalogo::hoje(), Some(cartao), |_| {}, efeito)
 }
 
 /// Mesma conexão sobre uma ficha dada e um "hoje" dado (testes de vencimento e de chave).
@@ -192,7 +192,41 @@ pub(crate) fn conectar_em(
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
 ) -> Result<Value> {
-    conectar_com(store, ficha, pedido, hoje, None, |_, _| Ok(()))
+    conectar_com(store, ficha, pedido, hoje, None, |_| {}, |_, _| Ok(()))
+}
+
+/// Liga aos bots um app que a pessoa já conectou na conta dela do Composio (chave própria do Space). A conta guarda só o
+/// app; a chave e a conta do Composio ficam lá e o Hub as procura a cada uso. Ligar o mesmo app de novo devolve a conta
+/// que já existe.
+pub(crate) fn conectar_composio(store: &Store, space: &str, app: &str, nome: &str) -> Result<Value> {
+    const SERVICO: &str = "composio";
+    let (all, _) = super::load_connectors(store)?;
+    if let Some(existente) = all
+        .iter()
+        .find(|c| c.servico.as_deref() == Some(SERVICO) && c.space == space && c.composio_app.as_deref() == Some(app))
+    {
+        return Ok(json!({"connector": existente.public(), "proximoPasso": "pronto"}));
+    }
+    let ficha =
+        catalogo::servico(SERVICO).ok_or_else(|| anyhow!("servico_desconhecido: não há ficha para `{SERVICO}`."))?;
+    let pedido = Pedido {
+        servico: SERVICO,
+        tipo: "composio.propria",
+        space,
+        nome: Some(nome),
+        nome_primeira: None,
+        liberacoes: None,
+        aceita_credencial_com_escrita: true,
+    };
+    conectar_com(
+        store,
+        ficha,
+        &pedido,
+        catalogo::hoje(),
+        None,
+        |conta| conta.composio_app = Some(app.to_owned()),
+        |_, _| Ok(()),
+    )
 }
 
 fn conectar_com(
@@ -201,6 +235,7 @@ fn conectar_com(
     pedido: &Pedido<'_>,
     hoje: NaiveDate,
     cartao: Option<&str>,
+    ajuste: impl FnOnce(&mut Connector),
     efeito: impl FnOnce(&rusqlite::Connection, &str) -> Result<()>,
 ) -> Result<Value> {
     let tipo = ficha.exigir_conectavel(pedido.tipo, hoje)?;
@@ -229,7 +264,9 @@ fn conectar_com(
         identidade: None,
         cartao: cartao.map(str::to_owned),
         candidata: None,
+        composio_app: None,
     };
+    ajuste(&mut conta);
     let proximo = match &tipo.auth {
         Auth::Oauth { .. } => {
             conta.oauth = Some(oauth::OAuth::default());
@@ -247,6 +284,13 @@ fn conectar_com(
             ensure!(super::google_app::ler(store, pedido.space)?.is_some(), "{APP_PROPRIO_AUSENTE}");
             conta.oauth = Some(oauth::OAuth::default());
             "entrar"
+        }
+        Auth::ComposioPropria => {
+            ensure!(
+                conta.composio_app.is_some(),
+                "tipo_indisponivel: ligue os apps do Composio pela tela da sua conta do Composio."
+            );
+            "pronto"
         }
         Auth::AppProprio { .. } => {
             use super::google_app::{APP_DA_FICHA_AUSENTE, AppDaFicha};

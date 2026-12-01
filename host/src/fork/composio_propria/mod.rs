@@ -6,7 +6,7 @@
 //! A chave fica selada no cofre (`composio-propria/<space>`) e nunca volta ao app, a log, a erro nem ao espelho: a
 //! tela recebe só a projeção (`configurada`, os quatro últimos caracteres e os apps conectados). A geração
 //! (`composio-propria.geracao/<space>`) muda a cada troca e prende o cache das conexões à chave que as leu.
-mod cliente;
+pub(crate) mod cliente;
 #[cfg(test)]
 mod tests;
 
@@ -23,7 +23,8 @@ use zeroize::Zeroizing;
 pub(crate) use cliente::Falha;
 
 /// Métodos do app.
-pub(crate) const METHODS: [&str; 3] = ["composioPropria", "composioPropriaSalvar", "composioPropriaRemover"];
+pub(crate) const METHODS: [&str; 4] =
+    ["composioPropria", "composioPropriaSalvar", "composioPropriaRemover", "composioPropriaConectar"];
 
 const MIN_CHAVE: usize = 8;
 const MAX_CHAVE: usize = 256;
@@ -32,6 +33,12 @@ const VALIDADE_CACHE: Duration = Duration::from_secs(60);
 
 /// Uma troca de chave por vez: uma validação lenta não grava por cima de uma remoção feita enquanto esperava.
 static OPERACAO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Segura a troca e a remoção da chave enquanto um pedido dos bots confere a chave e fala com o Composio: uma remoção
+/// espera o pedido em andamento, e um pedido que começa depois dela já vê a chave nova ou nenhuma.
+pub(crate) async fn operacao() -> tokio::sync::MutexGuard<'static, ()> {
+    OPERACAO.lock().await
+}
 
 /// Conexões lidas, por geração da chave. A geração é aleatória a cada gravação, então uma entrada nunca serve a outra
 /// chave ou outro Space.
@@ -93,6 +100,13 @@ struct Pedido {
     space_id: Option<Value>,
     #[serde(default)]
     chave: Option<String>,
+    #[serde(default)]
+    app: Option<String>,
+}
+
+/// O app do Composio como o Hub o guarda: o slug em minúsculas (`gmail`, `google_calendar`).
+pub(crate) fn app_valido(app: &str) -> bool {
+    cliente::slug_valido(app) && !app.chars().any(|c| c.is_ascii_uppercase())
 }
 
 /// A chave colada: sem espaços nas pontas, só ASCII visível, sem aspas nem barra invertida, de tamanho plausível. O
@@ -131,6 +145,21 @@ pub(crate) async fn call(hub: &Arc<Hub>, caller: &Caller, method: &str, body: Va
             let _operacao = OPERACAO.lock().await;
             remover(&hub.store, &space)?;
             Ok(projecao(&space, None, None, &[]))
+        }
+        "composioPropriaConectar" => {
+            let app = pedido
+                .app
+                .as_deref()
+                .filter(|app| app_valido(app))
+                .ok_or_else(|| anyhow!("pedido_invalido: app inválido."))?;
+            if hub.store.kv_read(&slot_chave(&space))?.is_some() {
+                crate::market::vault::unlock_para(hub.clone(), caller).await?;
+            }
+            let Rota::Propria { chave, .. } = rota(&hub.store, &space)? else {
+                return Err(anyhow!("composio_sem_chave: guarde a chave de API do seu Composio neste Space antes."));
+            };
+            cliente::conta_ativa(&chave, app).await.map_err(|falha| anyhow!(falha.mensagem()))?;
+            crate::market::contas::conectar_composio(&hub.store, &space, app, &nome_do_app(app))
         }
         _ => Err(anyhow!("{method} não é um método da conta própria do Composio")),
     }
