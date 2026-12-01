@@ -37,6 +37,12 @@ O módulo `composio_propria` atende três métodos do app: `composioPropria`, `c
 
 No Hub sem conta, os três métodos ficam só para o dono local.
 
+## Ferramentas do Composio nos bots
+
+O método `composioPropriaConectar` recebe um app (`gmail`, por exemplo). Ele exige a chave própria do Space, confere que o app tem uma única conexão ativa no Composio e cria no Space uma conta de conectores do serviço `composio`, de tipo `composio.propria`, que guarda o app. Se a conta já existe, devolve a mesma.
+
+Essa conta abre uma sessão MCP servida pelo próprio Hub (transporte `hub`), sem processo nem URL de fora. A sessão passa pela mesma mediação das outras contas do catálogo: filtro por bot, cartão de aprovação e Guard. A lista e a execução das ferramentas vêm de uma interface (`Fonte`) com `listar` e `executar`. Hoje só existe a implementação da chave própria. Sem chave no Space, a conta dá erro `composio_sem_chave` e não volta para a conta gerenciada. A chave entra na lista de segredos que a mediação apaga da resposta. A lista de ferramentas vai até 96 KiB e o resultado até 48 KiB.
+
 ## Lacunas
 
 - **Google e Microsoft 100% pelo Composio, conectores próprios congelados.** É decisão de produto. O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados. Para a Microsoft, o código não mostra trava nem bandeira que desligue o conector próprio, e o repositório não prova como o congelamento é aplicado: o conector aparece no catálogo nas condições da seção anterior, e todos os escopos declarados são de leitura. Para o Google, esta página não descreve o conector próprio.
