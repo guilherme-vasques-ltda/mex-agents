@@ -151,6 +151,7 @@ pub(crate) const METODOS: &[(&str, Classe)] = &[
     ("composioPropria", LocalOnly),
     ("composioPropriaSalvar", LocalOnly),
     ("composioPropriaRemover", LocalOnly),
+    ("composioPropriaConectar", LocalOnly),
     ("setAnalytics", LocalOnly),
     ("setHostAutomaticUpdates", LocalOnly),
     ("setScreenEnabled", LocalOnly),

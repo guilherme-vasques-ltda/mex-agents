@@ -351,6 +351,7 @@ pub(crate) const MATRIZ: &[(&str, Minimo)] = &[
     ("composioPropria", Nenhum),
     ("composioPropriaSalvar", Nenhum),
     ("composioPropriaRemover", Nenhum),
+    ("composioPropriaConectar", Nenhum),
     ("setAnalytics", Nenhum),
     ("setHostAutomaticUpdates", Nenhum),
     ("setScreenEnabled", Nenhum),

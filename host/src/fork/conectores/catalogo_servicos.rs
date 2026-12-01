@@ -51,6 +51,9 @@ pub(crate) enum Auth {
         #[serde(skip_serializing_if = "Option::is_none")]
         configuracao: Option<AppProprioConfig>,
     },
+    /// A chave de API do Composio da própria pessoa, guardada por Space (`composio_propria`). A conta é um app que ela
+    /// já conectou lá; nada da chave entra na conta.
+    ComposioPropria,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
@@ -323,6 +326,7 @@ impl Servico {
     }
 
     /// Tem algum jeito de conectar agora (tipo e ao menos um grupo disponíveis).
+    #[cfg(test)]
     pub(crate) fn conectavel(&self) -> bool {
         self.tipos.iter().any(TipoConexao::conectavel)
     }
@@ -337,7 +341,7 @@ impl Servico {
         let tipo =
             self.tipo(tipo).ok_or_else(|| anyhow::anyhow!("tipo_desconhecido: {} não tem esse jeito.", self.nome))?;
         ensure!(
-            tipo.conectavel(),
+            tipo.ligavel(),
             "tipo_indisponivel: {}",
             tipo.motivo_indisponivel.unwrap_or("este jeito de conectar ainda não está disponível.")
         );
@@ -346,7 +350,12 @@ impl Servico {
 }
 
 impl TipoConexao {
+    /// Aparece no catálogo como um jeito de conectar. Os apps do Composio são ligados pela tela da chave própria.
     pub(crate) fn conectavel(&self) -> bool {
+        self.ligavel() && !matches!(self.auth, Auth::ComposioPropria)
+    }
+
+    fn ligavel(&self) -> bool {
         self.disponivel && self.grupos.iter().any(|g| g.disponivel)
     }
 

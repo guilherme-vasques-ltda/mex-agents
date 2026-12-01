@@ -66,6 +66,8 @@ export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar }:
 
           {servico.aviso ? <Aviso icon="exclamationmark.triangle" alerta>{servico.aviso}</Aviso> : null}
 
+          {servico.fonte === 'composio' ? <CartaoComposioPropria /> : null}
+
           {servico.emBreve !== null ? (
             <VStack gap={8}>
               <Text size="body" tone="text">{t('mercado.embreve.texto', { servico: servico.nome })}</Text>
@@ -87,7 +89,6 @@ export function Ficha({ servico, prazoDias, aoVoltar, aoConectar, aoGerenciar }:
               ) : null}
 
               {conexaoNuvem ? <CartaoConexaoNuvem key={conexaoNuvem.id} conexao={conexaoNuvem} /> : null}
-              {servico.fonte === 'composio' ? <CartaoComposioPropria /> : null}
               {aoConectar && servico.fonte !== 'composio' ? <section className="mercado-secao">
                 <Titulo titulo={t('mercado.ficha.como.titulo')} sub={t('mercado.ficha.como.sub')} />
                 {servico.tipos.length === 0 ? <Text size="callout" tone="secondary">{t('mercado.ficha.semJeito')}</Text> : (

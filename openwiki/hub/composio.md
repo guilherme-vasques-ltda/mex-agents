@@ -35,9 +35,15 @@ Antes da assinatura no app, a confirmação nativa exige uma marca persistente p
 
 ## Chave própria por Space
 
-O módulo `composio_propria` atende três métodos do app: `composioPropria`, `composioPropriaSalvar` e `composioPropriaRemover`. A chave fica selada no cofre, num registro por Space. A rota do Space é `Gerenciada` só quando não há chave guardada: com chave guardada e cofre trancado ou ilegível, a resposta é o erro `cofre_trancado`, nunca a conta gerenciada. A lista de conexões lida vale por 60 segundos. A exclusão do Space apaga a chave e a geração na mesma transação, e o cliente HTTP não segue redirect.
+O módulo `composio_propria` atende quatro métodos do app: `composioPropria`, `composioPropriaSalvar`, `composioPropriaRemover` e `composioPropriaConectar`. A chave fica selada no cofre, num registro por Space. A rota do Space é `Gerenciada` só quando não há chave guardada: com chave guardada e cofre trancado ou ilegível, a resposta é o erro `cofre_trancado`, nunca a conta gerenciada. A lista de conexões lida vale por 60 segundos. A exclusão do Space apaga a chave e a geração na mesma transação, e o cliente HTTP não segue redirect.
 
-No Hub sem conta, os três métodos ficam só para o dono local.
+No Hub sem conta, os quatro métodos ficam só para o dono local.
+
+## Ferramentas do Composio nos bots
+
+O método `composioPropriaConectar` recebe um app (`gmail`, por exemplo). Ele exige a chave própria do Space, confere que o app tem uma única conexão ativa no Composio e cria no Space uma conta de conectores do serviço `composio`, de tipo `composio.propria`, que guarda o app. Se a conta já existe, devolve a mesma.
+
+Essa conta abre uma sessão MCP servida pelo próprio Hub (transporte `hub`), sem processo nem URL de fora. A sessão passa pela mesma mediação das outras contas do catálogo: filtro por bot, cartão de aprovação e Guard. A lista e a execução das ferramentas vêm de uma interface (`Fonte`) com `listar`, `conexao` (só lê a conta ativa do app) e `executar`. Hoje só existe a implementação da chave própria. Sem chave no Space, a conta dá erro `composio_sem_chave` e não volta para a conta gerenciada. A chave entra na lista de segredos que a mediação apaga da resposta. A lista de ferramentas vai até 56 KiB e o resultado até 30 KiB, para caber no quadro de 64 KiB do Guard. Antes de listar ou executar, a sessão espera a trava da chave e confere que a chave do Space ainda é a mesma com que abriu. Numa chamada, a aprovação (prazo, revogação, uso único e os mesmos argumentos) é conferida de novo depois da trava e da leitura da conta ativa, logo antes do envio; se mudou, a chamada é negada e nada chega ao Composio.
 
 ## Lacunas
 

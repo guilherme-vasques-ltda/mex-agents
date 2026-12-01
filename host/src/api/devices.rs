@@ -96,6 +96,7 @@ const LOCAL_ONLY: &[&str] = &[
     "composioPropria",
     "composioPropriaSalvar",
     "composioPropriaRemover",
+    "composioPropriaConectar",
     "pairing",
     "computerCall",
     "computerTools",

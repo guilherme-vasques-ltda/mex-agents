@@ -170,6 +170,7 @@ enum AuthJson {
     Oauth { registro: RegistroOauth, client_id_metadata_document_url: Option<String> },
     Chave { destino: String, nome: String, prefixo: Option<String>, como_criar_leitura: String },
     AppProprio { emissor: String, cadastro: String, recurso: String, autorizacao: String, token: String },
+    ComposioPropria,
 }
 
 #[derive(Deserialize)]
@@ -233,13 +234,24 @@ impl ServicoJson {
             return Err(format!("skill sugerida inválida em `{}`", self.id));
         }
         for tipo in &self.tipos {
+            // O catálogo do Composio muda sem nova versão da ficha: os nomes vêm do Composio e o Hub exige que a pessoa
+            // ligue cada ferramenta por bot. Os outros MCPs locais fixam a lista na ficha.
+            let composio = matches!(tipo.auth, AuthJson::ComposioPropria);
             if tipo.tipo == Tipo::Local
                 && (!tipo.url.is_empty()
                     || matches!(tipo.auth, AuthJson::Chave { .. })
-                    || tipo.grupos.iter().any(|g| g.url.is_some() || g.ferramentas.is_empty())
+                    || tipo.grupos.iter().any(|g| g.url.is_some() || (g.ferramentas.is_empty() && !composio))
                     || super::catalogo_local::da_ficha(&self.id, &tipo.id).is_none())
             {
                 return Err("ficha MCP local sem artefato fixado ou com destino inválido".into());
+            }
+            if composio
+                && (tipo.tipo != Tipo::Local
+                    || tipo.grupos.iter().any(|g| {
+                        !g.ferramentas.is_empty() || !g.curadas.is_empty() || g.imposicao != Some(Imposicao::Filtro)
+                    }))
+            {
+                return Err("ficha do Composio precisa ser local e deixar cada ferramenta para a pessoa ligar".into());
             }
             if !tipo.id.starts_with(&self.id) {
                 return Err(format!("tipo `{}` não pertence à ficha `{}`", tipo.id, self.id));
@@ -359,6 +371,7 @@ impl TipoJson {
                         token: fixa(token),
                     }),
                 },
+                AuthJson::ComposioPropria => Auth::ComposioPropria,
                 AuthJson::Chave { destino, nome, prefixo, como_criar_leitura } => Auth::Chave {
                     destino: fixa(destino),
                     nome: fixa(nome),
