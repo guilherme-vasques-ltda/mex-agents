@@ -34,6 +34,12 @@ const VALIDADE_CACHE: Duration = Duration::from_secs(60);
 /// Uma troca de chave por vez: uma validação lenta não grava por cima de uma remoção feita enquanto esperava.
 static OPERACAO: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
+/// Segura a troca e a remoção da chave enquanto um pedido dos bots confere a chave e fala com o Composio: uma remoção
+/// espera o pedido em andamento, e um pedido que começa depois dela já vê a chave nova ou nenhuma.
+pub(crate) async fn operacao() -> tokio::sync::MutexGuard<'static, ()> {
+    OPERACAO.lock().await
+}
+
 /// Conexões lidas, por geração da chave. A geração é aleatória a cada gravação, então uma entrada nunca serve a outra
 /// chave ou outro Space.
 static CACHE: LazyLock<Mutex<HashMap<String, Lida>>> = LazyLock::new(|| Mutex::new(HashMap::new()));

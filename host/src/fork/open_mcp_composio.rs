@@ -4,6 +4,7 @@ use super::{Mediation, OpenMediation};
 use crate::{
     fork::{
         composio_ferramentas::{self, Fonte, Propria},
+        composio_propria,
         conectores::mcp_version,
     },
     guard_hub::mcp::http,
@@ -34,21 +35,22 @@ impl<'a> Session<'a> {
         if mcp_method == "notifications/initialized" {
             return Ok(None);
         }
-        if mcp_method != "initialize" {
-            self.chave_vigente()?;
-        }
         let result = if mcp_method == "initialize" {
             json!({
                 "protocolVersion": mcp_version::PREFERIDA.as_str(), "capabilities": {"tools": {}},
                 "serverInfo": {"name": "composio", "version": "1"}
             })
-        } else if mcp_method == "tools/list" {
-            json!({"tools": self.fonte.listar(&self.app).await?})
-        } else if mcp_method == "tools/call" {
-            let ferramenta = frame["params"]["name"].as_str().context("Ferramenta MCP inválida")?;
-            self.fonte.executar(&self.app, ferramenta, &frame["params"]["arguments"]).await?
         } else {
-            bail!("Método MCP indisponível no Composio")
+            let _operacao = composio_propria::operacao().await;
+            self.chave_vigente()?;
+            if mcp_method == "tools/list" {
+                json!({"tools": self.fonte.listar(&self.app).await?})
+            } else if mcp_method == "tools/call" {
+                let ferramenta = frame["params"]["name"].as_str().context("Ferramenta MCP inválida")?;
+                self.fonte.executar(&self.app, ferramenta, &frame["params"]["arguments"]).await?
+            } else {
+                bail!("Método MCP indisponível no Composio")
+            }
         };
         let response = json!({"jsonrpc": "2.0", "id": frame["id"], "result": result});
         self.mediation.observe(response, &mcp_method).await

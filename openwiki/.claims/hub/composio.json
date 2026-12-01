@@ -231,7 +231,7 @@
       "statement": "A rota do Space é Gerenciada só sem chave guardada; com chave guardada e cofre trancado ou ilegível, devolve o erro cofre_trancado.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_propria/mod.rs#L72-L87",
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L78-L93",
           "version": "repo-lines-v1:sha256:7d7c08b63085cd6c3994c8ea5f3316518d2be70b46da7a2da3e8fac903170b91:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYTM1NWNmY2Y4YTRhMTdlODJlYTkzMjAyMTc5MGIzODhkNDQ2ZTUyOTExM2NmNTE1YTk1NjI4MGUyNTMzYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWU3NTUxNGVlY2ZiYzE2NTYyMzQwZWFlYmJjMjY0NGNkYzBjYTdhMjM1NDAwZDkwMmRmYTU5MTJiNTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYifQ"
         }
       ]
@@ -265,7 +265,7 @@
       "statement": "composioPropriaConectar exige a chave própria do Space, confere a conexão ativa do app no Composio e cria (ou devolve) a conta composio.propria do app no Space.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_propria/mod.rs#L143-L157",
+          "resource": "repo://host/src/fork/composio_propria/mod.rs#L149-L163",
           "version": "repo-lines-v1:sha256:2b75157474834b54e021a7d3ad2b09ed936515517d100999b1e99efdc2f48114:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYmEzNDdhMDEyMmI4Y2E1OWY3MTY2ZGEyYjAwYWNkOGZkN2ZhZDAwMDQ1YTE3ZTAwOTFkMGY2NjBhNzhhMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5ZjI4ODJhZWEwM2Q5MjdjYmQ5ZTIwOTU4ZTMxZWVhNmIyMGY3NGRlMDU4MGViZGIyYjM5ODBlMDY0ZmUxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZTUyNzIzZTQxMGNlMTZkYzRlODJkNTNhYmJhZDc3OTE0YjRiNDE1NDhkNWRjYWZmMDgwZGRiMjY5YjMyYjMifQ"
         },
         {
@@ -287,7 +287,7 @@
           "version": "repo-lines-v1:sha256:7eab5f69bbd81f4b3ab17ddb79d675c7031b18d6c096049e4ab9f77b3b8412ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2VhYjVmNjliYmQ4MWY0YjNhYjE3ZGRiNzlkNjc1YzcwMzFiMThkNmMwOTYwNDllNGFiOWY3N2IzYjg0MTJjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2VhYjVmNjliYmQ4MWY0YjNhYjE3ZGRiNzlkNjc1YzcwMzFiMThkNmMwOTYwNDllNGFiOWY3N2IzYjg0MTJjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTIyMDgzYTE3MGNkODY2ZjU0MTkxYWM2N2U1ZDkxNTkxNTkyMjlmMTgxODc5NTU0NjVlMjBlN2MyNzliNDNmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGU0ZWIwYTQ0ZjJhNWViZDczY2FkZWJjN2MyNzQ4ZjcyMTdhMzUyYzc4OGEyZjNkZWJiZjhkZDk5ZmJlZWU2NiJ9"
         },
         {
-          "resource": "repo://host/src/fork/open_mcp_composio.rs#L20-L26",
+          "resource": "repo://host/src/fork/open_mcp_composio.rs#L21-L27",
           "version": "repo-lines-v1:sha256:f7d646ed309b84cbbe14cd154573822c2bd12b72436fd1e5ba129a2c93021d2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRjY2EyNTdkN2FjNTQzOGU0MTVkMGIxMGExN2RiMDAxYjI1OTNmZTNhYzA0ZDYwN2YxMDMwODNjOTljNjIyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE3YjBhMTg3NGM2YjEyZTUzNzRiOGJjYjEwZjliMDI0Y2E3Njg4NTljM2ZjZmRjNTVhM2M4MWRjODEzNjM1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTI3MmFjYzE1ZmMwNjY1YjUwZWMyN2NkNTNhZjIwYmI2Mzg2MjFhMzBkN2I3MzBjODMxYWQyZmIyODNlODRiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDBjMWI0ZTZlNjk2MDY5NGJjMGI2NzBkZjZhNjBiYWRjODc4YTQ5YzgzZjg3ZGVjNmViMjdhMzRjNzRhMDkwZiJ9"
         }
       ]
