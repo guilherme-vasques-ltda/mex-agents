@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:00136fdf2fb6778ff228a8fa021aa2ca1e67e33bd36ebbb51172e5799f6620d9",
+  "pageVersion": "sha256:8fe2e6d6cd48a49ae8a6fba8bf1537daf386bd89dd2b6547f35dd3a4fdc9943e",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -108,7 +108,7 @@
     },
     {
       "id": "claim_060e8afc26748a7743061ca93713698e",
-      "statement": "O app não pede desafio ou confirmação de inscrição ao vincular o titular. No fluxo separado ele verifica o contexto do Worker, exige aceite nativo e grava a marca por conta e implantação antes de assinar. Se a confirmação ficar incerta, a retomada só consulta e só encerra a pendência com inscrição ativa no Worker para o mesmo vínculo, chave do Hub e geração esperada.",
+      "statement": "O app não pede desafio ou confirmação de inscrição ao vincular o titular. No fluxo separado ele verifica o contexto do Worker, exige aceite nativo e grava a marca por conta e implantação antes de assinar. Na retomada, só consulta: encerra a pendência com inscrição ativa para o vínculo, chave e geração esperados ou com comprovante de retirada para o resumo e a geração da marca, sem exigir chave pareada para a retirada.",
       "evidence": [
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L13-L16",
@@ -127,12 +127,20 @@
           "version": "repo-lines-v1:sha256:4833d9d6fde98cfc77679dc33b91a9c7f861d1d7cd827a7f69a6bb411083b23a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ODcwNzk3ZjU1MmY1MGZmNTU5ZDdjMzNjZmU5NjZhY2JmMmI3NjhhYWExMjdiNzMzNDZiMTRhNWM1ODdhYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZGJmN2FkYjY0YWMxZWVjZjg4M2RlZDBlZjRjYTE2MmQxNzY4MDE3ZDMyMGY5MDc4NmFkOTNjYmZhNmY4MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyOWVlOWQyY2RhMjJhYjQwZWVmN2I4ZDc0Y2Y5YjU2ZjBmYjI1MmNlMmRlMDZiZDJiZWYzMDk3OWJkYTk4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MTAzYzZjZmNkNzkxNjhiY2ZlNjBiZGU3Y2U5YTcxN2UxZGExOWU5ODFhZjA2YzNiZmZjYWY1ODQ0OGQzNDYifQ"
         },
         {
-          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-main.ts#L24-L64",
-          "version": "repo-lines-v1:sha256:f7561384a26789a83928f9e5a43ade062f8c356429a87aa0a8b8314c27761258:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYjY0MDAzNjJiYTZhNzliNjQ2NmI0NTg1NGUyNGEzYmFkMTM3YjI5ZWQ2MTkzMGQzZmI4YzI1NjU2MDI5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YzBmMTYyM2Y4ZTBiYjBkOTRmYWJlOTYwNTIxMTY2ZDJhYTg4NTI4Njc1YTNkOGZlYzc3OTMwNzE5YmI2ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1MmY3ZTRhODQ5OWM2MjI3MmM5OTlkNjFjNTFhZWVkODMzNzljMzZhYmEzYWMzY2ExYWRhZTRiNGViZTdlNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmZjZiZDFhOWI1MTVhZTQ2OWY5NTc0OTM1OGI0ZjA2Y2U0OTZjY2UzOTMxMWZjODliZTk0YWNkOTQzZmU1OGQifQ"
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-main.ts#L19-L75",
+          "version": "repo-lines-v1:sha256:7b9ced38674b3bb2cda9935f51c15ffbb3518a43217b6c707459af570275ae7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZTQ0MjYzMTcwNDUzNWVhMjY5MGUwNjVlMDQ4NTY0ZDI1MzgxYzA1ZmViYjMxMzRiOGM1NTZiMDU0MTYzYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzOTM3YTFmYmU3MjYzZDM5MjcyZWMzOWMxNzdjMTNjZTBlZjMyYzJiY2FlZmZjZWQyZmY1ZTM1MzJkNTM3NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-journal.ts#L8-L44",
           "version": "repo-lines-v1:sha256:d568046bd025aba26adb10b714a678c911feb497a2597a0fc5102987882a70d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWE2MGU4YTMyYmU0YzdlMGZlMDZlZDRlMmFhMGRkZWVmNWI2Y2M5MTM1MjAwZmQ2NTlmNmFmMzc5MTQ0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmZjllNjc2NzczZWNjYTQ2ZmVlZWUwYzkyYTBlOGQwZmI5YjYxMWNmYTE3ODc5ZTc5YjhkYWM2ZDk5MDBmODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5OTc5MzhiYzk5NDczNGI4ZjQyYmRlMTg1YmQyMjAzNzA3MDBhZTczNjAwMjg3YjU1MTgyNDY0MGM2MzBhMWYifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-recovery.ts#L4-L19",
+          "version": null
+        },
+        {
+          "resource": "repo://apps/desktop/src/renderer/views/fork/cloud/CloudLinkSection.tsx#L44-L59",
+          "version": "repo-lines-v1:sha256:d1787f0f035e50a92eb024d47edcfbb42f0fe1eb71f5b2987f451c1e47f182b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMzU5NmIxMmI2MzFhZjEwNDU5YjI5NGI2NTNkNTdmODEzOTA5YzA0MjkzODczZDY4OGI3NDg0MmQ0ZjdlZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZDkzYTRhOTdmNTRkNzVhZWI5MGM2ODY1ZmZhMmIxZjJiZDU5NGM0NDE0NGFjNzBiZTg1NjIzYjI4YTgzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNzQ5NThjNzQ2YzFmNmRjNjcyNGRjZmEyZGY1ZjE4YTc1Yzg3ZGE4YTUyYjkxYTY5ZjVkNjM1MGM2YjhkNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2MTE5OGYzOWJiYTFhNTkzNGNmZjA1ZDViNGI4ZTQ0NGEyNmY2MDYxZGRjYmM5ZjAwZmU3OGE4YzllN2NjODAifQ"
         }
       ]
     }

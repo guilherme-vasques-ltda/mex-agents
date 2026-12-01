@@ -235,4 +235,5 @@ export const textos: Traducao<typeof fonte> = {
   "nuvem.composio.estado.unregistered": "Este Hub está listo para confirmar la inscripción.",
   "nuvem.composio.estado.revoked": "Se revocó la inscripción anterior. Puedes confirmar el Hub sustituto.",
   "nuvem.composio.estado.active": "Hub inscrito en los conectores gestionados.",
+  "nuvem.composio.estado.retired": "El servicio confirmó que la inscripción anterior ya no está vigente. Consulta el Hub actual antes de confirmar otra inscripción.",
 }

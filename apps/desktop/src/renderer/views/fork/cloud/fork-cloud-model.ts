@@ -99,7 +99,7 @@ export class ForkCloudModel extends Observable {
   state: ForkCloudState | null = null
   computers: readonly ForkCloudComputer[] = []
   composioAvailable = false
-  private readonly composio = new Map<string, ComposioEnrollmentStatus>()
+  private readonly composio = new Map<string | undefined, ComposioEnrollmentStatus>()
   /** O que o Main diz estar incerto (com `unknown`): `registration` só se confere com `reconcileRegistration`. */
   recovery: Recovery = null
   recoveryPhase: ForkCloudResult['recoveryPhase'] = null
@@ -154,16 +154,18 @@ export class ForkCloudModel extends Observable {
     if (this.started) void this.read()
   }
 
-  composioStatusOf(computerId: string): ComposioEnrollmentStatus | undefined {
+  composioStatusOf(computerId?: string): ComposioEnrollmentStatus | undefined {
     return this.composio.get(computerId)
   }
 
-  async sendComposio(kind: ComposioEnrollmentIntent['kind'], computerId: string) {
-    if (!this.synchronized || !this.composioAvailable || this.busy || this.registration !== 'registered' ||
+  async sendComposio(kind: ComposioEnrollmentIntent['kind'], computerId?: string) {
+    if (!this.synchronized || !this.composioAvailable || this.busy) return
+    if (computerId === undefined ? kind !== 'composioStatus' : this.registration !== 'registered' ||
         !(this.computers.some(computer => computer.computerId === computerId) ||
           this.state?.kind === 'linked' && this.state.computerId === computerId)) return
+    const intent: ComposioEnrollmentIntent = computerId === undefined ? { kind: 'composioStatus' } : { kind, computerId }
     const before = this.composio.get(computerId)
-    if (before === 'unknown' && kind !== 'composioStatus') return
+    if (before === 'unknown' && kind !== 'composioStatus' || before === 'retired' && kind === 'composioConfirm') return
     const turn = this.turn
     const revision = this.account.sessionRevision
     this.busy = kind
@@ -171,13 +173,17 @@ export class ForkCloudModel extends Observable {
     const unavailable = kind === 'composioConfirm' ? 'unknown' : 'refused'
     let status: ComposioEnrollmentStatus
     try {
-      status = (await this.bridge.invoke({ kind, computerId })).composioEnrollment ?? unavailable
+      status = (await this.bridge.invoke(intent)).composioEnrollment ?? unavailable
     } catch {
       status = unavailable
     }
     if (this.turn !== turn || this.account.sessionRevision !== revision) return
     this.busy = null
-    this.composio.set(computerId, before === 'unknown' && status !== 'active' ? 'unknown' : status)
+    if (status === 'retired' && kind !== 'composioStatus' || status === 'active' && computerId === undefined) status = unavailable
+    if (status === 'retired') {
+      for (const [id, previous] of this.composio) if (previous === 'unknown') this.composio.set(id, 'retired')
+    }
+    this.composio.set(computerId, before === 'unknown' && status !== 'active' && status !== 'retired' ? 'unknown' : status)
     this.changed()
   }
 

@@ -137,6 +137,44 @@ test('a inscrição incerta só permite consulta e a resposta anterior some ao t
   assert.equal(cloud.composioStatusOf(HUB), undefined)
 })
 
+test('sem registro, só é possível consultar a pendência da conta e a retirada não confirma outro Hub', async () => {
+  const { ForkCloudModel } = await load()
+  const b = bridge(), account = accountFake()
+  const cloud = new ForkCloudModel(b.api, account, () => 'Mac')
+  cloud.start()
+  b.answers[0].resolve(result(state('needsLink', 1), { registration: 'unregistered', composioAvailable: true }))
+  await settle()
+  await cloud.sendComposio('composioPrepare')
+  await cloud.sendComposio('composioConfirm')
+  await cloud.sendComposio('composioStatus', HUB)
+  assert.equal(b.sent.length, 1)
+  const unavailable = cloud.sendComposio('composioStatus')
+  assert.deepEqual(b.sent[1], { kind: 'composioStatus' })
+  b.answers[1].resolve(result(state('notSent', 1), { composioEnrollment: 'active' }))
+  await unavailable
+  assert.equal(cloud.composioStatusOf(), 'refused')
+  const pending = cloud.sendComposio('composioStatus')
+  b.answers[2].resolve(result(state('notSent', 1), { composioEnrollment: 'unknown' }))
+  await pending
+  assert.equal(cloud.composioStatusOf(), 'unknown')
+  const recovered = cloud.sendComposio('composioStatus')
+  b.answers[3].resolve(result(state('notSent', 1), { composioEnrollment: 'retired' }))
+  await recovered
+  assert.equal(cloud.composioStatusOf(), 'retired')
+  assert.equal(b.sent.length, 4)
+  b.emit(result(state('linked', 1, { computerId: HUB }), { composioAvailable: true }))
+  const prepare = cloud.sendComposio('composioPrepare', HUB)
+  b.answers[4].resolve(result(state('notSent', 1), { composioEnrollment: 'retired' }))
+  await prepare
+  assert.equal(cloud.composioStatusOf(HUB), 'refused')
+  const status = cloud.sendComposio('composioStatus', HUB)
+  b.answers[5].resolve(result(state('notSent', 1), { composioEnrollment: 'retired' }))
+  await status
+  await cloud.sendComposio('composioConfirm', HUB)
+  assert.equal(cloud.composioStatusOf(HUB), 'retired')
+  assert.equal(b.sent.length, 6)
+})
+
 test('A→B→A: resposta e evento da sessão anterior não voltam; o anexo some na troca', async () => {
   const { ForkCloudModel } = await load()
   const b = bridge(), account = accountFake()

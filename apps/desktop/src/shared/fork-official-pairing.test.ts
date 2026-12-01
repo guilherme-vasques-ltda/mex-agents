@@ -96,7 +96,7 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
     const navigation = new Map<string, () => void>()
     const sender = { mainFrame: frame, isDestroyed: () => false, send() {}, on(name: string, fn: () => void) { navigation.set(name, fn) } }
     let calledEnrollment = 0
-    let statusRead: 'interrupted' | 'unregistered' | 'active' = 'unregistered'
+    let statusRead: 'interrupted' | 'unregistered' | 'active' | 'retired' = 'unregistered'
     const launch = () => registerForkCloudService(account as never, {} as never, {} as never,
       () => [{ isDestroyed: () => false, isVisible: () => true, isMinimized: () => false, webContents: sender }] as never, [frame.url], undefined,
       bindOfficialPairing, outcome === 'success' ? async (_account, _window, intent, live) => {
@@ -110,9 +110,9 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
         if (intent.kind === 'composioStatus' && statusRead === 'interrupted') {
           navigation.get('did-start-navigation')!()
           assert.equal(live(), false)
-          return 'unregistered'
+          return 'retired'
         }
-        return statusRead === 'active' ? 'active' : 'unregistered'
+        return statusRead === 'interrupted' ? 'unregistered' : statusRead
       } : undefined)
     let service = launch()
     try {
@@ -180,6 +180,15 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
         assert.equal((await invoke({ kind: 'composioStatus', computerId: x.cid })).composioEnrollment, 'active')
         assert.equal((await invoke({ kind: 'composioPrepare', computerId: x.cid })).composioEnrollment, 'active')
         assert.equal(calledEnrollment, 6)
+        assert.equal((await invoke({ kind: 'composioConfirm', computerId: x.cid })).composioEnrollment, 'unknown')
+        navigation.get('did-navigate')!()
+        statusRead = 'retired'
+        assert.equal((await invoke({ kind: 'composioStatus', context: 'fixture', generation: 1 })).state.kind, 'notSent')
+        assert.equal((await invoke({ kind: 'composioConfirm' })).state.kind, 'notSent')
+        assert.equal(calledEnrollment, 7)
+        assert.equal((await invoke({ kind: 'composioStatus' })).composioEnrollment, 'retired')
+        assert.equal((await invoke({ kind: 'composioPrepare', computerId: x.cid })).composioEnrollment, 'refused')
+        assert.equal(calledEnrollment, 9)
       } else {
         assert.equal((await invoke({ kind: 'composioStatus', computerId: x.cid })).composioEnrollment, 'refused')
         assert.equal(calledEnrollment, 0)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:10f1f194da1c6f1ff6d2fd5479974e6292e1eafaa571173d58f9d6e196943c57",
+  "pageVersion": "sha256:a3f8f77e24bb22fc759f9f8d67840f64f31583495376ad3acaf9ed24f83bf17e",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -204,7 +204,7 @@
     },
     {
       "id": "claim_2d0799bfdd4a41219ddf05387e2fd73f",
-      "statement": "Vincular o desktop oficial não inscreve o Hub. O titular confirma separadamente na janela nativa; o Main lê o contexto do Worker antes do desafio, grava a marca antes de assinar e não reenvia a confirmação na retomada.",
+      "statement": "Vincular o desktop oficial não inscreve o Hub. O titular confirma separadamente na janela nativa; o Main lê o contexto do Worker antes do desafio, grava a marca antes de assinar e não reenvia a confirmação na retomada. O comprovante de retirada exige sessão do titular na implantação fixada e o resumo e a geração exatos da marca, sem exigir a chave pareada.",
       "evidence": [
         {
           "resource": "repo://host/src/remote/channel.rs#L1141-L1148",
@@ -219,12 +219,24 @@
           "version": "repo-lines-v1:sha256:c2f9e21c8bd4e6e43e7064b5d1c5c9a575291270a942c3a6864e6b99d60fad76:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODZlZGIwN2U3MjkwZTlkYWYzMGQ5MWU0YzIzZjA1NWJiNzBjNWZmMzU3OTI2MzFkNTRkZWU5OGZkNDkzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-main.ts#L24-L64",
-          "version": "repo-lines-v1:sha256:f7561384a26789a83928f9e5a43ade062f8c356429a87aa0a8b8314c27761258:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYjY0MDAzNjJiYTZhNzliNjQ2NmI0NTg1NGUyNGEzYmFkMTM3YjI5ZWQ2MTkzMGQzZmI4YzI1NjU2MDI5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YzBmMTYyM2Y4ZTBiYjBkOTRmYWJlOTYwNTIxMTY2ZDJhYTg4NTI4Njc1YTNkOGZlYzc3OTMwNzE5YmI2ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1MmY3ZTRhODQ5OWM2MjI3MmM5OTlkNjFjNTFhZWVkODMzNzljMzZhYmEzYWMzY2ExYWRhZTRiNGViZTdlNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmZjZiZDFhOWI1MTVhZTQ2OWY5NTc0OTM1OGI0ZjA2Y2U0OTZjY2UzOTMxMWZjODliZTk0YWNkOTQzZmU1OGQifQ"
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-main.ts#L19-L75",
+          "version": "repo-lines-v1:sha256:7b9ced38674b3bb2cda9935f51c15ffbb3518a43217b6c707459af570275ae7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZTQ0MjYzMTcwNDUzNWVhMjY5MGUwNjVlMDQ4NTY0ZDI1MzgxYzA1ZmViYjMxMzRiOGM1NTZiMDU0MTYzYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzOTM3YTFmYmU3MjYzZDM5MjcyZWMzOWMxNzdjMTNjZTBlZjMyYzJiY2FlZmZjZWQyZmY1ZTM1MzJkNTM3NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-journal.ts#L8-L44",
           "version": "repo-lines-v1:sha256:d568046bd025aba26adb10b714a678c911feb497a2597a0fc5102987882a70d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWE2MGU4YTMyYmU0YzdlMGZlMDZlZDRlMmFhMGRkZWVmNWI2Y2M5MTM1MjAwZmQ2NTlmNmFmMzc5MTQ0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmZjllNjc2NzczZWNjYTQ2ZmVlZWUwYzkyYTBlOGQwZmI5YjYxMWNmYTE3ODc5ZTc5YjhkYWM2ZDk5MDBmODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5OTc5MzhiYzk5NDczNGI4ZjQyYmRlMTg1YmQyMjAzNzA3MDBhZTczNjAwMjg3YjU1MTgyNDY0MGM2MzBhMWYifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-recovery.ts#L4-L19",
+          "version": null
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/account-api.ts#L68-L76",
+          "version": "repo-lines-v1:sha256:3747b6d88fd6e972e6d0abae1277dcff795e1d5df8045594d0175fbb7ef07250:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjIzMTViNGYwMjFmZDJkNTRjY2YwOWQ1MTFhOWU4ZGNmZTgxNGZjNDdjZTRkZTA1NDRiMDlmODViMjhkY2MxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q0NWQyYjZkYzFhZjY3ZWMzZTJjOWE5OThkYTI0ODgzYjE4MTQzYzY1YjBlOGM5YWNmMzI4NDgzMzNmOWZlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2JmMzY1YzZhZWViNDA0NjE3NzkxYTVhMjgyNzgzOWIyZTg4ZGE3OGM4ZjI2MDZjY2FmNGE0MGY0NjVmZDRjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQzYWJkMjliYWZlNDBmMGRiZDdkYTNmMDlhNDFlOWU0NDgwZDYxN2RlNTEyM2RkNTg2ZDNlNTJkOTdlMWRlYiJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/account-api.ts#L115-L143",
+          "version": "repo-lines-v1:sha256:e59d6e16cce7466c63a9e35af070107bb9309114b8e0b493ff7ed2660409958e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNThhMjFmY2FhZDRiMmQxZjQ1YmJjYTJiNDc5Y2Y0NDdkMjBiZjQyMTM5YWI0NTJlYjI3ODZhNWU2ZTQ5ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ODYzODQ2ZTY0ODE1MDRmZmJhNDEwY2M4NTcyMGJmMGI4YWMyZTY5NWYwOWFiNWIzNWZiYjQ4MmI2ZWRmNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNmY3MDJjNjE5MDA0YzZjMTE0YTdjY2IxYjYyZGMwYjE4YjA3ZWQwMGZhNzE0YzY5OTU5NWIxM2I5YmQ3MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMzZmMjM3YzE5Y2U0Y2Y1NmU5YzRhNzNjMTVmNzYxODI5MjVmYmU3MDhlYzE1YzBmMmMwYTJjMmViOWZlNTYifQ"
         }
       ]
     },
