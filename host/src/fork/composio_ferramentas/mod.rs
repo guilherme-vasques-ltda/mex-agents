@@ -12,12 +12,13 @@ use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use zeroize::Zeroizing;
 
-/// Teto da lista que o Hub mostra ao bot: abaixo do limite que o Guard aceita numa lista servida pelo Hub.
-const LISTA_MAX: usize = 96 * 1024;
+/// Teto da lista que o Hub mostra ao bot: abaixo dos 64 KiB que o Guard aceita num quadro, com folga para o envelope.
+const LISTA_MAX: usize = 56 * 1024;
 /// Teto do texto de cada descrição. Uma descrição maior desligaria a ferramenta para sempre.
 const DESCRICAO_MAX: usize = 2 * 1024;
-/// Teto do resultado devolvido ao bot, abaixo do limite de uma resposta no Guard.
-const RESULTADO_MAX: usize = 48 * 1024;
+/// Teto do resultado devolvido ao bot. O texto vai escapado dentro do quadro e pode dobrar de tamanho: o dobro
+/// ainda cabe nos 64 KiB do Guard.
+const RESULTADO_MAX: usize = 30 * 1024;
 const PROFUNDIDADE_MAX: usize = 10;
 
 pub(crate) trait Fonte {
@@ -50,6 +51,7 @@ impl Propria {
 impl Fonte for Propria {
     async fn listar(&self, app: &str) -> Result<Vec<Value>> {
         let falha = |f: cliente::Falha| anyhow!(f.mensagem());
+        cliente::conta_ativa(&self.chave, app).await.map_err(falha)?;
         let importantes = cliente::ferramentas(&self.chave, app, true).await.map_err(falha)?;
         let todas = cliente::ferramentas(&self.chave, app, false).await.map_err(falha)?;
         Ok(montar_lista(app, &importantes, &todas))
@@ -108,7 +110,7 @@ fn cortar(texto: &str, limite: usize) -> String {
     if texto.len() <= limite {
         return texto.to_owned();
     }
-    let mut fim = limite;
+    let mut fim = limite.saturating_sub('…'.len_utf8());
     while !texto.is_char_boundary(fim) {
         fim -= 1;
     }

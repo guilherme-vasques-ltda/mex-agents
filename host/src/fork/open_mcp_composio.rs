@@ -34,6 +34,9 @@ impl<'a> Session<'a> {
         if mcp_method == "notifications/initialized" {
             return Ok(None);
         }
+        if mcp_method != "initialize" {
+            self.chave_vigente()?;
+        }
         let result = if mcp_method == "initialize" {
             json!({
                 "protocolVersion": mcp_version::PREFERIDA.as_str(), "capabilities": {"tools": {}},
@@ -49,5 +52,14 @@ impl<'a> Session<'a> {
         };
         let response = json!({"jsonrpc": "2.0", "id": frame["id"], "result": result});
         self.mediation.observe(response, &mcp_method).await
+    }
+
+    /// A chave desta sessão ainda é a do Space: removida ou trocada, nada mais sai por ela, nem uma ação já aprovada.
+    fn chave_vigente(&self) -> Result<()> {
+        let atual = composio_ferramentas::da_conta(&self.mediation.hub.store, &self.mediation.saved)?;
+        if atual.segredo() != self.fonte.segredo() {
+            bail!("composio_sem_chave: a chave do Composio deste Space mudou. Abra a conversa de novo.");
+        }
+        Ok(())
     }
 }

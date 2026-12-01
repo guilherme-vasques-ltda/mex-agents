@@ -8,17 +8,26 @@ import { Aviso } from './pecas'
 import { useComposioPropria } from './fork-composio-propria.ts'
 
 /** O Hub e o Space da página aberta. Sem ele (vitrine, teste), o cartão não aparece. */
-export const ComposioPropriaOrigem = createContext<{ client: HostClient | null; spaceId?: string; hubId: string | null } | null>(null)
+export const ComposioPropriaOrigem = createContext<{
+  client: HostClient | null; spaceId?: string; hubId: string | null
+  /** Os apps que já têm conta no Space (lidos do Hub com as contas). */
+  nosBots?: readonly string[]
+  /** Relê as contas depois de ligar um app. */
+  reler?: () => Promise<void>
+} | null>(null)
 
 export function CartaoComposioPropria() {
   const origem = useContext(ComposioPropriaOrigem)
-  return origem?.client ? <Cartao key={`${origem.hubId ?? ''}\u0000${origem.spaceId ?? ''}`} client={origem.client} spaceId={origem.spaceId} hubId={origem.hubId} /> : null
+  return origem?.client ? <Cartao key={`${origem.hubId ?? ''}\u0000${origem.spaceId ?? ''}`} client={origem.client} spaceId={origem.spaceId} hubId={origem.hubId}
+    lidos={origem.nosBots ?? []} reler={origem.reler} /> : null
 }
 
-function Cartao({ client, spaceId, hubId }: { client: HostClient; spaceId?: string; hubId: string | null }) {
+function Cartao({ client, spaceId, hubId, lidos, reler }: {
+  client: HostClient; spaceId?: string; hubId: string | null; lidos: readonly string[]; reler?: () => Promise<void>
+}) {
   const t = useT()
   const idioma = useIdioma()
-  const { estado, erro, ocupado, salvar, remover, nosBots, usarNosBots } = useComposioPropria(client, spaceId, hubId)
+  const { estado, erro, ocupado, salvar, remover, nosBots, usarNosBots } = useComposioPropria(client, spaceId, hubId, reler)
   const [chave, setChave] = useState('')
   const idErro = useId()
   const chaveInvalida = erro === 'chave_recusada' || erro === 'chave_formato'
@@ -47,9 +56,10 @@ function Cartao({ client, spaceId, hubId }: { client: HostClient; spaceId?: stri
             <HStack key={app.toolkit} gap={8}>
               <Text size="callout" tone="text" dir="auto">{app.nome}</Text>
               <Text size="caption" tone="secondary">{t('mercado.propria.contagem', { ativas: String(app.ativas), expiradas: String(app.expiradas) })}</Text>
-              {nosBots.includes(app.toolkit)
+              {nosBots.includes(app.toolkit) || lidos.includes(app.toolkit)
                 ? <Text size="caption" tone="secondary" role="status">{t('mercado.propria.ligado')}</Text>
-                : app.ativas === 1 ? <Button kind="secondary" disabled={ocupado} onClick={() => void usarNosBots(app.toolkit)}>{t('mercado.propria.ligar')}</Button> : null}
+                : app.ativas === 1 ? <Button kind="secondary" disabled={ocupado} onClick={() => void usarNosBots(app.toolkit)}>{t('mercado.propria.ligar')}</Button>
+                : app.ativas > 1 ? <Text size="caption" tone="secondary">{t('mercado.propria.erro.app_com_varias_contas')}</Text> : null}
             </HStack>
           ))}
         </VStack>

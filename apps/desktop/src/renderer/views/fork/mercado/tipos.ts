@@ -145,6 +145,8 @@ export interface Conta {
   liberacoes: string[]
   space: string
   identidade: string | null
+  /** Conta do Composio: o app dela (`gmail`). */
+  composioApp?: string | null
   auth: 'none' | 'signedIn' | 'signedOut' | string
   origem: 'catalogo' | 'usuario' | string
   naoVerificado: boolean

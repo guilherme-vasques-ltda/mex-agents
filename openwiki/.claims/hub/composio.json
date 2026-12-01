@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:85cbac5a5a0f94ee1f60637cce6da4f9370c243b3b73f127d3a7bdce839f8b16",
+  "pageVersion": "sha256:dd1479b22cd64e233800b58a20ebf03d722bd775923ce80f4066ea4c263e4526",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -218,7 +218,7 @@
     },
     {
       "id": "claim_6d28e90a236da78c6821f44016dd1335",
-      "statement": "composio_propria atende composioPropria, composioPropriaSalvar e composioPropriaRemover, e a lista de conexões lida vale 60 segundos.",
+      "statement": "composio_propria atende composioPropria, composioPropriaSalvar, composioPropriaRemover e composioPropriaConectar, e a lista de conexões lida vale 60 segundos.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/composio_propria/mod.rs#L26-L32",
@@ -294,11 +294,11 @@
     },
     {
       "id": "claim_5bf3be086eeeb7873a23a45c23750fbe",
-      "statement": "A fonte de ferramentas é a interface Fonte com listar e executar; sem chave própria a conta dá erro composio_sem_chave, sem volta para a gerenciada; a lista vai até 96 KiB e o resultado até 48 KiB.",
+      "statement": "A fonte de ferramentas é a interface Fonte com listar e executar; sem chave própria a conta dá erro composio_sem_chave, sem volta para a gerenciada; a lista vai até 56 KiB e o resultado até 30 KiB.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_ferramentas/mod.rs#L16-L36",
-          "version": "repo-lines-v1:sha256:3f70a7ec215cada4e20ffb2759c5e37c719a57d1f37f892b7733fbcbf8463554:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1N2E4MTAzODU5MTI0ZTg3M2YwNTc5MzkyOGI3Y2U4ZWQ3NTVhYzVlMDg4NThjNDNhMzIwYTUzMTc0NDZjMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhYjE5N2I2OTRhMzBjZjMxYTQ5Yzk4NjBlZjA4MmVlYmViNmFhMTdlNjkyODZiNzQ3ZTBhMWYyYzhjZmRiMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YmFkYzQyMzljNDY4Y2ZhMzJmMjAxNmM5NjkwZTMwYWRjNWI3ZDE5OTQ0YWM2OGRiZWQ1MDAwN2Q5YWY5NzQifQ"
+          "resource": "repo://host/src/fork/composio_ferramentas/mod.rs#L16-L37",
+          "version": "repo-lines-v1:sha256:c0c6f83001002092cf27590b753eff917fb875f19590041f4ecf769d2001fecf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYWUzN2I2YjdmMTkwMGNiM2ZlOTk0MDZlM2ZmYzgyYTg2M2U5MTIyZDVmOTJiZDZkNTE0NmM1NGViYjI1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNjY3OWU1NmUzMDMwNjFiNThiZmY3MmM3MjZhNzliZjhjODkwOWQzNmE5ZTM1YWE5Mzg2Y2M1ZGFiNWVmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YmFkYzQyMzljNDY4Y2ZhMzJmMjAxNmM5NjkwZTMwYWRjNWI3ZDE5OTQ0YWM2OGRiZWQ1MDAwN2Q5YWY5NzQifQ"
         }
       ]
     }

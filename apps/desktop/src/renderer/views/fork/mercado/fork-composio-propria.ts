@@ -14,7 +14,7 @@ export function codigoDaFalha(e: unknown): string {
   return CODIGOS.find((c) => c === codigo) ?? 'outro'
 }
 
-export function useComposioPropria(client: HostClient | null, spaceId: string | undefined, hubId: string | null) {
+export function useComposioPropria(client: HostClient | null, spaceId: string | undefined, hubId: string | null, reler?: () => Promise<void>) {
   const [estado, setEstado] = useState<ComposioPropria | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
@@ -74,6 +74,7 @@ export function useComposioPropria(client: HostClient | null, spaceId: string | 
       try {
         await mercadoApi.composioPropriaConectar(client, app, spaceId)
         if (origemVista.current === daOrigem) setNosBots((lista) => lista.includes(app) ? lista : [...lista, app])
+        await reler?.()
       } catch (e) {
         if (origemVista.current === daOrigem) setErro(codigoDaFalha(e))
       } finally {
