@@ -181,6 +181,16 @@
           "version": "repo-lines-v1:sha256:5372263b7b1c9a0df6da94fadbc57b57be57ac488ae531be8cb8fd95a7915549:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODZlZGIwN2U3MjkwZTlkYWYzMGQ5MWU0YzIzZjA1NWJiNzBjNWZmMzU3OTI2MzFkNTRkZWU5OGZkNDkzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhYzMwYmY2NmNkNTQ2ZTZlNDgxNjA4ZDFkNzQyZTE5MGJmMjZmZjhlNjYzYmMxOWIyNDQ1NmQ3NjdlMTg3ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ZmMxYTFkY2QyOGY1ZjBlYmVhMTU2Y2M1NDdhNTI1ZjMzYzhkNjcyOTNiNTE3ZDAyNTg1MmI4NTMyZTk3N2IifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6842b1f9e3f1401d9401e395f5645a41",
+      "statement": "Cadastro do executor de um computador: redeem exige nome de até 100 caracteres e plataforma macos, linux ou windows, e recusa uma chave já cadastrada.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/computers/pairing.rs#L98-L110",
+          "version": "repo-lines-v1:sha256:76f2914abd20e29cfcb1fa7778e76babe7f0b6dc042a08a0e4bed69415173ad8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzM2FlYTA3ZjRhMzA2YjRkZDg3OTkzNDU4MGQyZDg1NmQ1YjgxNDBjMWRkYzEyNmIyYTUwMDBkNzJlZDYwOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzVkNTk3ZThhNjZjNjJhNGM2YmRmYjc3OTBhNWIzNTIwNmJiODRkNzE5OTkyOWVjM2E4MzBiYjVkODU0NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYTRjZWE0ZWY2N2E4NjAwMzgyZmI3YWI0MjY4NDE4MjQxOGVkYzkzNzE3MDcxMjEyNDM0NWJlZDVjMWIyOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMGJlZmY2ZTEyYmUwNjEwNzkxMmEwN2ViMTY5MmJlZDY5MmJkODgwYzFkZDFiMDM4YzZiODAyMmI4YWRiNzkifQ"
+        }
+      ]
     }
   ],
   "verification": {
