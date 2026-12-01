@@ -80,8 +80,10 @@ feito parte do trabalho.
 O código fica em `host/src/computers/helper/programas/`.
 
 - **Liberação local:** nome, caminho absoluto resolvido (sem links) e SHA-256 do binário, guardados no estado
-  do executor. Antes de pedir a confirmação e de novo logo antes de rodar, o executor confere caminho e hash;
-  qualquer diferença nega.
+  do executor. Antes da confirmação, o pedido é conferido só como texto: o nome tem de estar na lista liberada e
+  a pasta de trabalho tem de ser absoluta, sem `..`, fora da rede e de caminhos de dispositivo (`\\servidor`,
+  `\\?\`, `\\.\`) e, no Windows, numa unidade local. Só depois do sim do dono o executor abre a pasta e confere
+  caminho e hash do programa, e de novo logo antes de rodar; qualquer diferença nega.
 - **Aprovação por execução, fail-closed:** o executor grava o pedido em `aprovacoes/<chave>.pedido.json`, na
   pasta de estado dele (privada), com uma chave aleatória e um código de uso único. O app de desktop do mesmo
   computador, que regrava `aprovacoes/app.json` a cada segundo enquanto está aberto, mostra o cartão e grava

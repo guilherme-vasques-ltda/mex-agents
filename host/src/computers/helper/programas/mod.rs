@@ -156,16 +156,24 @@ pub fn plan(
             Some(h) => h.to_path_buf(),
             None => return no("cwd_invalid", "pasta pessoal desconhecida"),
         },
-        Value::String(s) if Path::new(s).is_absolute() => PathBuf::from(s),
+        Value::String(s) => match local_dir(s) {
+            Ok(p) => p,
+            Err(why) => return no("cwd_invalid", why),
+        },
         _ => return no("cwd_invalid", "a pasta de trabalho precisa ser absoluta"),
     };
-    let Some(cwd) = cwd.canonicalize().ok().filter(|p| p.is_dir()) else {
+    let timeout = exec_timeout_ms.map_or(DEFAULT_TIMEOUT, Duration::from_millis).min(MAX_TIMEOUT);
+    Ok(Run { grant: grant.clone(), args, cwd, timeout })
+}
+
+/// Só depois da confirmação do dono: confere no disco que a pasta existe e que o programa é o mesmo arquivo liberado.
+/// `plan` não toca o disco, então nada do que o Hub pediu é aberto antes do consentimento.
+pub fn ready(run: &mut Run) -> Result<(), Refusal> {
+    let Some(cwd) = run.cwd.canonicalize().ok().filter(|p| p.is_dir()) else {
         return no("cwd_invalid", "a pasta de trabalho não existe");
     };
-    let timeout = exec_timeout_ms.map_or(DEFAULT_TIMEOUT, Duration::from_millis).min(MAX_TIMEOUT);
-    let run = Run { grant: grant.clone(), args, cwd, timeout };
-    unchanged(&run.grant)?;
-    Ok(run)
+    run.cwd = cwd;
+    unchanged(&run.grant)
 }
 
 /// O binário precisa ser o mesmo arquivo, no mesmo caminho, com o mesmo SHA-256 que o dono liberou.
@@ -237,6 +245,47 @@ pub struct Prompt {
     terminal: Option<UnboundedReceiver<String>>,
     app: Option<PathBuf>,
     shown: Option<String>,
+}
+
+/// Confere a pasta pedida pelo Hub só como texto, antes de qualquer acesso ao disco: caminho de rede (UNC) ou de
+/// dispositivo (`\\?\`, `\\.\`), relativo, com `..` ou, no Windows, numa unidade que não é local nunca chega a ser
+/// consultado, porque no Windows abrir um caminho remoto já faz o sistema acessar a rede e mandar credenciais.
+fn local_dir(s: &str) -> Result<PathBuf, &'static str> {
+    if s.starts_with(['\\', '/']) && s.chars().nth(1).is_some_and(|c| c == '\\' || c == '/') {
+        return Err("a pasta de trabalho não pode ser de rede nem de dispositivo");
+    }
+    let path = Path::new(s);
+    if s.contains('\0') || !path.is_absolute() {
+        return Err("a pasta de trabalho precisa ser absoluta");
+    }
+    if path.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
+        return Err("a pasta de trabalho não pode ter ..");
+    }
+    #[cfg(windows)]
+    {
+        let Some(std::path::Component::Prefix(prefix)) = path.components().next() else {
+            return Err("a pasta de trabalho precisa começar pela letra de uma unidade");
+        };
+        let std::path::Prefix::Disk(letter) = prefix.kind() else {
+            return Err("a pasta de trabalho não pode ser de rede nem de dispositivo");
+        };
+        if !local_drive(letter) {
+            return Err("a pasta de trabalho precisa estar numa unidade local");
+        }
+    }
+    Ok(path.to_path_buf())
+}
+
+/// `GetDriveTypeW` lê o tipo da unidade na tabela local do Windows, sem abrir nada nela; unidade de rede mapeada,
+/// desconhecida ou inexistente não conta como local.
+#[cfg(windows)]
+fn local_drive(letter: u8) -> bool {
+    use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
+    use windows_sys::Win32::System::WindowsProgramming::{DRIVE_FIXED, DRIVE_RAMDISK, DRIVE_REMOVABLE};
+    let root: Vec<u16> = format!("{}:\\", char::from(letter)).encode_utf16().chain([0]).collect();
+    // SAFETY: `root` é uma string UTF-16 terminada em zero que vive até o fim da chamada.
+    let kind = unsafe { GetDriveTypeW(root.as_ptr()) };
+    matches!(kind, DRIVE_FIXED | DRIVE_REMOVABLE | DRIVE_RAMDISK)
 }
 
 /// O terminal só confirma num computador sem interface gráfica (Linux sem sessão gráfica). Com interface, quem confirma
@@ -444,11 +493,12 @@ mod tests {
         let dir = tmp("hash");
         let path = program(&dir, "tool", "#!/bin/sh\necho oi\n");
         let granted = vec![grant_for(&path, "tool")];
-        assert!(plan(&json!({"program":"tool"}), &granted, Some(&dir), None).is_ok());
+        let mut run = plan(&json!({"program":"tool"}), &granted, Some(&dir), None).unwrap();
+        assert!(ready(&mut run).is_ok());
         std::fs::write(&path, "#!/bin/sh\necho trocado\n").unwrap();
-        assert_eq!(plan(&json!({"program":"tool"}), &granted, Some(&dir), None).unwrap_err().code, "program_changed");
+        assert_eq!(ready(&mut run).unwrap_err().code, "program_changed");
         std::fs::remove_file(&path).unwrap();
-        assert_eq!(plan(&json!({"program":"tool"}), &granted, Some(&dir), None).unwrap_err().code, "program_missing");
+        assert_eq!(ready(&mut run).unwrap_err().code, "program_missing");
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -465,7 +515,9 @@ mod tests {
         }
         let code = |spec: Value| plan(&spec, &granted, Some(&dir), None).unwrap_err().code;
         assert_eq!(code(json!({"program":"tool","cwd":"relativa"})), "cwd_invalid");
-        assert_eq!(code(json!({"program":"tool","cwd":dir.join("nao-existe")})), "cwd_invalid");
+        let mut missing =
+            plan(&json!({"program":"tool","cwd":dir.join("nao-existe")}), &granted, Some(&dir), None).unwrap();
+        assert_eq!(ready(&mut missing).unwrap_err().code, "cwd_invalid");
         assert_eq!(code(json!({"program":"tool","args":["a\u{0}b"]})), "bad_arguments");
         assert_eq!(code(json!({"program":"tool","args":"texto"})), "bad_arguments");
         let run = plan(&json!({"program":"tool","cwd":dir}), &granted, None, Some(500_000)).unwrap();
@@ -497,6 +549,45 @@ mod tests {
         assert!(text.contains("[1] «a; rm -rf ~»"));
         assert!(!text.contains('\u{1b}') && !text.contains('\r') && !text.contains('\u{202e}'));
         assert!(text.contains("\\u{1b}[2J\\u{d}RODAR XXXX") && text.contains("RODAR AC34"));
+    }
+
+    #[test]
+    fn nothing_is_read_from_disk_before_approval() {
+        let gone = std::env::temp_dir().join("mexerica-programas-nao-existe");
+        let grant = ProgramGrant {
+            name: "tool".into(),
+            path: gone.join("tool").to_string_lossy().into(),
+            sha256: "0".repeat(64),
+            at: 1,
+        };
+        let spec = json!({"program":"tool","cwd":gone.join("pasta")});
+        let mut run = plan(&spec, std::slice::from_ref(&grant), None, None).unwrap();
+        assert_eq!(run.cwd, gone.join("pasta"));
+        assert_eq!(ready(&mut run).unwrap_err().code, "cwd_invalid");
+        let other = json!({"program":"other","cwd":r"\\servidor\pasta"});
+        assert_eq!(plan(&other, &[grant], None, None).unwrap_err().code, "program_not_allowed");
+    }
+
+    #[test]
+    fn remote_device_relative_and_parent_paths_are_refused_as_text() {
+        for bad in [
+            r"\\servidor\pasta",
+            "//servidor/pasta",
+            r"\\?\C:\Users",
+            r"\\?\UNC\servidor\pasta",
+            r"\\.\PhysicalDrive0",
+            "//?/C:/x",
+            "relativa",
+            "",
+            "/tmp/../etc",
+            r"C:\tmp\..\Windows",
+        ] {
+            assert!(local_dir(bad).is_err(), "{bad:?}");
+        }
+        let good = if cfg!(windows) { r"C:\Users" } else { "/home/usuario" };
+        assert_eq!(local_dir(good).unwrap(), PathBuf::from(good));
+        #[cfg(windows)]
+        assert!(local_dir(r"C:relativa").is_err() && local_dir(r"\Users").is_err());
     }
 
     #[test]

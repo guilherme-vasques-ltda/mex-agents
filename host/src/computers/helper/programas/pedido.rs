@@ -3,7 +3,7 @@
 use super::super::state::{Home, HubLink};
 use super::super::wire::{HubError, Session};
 use super::super::{abort_job, audit_refusal, crash_point, finish, policy, same_binding};
-use super::{Decision, Prompt, approval_code, card, plan, processo, unchanged};
+use super::{Decision, Prompt, approval_code, card, plan, processo, ready, unchanged};
 use anyhow::Result;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -18,7 +18,7 @@ pub async fn handle(s: &mut Session, home: &Home, link: &HubLink, job: &Value, p
     let step = |state: &str| json!({"jobId":id,"leaseToken":lease,"state":state});
     let closed = |outcome: &str, code: &str, message: &str, decided: &str, seq: u64| json!({"jobId":id,"leaseToken":lease,"outcome":outcome,"code":code,"message":message,"decidedBy":decided,"auditSeq":seq});
     let granted = home.authorized()?.programs;
-    let run = match plan(&job["spec"], &granted, policy::home_dir().as_deref(), job["execTimeoutMs"].as_u64()) {
+    let mut run = match plan(&job["spec"], &granted, policy::home_dir().as_deref(), job["execTimeoutMs"].as_u64()) {
         Ok(run) => run,
         Err(r) => {
             println!("pedido {id} RECUSADO ({}): {}", r.code, r.message);
@@ -89,7 +89,7 @@ pub async fn handle(s: &mut Session, home: &Home, link: &HubLink, job: &Value, p
         return finish(s, home, link, &id, closed(outcome, code, message, decided, seq)).await;
     }
     println!("pedido {id}: confirmado por você");
-    if let Err(r) = unchanged(&run.grant) {
+    if let Err(r) = ready(&mut run) {
         println!("pedido {id} RECUSADO ({}): {}", r.code, r.message);
         let seq = audit_refusal(home, link, &id, &json!({"code":r.code}))?;
         return finish(s, home, link, &id, closed("refused", r.code, &r.message, "none", seq)).await;
