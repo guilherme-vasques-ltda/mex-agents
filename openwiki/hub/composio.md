@@ -31,6 +31,8 @@ A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnroll
 
 O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. O pareamento A2 não inscreve o Hub. O app implementa a inscrição com o Worker após verificação administrativa e confirmação do titular no Mac. O Hub recebe o envelope v2 apenas no canal dedicado A2 via relay, sem passar pelo despacho geral. Exige `MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT`, assinado e configurado separadamente, e confere o contexto na transação de consumo do nonce. A prova conjunta com o Mac oficial e o Worker ainda está pendente; a reinscrição só altera o registro do Composio, não o vínculo da conta.
 
+Antes da assinatura no app, a confirmação nativa exige uma marca persistente por conta e implantação. Na retomada do mesmo perfil, só a consulta ao Worker pode encerrar a pendência, com inscrição ativa para o mesmo vínculo, chave do Hub e geração esperada. O app não reenvia assinatura nem abre o canal A2 durante essa consulta.
+
 ## Chave própria por Space
 
 O módulo `composio_propria` atende quatro métodos do app: `composioPropria`, `composioPropriaSalvar`, `composioPropriaRemover` e `composioPropriaConectar`. A chave fica selada no cofre, num registro por Space. A rota do Space é `Gerenciada` só quando não há chave guardada: com chave guardada e cofre trancado ou ilegível, a resposta é o erro `cofre_trancado`, nunca a conta gerenciada. A lista de conexões lida vale por 60 segundos. A exclusão do Space apaga a chave e a geração na mesma transação, e o cliente HTTP não segue redirect.

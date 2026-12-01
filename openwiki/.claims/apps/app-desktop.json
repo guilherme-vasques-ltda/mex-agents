@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4ada464f5cb67f55e58a1262569b5cc74b6bf0593ffc19d41dd3334b42127975",
+  "pageVersion": "sha256:00136fdf2fb6778ff228a8fa021aa2ca1e67e33bd36ebbb51172e5799f6620d9",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -108,7 +108,7 @@
     },
     {
       "id": "claim_060e8afc26748a7743061ca93713698e",
-      "statement": "O app não pede desafio ou confirmação da inscrição ao vincular o titular. O Hub só encaminha a inscrição A2 pelo canal dedicado via relay. No fluxo separado, o Main consulta o contexto antes do desafio, exige confirmação nativa antes da assinatura e pode consultar o estado após resposta incerta, sem reenviar a confirmação.",
+      "statement": "O app não pede desafio ou confirmação de inscrição ao vincular o titular. No fluxo separado ele verifica o contexto do Worker, exige aceite nativo e grava a marca por conta e implantação antes de assinar. Se a confirmação ficar incerta, a retomada só consulta e só encerra a pendência com inscrição ativa no Worker para o mesmo vínculo, chave do Hub e geração esperada.",
       "evidence": [
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L13-L16",
@@ -119,12 +119,20 @@
           "version": "repo-lines-v1:sha256:9de16a494efaadddfe8c37c062fe85ccf327473670d56ff58954ce5406abd9f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdmZjliMmU0NTIyODNjNWQwMWEzYTZmMDIyODM3Yzg2NGQ0MTRjNWZkZTY4MTNiOGIyMGU1NTQ1MmJiNTQ3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljMTM1OTA2NjU2MzIzZDFjNWVhNDE2NTRlZTY2YWZiNTg1YWNkY2ZhZWFjYTEyMWQ1ZTMwYmYxOTNlZWRkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxY2ZlZDgzODc4N2E3NWI4Yzk5NjBhZmNhNzBjMTQyY2UwNjZkNDg3Y2EzNTI0Y2I1Zjk4ZWY2YjFmMzdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UzNGRiZTBlZWQyZGVjZTA4Njk5NDljZTQ4MjU0NTRlN2YzNTJhNTNlNDFhMjg1ODVkYjYwZmEwMjEzNzViZCJ9"
         },
         {
-          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-flow.ts#L34-L83",
-          "version": "repo-lines-v1:sha256:d601980ad33ffc3619f273107263a0eaf935850b32735a5b9c70c5d50cf5760c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODZlZGIwN2U3MjkwZTlkYWYzMGQ5MWU0YzIzZjA1NWJiNzBjNWZmMzU3OTI2MzFkNTRkZWU5OGZkNDkzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNDk0NjA2NzFiZDQ1NzJiZWFjNzkzOGRiYzJkYzU0N2MyZjI5ZTk0YWM0ZDc3MzNmMmMyNmIzMGMxYWFjMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmYTVhOTg1MDNmYTFlOTc0MWUyMGE2OTllZTM1ZmI5NTMzNzNkMjUyMTE1OTc0MTZkZGRiZmMyY2M4M2UxNTMifQ"
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-flow.ts#L36-L99",
+          "version": "repo-lines-v1:sha256:c2f9e21c8bd4e6e43e7064b5d1c5c9a575291270a942c3a6864e6b99d60fad76:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODZlZGIwN2U3MjkwZTlkYWYzMGQ5MWU0YzIzZjA1NWJiNzBjNWZmMzU3OTI2MzFkNTRkZWU5OGZkNDkzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-confirmation.ts#L25-L35",
           "version": "repo-lines-v1:sha256:4833d9d6fde98cfc77679dc33b91a9c7f861d1d7cd827a7f69a6bb411083b23a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ODcwNzk3ZjU1MmY1MGZmNTU5ZDdjMzNjZmU5NjZhY2JmMmI3NjhhYWExMjdiNzMzNDZiMTRhNWM1ODdhYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZGJmN2FkYjY0YWMxZWVjZjg4M2RlZDBlZjRjYTE2MmQxNzY4MDE3ZDMyMGY5MDc4NmFkOTNjYmZhNmY4MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyOWVlOWQyY2RhMjJhYjQwZWVmN2I4ZDc0Y2Y5YjU2ZjBmYjI1MmNlMmRlMDZiZDJiZWYzMDk3OWJkYTk4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MTAzYzZjZmNkNzkxNjhiY2ZlNjBiZGU3Y2U5YTcxN2UxZGExOWU5ODFhZjA2YzNiZmZjYWY1ODQ0OGQzNDYifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-main.ts#L24-L64",
+          "version": "repo-lines-v1:sha256:f7561384a26789a83928f9e5a43ade062f8c356429a87aa0a8b8314c27761258:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYjY0MDAzNjJiYTZhNzliNjQ2NmI0NTg1NGUyNGEzYmFkMTM3YjI5ZWQ2MTkzMGQzZmI4YzI1NjU2MDI5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YzBmMTYyM2Y4ZTBiYjBkOTRmYWJlOTYwNTIxMTY2ZDJhYTg4NTI4Njc1YTNkOGZlYzc3OTMwNzE5YmI2ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1MmY3ZTRhODQ5OWM2MjI3MmM5OTlkNjFjNTFhZWVkODMzNzljMzZhYmEzYWMzY2ExYWRhZTRiNGViZTdlNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmZjZiZDFhOWI1MTVhZTQ2OWY5NTc0OTM1OGI0ZjA2Y2U0OTZjY2UzOTMxMWZjODliZTk0YWNkOTQzZmU1OGQifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-journal.ts#L8-L44",
+          "version": "repo-lines-v1:sha256:d568046bd025aba26adb10b714a678c911feb497a2597a0fc5102987882a70d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWE2MGU4YTMyYmU0YzdlMGZlMDZlZDRlMmFhMGRkZWVmNWI2Y2M5MTM1MjAwZmQ2NTlmNmFmMzc5MTQ0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmZjllNjc2NzczZWNjYTQ2ZmVlZWUwYzkyYTBlOGQwZmI5YjYxMWNmYTE3ODc5ZTc5YjhkYWM2ZDk5MDBmODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5OTc5MzhiYzk5NDczNGI4ZjQyYmRlMTg1YmQyMjAzNzA3MDBhZTczNjAwMjg3YjU1MTgyNDY0MGM2MzBhMWYifQ"
         }
       ]
     }
