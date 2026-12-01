@@ -31,6 +31,18 @@ O botão **Credenciais** e o atalho **N instalados · Conectores e skills** fica
 
 ## Composio (integração dedicada removida)
 
+### Fonte de nuvem no catálogo
+
+O Composio aparece em **Extensões → Conectores → Em breve** como uma fonte de conectores de nuvem. A conexão gerenciada pela conta da Mexerica está desligada: a ficha não oferece login nem conexão direta por MCP. O único jeito de usar o Composio hoje é com a sua própria chave (veja [Usar a sua própria conta do Composio](#usar-a-sua-própria-conta-do-composio)). Os outros conectores continuam com os mesmos caminhos de conexão.
+
+Na resposta de `marketCatalogo`, `fonte` identifica a origem da ficha: `composio` para a fonte de nuvem e `mexerica` para as demais fichas. A ficha do Composio traz só o jeito `composio.propria`, e o Hub devolve `conectavel: false` para ela; `fonte` não concede autorização.
+
+O Hub também devolve `nuvem: {disponivel: false, substituicoes: []}` com o serviço desligado. Isso mantém as fichas próprias na lista, sem sugerir uma conexão gerenciada. A projeção de teste só indica uma substituição quando o toolkit está disponível e a ficha gerenciada é conectável, da origem Composio e está com conferência vigente. A lista completa continua disponível para identificar as contas próprias.
+
+**Fluxo de conexão em teste no Desktop.** Uma projeção simulada do Hub usa o mesmo cartão na ficha de Extensões e na conversa. O aviso de privacidade aparece antes de iniciar. O cartão só mostra a conta como conectada após consultar a tentativa pelo Hub; a volta do navegador, por si só, não confirma a conexão. Uma conta ativa usa um nome neutro, como Google 1, quando o perfil não fornece um e-mail confirmado. Sem prova de escopo, o cartão mostra que as permissões ainda não foram confirmadas; isso não libera ações que exigem escopo. Com escopos confirmados, o cartão pode mostrar permissões faltantes. Ele também mostra quais bots usam a conta. Quando o serviço está desligado, o cartão mostra indisponibilidade, sem botão nem tentativa por outro conector. Se expirar, **Reconectar** inicia outra tentativa. O Desktop não recebe link OAuth nem fala diretamente com o Composio. Sem a projeção, o fluxo gerenciado não aparece e as conexões existentes continuam como antes. O simulado não conecta contas reais.
+
+**Lista principal e Avançado, no simulado.** Quando o Hub apresentar uma opção gerenciada disponível e indicar quais fichas próprias ela substitui, essas fichas próprias ficam em **Avançado**. A busca abre essa seção quando encontra uma ficha própria. No cenário de Google e Microsoft, Canva continua na lista principal e as contas antigas continuam em **Minhas contas**. A conferência da ficha gerenciada usa a janela do catálogo (90 dias); se vencer ou a sessão não puder conectar, a tela não oculta o caminho próprio. Isso não troca nem reconecta contas automaticamente.
+
 ### Google e Microsoft gerenciados (indisponíveis)
 
 O Hub não abre links de conexão nem envia ações ao Composio nesse modo. Os conectores próprios continuam como estão.
@@ -39,11 +51,65 @@ Antes de oferecer a conexão gerenciada, o Hub do titular precisa ser inscrito u
 
 Quando o modo gerenciado estiver disponível, cada Space terá conexões separadas, mesmo quando o titular for o mesmo. As novas conexões gerenciadas do Google e da Microsoft usarão o Composio, sem troca automática para o OAuth próprio. Inscrever o Hub não conecta uma conta nem aprova ações de escrita.
 
-O Hub tem duas chamadas de laboratório reservadas ao canal criptografado de um aparelho pareado com controle e sessão autenticada do titular. Ambas exigem a prova de posse do canal em `pop` e o `workspaceEpoch` atual no corpo. `composioEnrollmentChallenge` entrega o desafio assinado; `composioEnrollmentConfirm` recebe `nonce` e `deviceSignature` e devolve `hubSignature` só depois de reconferir a geração e gravar o consumo. As chamadas não abrem uma conta nem enviam pedidos ao Worker.
+Roteiro para validar em um ensaio isolado; a inscrição conjunta com o app oficial para Mac e o Worker ainda não foi comprovada. Depois de parear, abra **Ajustes → Computadores** e copie a chave pública em **Conectores gerenciados** para entregar ao administrador. Depois que ele preparar o Hub, consulte a inscrição. Confirme na janela do Mac só se o código mostrado for do Hub escolhido.
 
-O ensaio isolado precisa da configuração do serviço: `MEXERICA_COMPOSIO_ADMIN_ROOT_KEY` e `MEXERICA_COMPOSIO_WORKER_ROOT_KEY` (chaves **públicas** Ed25519 distintas), `MEXERICA_COMPOSIO_ENVIRONMENT`, `MEXERICA_COMPOSIO_ENROLLMENT_MODE` (`create` ou `replace:<geração revogada>`) e `MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE` (envelope v2 assinado). Nenhum valor vem do pedido do app. Sem configuração, prova válida ou chave dedicada do Hub no chaveiro, a inscrição não funciona.
+Se a confirmação ficar incerta, use **Consultar inscrição**, sem repetir a confirmação. A pendência continua no mesmo perfil do Mac após reiniciar ou sair e voltar para a conta. A consulta encerra a pendência se o serviço mostrar a inscrição ativa para o mesmo vínculo, a chave do Hub e a geração esperadas. Se o Mac perder o pareamento, entre na mesma conta e use **Consultar inscrição** mesmo sem o Hub na lista. Nesse caso, o serviço precisa comprovar que aquela inscrição não está mais em vigor. Se não houver prova ou a pendência continuar, procure o administrador. Se o serviço confirmar a retirada, consulte o Hub atual antes de confirmar outra inscrição.
 
-No iOS, a chave de confirmação de software fica no Chaveiro, sem sincronização. No Android, fica cifrada no aparelho e o acesso exige biometria por operação no Android Keystore; a partir do Android 11, a rotina pede explicitamente biometria forte. As rotinas locais conferem o vínculo recebido e não abrem uma sessão no Hub. A inscrição não está disponível nos apps.
+A reinscrição troca somente o registro de inscrição no Composio. A troca do Hub da conta e o pareamento do Mac são passos separados. Em **Ajustes → Computadores**, procure o Hub que passou a constar na conta antes de pedir um novo pareamento.
+
+Na via oficial, o app lê o contexto administrativo do Worker antes de pedir o desafio assinado. Envia o envelope v2 ao Hub no canal cifrado restrito por relay, com a prova de posse em `pop` e o `workspaceEpoch` atual. `composioEnrollmentConfirm` recebe o mesmo envelope, `nonce` e `deviceSignature` e devolve `hubSignature` só depois de reconferir a geração e gravar o consumo. Apenas o app envia as duas assinaturas ao Worker. A via de laboratório com controle continua lendo o envelope de `MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE`.
+
+Depois do aceite nativo e antes de assinar, o app grava em disco a geração esperada e um resumo criptográfico do vínculo autorizado, sem guardar o desafio ou as assinaturas. Se não puder gravar, não envia a confirmação. Na retomada, o app não abre o canal com o Hub nem pede novo desafio: só consulta o Worker. Para comprovar uma retirada, o app exige um comprovante autenticado para o resumo e a geração exatos da pendência da conta. Uma inscrição ausente ou uma consulta vencida não bastam. Renovar a validade do mesmo vínculo não muda o resumo; trocar o Hub, a concessão, as chaves ou gerações do vínculo muda.
+
+Para a via oficial, configure no Hub isolado `MEXERICA_COMPOSIO_ADMIN_ROOT_KEY` e `MEXERICA_COMPOSIO_WORKER_ROOT_KEY` (chaves **públicas** Ed25519 distintas), `MEXERICA_COMPOSIO_ENVIRONMENT`, `MEXERICA_COMPOSIO_ENROLLMENT_MODE` (`create` ou `replace:<geração revogada>`) e `MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT`. Entregue o contexto assinado ao Hub fora do desafio e use uma implantação verificada pelo bootstrap antes do pareamento. O Hub confere a implantação, o aparelho, a concessão e as chaves do vínculo. O envelope vindo do app não define essa autoridade. Sem configuração, prova válida ou chave dedicada do Hub no chaveiro, a inscrição não funciona.
+
+Na configuração oficial empacotada do Mac (plist da conta), o build precisa fixar as mesmas chaves públicas nos campos `composioAdminRoot` e `composioWorkerRoot`, respectivamente. Sem as duas raízes públicas, o app não oferece a inscrição.
+
+No iOS, a chave de confirmação de software fica no Chaveiro, sem sincronização. No Android, fica cifrada no aparelho e o acesso exige biometria por operação no Android Keystore; a partir do Android 11, a rotina pede explicitamente biometria forte. As rotinas locais conferem o vínculo recebido e não abrem uma sessão no Hub. A inscrição não está disponível nos apps móveis.
+
+### Usar a sua própria conta do Composio
+
+Se você já tem uma conta no Composio, a Mexerica pode ler os apps que você conectou nela. Abra **Extensões → Conectores**, entre na ficha de qualquer app do Composio e, no cartão **Usar a minha conta do Composio**, cole a chave de API do seu projeto e toque em **Salvar e conferir**.
+
+- A chave vale só para o Space aberto. Outro Space continua com a conta da Mexerica até você colar uma chave nele também.
+- O Hub confere a chave na hora, perguntando ao Composio quais contas o seu projeto já tem. Se o Composio recusar, nada é guardado.
+- Com a chave salva, o cartão mostra o final dela (os quatro últimos caracteres) e os apps conectados no seu projeto, com quantas contas estão ativas e quantas precisam ser reconectadas.
+- Se a sua chave falha ou é revogada, o cartão mostra o erro e não troca para a conta da Mexerica. A conexão pela conta da Mexerica, no cartão de cima, continua separada e funciona como antes.
+- **Voltar para a conta da Mexerica** apaga a chave do cofre e a lista de conexões guardada. Excluir o Space também apaga a chave dele.
+
+A chave vai cifrada para o cofre do Hub e nunca volta para a tela, para os bots, para o log ou para a conversa.
+
+#### Usar um app do Composio nos bots
+
+1. No cartão **Usar a minha conta do Composio**, toque em **Usar nos bots** ao lado do app (o botão só aparece quando o app tem exatamente uma conexão ativa na sua conta; com mais de uma, deixe só uma ativa no Composio).
+2. O app vira uma conta de conectores do Space, como as outras. Em cada bot, ligue as ferramentas que ele pode usar: nenhuma vem ligada.
+3. Peça ao bot o que precisa, por exemplo "leia o meu último e-mail" ou "procure a reunião de amanhã no Zoom". Cada chamada de ferramenta abre um cartão de aprovação, e nenhuma ferramenta roda antes do seu OK. Para montar a lista do que o bot pode pedir, o Hub lê do Composio as ferramentas do app.
+
+- A lista de ferramentas vem do Composio, com as principais primeiro. Uma ferramenta que mudou depois de ligada fica desligada até você conferir de novo.
+- A chave só vai do Hub para o Composio, no cabeçalho de cada pedido. O bot recebe o resultado da ferramenta, sem a chave. Se a chave for removida ou trocada, uma ação que ainda espera aprovação não sai mais.
+- Os bots usam essas ferramentas nas conversas com o motor Mexerica. Com outros motores, a conta não entra na sessão do bot, e o Hub registra o aviso no log.
+- Sem chave no Space, ou com a chave recusada, o bot recebe um erro. Não há troca para a conta da Mexerica.
+
+Para quem desenvolve: são quatro métodos da API do Hub, só no próprio computador (um aparelho pareado é recusado). Todos aceitam `spaceId` (sem ele, vale o Space Pessoal). Os três primeiros devolvem a mesma projeção, sem a chave; `composioPropriaConectar` devolve a conta criada. Por exemplo, `composioPropriaSalvar` com `{ "spaceId": "<id do Space>", "chave": "<chave de API>" }` devolve:
+
+```json
+{
+  "spaceId": "<id do Space>",
+  "modo": "propria",
+  "configurada": true,
+  "final": "a1B2",
+  "erro": null,
+  "apps": [{ "toolkit": "gmail", "nome": "Gmail", "ativas": 1, "expiradas": 0 }]
+}
+```
+
+- `composioPropria` lê a projeção. Sem chave, `modo` é `gerenciada`. Com chave, o Hub lê `GET /api/v3.1/connected_accounts?account_type=ALL` do Composio (conexões privadas e compartilhadas) com o cabeçalho `x-api-key` e guarda a lista por até 60 segundos.
+- `composioPropriaSalvar` confere a chave antes de guardar. Falhas: `chave_formato`, `chave_recusada` (401 ou 403 do Composio), `composio_indisponivel` e `resposta_invalida` (também quando o projeto tem mais de 2.000 contas conectadas: o Hub lê no máximo 10 páginas de 200 e não guarda uma lista incompleta).
+- `composioPropriaRemover` apaga a chave e o cache, mesmo com o cofre trancado. A exclusão do Space apaga os dois na mesma transação, e um salvamento que termina depois dela falha com `space_not_found`.
+- O Hub não segue redirect do Composio: um 3xx vira `composio_indisponivel`, e a chave não vai para outro endereço.
+- `composioPropriaConectar` com `{ "app": "gmail" }` (o `toolkit` da projeção) cria a conta do app no Space, ou devolve a que já existe, no formato de `marketConectar` (`connector` e `proximoPasso: "pronto"`). Antes, o Hub confere em `GET /api/v3.1/connected_accounts?toolkit_slugs=<app>` que há uma única conexão ativa. Falhas: `composio_sem_chave`, `app_sem_conta` e `app_com_varias_contas`.
+- No motor Mexerica, o bot usa a conta pelas mesmas ferramentas dos outros servidores MCP, com `transport: "hub"`. O Hub lista as ferramentas com `GET /api/v3.1/tools?toolkit_slug=<app>` e executa com `POST /api/v3.1/tools/execute/<ferramenta>` na conexão ativa. A lista vai até 56 KiB e o resultado até 30 KiB, como texto. A chamada que falha volta ao bot como erro, sem a chave.
+- Com chave guardada, `erro` traz o código da última leitura que falhou (por exemplo `chave_recusada` quando a chave foi revogada), e `modo` continua `propria`.
 
 ### Integração anterior
 

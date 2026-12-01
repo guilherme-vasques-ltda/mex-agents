@@ -4,6 +4,7 @@ import { matchesDeployment } from './pins'
 import type { Principal } from './principal'
 
 type Platform = 'ios' | 'macos' | 'linux' | 'windows' | 'android'
+export type ComposioExecutionChallenge = { challenge: string; localSpaceKey: string; hubKey: string; hubGeneration: number; deadline: number }
 export type ClaimProof = { computerId: string; signKey: string; boxKey: string; sig: string; name: string; platform: 'macos' | 'linux' | 'windows'; device?: string | null; version: string }
 export type AccountIntent =
   | { kind: 'health' }
@@ -12,6 +13,7 @@ export type AccountIntent =
   | { kind: 'listDevices' }
   | { kind: 'revokeDevice'; deviceId: string }
   | { kind: 'listComputers' }
+  | { kind: 'listGrants'; computerId: string }
   | { kind: 'createClaim' }
   | { kind: 'completeClaim'; claimId: string; proof: ClaimProof }
   | { kind: 'requestAccess'; computerId: string; commit: string }
@@ -21,9 +23,14 @@ export type AccountIntent =
   | { kind: 'bootstrapCreate'; bootstrapId: string; nonceApp: string }
   | { kind: 'bootstrapRead'; bootstrapId: string }
   | { kind: 'bootstrapReconcile'; bootstrapId: string }
+  | { kind: 'composioEnrollmentContext' }
+  | { kind: 'composioEnrollmentRecovery'; context: string; generation: number }
+  | { kind: 'composioEnrollmentChallenge'; operation: 'create' | 'replace'; hubKey: string }
+  | { kind: 'composioEnrollmentConfirm'; nonce: string; deviceSignature: string; hubSignature: string }
+  | ({ kind: 'composioExecutionAuthorization'; signature: string } & ComposioExecutionChallenge)
 export type AccountResult = { kind: 'ok'; value: Record<string, unknown> } | { kind: 'notSent' | 'unknown' | 'unavailable' } | { kind: 'refused'; status: number; code: string }
 
-type Route = { method: 'GET' | 'POST' | 'DELETE'; path: string; body?: object; signed?: 'sign' | 'register' }
+type Route = { method: 'GET' | 'POST' | 'DELETE'; path: string; body?: object; signed?: 'sign' | 'register'; composioSignature?: string }
 const id = (value: unknown, prefix: string) => typeof value === 'string' && new RegExp(`^${prefix}[A-Za-z0-9_-]{1,60}$`).test(value)
 const computer = (value: unknown) => typeof value === 'string' && unb64url(value, 16) !== null
 const bytes = (value: unknown, count: number) => unb64url(value, count) !== null
@@ -41,6 +48,7 @@ function route(intent: AccountIntent): Route | null {
     case 'listDevices': return keys(intent, ['kind']) ? { method: 'GET', path: '/v1/devices' } : null
     case 'revokeDevice': return keys(intent, ['kind', 'deviceId']) && id(intent.deviceId, 'dev_') ? { method: 'DELETE', path: `/v1/devices/${intent.deviceId}` } : null
     case 'listComputers': return keys(intent, ['kind']) ? { method: 'GET', path: '/v1/computers', signed: 'sign' } : null
+    case 'listGrants': return keys(intent, ['kind', 'computerId']) && computer(intent.computerId) ? { method: 'GET', path: `/v1/computers/${intent.computerId}/grants` } : null
     case 'createClaim': return keys(intent, ['kind']) ? { method: 'POST', path: '/v1/claims', body: {} } : null
     case 'completeClaim': {
       const p = intent.proof
@@ -60,6 +68,26 @@ function route(intent: AccountIntent): Route | null {
     case 'bootstrapReconcile':
       return keys(intent, ['kind', 'bootstrapId']) && typeof intent.bootstrapId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(intent.bootstrapId)
         ? { method: 'POST', path: `/v1/bootstrap/intents/${intent.bootstrapId}/reconcile`, signed: 'sign' } : null
+    case 'composioEnrollmentContext':
+      return keys(intent, ['kind']) ? { method: 'GET', path: '/v1/composio/enrollment/context' } : null
+    case 'composioEnrollmentRecovery':
+      return keys(intent, ['kind', 'context', 'generation']) && typeof intent.context === 'string' && /^[0-9a-f]{64}$/.test(intent.context) &&
+        Number.isSafeInteger(intent.generation) && intent.generation > 0
+        ? { method: 'POST', path: '/v1/composio/enrollment/recovery', body: { context: intent.context, generation: intent.generation } } : null
+    case 'composioEnrollmentChallenge':
+      return keys(intent, ['kind', 'operation', 'hubKey']) && ['create', 'replace'].includes(intent.operation) && bytes(intent.hubKey, 32)
+        ? { method: 'POST', path: '/v1/composio/enrollment/challenge', body: { operation: intent.operation, hubKey: intent.hubKey } } : null
+    case 'composioEnrollmentConfirm':
+      return keys(intent, ['kind', 'nonce', 'deviceSignature', 'hubSignature']) && bytes(intent.nonce, 32) &&
+        bytes(intent.deviceSignature, 64) && bytes(intent.hubSignature, 64)
+        ? { method: 'POST', path: '/v1/composio/enrollment', body: { nonce: intent.nonce, deviceSignature: intent.deviceSignature, hubSignature: intent.hubSignature } } : null
+    case 'composioExecutionAuthorization': {
+      const { challenge, localSpaceKey, hubKey, hubGeneration, deadline, signature } = intent
+      if (!keys(intent, ['kind', 'challenge', 'localSpaceKey', 'hubKey', 'hubGeneration', 'deadline', 'signature']) ||
+          !bytes(challenge, 32) || !bytes(localSpaceKey, 32) || !bytes(hubKey, 32) || !bytes(signature, 64) ||
+          !Number.isSafeInteger(hubGeneration) || hubGeneration <= 0 || !Number.isSafeInteger(deadline) || deadline <= Date.now()) return null
+      return { method: 'POST', path: '/v1/composio/execution-authorizations', body: { challenge, localSpaceKey, hubKey, hubGeneration, deadline }, composioSignature: signature }
+    }
     default: return null
   }
 }
@@ -110,18 +138,20 @@ export class AccountApi {
         headers.Authorization = `Bearer ${token}`
       }
       if (payload) headers['Content-Type'] = 'application/json'
+      if (route.composioSignature) headers['Mexerica-Composio-Device'] = route.composioSignature
       if (route.signed) {
         const signer = await this.signerFor(route.signed)
         if (!this.principal.current()) return { kind: 'notSent' }
         headers['Codync-Sig'] = signatureHeader(signer, route.method, url, payload)
       }
-      if (!this.principal.current()) return { kind: 'notSent' }
+      if (!this.principal.current() || (intent.kind === 'composioExecutionAuthorization' && intent.deadline <= Date.now())) return { kind: 'notSent' }
       sent = true
       const response = await fetch(url, { method: route.method, headers, body: payload, redirect: 'error', signal: AbortSignal.timeout(20_000) })
       if (!this.principal.current()) return { kind: 'unknown' }
       const value: unknown = await response.json()
       if (!this.principal.current()) return { kind: 'unknown' }
       if (!value || typeof value !== 'object' || Array.isArray(value)) return { kind: 'unknown' }
+      if (intent.kind === 'composioEnrollmentRecovery' && response.ok && response.status !== 200) return { kind: 'unknown' }
       if (!response.ok) {
         const error = (value as { error?: { code?: unknown } }).error
         // Both producers of this code in bootstrapCreate are before INSERT.

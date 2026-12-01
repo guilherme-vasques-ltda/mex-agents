@@ -1,4 +1,4 @@
-// whatsapp R5, só na demo: os ajustes do WhatsApp em memória, com as regras do Hub (host/src/fork/whatsapp,
+// whatsapp R5, só na demo: os ajustes do WhatsApp em memória, com as regras do Hub (host/src/fork/plugins/whatsapp,
 // R1 e número do R2). Nenhum número real, QR de verdade ou rede: o "QR" é só o texto EXEMPLO e o código é
 // fictício. Serve para ver as telas com dados de exemplo.
 

@@ -2,7 +2,7 @@
 
 O Hub conserva a autorização que recebeu cada solicitação. Revogar e autorizar novamente o mesmo aparelho não torna válida uma solicitação antiga. Troca de dono, escopos, origem ou concessão exige uma nova solicitação. Se o acesso vencer ou a sincronização for perdida enquanto o pedido aguarda, o app precisa confirmar o acesso atual e fazer uma nova solicitação. A volta da conexão não recupera pedidos Account anteriores à perda de sincronização.
 
-Esta autoridade identifica o transporte e sua capacidade de controle. Ela não aprova efeitos, não prova presença humana e não é `HumanReviewProof`. A prova humana comum tem produtor único próprio, fora deste núcleo. Control e `owner.devices` não concedem `engine.accounts`, nem transformam Device em Local. Não há ferramenta de bot, RPC ou serviço novo.
+Esta autoridade identifica o transporte e sua capacidade de controle. Ela não aprova efeitos, não prova presença humana e não é `HumanReviewProof`. A prova humana comum tem produtor único próprio, fora deste núcleo. Control e `owner.devices` não concedem `engine.accounts`, nem transformam Device em Local.
 
 ## Contrato do produtor
 
@@ -108,3 +108,90 @@ O consumidor é `computerCall` → Attempt → helper writer/CUA exchange e reto
 O teste de origem passa por provisionamento e autenticação HTTP reais da Ponte,
 dispatch e peer UnixStream. Não é evidência de exclusão de janela nem término
 nativo, e a caixa protegida continua indisponível.
+
+## Canal restrito de inscrição do Composio
+
+Na primeira mensagem cifrada de uma conexão nova, um dispositivo com pareamento
+vigente e escopo de controle ou, no relay, de sessão A2 pode pedir
+`composioEnrollmentIdentity` a um Hub vinculado. A resposta identifica o Hub
+no mesmo canal cuja chave foi conferida
+no handshake. O identificador não vem do relay e não é o ID do computador.
+
+O pedido reserva o canal para a inscrição. Outros métodos, assinaturas de
+eventos e cancelamentos fecham o canal. A abertura da sessão exige o
+identificador exato e a prova de posse daquele canal. Consultar a identidade
+não autoriza nenhuma assinatura.
+
+Quando o artefato oficial inclui a configuração de relay, é possível pedir
+acesso em **Ajustes → Computadores** e conferir o código de seis dígitos com
+o titular (pareamento A2). O app oferece o Hub da conta apenas quando a busca
+retorna uma única identidade válida; não escolhe entre vários resultados.
+O pedido oficial usa um compromisso distinto. O Hub só aprova após conferir
+a revelação e grava apenas o escopo de sessão A2, sem controle nem tela.
+Depois da gravação do recibo, o app usa a chave do Hub desse recibo no
+handshake cifrado e envia o `grantId` junto da prova de posse e da sessão
+Clerk. O Hub exige origem de conta com escopo de sessão A2, relay vigente, a mesma
+concessão e geração, vínculo pessoal e o mesmo titular na nuvem e na sessão.
+Reconfere isso antes de gravar o titular na geração atual, sem trocar chave
+nem concessão. O desktop só mostra o vínculo concluído após receber e conferir
+a resposta. Se a resposta se perder, conserva o recibo e não reenvia a prova.
+Depois de um reinício, é possível concluir a gravação do recibo interrompida
+sem repetir a aprovação nem a autenticação no Hub. Isso não confirma o vínculo
+remoto. Para refazer o pareamento, revogue a concessão antiga no Hub e
+compare um novo código.
+
+Para disponibilizar esse fluxo, o artefato oficial de conta precisa trazer
+`cloudURL` (origem HTTPS), `deploymentId` e `manifestHash` (64 caracteres
+hexadecimais minúsculos) juntos. O empacotamento inclui os três no hash
+compilado. Se nenhum dos três campos estiver presente, um artefato válido só
+de login continua a permitir login, mas não oferece pareamento. Uma
+configuração parcial é inválida. O health do relay só confere os valores já
+fixados no artefato; não altera a configuração.
+Se a configuração mudar, uma sessão guardada para outro relay não é restaurada.
+A saída explícita ainda permite limpar o registro local sem enviá-lo à rede.
+
+Se a confirmação não responder a tempo, o resultado é desconhecido. Fechar o
+canal não desfaz o consumo do desafio e a confirmação não deve ser reenviada.
+
+O pareamento não libera acesso geral ao Hub nem inscreve o Hub no Composio.
+O Hub aceita desafio e confirmação A2 apenas pelo canal de inscrição no relay,
+com a sessão do titular, a prova de posse do canal, a geração e a concessão
+vigentes, e um contexto administrativo assinado entregue fora do desafio.
+Sem contexto válido, o Hub recusa. O app oficial para Mac envia o envelope
+assinado pelo Worker nesse canal, sem usar o envelope para escolher raízes
+ou conceder controle. O caminho dos aparelhos locais não muda.
+O A2 anterior conserva os escopos legados; a prova de sessão A2 não converte
+concessões antigas. Antes de voltar a um Hub sem suporte ao escopo de sessão
+A2, revogue essas concessões pelo Hub que as concedeu.
+
+O contrato do serviço gerenciado exige um registro de inscrição por titular
+e que cada chave do Hub apareça em no máximo um registro. A persistência
+dessa regra fica no serviço externo. Para reinscrever, o desafio deve trazer
+a geração revogada exata da configuração do Hub.
+
+## Validação de autorização para Composio gerenciado
+
+O Hub aceita `composioExecutionChallenge` com apenas `localSpaceId` como
+primeira mensagem cifrada de uma nova conexão pelo
+relay oficial. O Mac precisa ter a concessão A2 vigente, e o Hub precisa estar
+vinculado ao mesmo titular de um workspace pessoal. O Hub confere o contexto
+administrativo, a chave já existente no chaveiro e o Space local. A resposta
+contém um desafio aleatório, a chave pública e a geração do Hub, uma chave
+opaca para o Space e um prazo de até 30 segundos, limitado pelo tempo que
+resta do canal aberto. A identidade do Hub vem do handshake cifrado, e o Hub
+captura a época do workspace ao abrir a conexão. O app não envia `hubId`
+nem `workspaceEpoch` nessa via.
+
+O processo principal do Mac oficial tem um fluxo interno para ler o contexto
+administrativo, exigir o registro ativo e pedir o atestado ao Worker com o
+JWT Clerk e uma assinatura da mesma chave que abriu o canal. O JWT fica na
+requisição HTTPS ao Worker. Se a resposta se perder, o fluxo não reenvia.
+Ainda não há ação de interface nem ligação com a fonte de ferramentas.
+
+`composioExecutionAuthorize` aceita só o objeto `attestation` do Worker,
+assinado para o desafio desse canal. O Hub consome o desafio mesmo se a prova
+for inválida. Antes de responder, reconfere a autoridade de transporte que
+abriu o desafio, a época do workspace e o Space. O modo fecha depois dessa
+mensagem e não aceita JWT Clerk, métodos gerais, assinaturas de eventos nem
+cancelamentos. A resposta de sucesso indica só que a prova foi conferida:
+não concede sessão, não cria vínculo de Space e não libera execução.

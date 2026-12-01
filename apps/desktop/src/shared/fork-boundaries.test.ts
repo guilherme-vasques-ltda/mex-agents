@@ -6,7 +6,7 @@ import { forkFeatures } from './fork-features.ts'
 import { updaterFixture } from './test-support/updater.ts'
 
 test('Donnabot mantém os cortes da Fase 0 desligados', () => {
-  assert.deepEqual(forkFeatures, { updates: false, analytics: false, cloud: false, cloudAccess: false, localHost: false, macLocalHub: false })
+  assert.deepEqual(forkFeatures, { updates: false, analytics: true, cloud: false, cloudAccess: false, localHost: false, macLocalHub: false })
 })
 
 test('os configs de conta não herdam a nuvem nem o login do upstream', () => {

@@ -30,7 +30,7 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 # Spaces
 
-Um Space é um contexto persistido do mesmo dono, não outro Hub. A lista fica em `donna.spaces.v1`, com **Pessoal** sempre na primeira posição, criado uma vez e imutável em nome, posição e tipo. As RPCs contextuais carregam `hubId`, conferido contra o `host_id`, e um `spaceId` nunca redireciona a intenção para outro destino.
+Um Space é um contexto persistido do mesmo dono, não outro Hub. A lista fica em `donna.spaces.v1`, com **Pessoal** sempre na primeira posição, criado uma vez e imutável em nome, posição e tipo. As RPCs contextuais do despacho geral carregam `hubId`, conferido contra o `host_id`, e um `spaceId` nunca redireciona a intenção para outro destino. Na [via dedicada do Composio](../hub/canal-remoto-e-pareamento.md#modo-de-atestado-do-composio-gerenciado), o handshake cifrado identifica o Hub e o desafio confere o Space local.
 
 ## Nascimento
 

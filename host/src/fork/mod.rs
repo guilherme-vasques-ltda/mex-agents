@@ -7,6 +7,8 @@ pub(crate) mod berga_delegacao;
 pub mod bootstrap;
 pub(crate) mod bridge_http;
 pub(crate) mod cadeias;
+pub(crate) mod composio_ferramentas;
+pub(crate) mod composio_propria;
 #[cfg(unix)]
 pub(crate) mod desktop_socket;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -82,6 +84,7 @@ pub(crate) mod decisor;
 pub(crate) mod delegacao;
 pub(crate) mod doctor;
 pub(crate) mod donna_fixa;
+pub(crate) mod edicao;
 pub mod engine_accounts;
 pub mod engine_setup;
 pub(crate) mod enrollment;
@@ -106,6 +109,7 @@ pub(crate) mod instalacao_script;
 pub(crate) mod instrucao_geral;
 pub(crate) mod lider_canal;
 #[allow(dead_code, reason = "Base de permissões publicada antes do painel e do transporte; sem runtime novo.")]
+#[path = "plugins/mail_manager/mod.rs"]
 pub(crate) mod mail_manager;
 pub(crate) mod mailbox;
 pub(crate) mod memory;
@@ -168,6 +172,7 @@ pub(crate) mod times;
 pub(crate) mod torre_visoes;
 pub(crate) mod usage_limits;
 pub(crate) mod uso_historico;
+#[path = "plugins/whatsapp/mod.rs"]
 pub(crate) mod whatsapp;
 pub(crate) mod workspace;
 

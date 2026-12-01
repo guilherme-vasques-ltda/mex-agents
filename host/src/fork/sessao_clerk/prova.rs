@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 use crate::hub::Hub;
 use crate::remote::crypto;
-use crate::store::now_ms;
+use crate::store::{DeviceSource, now_ms};
 use ed25519_dalek::SigningKey;
 use serde_json::{Value, json};
 use std::sync::OnceLock;
@@ -158,7 +158,7 @@ pub(crate) fn sessao_do_aparelho(
     let crate::api::devices::Caller::Device { key, scopes, autoridade: Some(original) } = caller else {
         panic!("aparelho sem autoridade do transporte")
     };
-    let sessao = Sessao { sub: sub.into(), papel, limite };
+    let sessao = Sessao { sub: sub.into(), papel, origem: DeviceSource::Local, limite };
     let guarda = Guarda::nova(hub, &key, &sessao, &v, hub.workspace.atual(), Prazo::Fixo(limite));
     crate::api::devices::Caller::Device {
         key,

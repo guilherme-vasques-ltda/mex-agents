@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4047fdb5a8add65e2c6d3e49666c9dfda9e7e24c82e82ee225df90ff25e22377",
+  "pageVersion": "sha256:7c9c2e0ad5bf643de2fc45a454fadfe6230bf7ca336c3338a6fa4d2ee3f3fcb7",
   "claims": [
     {
       "id": "claim_801d276ffd434075a0eabb4e66e0ba39",
       "statement": "Cada componente tem seu laço: motor e app usam npm ci, typecheck e testes; o Hub usa cargo fmt, clippy com -D warnings e cargo test com --workspace para cobrir a crate de memória e mail-read.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L17-L33",
-          "version": "repo-lines-v1:sha256:b0640061d63f3cd2f3ae15c1c2eef5bd2268038ef68464285e965904d02c3cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Nzc4OWVjZTIyNDU3Mzg0MTVmOWYyYTYyZTU5M2E4MWJkMmVkMWRjZDFkNDgyYTViNGI1MmFhZGY0NGZmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDQyNTc0M2FkZGI3YzlkYjQ3ZjMyMjFkNDBiNDMwZjQxZTVmNTMwNmIwY2U4MDU2ZTE0YmIyMGNlNjdkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM5ZTU4ZTQxZjQ2NTJiOGQ3YTUxMDBmOWQ1ZWNiMjNiMDQ4NjQ5ZGNlOGYwOTlmMDhiM2UxZTI3NTIwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MWMxYjQwZTQ5ZTA3Y2FiNmExMjk2NmFmZGM1ZTI5ZDMwZTJlY2RmYjY3ZTZiMWM0NmZlYjhkZmQ2M2UxMTcifQ"
+          "resource": "repo://AGENTS.md#L35-L46",
+          "version": "repo-lines-v1:sha256:cbb7fba13a932b44aed03453afedf18f52291f26a3dbecdb2b6533003f42db2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3OGVkNmZiYTM3ZThlNzAwNWRjMjZkMzdmZGZhYzNhN2M5OTVhNmI5YmMxNzFmMmNmZjA3ODIyNjk0OTI2NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NzA3NDYxZWE4YjMxMTNkNWYzYThhMzcxNzdkNmI5NjRlYTcwMWI1MDE5N2MxZjkwNzI4MTY4ODg0M2QyN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNGFlNDk2NjEwMTI1M2U5NTJhODI3ZGIyYjc2MzJiYWM4ZTU3MzU5MDU0ZWNlYjY5ZjUxZGFhYzkzM2RmZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkN2FiNjk4OGFiYWQzNzRhY2JiOTE3MDBkNGE5MjFjMWFiZGNlYjMzYmVmMzVjZmFkYzQ0MjU0YmU2ZjBiNmQifQ"
         },
         {
           "resource": "repo://apps/desktop/package.json#L24-L25",
-          "version": "repo-lines-v1:sha256:3ff47e05bb69de016c4ca840d9cf07ff745402f3ae29b235b3788b143d134242:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1NTdmNTNmODk0ZWJkZTkyMzMyYmQwYzM1NmE1YjZlYzhjMWNjZGUxOTQ4MTg3YmJjOWRlYTVmOTYzMzQxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMxMjQ2NWMwMWQwMzZjNzU1ZjA3NTM0MjI2YjFkNTM5NGIwOTdiNTI5Y2MzZmY5MDc5NWFjMWMzNjNiNmZiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODg3NGMwNmYxZjUyNTk5OWU0Y2U1M2RlODkwZmMzOTkwN2ExNWNkZDc3ZTQzM2JmMDQyZDg1ODI0NWZiMzBhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU4ODUxYzJmN2MyZTQ0M2E2N2RhY2NmZTc0NTBjZDJkNzE2NWQyODA0NThjMjVjMzFiYTZhYmM5MzZjZmFiYSJ9"
+          "version": "repo-lines-v1:sha256:a7fbea73b4e4ca6a53eda4e212ed187db01bae9092758fcfa0381abb5589ae07:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1NTdmNTNmODk0ZWJkZTkyMzMyYmQwYzM1NmE1YjZlYzhjMWNjZGUxOTQ4MTg3YmJjOWRlYTVmOTYzMzQxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2YwZTZiZWQwNWMyN2RlYmQyOTJlZDg5Mjk4NWU2ODU1ZTc3OGNjOWMxZjg2MDhlOGQ2NTA5MTQzZTJiYmYxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODg3NGMwNmYxZjUyNTk5OWU0Y2U1M2RlODkwZmMzOTkwN2ExNWNkZDc3ZTQzM2JmMDQyZDg1ODI0NWZiMzBhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU4ODUxYzJmN2MyZTQ0M2E2N2RhY2NmZTc0NTBjZDJkNzE2NWQyODA0NThjMjVjMzFiYTZhYmM5MzZjZmFiYSJ9"
         },
         {
           "resource": "repo://host/Cargo.toml#L44-L46",
-          "version": "repo-lines-v1:sha256:fdc846c8f52f2ac40310210123c8f4ee87ea2e0563ed0ed93bebdb7111063942:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBmOGU0NmRiNzU1YzcwOWM0MDI2YWQ3ZDFiZGEyOTY1Zjk4M2ExMDA5NmM5ZWJmYWEzMDAzZmExODMxM2Y5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcxMjJmNzU4YjllZDI2ZmVlNGIwODE4N2ZlZmJiNmMxMWFkNWJkMDEwMTYwYzMzYTMxYWVmYzViMGE3MmMyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjVjZTc2NjljY2FhY2ZjYWYxMmMzNjM0YTkzNDc4YjFlOWQ5NzM4MTRkZTVhZjAwODk4ZDgyMzdjOTgzOWJhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA0NjY5M2VmNTMzNTAyZTk5ODk1Mjk4OWJjYmNmNGRhYTg4MjZiM2ViYzJhMjc2MzM5MTc5OGUzNzkwM2FhZiJ9"
+          "version": "repo-lines-v1:sha256:ae9acb069b3a7d0654d20f196f937ec5e678bcbb6380417eec30fcc7fdb4b73e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBmOGU0NmRiNzU1YzcwOWM0MDI2YWQ3ZDFiZGEyOTY1Zjk4M2ExMDA5NmM5ZWJmYWEzMDAzZmExODMxM2Y5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA5MzkyYWI5YTQwNDZhNWJjMzJkN2FiOWExZmJkZWYxMjZlMmNjNmNjNmNlODgxMGUzZjU4YjMwNWI3YWQzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjVjZTc2NjljY2FhY2ZjYWYxMmMzNjM0YTkzNDc4YjFlOWQ5NzM4MTRkZTVhZjAwODk4ZDgyMzdjOTgzOWJhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA0NjY5M2VmNTMzNTAyZTk5ODk1Mjk4OWJjYmNmNGRhYTg4MjZiM2ViYzJhMjc2MzM5MTc5OGUzNzkwM2FhZiJ9"
         },
         {
           "resource": "repo://motor/package.json#L11-L13",
@@ -26,7 +26,7 @@
     },
     {
       "id": "claim_29e1dda8bb8d45428282c45236a7a0d0",
-      "statement": "O app acrescenta test:open para isolamento da variante Open e assinatura/processo do Hub, e testes de interface com Playwright para web e demo.",
+      "statement": "O app acrescenta test:open para isolamento da build Open e assinatura/processo do Hub, e testes de interface com Playwright para web e demo.",
       "evidence": [
         {
           "resource": "repo://apps/desktop/package.json#L34-L34",
@@ -74,7 +74,7 @@
     },
     {
       "id": "claim_66a8568ff84242778905ba59ffb52051",
-      "statement": "O CI publica o check ci-ok, mas o GitHub não o impõe porque um PR pode redefinir o próprio workflow; com o repositório privado os jobs usam Instabox e o macOS usa Namespace.",
+      "statement": "O CI publica o check ci-ok, mas o GitHub não o impõe porque um PR pode redefinir o próprio workflow; as máquinas de cada job e as variáveis que as escolhem estão em docs/guides/ci.md.",
       "evidence": [
         {
           "resource": "repo://docs/guides/ci.md#L3-L8",
@@ -127,6 +127,20 @@
         {
           "resource": "repo://docs/guides/ci.md#L82-L86",
           "version": "repo-lines-v1:sha256:1ff8b0cb85211e4bb95891f75d245d5fdafd26f4e64ca6b484e754b3d9bc8915:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTBiY2FlNzgyOTgwYTQ2NTFjY2UyZWE2Y2NkN2E4ZTM1ZmFmY2ZiOWJmNWZmN2ZlN2VlY2YyNDc0ODA2MGE5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M5NjBhMzZlODM3MjJjYTEwODFlMDM3MWM5ZjM4ZjdjZjZmNDQ4NjQ4NjIyOWVjZmIwNzYzYTA1OTk4OTkwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmYzNzMyMDE5NWIwMWE0NWViMTgxZWQzMGEyMGFmMjE1ZmQ5NmQwZmFlNzIzM2NiMGE5NjRiMzRjMGY1N2YzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjI4YmNkM2NhMDFmN2JiZmZkYjUwMmQ3ZmYxZGQ5MzE2ZTZmZTM3YTRkYjA3MGZmZDc3MmFhYzFjMDAzZWM0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_86face518eb8a2adcdc378815de3ed32",
+      "statement": "Um teste das ferramentas de CI roda a conferência de evidências do openwiki/ e reprova o PR quando algum trecho citado mudou.",
+      "evidence": [
+        {
+          "resource": "repo://tools/ci-workflow.test.mjs#L1167-L1171",
+          "version": "repo-lines-v1:sha256:18a57b0785f00cefac4e26048047d4615d1fabc0cbc45efaa6533bc834fa42cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU0MmU4NzVlMDNhYjgzMDYwN2FkMmU2YjU4ODk0NzI2ZDZlYmY0NDFlOGJlZjU2NWRiN2YwMzRlOTIwZTJlMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIxZWExNWEwZjdiMWQ3NzQxYzA5MmRlODAyZDM5ZmRhNDQzNGVjZjA1Zjk0MzU4YzZmMzY5Y2E5MTE2ZTIyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tools/openwiki-evidencias.mjs#L41-L79",
+          "version": "repo-lines-v1:sha256:e1b0f12fa5a8860aac9e3b10be3f97096d5f9d4f757382bf286d6e7c516d6fb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZTdiMjBmMGFhYWQxZTM3YmViYzc5MGU1NTI5YmEzNDg3OTUyMWQwMGJjYjU2NzkyZjMzODhhY2QxOTViYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYWI2ZDhiY2NiMDI2OWU3OWMyODJkNmM0N2ViOTQ1YjY5MDY5MGM0OTU0ZTMyMjhiYzZjYTcxMTUxMjY1YTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     }

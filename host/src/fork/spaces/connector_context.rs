@@ -193,6 +193,9 @@ pub(crate) fn definition(
         hub.store.guard_context_remove(&old.id)?;
     }
     let result = crate::guard_hub::mcp::definition(&hub.store, connector, exe, port, bot, lane, run, binding)?;
+    if result.is_none() && crate::fork::conectores::catalogo_local::da_conta(connector).is_some_and(|a| a.composio()) {
+        tracing::warn!(connector = %connector.id, "apps do Composio só chegam aos bots nas conversas do motor Mexerica");
+    }
     if cfg.context.is_some()
         && let Some(definition) = &result
     {

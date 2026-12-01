@@ -86,6 +86,7 @@ import { textos as sistemaBarra } from './sistema/barra.ts'
 import { textos as sistemaConversa } from './sistema/conversa.ts'
 import { textos as webLogin } from './web/login.ts'
 import { textos as computadoresMapa } from './computadores/mapa.ts'
+import { textos as computadoresPrograma } from './computadores/programa.ts'
 import { textos as avisoLocal } from './avisoLocal.ts'
 
 // Composição estática, um módulo por área (registro.ts). O gate confere cada parte antes do agregado:
@@ -179,4 +180,5 @@ export const arAE: Catalogo = {
   ...sistemaConversa,
   ...webLogin,
   ...computadoresMapa,
+  ...computadoresPrograma,
 }

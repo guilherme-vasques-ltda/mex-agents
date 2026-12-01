@@ -17,6 +17,7 @@ mod lifecycle;
 pub(crate) mod mcp_version;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) mod microsoft_artifact;
+#[path = "../plugins/whatsapp/human.rs"]
 pub(crate) mod whatsapp_human;
 pub(crate) use lifecycle::{Definitions, Pool};
 pub(crate) mod oauth_binding;
