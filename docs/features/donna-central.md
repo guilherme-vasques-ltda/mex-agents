@@ -1,6 +1,6 @@
-# A bot principal na barra lateral
+# O bot principal na barra lateral
 
-## Berga pronta no Hub novo
+## Berga pronto no Hub novo
 
 Ao iniciar um Hub novo, o Berga já aparece como principal no Space pessoal,
 com o avatar Donna e a autonomia **Pedir**. O motor inicial é Codex, com o modelo
@@ -20,12 +20,12 @@ login antigo do Codex já configurado no Hub conserva o comportamento existente.
 A inicialização é única e persistente: reiniciar não duplica o Berga, e renomear,
 apagar ou desmarcar o principal não faz o padrão voltar. Hubs com bots, inclusive
 excluídos ou ilegíveis, histórico ou configuração prévia de time são preservados.
-Nome e aparência não concedem gestão: a principal é o ID salvo pelo Hub.
+Nome e aparência não concedem gestão: o principal é o ID salvo pelo Hub.
 Esta criação não entrega a saudação automática nem altera conversas anteriores.
 
 ## Gestão após conteúdo externo
 
-Só a principal configurada pelo dono pode criar ou alterar outros bots, em um
+Só o principal configurado pelo dono pode criar ou alterar outros bots, em um
 turno iniciado pelo dono na própria conversa. Rotina, webhook, canal ou pedido de
 outro bot não autoriza gestão. A leitura da equipe continua disponível.
 
@@ -44,38 +44,38 @@ O cartão com o antes e depois ainda será entregue numa etapa futura. Esta
 barreira protege a ferramenta `manage`; o porteiro de permissões do motor e o
 isolamento do Hub continuam trabalhos separados.
 
-## Cartão da principal
+## Cartão do principal
 
-A principal de cada Hub fica em um cartão fixo, centralizado acima das seções,
+O principal de cada Hub fica em um cartão fixo, centralizado acima das seções,
 com avatar, nome, sinais de atenção e contador de mensagens não lidas. A identidade
 vem da configuração do Hub, nunca do nome do bot. Clicar abre a conversa; clicar
 de novo preserva a conversa aberta.
 
-Ao abrir o app, a conversa da principal já vem aberta, sem passar pela tela de
+Ao abrir o app, a conversa do principal já vem aberta, sem passar pela tela de
 boas-vindas; ela também volta quando a conversa aberta deixa de existir. Os
 detalhes ficam em [Janela do Mac](janela-do-mac.md#ao-abrir).
 
-O cartão compacto mostra **Ocupada**, **Precisa de você**, **Aguardando cota**,
+O cartão compacto mostra **Ocupado**, **Precisa de você**, **Aguardando cota**,
 **Não foi possível concluir** ou **Livre**, conforme o estado do atendimento.
 Um pequeno ponto verde acompanha **Livre**; amarelo indica trabalho, espera por
 cota ou pedido de atenção. Erros ficam em vermelho e falta de conexão em cinza.
 Um pedido de aprovação tem prioridade e mantém o aviso de cota ou erro na segunda
 linha, com o horário de retomada quando conhecido. Sem conexão, mostra **Sem conexão com o Hub** e rotula o último estado
 conhecido. Não mostra a última mensagem nem inventa contagens de tarefas.
-Se a versão for incompatível, mostra **Atualize o app para ver a principal**.
+Se a versão for incompatível, mostra **Atualize o app para ver o principal**.
 Quando o Hub não comprova a audiência do runtime neste Space (`status: "unavailable"`),
 o cartão mostra **Estado indisponível** com um anel vazado no lugar do ponto, sem
-horário, motivo ou lugar; não é Livre nem Ocupada ([Spaces](../reference/spaces.md#audiência-do-runtime-no-botjson)).
+horário, motivo ou lugar; não é Livre nem Ocupado ([Spaces](../reference/spaces.md#audiência-do-runtime-no-botjson)).
 
-No topo da conversa, a principal tem um avatar maior, dentro do espaço já
+No topo da conversa, o principal tem um avatar maior, dentro do espaço já
 reservado ao cabeçalho. Durante a resposta, o símbolo oficial da Mexerica pisca
 ao lado de **Escrevendo…** e do tempo decorrido. A animação respeita a preferência
 de reduzir movimento e fica parada quando o bot precisa de uma resposta sua.
 
 Busca, seções recolhidas e filtros de seção não escondem o cartão. O filtro de
 computador controla quais Hubs aparecem; cada Hub visível tem seu próprio cartão.
-A busca geral também encontra a principal, inclusive em snapshots antigos que
-ainda a marquem como oculta. No trilho compacto, o avatar permanece no topo, com
+A busca da barra lateral não lista o principal entre os resultados, esteja ele
+marcado como oculto ou não; durante a busca, ele segue no cartão fixo. No trilho compacto, o avatar permanece no topo, com
 status, contador e resumo acessível.
 
 O menu **…** oferece **Marcar como lida**, **Editar perfil** e **Recomeçar a principal…** (recomeço legado da

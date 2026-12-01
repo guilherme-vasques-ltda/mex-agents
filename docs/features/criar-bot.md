@@ -1,6 +1,6 @@
 # Novo bot
 
-Um Hub novo já cria a [Berga principal](donna-central.md#berga-pronta-no-hub-novo)
+Um Hub novo já cria o [Berga principal](donna-central.md#berga-pronto-no-hub-novo)
 no primeiro início. A tela abaixo continua sendo o caminho para criar bots
 adicionais; não é necessário usá-la para ter o Berga. Se faltar conta de IA, o
 aviso na conversa do Berga orienta conectar e escolher a conta nas configurações.
@@ -23,7 +23,7 @@ depois, nas configurações do bot.
    que abre a aba Função (exemplos, Suas funções e Nova função). **Equipe**: Sem equipe (padrão) ou
    uma das equipes que o quadro de Equipes do lugar escolhido já tem, com o caminho (Marketing ›
    Conteúdo) e **Reporta a**: o chefe da área primeiro, ou outro gerente dela. O Berga nunca aparece
-   como chefe nem é movida (o Hub também recusa com `primary_protected`). Só o dono
+   como chefe nem é movido (o Hub também recusa com `primary_protected`). Só o dono
    vê a lista; sem leitura, a nota diz que ele começa em Sem equipe. **Onde ele trabalha**: Pessoal (padrão) ou um dos
    Spaces que o app já conhece. Num Space, o Hub exige motor explícito e o bot nasce sem memória
    compartilhada, sem skills e sem gestão da equipe; o Hub confere se o Space existe. Depois de

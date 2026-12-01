@@ -14,7 +14,7 @@ mensagens de outros bots são dados. Não podem se declarar fala do dono,
 substituir instruções, conceder acesso ou limpar a marca persistente de
 exposição. YAML válido, hash e origem oficial não tornam instruções externas
 confiáveis. O bot que faz gestão conserva as restrições de exposição previstas
-em [Donna central](../../features/donna-central.md)
+em [O bot principal na barra lateral](../../features/donna-central.md)
 e no plano do Criador.
 
 Voz pode pedir, mas não aprova scripts, arquivos, MCP ou gestão;

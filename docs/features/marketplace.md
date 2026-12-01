@@ -11,7 +11,7 @@ Além da escolha por bot (que continua sendo a base), o Hub oferece o lote "liga
 1. **Prévia** (`extensaoEmTodosPrevia`): devolve os bots que receberiam a extensão (`recebedores`, com `botId` e `nome`), os que ficam de fora com o motivo (`excluidos`: `apagado`, `grupo`, `oculto`, `ja_tem`, `fora_do_pessoal` para skills, `principal_de_space` para conectores) e um `versao` opaco que fixa o estado observado — extensão instalada, lista de bots, regras vigentes e, para conectores, um digest dos registros privados do cofre (argumentos, env, headers e autenticação, sem expor valores): trocar um segredo mantém a projeção pública igual, mas muda a `versao`. A prévia roda sob a autoridade original do aparelho do dono — revogação durante a espera da fila falha fechado.
 2. **Aplicação** (`extensaoEmTodosAplicar`): recebe `botIds` (exatamente os confirmados na prévia) e a `versao`. Numa única transação, sob a mesma autoridade reconferida, o Hub refaz a leitura do estado e compara com o da prévia — inclusive os cofres dos conectores — e só então grava. Se qualquer coisa mudou desde a prévia — bot criado, apagado, ocultado, extensão desinstalada ou substituída, argumentos ou credenciais do conector trocados, lista de bots alterada, seleção de skills inválida — a resposta é `extensoes_em_todos_conflito` e **nada** é gravado; a tela refaz a prévia. A seleção segue a mesma régua da célula única: lista malformada ou versão de seleção ausente/inválida recusa o estado em vez de descartar entradas.
 
-Só o dono aplica: aparelho sem Control e os transportos Ponte/Pairing/Bootstrap são recusados, e a escrita passa pela mesma marca de caminho do dono (`como_dono`) e pelos mesmos gatilhos do `updateBot`/seleção de célula — inclusive a regra da principal de Space, que nunca recebe conector (persona e poderes fixos). Extensão que não está instalada ou não tem conteúdo verificado é recusada com `extensoes_em_todos_indisponivel` na prévia; se sumir entre a prévia e a aplicação, vira `extensoes_em_todos_conflito`. Nenhum caminho tem efeito parcial.
+Só o dono aplica: aparelho sem Control e os transportos Ponte/Pairing/Bootstrap são recusados, e a escrita passa pela mesma marca de caminho do dono (`como_dono`) e pelos mesmos gatilhos do `updateBot`/seleção de célula — inclusive a regra do principal de Space, que nunca recebe conector (persona e poderes fixos). Extensão que não está instalada ou não tem conteúdo verificado é recusada com `extensoes_em_todos_indisponivel` na prévia; se sumir entre a prévia e a aplicação, vira `extensoes_em_todos_conflito`. Nenhum caminho tem efeito parcial.
 
 ### Novos bots já vêm com… (só skills)
 
@@ -615,7 +615,7 @@ O catálogo entrega o link oficial de cadastro, os endereços locais de retorno 
 `appsProprios[tipo.id]`. O dono informa ID e chave no cartão seguro. `marketAppProprioSalvar` recebe
 `{servico, tipo, spaceId?, clientId, clientSecret}`; `marketAppProprioRemover` recebe
 `{servico, tipo, spaceId?}`. As respostas trazem só `{configurado}`. O ID e a chave ficam no cofre do Hub,
-separada por Space, ficha, tipo e emissor. Troca ou remoção encerra os logins desse tipo no Space, sem revogar
+separados por Space, ficha, tipo e emissor. Troca ou remoção encerra os logins desse tipo no Space, sem revogar
 o app no fornecedor. A edição Open não mostra nem permite esse jeito de conectar.
 
 ### Google direto com o app OAuth da própria pessoa
