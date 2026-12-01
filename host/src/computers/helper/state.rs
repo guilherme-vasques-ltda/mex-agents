@@ -22,6 +22,16 @@ pub struct HubLink {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Authorized {
     pub desktop: Option<Grant>,
+    #[serde(default)]
+    pub programs: Vec<ProgramGrant>,
+}
+/// Programa liberado pelo dono: vale para o arquivo neste caminho com este SHA-256. Binário trocado não herda.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProgramGrant {
+    pub name: String,
+    pub path: String,
+    pub sha256: String,
+    pub at: i64,
 }
 /// A liberação vale para ESTA pasta (dispositivo e inode no momento da confirmação), não para o nome do caminho:
 /// outra pasta comum posta no mesmo lugar não herda a liberação.
@@ -75,7 +85,7 @@ fn private_open(path: &Path, append: bool) -> Result<fs::File> {
     }
     Ok(file)
 }
-fn private_write(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn private_write(path: &Path, bytes: &[u8]) -> Result<()> {
     let tmp = path.with_extension(format!("tmp-{}", uuid::Uuid::new_v4().simple()));
     let mut options = fs::OpenOptions::new();
     options.write(true).create_new(true);
@@ -151,7 +161,7 @@ impl Home {
             }
         }
         ensure!(fs::symlink_metadata(&marker).is_ok_and(|m| m.is_file()), "marcador do estado inválido");
-        for sub in ["outbox", "running"] {
+        for sub in ["outbox", "running", "aprovacoes"] {
             let dir = path.join(sub);
             ensure!(!is_link(&dir), "{} não pode ser um link", dir.display());
             #[cfg(unix)]
@@ -163,6 +173,10 @@ impl Home {
     }
     fn file(&self, name: &str) -> PathBuf {
         self.0.join(name)
+    }
+    /// Pedidos de confirmação para o app de desktop deste computador e as respostas dele.
+    pub fn approvals(&self) -> PathBuf {
+        self.file("aprovacoes")
     }
 
     pub fn key(&self, create: bool) -> Result<SigningKey> {
@@ -340,7 +354,7 @@ impl Home {
         for name in ["audit.ack", "journal.jsonl"] {
             gone(self.file(name))?;
         }
-        for sub in ["outbox", "running"] {
+        for sub in ["outbox", "running", "aprovacoes"] {
             for entry in fs::read_dir(self.0.join(sub))? {
                 gone(entry?.path())?;
             }

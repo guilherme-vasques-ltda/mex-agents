@@ -6,14 +6,18 @@ use anyhow::{Result, ensure};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
 
-pub(super) fn migrate(c: &Connection) -> Result<()> {
-    c.execute_batch("CREATE TABLE IF NOT EXISTS donna_computers(
+const COMPUTERS_COLUMNS: &str = "(
         id TEXT PRIMARY KEY, device_key TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
-        platform TEXT NOT NULL CHECK(platform IN ('macos','windows')),
+        platform TEXT NOT NULL CHECK(platform IN ('macos','linux','windows')),
         os_version TEXT, arch TEXT, app_version TEXT, capabilities TEXT NOT NULL DEFAULT '{}',
         presence TEXT NOT NULL DEFAULT '{}', enrolled_at INTEGER NOT NULL, last_seen_at INTEGER,
-        last_used_at INTEGER, state_since INTEGER, removed_at INTEGER, last_boot_id TEXT);
-        CREATE TABLE IF NOT EXISTS donna_computer_jobs(
+        last_used_at INTEGER, state_since INTEGER, removed_at INTEGER, last_boot_id TEXT)";
+const COMPUTERS_FIELDS: &str = "id,device_key,label,platform,os_version,arch,app_version,capabilities,presence,\
+    enrolled_at,last_seen_at,last_used_at,state_since,removed_at,last_boot_id";
+
+pub(super) fn migrate(c: &Connection) -> Result<()> {
+    c.execute_batch(&format!("CREATE TABLE IF NOT EXISTS donna_computers{COMPUTERS_COLUMNS};"))?;
+    c.execute_batch("CREATE TABLE IF NOT EXISTS donna_computer_jobs(
         id TEXT PRIMARY KEY, computer_id TEXT NOT NULL, bot_id TEXT NOT NULL, turn_message_id TEXT NOT NULL,
         kind TEXT NOT NULL, spec TEXT NOT NULL, idem_key TEXT NOT NULL, state TEXT NOT NULL,
         lease_token TEXT, lease_until INTEGER, created_at INTEGER NOT NULL, start_by INTEGER NOT NULL,
@@ -33,6 +37,29 @@ pub(super) fn migrate(c: &Connection) -> Result<()> {
     )?;
     if !has_boot {
         c.execute_batch("ALTER TABLE donna_computers ADD COLUMN last_boot_id TEXT")?;
+    }
+    allow_linux(c)
+}
+
+/// A restrição de plataforma não muda com ALTER no SQLite: a tabela é refeita com as mesmas linhas, numa só
+/// transação, para aceitar computadores Linux.
+fn allow_linux(c: &Connection) -> Result<()> {
+    let sql: String =
+        c.query_row("SELECT sql FROM sqlite_master WHERE type='table' AND name='donna_computers'", [], |r| r.get(0))?;
+    if !sql.contains("CHECK(platform IN ('macos','windows'))") {
+        return Ok(());
+    }
+    let rebuild = format!(
+        "SAVEPOINT plataforma_linux;
+        CREATE TABLE donna_computers_nova{COMPUTERS_COLUMNS};
+        INSERT INTO donna_computers_nova({COMPUTERS_FIELDS}) SELECT {COMPUTERS_FIELDS} FROM donna_computers;
+        DROP TABLE donna_computers;
+        ALTER TABLE donna_computers_nova RENAME TO donna_computers;
+        RELEASE plataforma_linux;"
+    );
+    if let Err(e) = c.execute_batch(&rebuild) {
+        let _ = c.execute_batch("ROLLBACK TO plataforma_linux; RELEASE plataforma_linux;");
+        return Err(e.into());
     }
     Ok(())
 }
@@ -259,5 +286,43 @@ mod tests {
             db.query_row("SELECT last_boot_id FROM donna_computers", [], |r| r.get::<_, String>(0)).unwrap(),
             "boot-1"
         );
+    }
+
+    #[test]
+    fn migration_accepts_linux_and_keeps_existing_computers() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(
+            "CREATE TABLE donna_computers(
+                id TEXT PRIMARY KEY, device_key TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
+                platform TEXT NOT NULL CHECK(platform IN ('macos','windows')),
+                os_version TEXT, arch TEXT, app_version TEXT, capabilities TEXT NOT NULL DEFAULT '{}',
+                presence TEXT NOT NULL DEFAULT '{}', enrolled_at INTEGER NOT NULL, last_seen_at INTEGER,
+                last_used_at INTEGER, state_since INTEGER, removed_at INTEGER, last_boot_id TEXT);
+             INSERT INTO donna_computers(id,device_key,label,platform,enrolled_at,capabilities,last_boot_id)
+                VALUES('mac','k1','Mac','macos',1,'{\"planilha\":true}','boot-1'),('win','k2','PC','windows',2,'{}',NULL);",
+        )
+        .unwrap();
+        let linux = "INSERT INTO donna_computers(id,device_key,label,platform,enrolled_at) VALUES('nux','k3','Linux','linux',3)";
+        assert!(db.execute(linux, []).is_err());
+        migrate(&db).unwrap();
+        db.execute(linux, []).unwrap();
+        assert!(
+            db.execute(
+                "INSERT INTO donna_computers(id,device_key,label,platform,enrolled_at) VALUES('x','k4','X','beos',4)",
+                []
+            )
+            .is_err()
+        );
+        let rows: Vec<(String, String, String, Option<String>)> = db
+            .prepare("SELECT id,platform,capabilities,last_boot_id FROM donna_computers ORDER BY enrolled_at")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(rows[0], ("mac".into(), "macos".into(), r#"{"planilha":true}"#.into(), Some("boot-1".into())));
+        assert_eq!((rows[1].0.as_str(), rows[2].1.as_str()), ("win", "linux"));
+        migrate(&db).unwrap();
+        assert_eq!(db.query_row("SELECT COUNT(*) FROM donna_computers", [], |r| r.get::<_, i64>(0)).unwrap(), 3);
     }
 }

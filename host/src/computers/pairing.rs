@@ -104,7 +104,7 @@ pub fn redeem(hub: &Hub, key: &str, b: &Value, source: &str) -> Result<Value> {
         .ok_or_else(|| anyhow!("invalid_arguments: nome inválido"))?;
     let platform = b["platform"]
         .as_str()
-        .filter(|p| matches!(*p, "macos" | "windows"))
+        .filter(|p| matches!(*p, "macos" | "linux" | "windows"))
         .ok_or_else(|| anyhow!("invalid_arguments: plataforma inválida"))?;
     let raw = crypto::unb64_n::<32>(key)?;
     ensure!(hub.store.device(key).is_none(), "already_enrolled: revogue a credencial antes de cadastrar novamente");

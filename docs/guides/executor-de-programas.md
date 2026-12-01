@@ -1,0 +1,109 @@
+# Programas no computador escolhido
+
+O bot pode pedir para rodar, no seu computador, um programa de linha de comando que **você liberou ali**.
+Quem roda é o executor do computador (`donnabot-host executor`), o mesmo da
+[planilha no computador escolhido](executor-de-planilha). O Hub não aprova nada sozinho: cada execução
+mostra um cartão no próprio computador e só roda se você permitir ali.
+
+Funciona no macOS, no Linux e no Windows.
+
+## Para quem usa
+
+### 1. Libere o programa
+
+No computador, com o executor já cadastrado no Hub (`enroll`), rode:
+
+```sh
+donnabot-host executor allow-program --program rg
+```
+
+`--program` aceita o caminho absoluto ou só o nome (procurado no `PATH`). Use `--name` para escolher o
+nome pelo qual o bot pede o programa; o padrão é o nome do arquivo. O executor mostra o caminho real e a
+impressão digital (SHA-256) do arquivo e pede que você digite `LIBERAR`.
+
+- Shells (`sh`, `bash`, `zsh`, `cmd`, `powershell` e outros) não podem ser liberados.
+- No Windows só entram arquivos `.exe`. Arquivos `.bat` e `.cmd` são recusados, porque passam pelo `cmd.exe`.
+- Se o arquivo mudar (atualização, troca), a liberação deixa de valer até você liberar de novo.
+
+Para retirar: `donnabot-host executor disallow-program --name rg`. O comando `status` lista o que está liberado.
+
+### 2. Deixe o executor rodando
+
+```sh
+donnabot-host executor run
+```
+
+O executor anuncia ao Hub só os **nomes** dos programas liberados. Quando o bot pede um deles, você confirma
+no próprio computador:
+
+- **Com o app Mexerica aberto (Mac, Windows ou Linux com interface gráfica):** aparece uma janela do app com o
+  programa (caminho completo), cada argumento, a pasta de trabalho e o tempo máximo. Clique em permitir para
+  rodar só aquela execução. Negar, fechar a janela ou não responder no prazo nega.
+- **Sem interface gráfica:** o mesmo cartão aparece no terminal do executor. Para permitir, digite `RODAR`
+  seguido do código mostrado; qualquer outra resposta, ou nenhuma no prazo, nega.
+- **Sem o app aberto e sem terminal** (por exemplo, executor como serviço num servidor): não há onde
+  confirmar e todo pedido é negado.
+
+O app só vê os pedidos do executor que usa a pasta de estado padrão (sem `--home`).
+
+### O que o bot recebe
+
+O código de saída, a saída padrão e a saída de erro, até 24 KiB juntas (com aviso quando corta). Essa saída é
+tratada como conteúdo externo: o bot a lê como dado, não como ordem. Se o programa passar do tempo máximo
+(padrão 30 s, até 120 s), ele e todos os processos que abriu são encerrados.
+
+## Para quem desenvolve
+
+### A ferramenta `run_program`
+
+Definida em `host/src/computers/tools.json`. O Hub não tem lista fixa de programas: ele só aceita um
+`program` que o computador escolhido anuncia em `capabilities.programs`.
+
+```json
+{
+  "computer": "Notebook",
+  "program": "rg",
+  "args": ["-n", "TODO", "src"],
+  "cwd": "/home/ana/projeto",
+  "timeoutSeconds": 30,
+  "reason": "procurar pendências no projeto"
+}
+```
+
+`cwd` é opcional (padrão: a pasta pessoal) e precisa ser absoluto. Até 64 argumentos de até 4096 caracteres.
+O resultado traz `exitCode`, `stdout`, `stderr`, `program` (nome, caminho e SHA-256), `cwd` e, quando
+corta, `truncated`. Tempo esgotado volta como `unknown` com `code: "timeout"`, porque o programa pode ter
+feito parte do trabalho.
+
+### O que o computador garante
+
+O código fica em `host/src/computers/helper/programas/`.
+
+- **Liberação local:** nome, caminho absoluto resolvido (sem links) e SHA-256 do binário, guardados no estado
+  do executor. Antes de pedir a confirmação e de novo logo antes de rodar, o executor confere caminho e hash;
+  qualquer diferença nega.
+- **Aprovação por execução, fail-closed:** o executor grava o pedido em `aprovacoes/<chave>.pedido.json`, na
+  pasta de estado dele (privada), com uma chave aleatória e um código de uso único. O app de desktop do mesmo
+  computador, que regrava `aprovacoes/app.json` a cada segundo enquanto está aberto, mostra o cartão e grava
+  `<chave>.resposta.json` com `decisao: "permitir"` ou `"negar"`. Só roda se chave e código baterem e a
+  decisão for permitir; arquivo estranho ou grande demais nega. Sem o app aberto, o cartão vai para o terminal
+  (`RODAR <código>`). Negado, sem resposta no prazo, ou sem app e sem terminal: nada roda.
+- **Sem shell:** o processo é criado direto, com cada argumento como está. `;`, `$()`, `|`, `*` e
+  aspas chegam literais ao programa.
+- **Ambiente enxuto:** o ambiente do executor é apagado; ficam só variáveis de sistema como `PATH`, `HOME`,
+  idioma e pasta temporária. Nada do Hub passa para o programa. A entrada padrão é vazia.
+- **Árvore de processos:** grupo de processos próprio no macOS e no Linux, job object no Windows; no prazo,
+  a árvore inteira morre.
+- **Saída limitada:** 16 KiB de saída padrão e o resto até 24 KiB de erro; o executor continua lendo e
+  descartando o excesso para o programa não travar.
+
+## O que não está provado
+
+- Os testes automáticos rodam no Linux. O código de Windows e de macOS compila, mas a execução nessas
+  plataformas (job object, `.exe` real, Gatekeeper) não foi provada em computador físico.
+- O cartão do app é uma janela nativa (a mesma API nos três sistemas), sem Touch ID. A troca de arquivos
+  entre o app e o executor tem teste automático dos dois lados, mas a janela em si não foi aberta em teste
+  automático.
+- Qualquer programa do mesmo usuário pode escrever na pasta de estado do executor; a garantia é contra o Hub e
+  a rede, não contra outro programa que já roda como você.
+- O executor confere o binário liberado, não as bibliotecas ou arquivos que ele carrega depois de aberto.

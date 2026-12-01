@@ -58,6 +58,10 @@ No app, o renderer não faz I/O de sistema nem aplica regra de negócio: renderi
 
 Quando o Hub é o do próprio Mac do dono, o turno de uma conversa principal do bot recebe um aviso no prompt: o shell e os arquivos do motor são os deste Mac, com o usuário do dono, e o computador não é outro computador do Hub. O aviso diz que os comandos rodam no sandbox do motor, que a pasta de trabalho segue direto e que rede, pastas de fora e outros apps pedem escalonamento, que o dono aprova ou recusa num cartão a cada pedido. O aviso não é montado quando o bot roda com contexto de execução próprio, como nas conversas adicionais, nem em qualquer outro Hub (o texto é vazio). O aviso só orienta o modelo; o repositório prova o texto e quando ele é enviado, não o isolamento do sandbox do motor nem o cartão de aprovação em si.
 
+## Programas no computador do dono
+
+O executor do computador (`donnabot-host executor`) roda, sem shell, só programas que o dono liberou ali: a liberação guarda nome, caminho absoluto resolvido e SHA-256, e o pedido do Hub só escolhe um nome dessa lista, argumentos e pasta; caminho ou hash diferente do liberado nega. Shells não podem ser liberados. Cada execução pede a confirmação local do dono: o executor grava o pedido em `aprovacoes/` no estado dele, o app de desktop aberto (que regrava `aprovacoes/app.json` a cada segundo) mostra o cartão nativo e grava a resposta, que só aprova com a mesma chave aleatória, o mesmo código e `decisao: "permitir"`; sem o app, vale o código digitado no terminal do executor; negado, sem resposta no prazo ou sem app e sem terminal, nada roda. O processo nasce com ambiente apagado (só variáveis de sistema), entrada vazia e grupo de processos próprio (job object no Windows), e a árvore morre no prazo. Guia: `docs/guides/executor-de-programas.md`.
+
 ## Lacunas
 
 - Este repositório não prova a identidade humana por trás de um gesto no app, nem a filiação de uma conta a um pagador: autoridade de transporte e aprovação de efeito são coisas diferentes, e a segunda depende de regras e cartões próprios.
