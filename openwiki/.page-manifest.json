@@ -2,11 +2,7 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/apps/app-desktop.md": {
-      "pageVersion": "sha256:0e6c21016bc1851a20977d3a757d7245f26a551129c5343b26bcc5148cf39aaa",
-      "completedBy": "coding-agent",
-      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
-      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
-      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+      "pageVersion": "sha256:eba176226b18ac962764be35e54f70204a25d1277cea0f3411b3e5f4f4fe1d0f"
     },
     "/openwiki/apps/web-local-e-clientes.md": {
       "pageVersion": "sha256:c7d0e9f4e8759182c3bfe0cf3271a8e6ff3c6bab70ea78a45315a59c6fc1b5f5",
@@ -51,11 +47,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/canal-remoto-e-pareamento.md": {
-      "pageVersion": "sha256:d921eccac4f1d61976fd5e475573dcac047c7cf72bc59979ef71fc6afe4df2a9",
-      "completedBy": "coding-agent",
-      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
-      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
-      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+      "pageVersion": "sha256:091ccc8c35c78dbe4ff43982c0d504e545e6a4bbeb2c76841a3cd98e05152723"
     },
     "/openwiki/hub/conectores-mcp-e-skills.md": {
       "pageVersion": "sha256:c8115008cfdfcd333213e8c5c6c0561f03eeec9cc1750ae39903d985bd78b010",
@@ -142,7 +134,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/composio.md": {
-      "pageVersion": "sha256:494e88c12f718172ac7d2e815f922c8973a2b0c33adfdd09dc300cb1a597e8cb"
+      "pageVersion": "sha256:ea684ea53bfda860cbc43bd542bda02a7914c45852e7151362d108723edee3b0"
     },
     "/openwiki/hub/mail-manager-e-anexos.md": {
       "pageVersion": "sha256:4d4645e5204a02bfa2bfe6a4fccafbca2c35d332b73125db8be890740a245c6d"

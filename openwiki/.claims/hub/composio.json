@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:494e88c12f718172ac7d2e815f922c8973a2b0c33adfdd09dc300cb1a597e8cb",
+  "pageVersion": "sha256:ea684ea53bfda860cbc43bd542bda02a7914c45852e7151362d108723edee3b0",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -414,7 +414,7 @@
     },
     {
       "id": "claim_b109e8794cf268c8be2b421ce285752c",
-      "statement": "O processo principal do Mac oficial exige contexto administrativo válido e registro ativo, abre a via dedicada com a chave pareada, envia o JWT Clerk só ao Worker por HTTPS e encaminha o atestado ao Hub sem reenviar pedidos incertos. O retorno vazio indica apenas que o Hub verificou a prova.",
+      "statement": "A função interna de atestado no Main do Mac oficial exige contexto administrativo válido e registro ativo. Usa a mesma chave pareada do relay para assinar o pedido HTTPS ao Worker, único destino do JWT Clerk. Encaminha o atestado ao Hub sem reenviar pedidos incertos. O retorno vazio só confirma a verificação. A função ainda não tem chamador no app.",
       "evidence": [
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-execution-main.ts#L10-L38",
@@ -422,7 +422,7 @@
         },
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-execution-channel.ts#L30-L71",
-          "version": "repo-lines-v1:sha256:37c3dc2eda1343f67114a8f230f9e7d290633dd72a76316db8887a4f055af1c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0M2Q3ZjIzNjYzYjU4ZTFmOWQyYjQ4NmQ0OTc0OTMzZmUzZjM3NTdiZDM2OWM4ZGVkMDMzZjk4ODNkNjQwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDVkMGRkMzVkMjdiZDJhMzkyMmQ3MTkzNjczZWMwYTJmYzIxZWYyNWIwYjYyZjY3ODFhNTcxMjNhZWQ0ZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:b2d86ffb738760ecef9222bb301164b8d68e3fb98ced7ad487c09b3ecff62a0e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0M2Q3ZjIzNjYzYjU4ZTFmOWQyYjQ4NmQ0OTc0OTMzZmUzZjM3NTdiZDM2OWM4ZGVkMDMzZjk4ODNkNjQwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNDVkMGRkMzVkMjdiZDJhMzkyMmQ3MTkzNjczZWMwYTJmYzIxZWYyNWIwYjYyZjY3ODFhNTcxMjNhZWQ0ZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L18-L50",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d921eccac4f1d61976fd5e475573dcac047c7cf72bc59979ef71fc6afe4df2a9",
+  "pageVersion": "sha256:091ccc8c35c78dbe4ff43982c0d504e545e6a4bbeb2c76841a3cd98e05152723",
   "claims": [
     {
       "id": "claim_881541880bfc4075978de79634d2e751",
@@ -202,7 +202,7 @@
     },
     {
       "id": "claim_9e5681e9c6d95d31c7484c943a101e26",
-      "statement": "A via de atestado gerenciado é exclusiva do relay com a concessão A2 do Mac; ela aceita o Space local para criar um desafio e uma prova do Worker para fechá-lo, sem sessão Clerk ou métodos gerais. O Hub guarda a época capturada pelo canal e a confere antes de emitir ou aceitar a prova.",
+      "statement": "O Hub aceita a via de atestado do Composio apenas no relay com concessão A2, chave pareada e vínculo pessoal. Ele reconfere a época capturada pelo canal antes de emitir o desafio do Space local e de aceitar o atestado do Worker; a via não recebe sessão Clerk nem métodos gerais.",
       "evidence": [
         {
           "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L6-L39",

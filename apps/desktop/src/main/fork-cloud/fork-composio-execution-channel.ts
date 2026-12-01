@@ -44,7 +44,7 @@ export async function attestComposioExecutionChannel({ api, channel, current, si
   const live = () => current() && channel.isOpen
   try {
     if (!live() || b64url(signer.publicKey) !== context.pairedDeviceKey) return false
-    const reply = await channel.call('composioExecutionChallenge', { localSpaceId }, 10_000, live)
+    const reply = await channel.call('composioExecutionChallenge', { localSpaceId }, 10_000, live, undefined, 'local')
     if (!live() || reply.kind !== 'ok') return false
     const parsed = parseChallenge(reply.value, context, hubGeneration, Date.now())
     if (!parsed) return false
@@ -64,7 +64,7 @@ export async function attestComposioExecutionChannel({ api, channel, current, si
     if (proofFields.kind !== 'channel' || proofFields.challenge !== challenge || proofFields.localSpaceKey !== localSpaceKey ||
         proofFields.hubKey !== hubKey || proofFields.hubGeneration !== hubGeneration || proofFields.spaceId !== '' ||
         proofFields.credentialDigest !== '' || !unb64url(proofFields.signature, 64)) return false
-    const ack = await channel.call('composioExecutionAuthorize', { attestation: raw }, 10_000, valid)
+    const ack = await channel.call('composioExecutionAuthorize', { attestation: raw }, 10_000, valid, undefined, 'local')
     return current() && Date.now() < deadline && ack.kind === 'ok' && !!ack.value && typeof ack.value === 'object' &&
       !Array.isArray(ack.value) && Object.keys(ack.value).length === 0
   } catch { return false }

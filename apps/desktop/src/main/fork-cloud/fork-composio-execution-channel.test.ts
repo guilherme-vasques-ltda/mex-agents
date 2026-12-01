@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { loadMainModule } from '../../shared/test-support/main-module.ts'
 import type { AccountIntent, AccountResult } from './account-api.ts'
-import type { CallResult } from './channel.ts'
+import { Channel, type CallResult } from './channel.ts'
 import * as crypto from './crypto.ts'
 import { attestComposioExecutionChannel, readActiveComposioContext } from './fork-composio-execution-channel.ts'
 
@@ -82,6 +82,43 @@ test('resposta incerta, atestado estranho e resposta que não seja ack nunca hab
   badAck.state.ack = { session: 'fixture' }
   assert.equal(await badAck.run(), false)
   assert.equal(badAck.calls.length, 2)
+})
+
+test('timeout dedicado não cifra cancelamento, mas RPC comum mantém o quadro', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const keys = { d2h: new Uint8Array(32).fill(11), h2d: new Uint8Array(32).fill(12) }
+  const frames: unknown[] = []
+  const makeChannel = () => new Channel(keys, { send({ c, d }) {
+    frames.push(JSON.parse(new TextDecoder().decode(crypto.openFrame(keys.d2h, c, d).chunk)))
+  } })
+  for (const phase of ['challenge', 'authorize']) {
+    frames.length = 0
+    const f = fixture()
+    const channel = makeChannel()
+    const result = attestComposioExecutionChannel({
+      ...f, channel, current: () => true, hubGeneration: 3, localSpaceId: 'space-fixture',
+      api: { async execute(intent) { f.requests.push(intent); return f.state.reply } },
+    })
+    const challengeFrame = { id: 1, m: 'composioExecutionChallenge', b: { localSpaceId: 'space-fixture' } }
+    assert.deepEqual(frames, [challengeFrame])
+    if (phase === 'authorize') {
+      const bytes = new TextEncoder().encode(JSON.stringify({ id: 1, ok: f.challenge }))
+      channel.receive({ c: 0, d: crypto.sealFrame(keys.h2d, 0, true, bytes) })
+      await Promise.resolve()
+      await Promise.resolve()
+      assert.deepEqual(frames, [challengeFrame,
+        { id: 2, m: 'composioExecutionAuthorize', b: { attestation: f.attestation } }])
+    }
+    t.mock.timers.tick(10_000)
+    assert.equal(await result, false)
+    assert.equal(frames.length, phase === 'challenge' ? 1 : 2)
+    assert.equal(f.requests.length, phase === 'challenge' ? 0 : 1)
+  }
+  frames.length = 0
+  const common = makeChannel().call('health', null, 1)
+  t.mock.timers.tick(1)
+  assert.deepEqual(await common, { kind: 'unknown', reason: 'timeout' })
+  assert.deepEqual(frames, [{ id: 1, m: 'health', b: null }, { id: 1, cancel: true }])
 })
 
 test('contexto de execução exige assinatura administrativa e inscrição ativa da mesma chave', async () => {
