@@ -12,6 +12,7 @@
 mod assinatura_autorizada;
 mod barreira_workspace;
 mod fork_assinatura_terminal;
+mod fork_composio_execucao;
 mod fork_limite_hello;
 mod fork_recusa_hello;
 mod requisicao_autorizada;
@@ -660,11 +661,11 @@ struct BrowserConn {
     _guarda: browser_canal::GuardaSessao,
 }
 
-#[derive(PartialEq, Eq)]
 enum Via {
     Inicial,
     Geral,
     InscricaoComposio,
+    ExecucaoComposio(Box<fork_composio_execucao::Pendente>),
 }
 
 struct Channel {
@@ -824,8 +825,11 @@ impl Channel {
         }
         let v: Value = serde_json::from_slice(bytes).map_err(|_| protocol)?;
         let id = v["id"].as_u64().filter(|id| u32::try_from(*id).is_ok()).ok_or(protocol)?;
+        if fork_composio_execucao::destino(&self.via, &v) {
+            return self.composio_execucao(id, v).await;
+        }
         if v["m"] == "composioEnrollmentIdentity" {
-            if self.via != Via::Inicial
+            if !matches!(self.via, Via::Inicial)
                 || v.as_object().is_none_or(|obj| obj.len() != 3)
                 || v["b"].as_object().is_none_or(|obj| !obj.is_empty())
             {
@@ -845,13 +849,13 @@ impl Channel {
             self.send(json!({"id": id, "ok": {"hostId": self.hub.host_id}})).await;
             return Ok(());
         }
-        if self.via == Via::Inicial {
+        if matches!(self.via, Via::Inicial) {
             if matches!(self.caller.as_ref(), Caller::Device { scopes, .. } if scopes.contains(&Scope::A2Session)) {
                 return Err(protocol);
             }
             self.via = Via::Geral;
         }
-        if self.via == Via::InscricaoComposio
+        if matches!(self.via, Via::InscricaoComposio)
             && (v.get("cancel").is_some()
                 || v.get("sub").is_some()
                 || !matches!(
@@ -931,7 +935,9 @@ impl Channel {
         use crate::fork::sessao_clerk::{self as sessao, Exigencia, Guarda, Posse, Prazo};
         let web = matches!(self.caller.as_ref(), Caller::Device { scopes, .. } if scopes == &[Scope::WebChat]);
         let vinculo = match sessao::exigencia(&self.hub) {
-            Exigencia::Livre if !web && self.via != Via::InscricaoComposio => return Ok(Some(self.caller.clone())),
+            Exigencia::Livre if !web && !matches!(self.via, Via::InscricaoComposio) => {
+                return Ok(Some(self.caller.clone()));
+            }
             Exigencia::Livre => {
                 self.send(sessao::erro_canal(id, sessao::Recusa::WorkspaceForbidden)).await;
                 return Ok(None);
@@ -949,7 +955,9 @@ impl Channel {
             _ => return Err((close::PROTOCOL, "protocolError")),
         };
         if metodo == sessao::METODO {
-            if self.via == Via::InscricaoComposio && v["b"]["hostId"].as_str() != Some(self.hub.host_id.as_str()) {
+            if matches!(self.via, Via::InscricaoComposio)
+                && v["b"]["hostId"].as_str() != Some(self.hub.host_id.as_str())
+            {
                 self.send(sessao::erro_canal(id, sessao::Recusa::AuthInvalid)).await;
                 return Ok(None);
             }
@@ -957,8 +965,8 @@ impl Channel {
                 self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
                 return Ok(None);
             };
-            let conta_composio = self.relay && self.via == Via::InscricaoComposio && original.inscricao_a2();
-            if self.via == Via::InscricaoComposio && !conta_composio && v["b"].get("grantId").is_some() {
+            let conta_composio = self.relay && matches!(self.via, Via::InscricaoComposio) && original.inscricao_a2();
+            if matches!(self.via, Via::InscricaoComposio) && !conta_composio && v["b"].get("grantId").is_some() {
                 self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
                 return Ok(None);
             }
@@ -967,7 +975,7 @@ impl Channel {
             let resposta = match sessao::autenticar(&self.hub, &vinculo, &canal, posse, self.sessao.as_ref(), v).await {
                 Ok(nova) => {
                     let mut ok = json!({"userId": nova.sub(), "role": nova.papel().nome(), "expiresAt": nova.limite.expira_em_ms()});
-                    if self.via == Via::InscricaoComposio {
+                    if matches!(self.via, Via::InscricaoComposio) {
                         ok["hostId"] = self.hub.host_id.clone().into();
                         ok["workspaceEpoch"] = self.epoch.into();
                     }
@@ -1139,7 +1147,7 @@ impl Channel {
         };
         let (hub, jobs, tx) = (self.hub.clone(), self.jobs.clone(), self.tx.clone());
         let inscricao_a2 = self.relay
-            && self.via == Via::InscricaoComposio
+            && matches!(self.via, Via::InscricaoComposio)
             && autoridade::Autoridade::de_requisicao(&caller).is_some_and(autoridade::Autoridade::inscricao_a2);
         let mut list = self.jobs.locked();
         let task = tokio::spawn(async move {

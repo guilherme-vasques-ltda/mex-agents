@@ -163,3 +163,28 @@ ou conceder controle. O caminho dos aparelhos locais não muda.
 O A2 anterior conserva os escopos legados; a prova de sessão A2 não converte
 concessões antigas. Antes de voltar a um Hub sem suporte ao escopo de sessão
 A2, revogue essas concessões pelo Hub que as concedeu.
+
+O contrato do serviço gerenciado exige um registro de inscrição por titular
+e que cada chave do Hub apareça em no máximo um registro. A persistência
+dessa regra fica no serviço externo. Para reinscrever, o desafio deve trazer
+a geração revogada exata da configuração do Hub.
+
+## Validação de autorização para Composio gerenciado
+
+O Hub aceita `composioExecutionChallenge` com `workspaceEpoch` e
+`localSpaceId` como primeira mensagem cifrada de uma nova conexão pelo
+relay oficial. O Mac precisa ter a concessão A2 vigente, e o Hub precisa estar
+vinculado ao mesmo titular de um workspace pessoal. O Hub confere o contexto
+administrativo, a chave já existente no chaveiro e o Space local. A resposta
+contém um desafio aleatório, a chave pública e a geração do Hub, uma chave
+opaca para o Space e um prazo de até 30 segundos, limitado pelo tempo que
+resta do canal aberto. Este modo não usa `hubId` no corpo: a identidade do
+Hub vem do handshake cifrado. O app ainda não chama essa via.
+
+`composioExecutionAuthorize` aceita só o objeto `attestation` do Worker,
+assinado para o desafio desse canal. O Hub consome o desafio mesmo se a prova
+for inválida. Antes de responder, reconfere a autoridade de transporte que
+abriu o desafio, a época do workspace e o Space. O modo fecha depois dessa
+mensagem e não aceita JWT Clerk, métodos gerais, assinaturas de eventos nem
+cancelamentos. A resposta de sucesso indica só que a prova foi conferida:
+não concede sessão, não cria vínculo de Space e não libera execução.

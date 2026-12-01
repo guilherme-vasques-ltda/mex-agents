@@ -57,6 +57,8 @@ pub(crate) const FORA_DA_TABELA: &[(&str, &str)] = &[
     ("bootstrap.prove", "remote/channel.rs"),
     ("composioEnrollmentIdentity", "remote/channel.rs"),
     ("sessionAuthenticate", "remote/channel.rs"),
+    ("composioExecutionChallenge", "remote/channel/fork_composio_execucao.rs"),
+    ("composioExecutionAuthorize", "remote/channel/fork_composio_execucao.rs"),
     ("hello", "fork/personal_bootstrap/probe.rs"),
     ("donnaPersonalSessionProof", "fork/personal_bootstrap/probe.rs"),
     ("session.open", "fork/autoridade/personal_channel.rs"),
@@ -84,6 +86,7 @@ pub(crate) const PELA_TABELA: &[(&str, &str)] = &[
 #[cfg(test)]
 pub(crate) const LEITURAS_DO_NOME: &[(&str, usize)] = &[
     ("remote/channel.rs", 7),
+    ("remote/channel/fork_composio_execucao.rs", 2),
     ("remote/relay.rs", 3),
     ("fork/personal_bootstrap/probe.rs", 1),
     ("fork/personal_bootstrap/relay.rs", 1),

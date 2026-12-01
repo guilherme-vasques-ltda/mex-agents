@@ -187,6 +187,27 @@ async fn inscricao_composio_vincula_concessao_a2_sem_liberar_a_via_geral() {
     assert!(!vinculado());
 }
 
+#[tokio::test]
+async fn atestado_gerenciado_nao_entra_pela_via_direta_nem_pela_inscricao() {
+    let hub = temp_hub();
+    vincular(&hub, &vinculo_pessoal());
+    let key = parear_em(&hub, &afirmacoes(DONO), "macos").await.unwrap();
+    let corpo =
+        json!({"workspaceEpoch": hub.workspace.atual(), "localSpaceId": hub.store.spaces().unwrap().spaces[0].id});
+    let mut direto = conectado_via(&hub, key.clone(), Via::Direto).await;
+    direto.send(json!({"id": 1, "m": "composioExecutionChallenge", "b": corpo})).await;
+    assert_eq!(fim(&mut direto).await, (close::PROTOCOL, Value::Null));
+
+    let mut sem_desafio = conectado_via(&hub, key.clone(), Via::Relay).await;
+    sem_desafio.send(json!({"id": 1, "m": "composioExecutionAuthorize", "b": {}})).await;
+    assert_eq!(fim(&mut sem_desafio).await, (close::PROTOCOL, Value::Null));
+
+    let mut inscricao = conectado_via(&hub, key, Via::Relay).await;
+    assert!(inscricao.call(1, "composioEnrollmentIdentity", json!({})).await["ok"].is_object());
+    inscricao.send(json!({"id": 2, "m": "composioExecutionChallenge", "b": corpo})).await;
+    assert_eq!(fim(&mut inscricao).await, (close::PROTOCOL, Value::Null));
+}
+
 async fn assinar_eventos(p: &mut Phone, hub: &Hub, id: u64) {
     let b = com_epoch(hub, "sub:events", json!({"since": hub.store.current_rev()}));
     let pop_sub = pop(&p.key, &hub.host_id, &p.th, "sub:events");
