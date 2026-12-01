@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2108e34f09b414dda73c5b9acce40f14b4c25907bdda26ddebd3052471e93e33",
+  "pageVersion": "sha256:55022c48997a3f7ec11f8bf476fadd9e9e1f2cd01dcd6058a10e5a67201ddd62",
   "claims": [
     {
       "id": "claim_1bdc1fcda11647b6affb1ad3d1bd140f",
@@ -210,7 +210,7 @@
     },
     {
       "id": "claim_552935ada35f69c600bc13f636e8a327",
-      "statement": "Fora da edição Open, uma sessão extra de bot Codex do Pessoal sem conta fixada fixa o login do Codex deste computador, se ele estiver conectado.",
+      "statement": "Fora da edição Open, uma sessão extra de bot Codex do Pessoal sem conta fixada fixa o login do Codex deste computador, se ele estiver conectado e a cópia selada se aplicar a ele.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L294-L301",
@@ -223,6 +223,10 @@
         {
           "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L295-L297",
           "version": "repo-lines-v1:sha256:5f47f2a279006abdcac8a8a49e19d6f40d14464aeeed9db5a819f1569d9044c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRlZWRiNDBiODg1ZmMzODJjMjcwMDZlZDNlOWJlMmRlYWY2Y2ZkZGJkMjlmZjQ4NzdmOTdkOTE3M2Y3ZTY0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcwYzFkNGMyNGUwMTI3NTBjMjM1OTJkY2Y2ZjM0OTBmZTliOTNlMGY3ZDFlZmVkYWNmM2ZkMzNlZWY4OTM2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzVkMjU4YjUwZWU3ZjhmNmFhMDJlY2U2YmNmNGUzNTU4YTA4YTgxY2MyZTU2M2I1N2YwMTZiYTJmNWY5Yzg3OCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L60-L66",
+          "version": "repo-lines-v1:sha256:fb6483d2a0bbf2738d8f9f08f7018bf628d28e6175a7492fee6b99991f618d9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JmN2E5NjQyNzkwZWRhNmZjOThkN2Y2Yjk4ZjFjZTI1OWE4YzUwZTAzYzEyMTU5YzM2YjcxNjcyZWE3MGEyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI4ODAzMGYxZGFjNGUwYmVmMGRkMzhjNDIxYjFkOWNmOTAxMGQzMjY1YWI0Nzk3N2I3MDhhZWMxNjY2Nzg5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUzZmE2MWFkNzVlMDY0NDUzNTJlNTMwYzE0MDk3NzU1NzIyYjk1M2M5NWZkMzYzZjg3ZWQ0NTgyNzA3ZTc0NiJ9"
         }
       ]
     }

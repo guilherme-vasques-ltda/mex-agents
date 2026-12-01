@@ -32,7 +32,7 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 # Modelos, roteamento e consumo
 
-Quando o bot fixa uma conta de motor, ela é lida do registro descrito em [Contas de motor](contas-de-motor.md). Sem conta fixada, uma sessão extra de bot do Pessoal escolhe uma conta do registro na edição Open; fora dela, um bot Codex do Pessoal fixa o login do Codex deste computador, se ele estiver conectado.
+Quando o bot fixa uma conta de motor, ela é lida do registro descrito em [Contas de motor](contas-de-motor.md). Sem conta fixada, uma sessão extra de bot do Pessoal escolhe uma conta do registro na edição Open; fora dela, um bot Codex do Pessoal fixa o login do Codex deste computador, se ele estiver conectado e a cópia selada se aplicar a ele.
 
 ## Escolha fixa e resolução local
 
