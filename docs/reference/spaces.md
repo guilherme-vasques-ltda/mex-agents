@@ -245,3 +245,11 @@ apagados. Pastas gerenciadas e camadas UUID de memória foreign são coletadas a
 da remoção e descartadas depois do commit em melhor esforço. Falhas auxiliares não
 convertem um commit em recusa. Backups e cópias externas dos fornecedores podem
 permanecer. A confirmação informa esse alcance e começa com foco em Cancelar.
+
+## Vínculo do Composio gerenciado
+
+O Hub guarda uma associação exclusiva entre o Space local e o identificador remoto emitido pelo serviço gerenciado. O vínculo não contém a conta de e-mail, uma chave do usuário ou uma credencial de execução. Ele não conecta uma conta nem habilita ferramentas.
+
+Na via dedicada do relay, o Hub emite um desafio para um Space existente. Após conferir o atestado do canal, assina um pedido de uso único para a rota de vínculo. O processo principal do Mac oficial apresenta esse pedido ao serviço por HTTPS, com a sessão Clerk e a assinatura da mesma chave pareada. O Hub confere o atestado do Space no canal original, revalida a autoridade e grava o vínculo sem substituir outro vínculo. A exclusão do Space remove a associação local na mesma transação.
+
+A função ainda não tem ponto de entrada no app. Uma resposta perdida não é reenviada automaticamente. Um novo pedido autorizado para o mesmo Space e a mesma geração pode confirmar o vínculo existente, sem trocar o identificador remoto.

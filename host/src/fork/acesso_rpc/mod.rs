@@ -59,6 +59,7 @@ pub(crate) const FORA_DA_TABELA: &[(&str, &str)] = &[
     ("sessionAuthenticate", "remote/channel.rs"),
     ("composioExecutionChallenge", "remote/channel/fork_composio_execucao.rs"),
     ("composioExecutionAuthorize", "remote/channel/fork_composio_execucao.rs"),
+    ("composioExecutionBindSpace", "remote/channel/fork_composio_execucao.rs"),
     ("hello", "fork/personal_bootstrap/probe.rs"),
     ("donnaPersonalSessionProof", "fork/personal_bootstrap/probe.rs"),
     ("session.open", "fork/autoridade/personal_channel.rs"),

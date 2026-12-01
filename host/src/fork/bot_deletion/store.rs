@@ -505,6 +505,7 @@ fn delete_space_data(c: &rusqlite::Connection, space_id: &str, hub_id: &str, bot
     // Fronteira de memória por Space (`donna.space.memory.{space}.{bot}`).
     c.execute("DELETE FROM kv WHERE k GLOB ?1", [format!("donna.space.memory.{space_id}.*")])?;
     crate::fork::composio_propria::apagar_do_space(c, space_id)?;
+    crate::fork::composio_nuvem::inscricao::execucao::apagar_do_space(c, space_id)?;
     Ok(kept)
 }
 

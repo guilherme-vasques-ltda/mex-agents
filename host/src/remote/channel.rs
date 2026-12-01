@@ -666,6 +666,7 @@ enum Via {
     Geral,
     InscricaoComposio,
     ExecucaoComposio(Box<fork_composio_execucao::Pendente>),
+    VinculoComposio(Box<fork_composio_execucao::VinculoPendente>),
 }
 
 struct Channel {

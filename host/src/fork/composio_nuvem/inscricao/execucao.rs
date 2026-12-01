@@ -9,12 +9,16 @@ use crate::hub::Hub;
 use crate::remote::crypto;
 use crate::store::now_ms;
 use anyhow::{Context, Result, ensure};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::sync::Arc;
 use std::time::Instant;
 
 const TTL: i64 = 30_000;
+
+mod vinculo_space;
+pub(crate) use vinculo_space::{apagar_do_space, migrate};
 
 #[cfg(test)]
 mod tests;
@@ -79,6 +83,17 @@ pub(crate) struct Pendente {
     emitido: i64,
 }
 
+pub(crate) struct VinculoPendente {
+    canal: Pendente,
+    pedido_id: String,
+    vence: i64,
+}
+
+enum ProvaEsperada<'a> {
+    Canal,
+    Space(&'a str),
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Autorizacao {
@@ -111,11 +126,23 @@ struct Atestado {
 }
 
 impl Atestado {
-    fn conferir(&self, config: &Config, desafio: &Desafio, agora: i64) -> Result<()> {
+    fn conferir(&self, config: &Config, desafio: &Desafio, agora: i64, esperada: ProvaEsperada) -> Result<()> {
         let c = &config.contexto;
         let r = &config.registro;
+        let (tipo, nonce, limite, space_ok) = match esperada {
+            ProvaEsperada::Canal => ("channel", desafio.challenge.as_str(), desafio.deadline, self.space_id.is_empty()),
+            ProvaEsperada::Space(id) => (
+                "space",
+                id,
+                r.vence,
+                self.space_id
+                    .strip_prefix("sp_")
+                    .and_then(|id| crypto::unb64_n::<16>(id).ok().map(|bytes| crypto::b64(&bytes) == id))
+                    .unwrap_or(false),
+            ),
+        };
         ensure!(
-            self.kind == "channel"
+            self.kind == tipo
                 && self.environment == config.ambiente
                 && self.owner_ref == r.vinculo.titular
                 && self.deployment_id == c.deployment_id
@@ -129,13 +156,13 @@ impl Atestado {
                 && self.anchor_generation == r.vinculo.geracao_ancora
                 && self.pairing_generation == r.vinculo.epoca_pareamento
                 && self.local_space_key == desafio.local_space_key
-                && self.space_id.is_empty()
-                && self.challenge == desafio.challenge
+                && space_ok
+                && self.challenge == nonce
                 && self.credential_digest.is_empty()
                 && (1..=agora).contains(&self.issued_at)
-                && (agora + 1..=desafio.deadline.min(r.vence)).contains(&self.expires_at)
+                && (agora + 1..=limite.min(r.vence)).contains(&self.expires_at)
                 && self.expires_at - self.issued_at <= TTL,
-            "atestado de canal divergente"
+            "atestado de execução divergente"
         );
         let campos = [
             "mexerica-composio-execution-attestation-v1",
@@ -166,14 +193,14 @@ impl Atestado {
     }
 }
 
-fn conferir_local(
+fn conferir_local<T>(
     hub: &Hub,
     autoridade: &Autoridade,
     epoch: u64,
     pedido: &Pedido,
     config: &Config,
-    conferir: impl FnOnce() -> Result<()>,
-) -> Result<()> {
+    conferir: impl FnOnce(&Connection) -> Result<T>,
+) -> Result<T> {
     let r = &config.registro;
     autoridade.with_db_owner(hub, None, |tx, dono| {
         let dono = dono.context("canal sem titular")?;
@@ -192,7 +219,7 @@ fn conferir_local(
         spaces::require_space(tx, &pedido.local_space_id)?;
         crypto::verify(&config.admin, &r.bytes(), &r.assinatura)?;
         config.contexto.conferir_instalacao(tx, hub, &config.ambiente, (&config.admin, &config.worker), r)?;
-        conferir()
+        conferir(tx)
     })
 }
 
@@ -227,7 +254,7 @@ impl Pendente {
             "aparelho de execução divergente"
         );
         let pedido: Pedido = serde_json::from_value(corpo)?;
-        conferir_local(hub, autoridade, epoch, &pedido, &config, || Ok(()))?;
+        conferir_local(hub, autoridade, epoch, &pedido, &config, |_| Ok(()))?;
         let chave = chave_local(&crypto::unb64_n(&config.contexto.hub_key)?)?;
         let opaca = crypto::sign(
             &chave,
@@ -247,12 +274,62 @@ impl Pendente {
         Ok((Self { autoridade: autoridade.clone(), epoch, pedido, config, desafio, iniciado, emitido }, resposta))
     }
 
-    pub(crate) fn autorizar(self, hub: &Hub, corpo: Value) -> Result<()> {
+    fn agora(&self) -> Result<i64> {
+        let decorrido = i64::try_from(self.iniciado.elapsed().as_millis())?;
+        let agora = now_ms().max(self.emitido.saturating_add(decorrido));
+        ensure!(agora < self.desafio.deadline, "canal expirado");
+        Ok(agora)
+    }
+
+    fn conferir_canal(&self, prova: &Atestado) -> Result<()> {
+        prova.conferir(&self.config, &self.desafio, self.agora()?, ProvaEsperada::Canal)
+    }
+
+    pub(crate) fn autorizar(self, hub: &Hub, corpo: Value) -> Result<(VinculoPendente, Value)> {
+        self.autorizar_com(hub, corpo, |chave| chave_local(hub, chave))
+    }
+
+    fn autorizar_com(
+        self,
+        hub: &Hub,
+        corpo: Value,
+        chave: impl FnOnce(&[u8; 32]) -> Result<ed25519_dalek::SigningKey>,
+    ) -> Result<(VinculoPendente, Value)> {
         let prova: Autorizacao = serde_json::from_value(corpo)?;
-        conferir_local(hub, &self.autoridade, self.epoch, &self.pedido, &self.config, || {
-            let decorrido = i64::try_from(self.iniciado.elapsed().as_millis())?;
-            let agora = now_ms().max(self.emitido.saturating_add(decorrido));
-            prova.attestation.conferir(&self.config, &self.desafio, agora)
+        let pedido_id = crypto::b64(&crypto::random::<32>());
+        let vence = self.desafio.deadline.min(prova.attestation.expires_at);
+        let resposta = self.pedido_vinculo(hub, &prova.attestation, &pedido_id, vence, chave)?;
+        Ok((VinculoPendente { canal: self, pedido_id, vence }, resposta))
+    }
+
+    fn pedido_vinculo(
+        &self,
+        hub: &Hub,
+        prova: &Atestado,
+        pedido_id: &str,
+        vence: i64,
+        chave: impl FnOnce(&[u8; 32]) -> Result<ed25519_dalek::SigningKey>,
+    ) -> Result<Value> {
+        conferir_local(hub, &self.autoridade, self.epoch, &self.pedido, &self.config, |_| {
+            self.conferir_canal(prova)?;
+            let chave = chave(&crypto::unb64_n(&self.desafio.hub_key)?)?;
+            let emitido = self.agora()?;
+            ensure!(emitido < vence, "atestado expirado");
+            vinculo_space::pedido(&self.config, &self.desafio, &chave, pedido_id, emitido, vence)
+        })
+    }
+}
+
+impl VinculoPendente {
+    pub(crate) fn confirmar(self, hub: &Hub, corpo: Value) -> Result<()> {
+        let prova: Autorizacao = serde_json::from_value(corpo)?;
+        let p = self.canal;
+        conferir_local(hub, &p.autoridade, p.epoch, &p.pedido, &p.config, |tx| {
+            let prova = prova.attestation;
+            let agora = p.agora()?;
+            ensure!(agora < self.vence, "pedido de vínculo expirado");
+            prova.conferir(&p.config, &p.desafio, agora, ProvaEsperada::Space(&self.pedido_id))?;
+            vinculo_space::gravar(tx, &p.pedido, &prova)
         })
     }
 }

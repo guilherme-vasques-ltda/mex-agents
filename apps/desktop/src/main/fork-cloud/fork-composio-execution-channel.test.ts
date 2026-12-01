@@ -5,7 +5,8 @@ import { loadMainModule } from '../../shared/test-support/main-module.ts'
 import type { AccountIntent, AccountResult } from './account-api.ts'
 import { Channel, type CallResult } from './channel.ts'
 import * as crypto from './crypto.ts'
-import { attestComposioExecutionChannel, readActiveComposioContext } from './fork-composio-execution-channel.ts'
+import * as spaceProofModule from './fork-composio-space-proof.ts'
+import { bindComposioExecutionSpace, readActiveComposioContext } from './fork-composio-execution-channel.ts'
 
 const { b64url, signerFromSeed, unb64url, verifyEd25519 } = crypto
 const key = (byte: number) => b64url(new Uint8Array(32).fill(byte))
@@ -22,35 +23,49 @@ function fixture() {
     anchorGeneration: context.anchorGeneration, pairingGeneration: context.pairingGeneration, localSpaceKey: challenge.localSpaceKey,
     spaceId: '', challenge: challenge.challenge, credentialDigest: '', issuedAt: Date.now(), expiresAt: challenge.deadline,
     signature: b64url(new Uint8Array(64).fill(9)) }
+  const requestId = key(10)
+  const hubProof = `v1..${requestId}..${Date.now()}.${challenge.deadline}.${attestation.signature}`
+  const bindingRequest = { localSpaceKey: challenge.localSpaceKey, hubProof }
+  const spaceAttestation = { ...attestation, kind: 'space', spaceId: 'sp_' + b64url(new Uint8Array(16).fill(10)), challenge: requestId }
+  const mockApi = async (intent: AccountIntent): Promise<AccountResult> =>
+    intent.kind === 'composioExecutionSpace' ? state.bindingReply : state.reply
   const calls: unknown[][] = []
   const requests: AccountIntent[] = []
-  const state = { live: true, reply: { kind: 'ok', value: { attestation } } as AccountResult, ack: {} as unknown, afterWorker: () => {} }
-  const run = () => attestComposioExecutionChannel({
+  const state = { live: true, reply: { kind: 'ok', value: { attestation } } as AccountResult, bindingReply: { kind: 'ok', value: { attestation: spaceAttestation } } as AccountResult,
+    ack: {} as unknown, afterWorker: () => {} }
+  const run = () => bindComposioExecutionSpace({
     signer, context, hubGeneration: 3, localSpaceId: 'space-fixture', current: () => state.live,
-    api: { async execute(intent) { requests.push(intent); state.afterWorker(); return state.reply } },
+    api: { async execute(intent) { requests.push(intent); state.afterWorker(); return mockApi(intent) } },
     channel: { isOpen: true, async call(method, body, _timeout, authorize): Promise<CallResult> {
       assert.equal(authorize?.(), true)
       calls.push([method, body])
-      return { kind: 'ok', value: calls.length === 1 ? challenge : state.ack }
+      return { kind: 'ok', value: calls.length === 1 ? challenge : calls.length === 2 ? bindingRequest : state.ack }
     } },
   })
-  return { run, calls, requests, challenge, context, attestation, state, signer }
+  return { run, calls, requests, challenge, context, attestation, state, signer, bindingRequest, spaceAttestation, mockApi }
 }
 
-test('envia só os dois quadros dedicados e assina o transcript exato para o Worker', async () => {
+test('envia só os três pedidos dedicados e assina os dois transcritos para o Worker', async () => {
   const f = fixture()
   assert.equal(await f.run(), true)
   assert.deepEqual(f.calls, [
     ['composioExecutionChallenge', { localSpaceId: 'space-fixture' }],
     ['composioExecutionAuthorize', { attestation: f.attestation }],
+    ['composioExecutionBindSpace', { attestation: f.spaceAttestation }],
   ])
-  assert.equal(f.requests.length, 1)
+  assert.equal(f.requests.length, 2)
   const { kind, signature, ...challenge } = f.requests[0] as Extract<AccountIntent, { kind: 'composioExecutionAuthorization' }>
   assert.equal(kind, 'composioExecutionAuthorization')
   assert.deepEqual(challenge, f.challenge)
   const message = Buffer.from(['mexerica-composio-execution-channel-device-v1', f.context.environment, f.context.ownerRef,
     challenge.hubKey, challenge.hubGeneration, challenge.challenge, challenge.localSpaceKey, challenge.deadline].join('\0'))
   assert.equal(verifyEd25519(f.signer.publicKey, unb64url(signature, 64)!, message), true)
+  const request = f.requests[1] as Extract<AccountIntent, { kind: 'composioExecutionSpace' }>
+  assert.equal(request.hubProof, f.bindingRequest.hubProof)
+  assert.equal(request.localSpaceKey, f.challenge.localSpaceKey)
+  assert.equal(request.deadline, f.challenge.deadline)
+  const wire = Buffer.from(['mexerica-composio-execution-device-v1', f.context.environment, request.hubProof].join('\0'))
+  assert.equal(verifyEd25519(f.signer.publicKey, unb64url(request.signature, 64)!, wire), true)
 })
 
 test('desafio vencido, geração divergente e sessão trocada fecham sem reapresentar pedido', async () => {
@@ -81,7 +96,20 @@ test('resposta incerta, atestado estranho e resposta que não seja ack nunca hab
   const badAck = fixture()
   badAck.state.ack = { session: 'fixture' }
   assert.equal(await badAck.run(), false)
-  assert.equal(badAck.calls.length, 2)
+  assert.equal(badAck.calls.length, 3)
+  const lostBinding = fixture()
+  lostBinding.state.bindingReply = { kind: 'unknown' }
+  assert.equal(await lostBinding.run(), false)
+  assert.equal(lostBinding.calls.length, 2)
+  assert.equal(lostBinding.requests.length, 2)
+  const wrongSpace = fixture()
+  wrongSpace.spaceAttestation.challenge = key(1)
+  assert.equal(await wrongSpace.run(), false)
+  assert.equal(wrongSpace.calls.length, 2)
+  const wrongProof = fixture()
+  wrongProof.bindingRequest.hubProof = wrongProof.bindingRequest.hubProof.replace('v1..', 'v1.sp_fixture.')
+  assert.equal(await wrongProof.run(), false)
+  assert.equal(wrongProof.requests.length, 1)
 })
 
 test('timeout dedicado não cifra cancelamento, mas RPC comum mantém o quadro', async (t) => {
@@ -91,28 +119,35 @@ test('timeout dedicado não cifra cancelamento, mas RPC comum mantém o quadro',
   const makeChannel = () => new Channel(keys, { send({ c, d }) {
     frames.push(JSON.parse(new TextDecoder().decode(crypto.openFrame(keys.d2h, c, d).chunk)))
   } })
-  for (const phase of ['challenge', 'authorize']) {
+  for (const phase of [1, 2, 3]) {
     frames.length = 0
     const f = fixture()
     const channel = makeChannel()
-    const result = attestComposioExecutionChannel({
+    const result = bindComposioExecutionSpace({
       ...f, channel, current: () => true, hubGeneration: 3, localSpaceId: 'space-fixture',
-      api: { async execute(intent) { f.requests.push(intent); return f.state.reply } },
+      api: { async execute(intent) { f.requests.push(intent); return f.mockApi(intent) } },
     })
     const challengeFrame = { id: 1, m: 'composioExecutionChallenge', b: { localSpaceId: 'space-fixture' } }
     assert.deepEqual(frames, [challengeFrame])
-    if (phase === 'authorize') {
-      const bytes = new TextEncoder().encode(JSON.stringify({ id: 1, ok: f.challenge }))
-      channel.receive({ c: 0, d: crypto.sealFrame(keys.h2d, 0, true, bytes) })
-      await Promise.resolve()
-      await Promise.resolve()
+    const deliver = async (id: number, ok: unknown) => {
+      const bytes = new TextEncoder().encode(JSON.stringify({ id, ok }))
+      channel.receive({ c: id - 1, d: crypto.sealFrame(keys.h2d, id - 1, true, bytes) })
+      await new Promise<void>(resolve => setImmediate(resolve))
+    }
+    if (phase >= 2) {
+      await deliver(1, f.challenge)
       assert.deepEqual(frames, [challengeFrame,
         { id: 2, m: 'composioExecutionAuthorize', b: { attestation: f.attestation } }])
     }
+    if (phase === 3) {
+      await deliver(2, f.bindingRequest)
+      assert.deepEqual(frames[2], { id: 3, m: 'composioExecutionBindSpace', b: { attestation: f.spaceAttestation } })
+    }
     t.mock.timers.tick(10_000)
     assert.equal(await result, false)
-    assert.equal(frames.length, phase === 'challenge' ? 1 : 2)
-    assert.equal(f.requests.length, phase === 'challenge' ? 0 : 1)
+    await deliver(phase, phase === 1 ? f.challenge : phase === 2 ? f.bindingRequest : {})
+    assert.equal(frames.length, phase)
+    assert.equal(f.requests.length, phase - 1)
   }
   frames.length = 0
   const common = makeChannel().call('health', null, 1)
@@ -153,7 +188,7 @@ test('a requisição HTTPS leva o JWT só no header do Worker e perde admissão 
   const emitted: { url: string; options: RequestInit }[] = []
   let current = true, invalidateOnToken = false
   const { AccountApi } = loadMainModule<typeof import('./account-api.ts')>('fork-cloud/account-api', {
-    './crypto': crypto, './device-keys': {}, './pins': { matchesDeployment: () => true },
+    './crypto': crypto, './fork-composio-space-proof': spaceProofModule, './device-keys': {}, './pins': { matchesDeployment: () => true },
   }, { Buffer, URL, fetch: async (url: URL, options: RequestInit) => {
     emitted.push({ url: url.href, options })
     return Response.json({})
@@ -177,7 +212,16 @@ test('a requisição HTTPS leva o JWT só no header do Worker e perde admissão 
   assert.equal(headers.get('Authorization'), 'Bearer fixture-session')
   assert.equal(headers.get('Mexerica-Composio-Device'), (f.requests[0] as { signature: string }).signature)
   assert.deepEqual(JSON.parse(String(post.options.body)), f.challenge)
+  assert.equal((await api.execute(f.requests[1])).kind, 'ok')
+  const bind = emitted[2]
+  const bindHeaders = new Headers(bind.options.headers)
+  assert.equal(bind.url, 'https://cloud.example.invalid/v1/composio/execution-spaces')
+  assert.equal(bind.options.redirect, 'error')
+  assert.equal(bindHeaders.get('Authorization'), 'Bearer fixture-session')
+  assert.equal(bindHeaders.get('Mexerica-Hub-Proof'), f.bindingRequest.hubProof)
+  assert.equal(bindHeaders.get('Mexerica-Composio-Device'), (f.requests[1] as { signature: string }).signature)
+  assert.deepEqual(JSON.parse(String(bind.options.body)), { localSpaceKey: f.challenge.localSpaceKey })
   invalidateOnToken = true
-  assert.equal((await api.execute(f.requests[0])).kind, 'notSent')
-  assert.equal(emitted.length, 2)
+  assert.equal((await api.execute(f.requests[1])).kind, 'notSent')
+  assert.equal(emitted.length, 3)
 })

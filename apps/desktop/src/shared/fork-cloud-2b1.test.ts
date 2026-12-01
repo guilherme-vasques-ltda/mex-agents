@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import * as spaceProofModule from '../main/fork-cloud/fork-composio-space-proof.ts'
 import test from 'node:test'
 import * as crypto from 'node:crypto'
 import * as path from 'node:path'
@@ -31,6 +32,7 @@ test('cliente fechado recusa rota livre e não repete efeito após transição d
   const reply = deferred<Response>()
   const principal = { deployment, seal: { epoch: 1, sessionId: 'fixture', userId: 'fixture' }, namespace: 'fixture', current: () => current, token: async () => 'fixture' }
   const api = loadMainModule<typeof import('../main/fork-cloud/account-api.ts')>('fork-cloud/account-api', {
+    './fork-composio-space-proof': spaceProofModule,
     './crypto': { unb64url: (s: unknown, n: number) => typeof s === 'string' && Buffer.from(s, 'base64url').length === n ? new Uint8Array(n) : null, signatureHeader: () => 'fixture' },
     './device-keys': { deviceSigner: async () => ({ publicKey: new Uint8Array(32), sign: () => new Uint8Array(64) }) },
     './pins': { matchesDeployment },
@@ -51,6 +53,7 @@ test('troca de época durante aquisição da assinatura impede envio', async () 
   const signer = deferred<{ publicKey: Uint8Array; sign(message: Uint8Array): Uint8Array }>()
   const principal = { deployment, seal: { epoch: 1, sessionId: 'fixture', userId: 'fixture' }, namespace: 'fixture', current: () => current, token: async () => 'fixture' }
   const api = loadMainModule<typeof import('../main/fork-cloud/account-api.ts')>('fork-cloud/account-api', {
+    './fork-composio-space-proof': spaceProofModule,
     './crypto': { unb64url: () => null, signatureHeader: () => 'fixture' },
     './device-keys': { deviceSigner: () => signer.promise }, './pins': { matchesDeployment },
   }, { URL, Buffer, fetch: async () => { calls++; return { ok: true, json: async () => ({ ok: true, deployment }) } } })
@@ -71,6 +74,7 @@ test('consulta do comprovante usa apenas sessão autenticada e exige HTTP 200 da
   const principal = { deployment, seal: { epoch: 1, sessionId: 'fixture', userId: 'fixture' }, namespace: 'fixture',
     current: () => current, token: async () => 'fixture' }
   const { AccountApi } = loadMainModule<typeof import('../main/fork-cloud/account-api.ts')>('fork-cloud/account-api', {
+    './fork-composio-space-proof': spaceProofModule,
     './crypto': {}, './device-keys': { deviceSigner: () => assert.fail('a consulta não usa chave do aparelho') },
     './pins': { matchesDeployment },
   }, { URL, Buffer, fetch: async (url: URL, init: { method: string; headers: Record<string, string>; body: Buffer; redirect: string }) => {
@@ -103,6 +107,7 @@ test('commit e envios preservam uma captura e leitura não vira registro', async
   const signedKeys: number[] = []
   const principal = { deployment, seal: { epoch: 1, sessionId: 'fixture', userId: 'fixture' }, namespace: 'fixture', current: () => true, token: async () => 'fixture' }
   const api = loadMainModule<typeof import('../main/fork-cloud/account-api.ts')>('fork-cloud/account-api', {
+    './fork-composio-space-proof': spaceProofModule,
     './crypto': {
       unb64url: (value: unknown, bytes: number) => typeof value === 'string' && Buffer.from(value, 'base64url').length === bytes ? new Uint8Array(bytes) : null,
       signatureHeader: (signer: { publicKey: Uint8Array }) => { signedKeys.push(signer.publicKey[0]!); return 'fixture' },

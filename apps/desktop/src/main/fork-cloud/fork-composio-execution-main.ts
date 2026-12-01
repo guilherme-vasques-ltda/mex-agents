@@ -3,11 +3,11 @@ import { officialLoginConfig } from '../environment'
 import type { AccountService } from '../fork-account/service'
 import { AccountApi } from './account-api'
 import { enrollmentCustody } from './fork-composio-enrollment-keys'
-import { attestComposioExecutionChannel, readActiveComposioContext } from './fork-composio-execution-channel'
+import { bindComposioExecutionSpace, readActiveComposioContext } from './fork-composio-execution-channel'
 import { withOfficialEnrollmentChannel } from './fork-official-pairing'
 import { capturePrincipal } from './principal'
 
-export async function attestOfficialComposioChannel(account: AccountService, computerId: string, localSpaceId: string,
+export async function bindOfficialComposioSpace(account: AccountService, computerId: string, localSpaceId: string,
   operationCurrent: () => boolean): Promise<boolean> {
   const adminRoot = officialLoginConfig?.composioAdminRoot, workerRoot = officialLoginConfig?.composioWorkerRoot
   if (!officialDesktop || process.platform !== 'darwin' || !adminRoot || !workerRoot ||
@@ -32,7 +32,7 @@ export async function attestOfficialComposioChannel(account: AccountService, com
     if (!active || !current()) return false
     return (await withOfficialEnrollmentChannel(account, principal, computerId, grantId, current, 30_000, (channel, live, signer) => {
       channelCurrent = () => live() && channel.isOpen
-      return attestComposioExecutionChannel({ api, channel, current: live, signer, ...active, localSpaceId })
+      return bindComposioExecutionSpace({ api, channel, current: live, signer, ...active, localSpaceId })
     })) === true
   } catch { return false }
 }
