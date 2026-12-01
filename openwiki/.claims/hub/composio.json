@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:83dd3cd573df0a6f1c4e486b6d00ae1da04ee2889d3ed88c92e12d46c7192b1e",
+  "pageVersion": "sha256:93e2865fee1bd11849a2bc3baa8cdd4c809e234ca564e37790382e5e1a175d70",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -204,11 +204,11 @@
     },
     {
       "id": "claim_2d0799bfdd4a41219ddf05387e2fd73f",
-      "statement": "O vínculo A2 do desktop oficial não faz a inscrição no Composio: a via do aparelho de conta recusa desafio e confirmação.",
+      "statement": "O vínculo A2 do desktop oficial não faz a inscrição no Composio por si só. O Hub reserva a via de inscrição A2 ao canal dedicado pelo relay, e o vínculo do desktop ainda não pede desafio ou confirmação.",
       "evidence": [
         {
-          "resource": "repo://host/src/remote/channel.rs#L984-L989",
-          "version": "repo-lines-v1:sha256:9ff50ff1420e309afdba96cae8544eaeeefe2363e69595a5d859109681927242:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ2ZjNkOGI5YjQ0N2Y0NzIzNGZhMmVjZGU1Yzc2YTEyNmJhOTVkYzM3NGMzODViZmZiYjJjYTI3YTBhZTc0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTUzYTA3Zjc4OWIxYWI3YWJiMDE0NGQxMWU1M2ZkMGJiZjI0OTM2ZjUyMTg5ZTY4NTc0YjA1OWMzMjY1MjNmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWYyMWZkNTBmYTI1NWYwZmQ0ZDlmN2FhN2UyNzJiN2M5NmZhZWY5ODRhOTU4Njg0YTc3ZjY5ZmRiMGNmZjBmMCJ9"
+          "resource": "repo://host/src/remote/channel.rs#L1141-L1148",
+          "version": "repo-lines-v1:sha256:9de16a494efaadddfe8c37c062fe85ccf327473670d56ff58954ce5406abd9f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdmZjliMmU0NTIyODNjNWQwMWEzYTZmMDIyODM3Yzg2NGQ0MTRjNWZkZTY4MTNiOGIyMGU1NTQ1MmJiNTQ3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljMTM1OTA2NjU2MzIzZDFjNWVhNDE2NTRlZTY2YWZiNTg1YWNkY2ZhZWFjYTEyMWQ1ZTMwYmYxOTNlZWRkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxY2ZlZDgzODc4N2E3NWI4Yzk5NjBhZmNhNzBjMTQyY2UwNjZkNDg3Y2EzNTI0Y2I1Zjk4ZWY2YjFmMzdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UzNGRiZTBlZWQyZGVjZTA4Njk5NDljZTQ4MjU0NTRlN2YzNTJhNTNlNDFhMjg1ODVkYjYwZmEwMjEzNzViZCJ9"
         },
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L40-L44",

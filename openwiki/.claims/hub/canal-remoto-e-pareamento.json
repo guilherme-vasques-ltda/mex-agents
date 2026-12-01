@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:accb9e5f9845d9eac47762b169e2c16c09f918188e7a5a0b1a7687033272ef13",
+  "pageVersion": "sha256:57c67763212bd7ca9b5a74a0fbad626a5d3abf86a43e2ba9cf212bd29b354286",
   "claims": [
     {
       "id": "claim_881541880bfc4075978de79634d2e751",
@@ -85,7 +85,7 @@
       "statement": "O canal de pareamento aceita exatamente um pair, responde e fecha; exige nome de até 100 caracteres, plataforma ios/macos/android (web só com sessão) e código válido; QR nasce local, sem nuvem recebe Control e Screen, Web recebe só WebChat com 24h.",
       "evidence": [
         {
-          "resource": "repo://host/src/remote/channel.rs#L1311-L1436",
+          "resource": "repo://host/src/remote/channel.rs#L1308-L1433",
           "version": "repo-lines-v1:sha256:e5b30889a61ab95ff4039b9e4ba8a363647ea88146eb4452087353f79b689faa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNDc5ODY1MzkxYTJhMjNmOGZmYzdiNGFkNDQ2ZTI3NzY3ZGJhMDI1MjlhN2RkMzE0YTM1ZThkYjQ2YjBkNzVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhODQ5YTIwNGMxYjcxNjgyN2I2NmY0NWVlYzdkOGVkNmEwZDI3YzNiZjU3NzIwY2EzMjI4NmIxZmUwY2ViMzE3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZGM3NDM5MmJjZjViY2MxZGY3MjZmYzFiNzIxZTQ2MTNkZWQzNDQxNjU4MjVlMTUyMzVmNDQ4NzNkMDg1NjJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNWM3Y2MyMDAwMDY0NWIxOWY4MGIwNDE0YjhmYWUxZmFhZTM3ZDM2NGUxN2E5MDQ1ZTFhZmJhYzMwMjEzYjQ5In0"
         }
       ]
