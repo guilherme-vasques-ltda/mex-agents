@@ -125,6 +125,7 @@ impl RuntimeIntent {
                 saved.oauth.is_none() && saved.headers.get(*nome).is_some_and(|value| !value.trim().is_empty())
             }
             Auth::Chave { .. } => false,
+            Auth::ComposioPropria => saved.oauth.is_none() && saved.composio_app.is_some(),
         };
         ensure!(
             connected

@@ -52,7 +52,10 @@ export function conferir() {
       for (const ev of claim.evidence) {
         total += 1;
         const m = /^repo:\/\/(.+?)(?:#L(\d+)-L(\d+))?$/u.exec(ev.resource);
-        if (!m?.[2]) continue;
+        if (!m?.[2]) {
+          problemas.push({ pagina, claim: claim.id, motivo: `evidência sem intervalo de linhas (use repo://arquivo#Lx-Ly): ${ev.resource}` });
+          continue;
+        }
         let fonte;
         try {
           fonte = readFileSync(join(raiz, m[1]), "utf8");

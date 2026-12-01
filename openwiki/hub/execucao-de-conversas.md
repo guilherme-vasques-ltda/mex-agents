@@ -23,6 +23,12 @@ sources:
     resource: repo://host/src/chat/group.rs
   - id: openwiki-source-3ace8995c6ab234d85720486
     resource: repo://host/src/hub.rs
+  - id: openwiki-source-017208d9c987abe3ba5a373d
+    resource: repo://host/src/fork/gaveta.rs
+  - id: openwiki-source-7f46bc78fb36de6b5e86a674
+    resource: repo://host/src/agent/bot/fork_gaveta.rs
+  - id: openwiki-source-4cd8dd94b2fa308012b5b182
+    resource: repo://host/src/api/bots.rs
 generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 ---
 
@@ -47,6 +53,12 @@ O turno grava a sessão, o binding e o token de execução; a conclusão carrega
 Um grupo é uma linha de elenco com vários bots e o usuário, sem agente nem pasta próprios. A mensagem do usuário abre uma rodada de até 3 rodadas e 10 respostas. Respondem os membros mencionados (`@nome`, `@all`, `@everyone`) ou respondidos desde a última mensagem; sem menção, todos. Cada membro fala uma vez por rodada, em sessão própria daquele canal, e `(pass)` não publica nada. Nova mensagem no canal ou Stop avança o epoch e encerra a rodada antes do próximo falante.
 
 O Hub, não o cliente, roteia menções, monta a citação de resposta e entrega o turno. A conversa do canal não vaza para a conversa privada do membro nem o contrário.
+
+## Parar um turno
+
+O x da gaveta para só a resposta de uma conversa e de uma aba. O pedido `stop` traz `chatId` e, numa aba extra, `sessionId`; sem `chatId` vale a parada antiga, pelo caminho legado do bot. Tipo errado de campo, ou aba sem conversa, é recusado com `invalid_reply_selector` em vez de virar uma parada mais ampla. Antes do pedido o Hub confere o alvo: a conversa precisa estar aberta e ser deste bot e, numa aba extra, a aba precisa estar aberta e ser da conversa principal dele. Num canal, que não tem abas, o x para a sala.
+
+O app também manda o `startedAt` do turno que ele via na tela, e essa proteção vale só para um bot fora da variante Open, onde o pedido passa pelo ator do bot, que confere o alvo de novo. Se o turno em curso na aba tem outro início, o ator não o interrompe: só cancela as mensagens que estavam na fila daquela aba até o instante do pedido, e as do turno mais novo ficam de fora. Um cliente antigo, sem `startedAt`, continua parando o que estiver rodando na aba. Na variante Open, o x chama `stop_lane` sem `startedAt` nem corte de tempo, então a proteção não existe ali; no canal, fora da Open, o pedido segue para a entrega do grupo e também não leva `startedAt`.
 
 ## Permissão e rotina
 

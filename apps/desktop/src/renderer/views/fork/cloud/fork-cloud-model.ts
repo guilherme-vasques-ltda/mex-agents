@@ -5,7 +5,7 @@
 // A primeira vinculação (ACS4) segue o mesmo jeito: só o retrato `bootstrap` da resposta atual, e cada
 // intenção só quando o Main a oferece (`canStart`/`canCheck`/`canProve`/`canReconcile`). Um pedido
 // encerrado (`closed`, cancelado ou vencido) fica só como histórico: nunca é vínculo nem oferece ação.
-import type { ForkBootstrapPhase, ForkBootstrapState, ForkCloudAttachment, ForkCloudComputer, ForkCloudIntent, ForkCloudResult, ForkCloudState } from '@shared/fork-cloud'
+import type { ComposioEnrollmentIntent, ComposioEnrollmentStatus, ForkBootstrapPhase, ForkBootstrapState, ForkCloudAttachment, ForkCloudComputer, ForkCloudIntent, ForkCloudResult, ForkCloudState } from '@shared/fork-cloud'
 import { Observable } from '../../../lib/observable'
 
 /** O `forkCloud` da ponte que o modelo usa. */
@@ -98,6 +98,8 @@ export class ForkCloudModel extends Observable {
   registration: Registration = 'unavailable'
   state: ForkCloudState | null = null
   computers: readonly ForkCloudComputer[] = []
+  composioAvailable = false
+  private readonly composio = new Map<string | undefined, ComposioEnrollmentStatus>()
   /** O que o Main diz estar incerto (com `unknown`): `registration` só se confere com `reconcileRegistration`. */
   recovery: Recovery = null
   recoveryPhase: ForkCloudResult['recoveryPhase'] = null
@@ -152,6 +154,39 @@ export class ForkCloudModel extends Observable {
     if (this.started) void this.read()
   }
 
+  composioStatusOf(computerId?: string): ComposioEnrollmentStatus | undefined {
+    return this.composio.get(computerId)
+  }
+
+  async sendComposio(kind: ComposioEnrollmentIntent['kind'], computerId?: string) {
+    if (!this.synchronized || !this.composioAvailable || this.busy) return
+    if (computerId === undefined ? kind !== 'composioStatus' : this.registration !== 'registered' ||
+        !(this.computers.some(computer => computer.computerId === computerId) ||
+          this.state?.kind === 'linked' && this.state.computerId === computerId)) return
+    const intent: ComposioEnrollmentIntent = computerId === undefined ? { kind: 'composioStatus' } : { kind, computerId }
+    const before = this.composio.get(computerId)
+    if (before === 'unknown' && kind !== 'composioStatus' || before === 'retired' && kind === 'composioConfirm') return
+    const turn = this.turn
+    const revision = this.account.sessionRevision
+    this.busy = kind
+    this.changed()
+    const unavailable = kind === 'composioConfirm' ? 'unknown' : 'refused'
+    let status: ComposioEnrollmentStatus
+    try {
+      status = (await this.bridge.invoke(intent)).composioEnrollment ?? unavailable
+    } catch {
+      status = unavailable
+    }
+    if (this.turn !== turn || this.account.sessionRevision !== revision) return
+    this.busy = null
+    if (status === 'retired' && kind !== 'composioStatus' || status === 'active' && computerId === undefined) status = unavailable
+    if (status === 'retired') {
+      for (const [id, previous] of this.composio) if (previous === 'unknown') this.composio.set(id, 'retired')
+    }
+    this.composio.set(computerId, before === 'unknown' && status !== 'active' && status !== 'retired' ? 'unknown' : status)
+    this.changed()
+  }
+
   private async read() {
     const turn = this.turn
     let result: ForkCloudResult
@@ -185,6 +220,8 @@ export class ForkCloudModel extends Observable {
     this.recovery = null
     this.recoveryPhase = null
     this.computers = []
+    this.composioAvailable = false
+    this.composio.clear()
     this.attachment = null
     this.bootstrap = null
     this.unreachable = false
@@ -217,6 +254,7 @@ export class ForkCloudModel extends Observable {
     this.epoch = state.epoch
     this.registration = REGISTRATIONS.includes(result.registration as string) ? (result.registration as Registration) : 'unavailable'
     this.computers = Array.isArray(result.computers) ? result.computers : []
+    this.composioAvailable = result.composioAvailable === true
     this.attachment = result.attachment ?? null
     this.unreachable = false
     if (!keepState) {

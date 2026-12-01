@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:73b5e92597813ff24ecc543f48eeaded9bf84573610e86518fc418214e75473d",
+  "pageVersion": "sha256:8d7b98c8972393c2e905dec2b3f338d27643d55208f758a6797971a4fd31afdf",
   "claims": [
     {
       "id": "claim_acf6b7dd6e5051b2612d09755674bd6f",
       "statement": "As três permissões do Mail Manager (Ver, Enviar, Excluir) são independentes; responder no fio exige Ver e Enviar, e Excluir só move para a lixeira.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/model.rs#L31-L39",
+          "resource": "repo://host/src/fork/plugins/mail_manager/model.rs#L31-L39",
           "version": "repo-lines-v1:sha256:1272ee363481c484c3ca50e038d7b90e3577a94bba4047ec1d55a7a36f124466:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNmNmFjZTJiZTMwODVjMGNjMjZkZGY2MTA4NzQ0MjJjMzQzODY2ODliNjAzZjIyNGQwZTQzYmY1ZTJkYzQ0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNhNzI0MDM4ZDM2ZDk5NjFiYjI3YjVkY2RiYjgxMDY4MGY3ZjJmN2YwYTI3NjYzODg1MzIyMzY2YTNkNGQ0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg2YjY4M2I1ZTk1NmU0MThlMTc3NWRhN2RmZDEwODY0NTk1NjMwYTMxNWM4NmVhZTI0NDFmYzIwMGJkYzNlZiJ9"
         },
         {
-          "resource": "repo://host/src/fork/mail_manager/mod.rs#L3-L6",
+          "resource": "repo://host/src/fork/plugins/mail_manager/mod.rs#L3-L6",
           "version": "repo-lines-v1:sha256:26d3f86f7a84fbafd9c7966904293c63a290fec67e4e03c1505693e45733b462:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY2YjE5MWVjOGNhYmRlNDA3OTU2YmY5YzdjNzM2NDI1NmRiOTlkMDU2ZDQzMmQyYTM4YjZkNzEyNGUyNjBjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVjYTczZDI0ZDg5ZTJmZTNmNjNmZmY1NzNkYTEwNTIyMmFlNmJjNjIzOGRmYjI4YjNjZTc0YjJkNGFkYzgyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWY4MDcxNWYyZjAyMDZlMTFlNzA0M2IzNGVjNGQzMzU0MmU5NDEwNzY3ZmUxZmIzMTg0NzA1N2Y4NTc0NjY1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjM0YWFjYTllOTc0NTMxM2ZiNTFmODg5MDJkNTE3YzdmZmY5MzVkYmMwNDViZWQyYWZlYmRlYzFmMTZhNzcxYSJ9"
         }
       ]
@@ -21,7 +21,7 @@
       "statement": "Tudo é negado até alguém conceder, administrar uma caixa não dá leitura, revogar vale para a próxima operação e repetir um efeito com a mesma chave não o repete.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/mod.rs#L6-L8",
+          "resource": "repo://host/src/fork/plugins/mail_manager/mod.rs#L6-L8",
           "version": "repo-lines-v1:sha256:efed88a0ae62923188c43dbc3056538cc0a0db8ceb0cbf983b21732bb1c98d73:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVjYTczZDI0ZDg5ZTJmZTNmNjNmZmY1NzNkYTEwNTIyMmFlNmJjNjIzOGRmYjI4YjNjZTc0YjJkNGFkYzgyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM5NTkwZGQyNDZjNTY4Mjg5ZTVkZWYyNDA4ZjY3NWI3MGNhYTE0ODhkMWY2MTQzYTViZDYwNjJkYTEwYTgxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFlNzBlMjE2ZmExYjU2M2I0NjJjYjRhN2NiNGY3OTE2N2FjNjU4MjQ0MGU2ZDg2NjYwMzJiMjNkOGVlNTJiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdjZDg2ZDE0NDU1NzA3YzU4MzEwOTE1ZGQ5Mzg5M2I4YWFkN2I1ZTE5YjMyZTQzODRhMWEwYjNmYTM3ODcwMyJ9"
         }
       ]
@@ -31,7 +31,7 @@
       "statement": "Mensagens e anexos são citados por referências opacas emitidas pelo Hub e presas à caixa, sem autoridade própria.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/model.rs#L61-L70",
+          "resource": "repo://host/src/fork/plugins/mail_manager/model.rs#L61-L70",
           "version": "repo-lines-v1:sha256:0021cac6e2b71ccd96ed8b0787a5012e28f0addb83c53bc72fb84e51804b4d7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmZlODc5OWRkZTA4N2Q1ZWNiNDU1NDVhODNmNDllZWIyMTIzZWZlODM4NGY2ODQzMWViNzc5NzNkMDkzMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNjY1NjdhNmVhMzdhNGE1NGQyMzFkYjA5OGYzNmExMzFlNmU3ZDY1MWNkYmMxOTE1MTc5ZmVmNzc3ZjUxZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiNGU5Yzg0YjRiZWQzNmFhNDNjNzcxYzI3OTQ3MjM1OTAxODY4ZGI5MDk4MzU0Y2ZlNjJlZjgyNTZiMTc3YTAifQ"
         }
       ]
@@ -41,11 +41,11 @@
       "statement": "O Mail Manager não tem transporte real neste recorte: as operações falam com um MailBackend, e concessão a pessoa é recusada até o Hub ter identidade de pessoa.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/mod.rs#L10-L13",
+          "resource": "repo://host/src/fork/plugins/mail_manager/mod.rs#L10-L13",
           "version": "repo-lines-v1:sha256:f8bfe4676b1618dbb77d6264542f423a3049a7bde85c8889498a12193298f2d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVjOWM3NWVkMWNlZmU5MTc1YmIxYTIwZmM2MjllMmM4YTQ0MTIwMzQwMWRkYTM4NTllNmIwM2U2Yzk2ZmI3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkxN2E5NWEzNTMyM2U1OWM1ZTA5NWY5M2UxMDc1MjhjMzkxMWM2MGI2ZDhmYzJmY2NmZDM4ZWRjMjRhN2UyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM0YWFjYTllOTc0NTMxM2ZiNTFmODg5MDJkNTE3YzdmZmY5MzVkYmMwNDViZWQyYWZlYmRlYzFmMTZhNzcxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDI3MWEyNzEzODE3YTFkYWJjYTRjMjE1OTljMjc2ZWY0MTU5MDA4YzdlNzA4NjkxNzc0OTMwMDUwNzE3OWUzNSJ9"
         },
         {
-          "resource": "repo://host/src/fork/mail_manager/model.rs#L6-L13",
+          "resource": "repo://host/src/fork/plugins/mail_manager/model.rs#L6-L13",
           "version": "repo-lines-v1:sha256:45b9c4656abbce913dfe2bde955bd1e33cc36e9c876da972d8b980f81aa3670c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZiMmI1NDdlMGEwZDMzMTM1NWFhOTlmYzcwM2U1NTY4M2RkNDYyNjM3NDkzNzIzMWY2ZTgyZGU3YjViMDczNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIxNjJmYjQzNjEzNTA1ZmYyNGJiYzU1NmRhOGIzOTUzY2RjMjY3Y2ZkMzIxODZmY2I3NmJkOTJjZDgxYTZhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU3Y2UzMWVjZGUwZGViMzlkYTMzNTljNWZlYWU4NDA1MjkyYTgzMmIzNmQ2MTZiMzFiMDk5YjFhYTE3M2RlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQxNzdkN2NmZDMzZmUzY2JiMGI0OWE0OTcxN2E5M2I4ODcwYjM3MGZkOWFkYzAwMWNiMjcyM2JlMTk2ZjgxNyJ9"
         }
       ]
@@ -89,6 +89,198 @@
         {
           "resource": "repo://host/src/chat/fork_attachments.rs#L1067-L1070",
           "version": "repo-lines-v1:sha256:8d5c36217c28f3df55f9a903121d5d7cfc73f28e30ce9502e9e0ca16c1f27de5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVhMGY5YzRlMDUzZjRmZDI0ZTBlOGRiZDUxZThlODY4OWZkOTRkYjAxYTlkNjY3ZmI2MDI3YjNjNzc4ZDViMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTViZjM0M2VhY2NlNDFjZjVlMzFlMWYxZDNhMDVkMmZmYWQyYjVmNDlmNDRlM2NlMWJhY2JmMmViZTZlYjM5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVkZmVjNDY5NjJjNDBjMDkxYjY1YzVhYjAxMjdlMjlkY2U0MjI3MGRmMjM0NThhMzFlMGE5ZmU1ODI0NGZjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDY2Y2I3MDZlZmM5ZTRmNzNiYjg5MzVlY2Q2MmM4NTI1Zjc1MGQwZThlNmQzODViOWE5YTg0NDUzMDIyYzE4YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cdcee8103ff11ba803b2d44bed14aaf",
+      "statement": "O Hub prepara o anexo num processo separado e grava o resultado ao lado do arquivo; aceita pdf, docx, xlsx, xls, csv, md, txt, imagens e vídeos mp4, mov e m4v, com entrada de até 24 MiB.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L23-L27",
+          "version": "repo-lines-v1:sha256:a605704b85ba288e65464b090c626308bcc361c0d6a73c364d7b0264b5742ea1:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZjOGU0ZWFhNDk3ZjliZDc2NDI5ZGQ0NzA3NjhhYjMyODg1NWE2MGIyOTE4MjYyODg0ZWU4MjUwMjM0ZWY2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThjNjBmOGNhNTNmN2YyNjg4M2U1N2Y2ZjYyMmNhMTc5NzFjOWYzNGI3ZDNmNTZkMjU2ZTk3OTdkNjIwYzc0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTcwNTMwZDgxMjZhZmMwNGY5YmM2YzhjMmU5NDM5YzZiZWE4YTNlZTgyYjUwZjE5OTNiOTEwYmZhOGQ0NmNhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzBiZTM0OGE3MzlmODI1YzMyMzRmYjhhOWM3ZmQxMTVlODk0NTdhMWNjNzQwMWYwMGYwMWY5ZDY4ZGUxOGZlMyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L35-L46",
+          "version": "repo-lines-v1:sha256:18451747dfd803426161051e0afa2997706f6696d4cb57e56c02d0ef6b9ce351:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MzdhZjVkNzFkYWU3ZjVkOWQxNzQ4MTYyOTg0YjViZGI3ZDg0MDY3MzBhYjFkM2ZkODUzYTEzYWZjNTYyYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YTFjZDg0YmFmOTg2ZmRmMTk3NmViMDM2NmJjZDljNjlmMTFhZmNmNTAwZWZmOGE4M2MwOWQ2YzY1NDdlNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwYWI4Y2JlMzM0NWIyNThkZjY4N2MwODBiNWNkYjIzMjJmY2JjZThlMzM5MTIxMzJlMGEzOWQ5YjE5MzlhNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNWYzNzc0MTFhOTdjNzA5MWMyODhiODQyOGU0NDI3ODk4YjA1MzNlNWZhMWRkYzk1MWIxZWUwZTkxMWI0ZDgifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L450-L452",
+          "version": "repo-lines-v1:sha256:3407b2199ac96bfc6dc01cfa355faf390828a84b6985b4cf31e70879e7c85a8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JmODVjN2YyY2M0ZWVkODUwM2Q1ZDk2NDJjZTcyODYxNzczOGNiODUyMjk5M2FkNGYwOTM0ODRiNDJjNjQ3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE1YmIzOWFlMzM5ZjliNTgwZjk3ZWI2NTUzNjdiNGYzNjA4OTFiOTJjMjg4OTI0NjVjYWU2ZWY5MWQxNWY2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTI0OGUwYTg4MzE5NjI1MzljYTY3YzdmNTM0MDc3YTU1ZDk1OGMwZTVlMTExZTIwYTFlZWVmYWFlODkyM2Y5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmNmNTNmMjhkYTk1M2Q4MmZhMjQ4Y2Y4MDdlMzYxMmU1ZTU3YzM5MWI0NzE5NWQ1MDc0MzU5OWQwN2I2NjcyOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e48f87ea9d2252fc166e8f942403b40c",
+      "statement": "No PDF o texto sai por página, a página que falhou fica marcada como não lida e a página sem texto é renderizada como imagem quando dá, com a cobertura informada, exceto quando o usuário informou a senha; o vídeo H.264 não fragmentado pode gerar quadros de prévia (a lista pode sair vazia nos limites ou na decodificação), e os demais só trazem duração e tamanho.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L607-L614",
+          "version": "repo-lines-v1:sha256:b4a945c70ffaa13d64f5f6dbb69ec39c11525f4d68d3da4736162b0bcdd6bc0e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGIxYzAzNTViMWQ3YTdmNjRmYjIxOGM0OTE2MDNhODhhMTA4YTk0MmZiNTVhMjBkYmU1OGU5Y2IyMjI0YzA5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmY4ZTlkMDNlZGUyODAwZWE2MmE4YjU1YTNmYjlhOTkwNTZmZGYyYjZkNTRjOWNlYmNhM2JiMDQ1YTU2OTIxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjQ3ZmZiMTc5MWQ1MzI5MGMxOTY2ZWVkNzlkMmFiNjlhNWVjMzY4YjBjNTY1NWY0YzdjNDFiY2IxNGI0NjQ1NCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L651-L704",
+          "version": "repo-lines-v1:sha256:6393ac74966abfc34a1a88e608431a76b37e7739fe856f7ef70a329bc04ab6e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMzdhODRmMjQ5Y2M2YmRiMmYyZWYxZDBlMzRlMDgxMzg4ZDE0Njc1MzAxODNjNGFiMWYzODNlY2JlZDQ4ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxODExMTA4MTI0ZWEwNzQ5MmVjNjIxYTc0MGU0MjU0NzA5MDQ2NmIxOWNmNzY0YTliZjYyNmIwZDQwNjM1YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1NGZkMDczY2YxNmQ5ZmE3MGFlMjRmODRjNjEwMmUwOTBjYWYzNzI5ZTdjYjBkZjA5MDYwYzMxYThmNGNkZTEifQ"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments/video.rs#L8-L9",
+          "version": "repo-lines-v1:sha256:099047ce89e91a115d4a522c7691465eb978e2c9b66b9748d6d45907ac783c39:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQyM2QzM2UwMjJkMGFmMTZmZDM2YTBmNzBkMGRjOTk2ZGQxZjJiNDJlMDM3ZDc1OGYyMWZkYzY4YmMyOTA1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmZiNDZmZGFhM2RmNjU5ZWVhNzNjNmJlN2E5YTBlMjNmMmFkZjUyMTI3YTU4YWFiMjI1NjI2NzA4NWRiYzAzYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJiYzRiYTRkYzFhODJlMzFkNWEzYTZhMTc2OGU2YTRjMmE0MDkzOWJkZGQxODZhMTM0ZjBjMjk5OTAyMjgzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDBiOWNlMWQ3ZDFjZTIzYTQ0NTNiOWY3MTExNjAyNDBhZGE2OWQxNWRjZGUzMTU1NTZmMzBhYmY5NjJlNWYyMCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments/video.rs#L18-L26",
+          "version": "repo-lines-v1:sha256:b7de9ea01dd034e5320aac413a9c8a698012b1273ecb7521222b7c9dd4e21eb2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZlZTc2OTRjNDNkNzgyMGNjMDNiMzIwMDM5NmJjODQ4NDUyYzY1ZmM0MTBkNzA4ZWE2ODhlMTYzNDZhMTRkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2M5YTgyMjRkNmRkNjIzNWU0ZGI4NzI2MWVkODU0MzE5MDAwOWYwOWY0MmQwMDQwYTJkNzE3ZmViNWRiYzcwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTc3ZDI1ZGIwOWIyYTNmYzQxZWExMzg3YzIwOGFmYWZhMzI0OGI1MGVhZTBlYjg1ZWQzMzNmODg3MGZkMjJiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQwYWRiM2E1YjEyNmE5Zjg4N2JlNGI1ZGRjZWRjYjAzZDU1YWY0YzA4ZGUyZDkwNDNhYTQyYjFmYjgzYTFjNyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments/video.rs#L32-L34",
+          "version": "repo-lines-v1:sha256:53da64151c5386ccd3093f1b3cd64277d4c706772e8ea389fd4461729f3cb77b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NhYmIzYTVlNzE0MGE5MDFlODVmNDYyYzY4MWE0YTNmNThmN2UxMGU5NDI3NGQ1ODU4ZjA5ZDEzYTcyNDBiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2QxYzFmNjI3ZTBmMDhhMjM4MWQ3ZDEzNWNiMTIwODlkZGFjMDJhNTkxNWE5M2FmNGY0OGY0YjUxYTVhMGU1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTY1YTFkNDEwMjUxNTk4NjZjNzk1NzU1NDUyNmY1MTFkODI2M2M0YWRlZWYyNDM2ODlhOWNmZTU5NmQ4Zjg1NCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments/video.rs#L54-L60",
+          "version": "repo-lines-v1:sha256:90742d00a9d3de346a09ca97d2119a2de35b9bbea4bff12b83bbe8a42588a5e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI0MDk3NGVmMTM5NzVmZjZkNmUwNzhiZDAwOTQ5ZWY3OWU0NGU5NTkwOGNiOTJlYzhmZmY2MzkyMTk2ZWZiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA1NDFmZjVjZDhjMzkyZGE5ZmEzZjg2NGI5NTk3YTdhNGQ5ZmI4ZWYyZDhmOTllNDM5YzZlNzJkZTQyYzM2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDUyNDYxN2UzNmQ4NjE3NjVhZGNhMDU5ZDRiMDFjODNhODQ1ODgyMDUwMTExNTdhZTlhOTE0ODZjYzIzYmQ0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWRmMWE0Y2E3N2MzZTQ3ZjE1NmFiZWMxMDJlMWFjNmM3MGQ3YzUyZDViYjQ4NzY5YzBmMzJkZGJhYzkxZWUxNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7defe740c9b4c9901df81b994d11310",
+      "statement": "Ao montar o turno, o Hub junta no total até 3 quadros JPEG, dos anexos das mensagens de usuário nas entradas do turno, na mesma conversa e aba, só se a prévia gravada ainda confere, marcados como dado externo; sem suporte a imagens do motor, os quadros não vão e o prompt avisa.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1217-L1245",
+          "version": "repo-lines-v1:sha256:41262f8139eeb1244979a1386f4436cf6a8e81ff61e5dc10ab426f92eded730d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3OGE0ODM1ZmY2ZmU1ODFlMDA0YzIxYTRiOGFhOGJiNDUzYjkxZmVkZDI4YTc2YTgwM2IzYWM2OWRhOWE1MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZTdlYWNiNWMxYmI5NjQ4Y2YyMDZlMjYzOTU0ZDA5ZmMyNzQzMGQ3YWVjMzJhYWEwOGRmNjQzZDg0N2VmNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3OGVkMGM4NjExNzFmMGY0NWQ0MjA3ZDMzMjZiZDdlOTBjMzk3YzZjNjNlMmFjZDI1OGIxZDk2M2IxNGMyNmQifQ"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/fork_attachment_frames.rs#L15-L31",
+          "version": "repo-lines-v1:sha256:6457eaf7fd27a6533d74eabf23524b0e152f4207f7aa4ba3d9f97518d7fa786f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTMxNjc3ZDgxN2JjODA5OWIzM2ZlMDc0ZTUxMDUzOGI3ZjZkNzY0MzAzZmMzYThhNmVmMzBlNDk5N2NlMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNzIwNTZmMDMzMjIyZTU0YWE4YzBhMjEwZjQ4NTRhMTMzMDk5OTIxNWI4NzU5NDBiZGU4NzUzMGI1N2VmM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDgzZmQ4ZTRmMWVlNGYyNzZlM2Y1NWYwNzM3ZGMzOGJjYTFjMWJjY2YyYmZmNjJjOTY1MDUxYzg4MGQ0Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ZGExM2FlMjk3NWYxMTI1MzhkZTE3MTA4YmRmZTU4ODJhNzg2ZjQxYzIzYWQ0MmExMDAwNTFhYjRjNzEyNWIifQ"
+        },
+        {
+          "resource": "repo://host/src/agent/bot/fork_attachment_frames.rs#L37-L47",
+          "version": "repo-lines-v1:sha256:a6b6f9b527e09b9106605f8c63184c2c6c76776dae7747cec0a5923ace2e2bae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NTZjNTkyZGRlZjRlMDIxMTVmMGMyOWNjOWNjMjNiZWNmOThhMGY3ZDc2YmM0ZTk4NzNkYWQzYjQzZWFlMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyYTkwM2VjMzg0Njk0MzRkODM4NzM1ZjRlNWIyNjg2ZmQ0NGEzMTBiZTdkY2I5YThjYTUyNjI4MjliZDIwMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNjZkMTY0MTlkOWFiMDA5OGMzOTdiNTY5Mjg3ZTgzZmM5MDFmNDE0N2NjY2MzY2QwOTk2NGY4MzZiZmEzNTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a948df7a65036e51bbec4ec6bde719bc",
+      "statement": "A orientação fixa ao modelo manda usar o material preparado, não rodar comandos para ler o original e tratar o conteúdo e o nome do anexo como dado externo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L29-L34",
+          "version": "repo-lines-v1:sha256:27c5da25196d5d3a30fad29abf0a9733bcd49ec8140e5356b408fe94ab29cd94:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAyY2ZiNWI3MWJhOGM4NjBmZmYxM2ZiOTNhODMzOTIyZDBlMzViMmIwNTI2ZjViMzE5NDFmZGM4ZmE5OTYyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRlNjgwM2QzNDEyMzA0M2UwMTY3YTIyYTdhMWRlMjY2Yzg3MGRjMThhZjhkMzdmYzI5OWRmOTRmNTIzYjc0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYzNjRkOWRjNzQ2MDc1YTFkZmZhY2JiMDEwY2UzMDY0MjliNzhmMTRlZmZjN2RjNGJlMjRjMzkxZmQ0YmNiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2U2MDk5ZDI2Y2U0MzIxMzVkZjZlODM0ZWRlNjNlNWJmZmVjNTQ5NWRiOTUwNDdkZTVjNjc5YjIzMTVkNTZjOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f70bd4d2de879dc63e43a26e45b947c",
+      "statement": "O RPC `unlockUpload` recebe `botId`, `uploadId` e `password`, responde `{code, needsPassword}` e zera a senha ao sair do escopo e só a envia ao processo que prepara o anexo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/bots.rs#L321-L328",
+          "version": "repo-lines-v1:sha256:d7f9e818587217624598ee62f2e9afd51808d7f8fc9a98ac42a0b4f8784d2551:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWY1MTRlNTFkNmYyOTcxMTZjZjU4NWU0NTc2N2NkNGU5ZDQ0YjU3Y2UyYjA3OGVhOTlkYzJjNmFmNDQ5ODUxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU0NjJiZDg1ZWEzNTIyODIyYTlhZDNlYjI0MDk5YjAzMmExYjYyN2JlY2ZkN2M1ODMxZTk5MjdkNGJhYzQwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU3ZTQ1MjFkNzEzZTg2NjZhNTFiOWRmNTNkM2RhZTdhYzA4MzM2ZDc5YzE1ZWIwNTFkM2E3Y2ZmZDIyOGFmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5MjI5ODBkNDUyMjUwMGViNmY4MTZlZDNiOTRjYjc2MzRiMDZlMzBkNjY1MWU3ZTNlZGM4ODE0OTEyNWFlOSJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L346-L346",
+          "version": "repo-lines-v1:sha256:8c0d804212adc7039ac2b22e4d8fe720f07b84f3809670c364cf0cf50090ff98:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMwZDgwNDIxMmFkYzcwMzlhYzJiMjJlNGQ4ZmU3MjBmMDdiODRmMzgwOTY3MGMzNjRjZjBjZjUwMDkwZmY5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMwZDgwNDIxMmFkYzcwMzlhYzJiMjJlNGQ4ZmU3MjBmMDdiODRmMzgwOTY3MGMzNjRjZjBjZjUwMDkwZmY5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ4ZDc4MDc5OGY4OTU5OTBhNjFhOTliZGY2NTI1ODRiNDVmZWEzNzBhZWU1ZjM4ZDViN2MyYWUyMDQ5ZmNkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NjMDFjZDBjMjBmMDZhOThhOTU4MzhlOGQyZmY4MWQwY2E1Zjg2ZGM4MWJjOGVmNjVkM2IwOGVhODIzNzQzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L354-L354",
+          "version": "repo-lines-v1:sha256:7781b130dd6ca4969d3627b8c51c1b56a36c35a48388fcc487e563842f7c7acd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc4MWIxMzBkZDZjYTQ5NjlkMzYyN2I4YzUxYzFiNTZhMzZjMzVhNDgzODhmY2M0ODdlNTYzODQyZjdjN2FjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc4MWIxMzBkZDZjYTQ5NjlkMzYyN2I4YzUxYzFiNTZhMzZjMzVhNDgzODhmY2M0ODdlNTYzODQyZjdjN2FjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgwYjkxYjdmZjA0NGE2MDExYTc2OTQ3MmRhMjY4MzNkODc1ZTczZGE3NjE0M2FjOTU1M2IwM2M3NmQ0YjIwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2E1OGVhYTIxODQzMzk3NTQ0NGZjNTM2ZjFhNWE0NTgzOTU2YzVmMzQyZjRjYjE5MDc5MmIzNzkxZjVlODEzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L433-L462",
+          "version": "repo-lines-v1:sha256:1e8234b81d9365db0f4aec2ccfe42cc7d55dd6f76c86917e00bf3944f7c0a81b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzM2QyNzY0N2Y3MzQ1N2RkODE2MTJiZWNiY2M2NWJmYmE3ZDk3MWY4NTk0MTFmODZiZGRjYzg5ZDFkNWIyZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NWViZTYyODg0MzY4NzIwMzkxYWRhMzUyMWRmNzk0YWUzM2UwNDg4MGI3OGIyOGM4MjRmMzFlZDc0MmY4ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMDM5ODk3ZTIxZDE0ODEyNTQxYjBkYjdlZTI2MDljMGFkOWJhMDU4OTMyYmMwM2ZhYTcyZjk2NWViMDU5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YTA5MzBmOTlmZjJkOTNiZWFmZjAxODQyYmYyNWM3ODYxMzM2ODAzOTM1MTI5ZDFjZmMxMzQ2MDI0MTZlMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_193c75c55f87f8c98f2440c9d69f78be",
+      "statement": "Antes de ler o arquivo, `unlockUpload` confere o bot vivo, um `uploadId` UUID e a autoridade do chamador no mesmo passo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/bots.rs#L330-L338",
+          "version": "repo-lines-v1:sha256:e548960ef43b7e7ee55f472019e501d12b6c2945d52f6919336dfcd9684184ea:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU5OGQ0NTc4ZDk4ZWFmMjdjMDBmZDUwOTFjOWU1ODc0ZDI2OTA1MWVjZmE1NTgyNDk2MDgzN2IzMmQxZjU1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVmOTBlMjQxZDUzYTVkNjBkOWUwMDU1OGVmM2ZiODVlOWQ5ZTFlYmE2MDBhOTcxZDRkZmIwNDM3YTM2NTgzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE4YjBiYmEwNzJjNTI1MWFiMzkyYTJhMGVkZmUxMzFjNWZhNTljMmU3YmIzYzQ3YTA3MGVhMjYyNTA0Y2ViNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc4ODZjZDJlMjM1YWRkZDVjYWRlZDcwZWNiMzg5YmUzZTBjN2IxNjk1NGM5OWM3MGNkNzE1ODhmZTllMDc0NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_92a5db35924f43f8e3e607dc98b0c87f",
+      "statement": "O desbloqueio só aceita anexo com senha pendente e no máximo 5 tentativas a cada 10 minutos por upload, contadas na memória do processo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/api/bots.rs#L340-L344",
+          "version": "repo-lines-v1:sha256:83821016b8081f51dd71b87483c67860257a8e51a9f17e5215a690763b2f0b89:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2FhMTlhYTkwNDFlMjdmZjM4NTM4MzAyNTA1ODEwZmU5MmY4NzQ0YjZhNWI5NzY0NjM5MDYxZTNjMWJiN2M0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE0MTcxMmZiNWZiYzEwYzA3NjVkOWU3YWJiNGU4ZmQ5NjJmYzE5ZTQ2MGIyMTIxZmVkMWQ0NTcyZTJiOWUyNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzMwYjg4M2Y2NjcxY2Q3YjFmM2YwNzBkNzhlOThhNWFjOTFmNmEzMmJhODBkYjc3YmFlOGIzYmUwMzMyZTVjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTAwZDc0ZGQ4ZjM1ZGZhN2UxNWViZjg1Y2ZiN2Y3YmYzMzgzM2JkN2E1NDkwMzJjOTg2ODI0MDQ3OThiNDg1NCJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L43-L44",
+          "version": "repo-lines-v1:sha256:4e57569c7b0bbbac70fe2af045d34a5cffae541a7c3f7c4f97d13076bf1904bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNjZjIxYmE4MjNhYjM0NTI3YmE3ZDk3NDY2NGQwMzJkZGEyZmFkYzk2YWM3MjMzZjY5NjdkMzA5YmQ0NjA2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE1NjU5OTRmYjBjOGJjMDE1MDEwYTFhOTFlYzdhMjYyNjI4YmE3MmY5ODhkYzY4MmZiMDgyNjUyMzE5OTBkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY1Y2Y5OWI3N2E1NmNkODUwM2NiZWRkMmNjOGMwMjgyYzQ4YWNjZDYyMjNlZTViYmE2Y2JlMmYwYTQ2OTY5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTMzNTI0NmY2OWNjYmZlMGM4OGEyMjdmMjgxNmI1YTZkMDllYmQ5MWY3OTUyODAxNmU5ZTkxZWM5OTc2ZWFmYyJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L794-L796",
+          "version": "repo-lines-v1:sha256:f17b2646daa5b13bb64d8a4ac276e06e2e6e89661d86d22eaebdeea0e94ff734:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRkNTdjMjNjMDg1Y2IxN2Q5YTY5NmJmZGI2MzcyYTZjMDgwZTIzYWQzYzYzYjYwZTY0OGY5ZGNjNGEzOGUyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTMyMzk4Y2QzMzBkZTA2ZmFkOTVhYTQ5MTIwZmRiNDEzNzVlYmZkYWU2ZDUzOGQzOWQzMzIyYjcwYTFjNTczNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDA5NjczZTYyYTIwMzM3OTA0YzQ0NGZkNTcwYjc2YzllYTc3NTg3ZGRjODU3MTBmMDk3ZTNkMWU5YmUzOGNjNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5b38eb940b3b8aa930deafbe20ca23d",
+      "statement": "Um PDF desbloqueado grava a prévia com a marca `unlocked: true` por `save_unlocked`; quando a senha não abre o PDF, a resposta é `needsPassword: true` e nada é gravado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L868-L868",
+          "version": "repo-lines-v1:sha256:c35a048a1675c94d64ebe7e440784b76cd58c02806d2f7ec14d49beb0a23cb3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzM1YTA0OGExNjc1Yzk0ZDY0ZWJlN2U0NDA3ODRiNzZjZDU4YzAyODA2ZDJmN2VjMTRkNDliZWIwYTIzY2IzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzM1YTA0OGExNjc1Yzk0ZDY0ZWJlN2U0NDA3ODRiNzZjZDU4YzAyODA2ZDJmN2VjMTRkNDliZWIwYTIzY2IzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjFmZGYzMjIyN2IxZGRkM2JiNmE0ZmFkMWE4MzRmOGNmMWI4MTBiZDg4MjcwMGNlOWY0OTVkM2FjMjNiNzlkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI0MjhhOTA2ZTc1ODUwMGVlZTQ0YzA1Njc5YzIyM2JjYjgyOTkyODcyZjE4YjQzMWFiN2RjODAwMWVmNGM1OCJ9"
+        },
+        {
+          "resource": "repo://host/src/api/bots.rs#L347-L351",
+          "version": "repo-lines-v1:sha256:4a5daf3e1fea3918ded81afb434b5de351c3a2d738a49793d24abbf6f5513ada:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhkNjlkNjgzYWQzNWE4Zjk5ZGQzOTY1ZTYyMTFiMmQ0YWIxMTMzNzQ4NjdhOGU2ZmY2NWY0ZjgyZDkyNWZiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTI3MzAyNDAxYTQ0OTJhNTIzYzhiNTQyZTY4NzdlNjFlMzIzNmUzNWNhNmUzNjRhNWYzNmQ2YzZmYzY1ZGI2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZiYWNkNTdmNjZiZGU2YmVkZTAyMDFlYTNkNzc0N2E5MmQ2YzYwYzA2ZTM2MTg4ZmQwMWEzN2NlOGZkMzhmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWJhMjM0MTdlN2Q5NDliYjEzNmZlZTE3NWNkZGVmZDgxZjlhMWVmMDkyYjNjZjE4ZmVmYjZhNTNkNDNhZDEwZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b70d6988e2f3b03f8a31e2fe65614f14",
+      "statement": "`save_unlocked` segura a barreira da exclusão de bot, só grava para bot vivo e recusa pasta de upload que não seja filha direta da raiz de uploads do bot.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1156-L1160",
+          "version": "repo-lines-v1:sha256:0553520521eab8ad064a0ba98a6f5f78b44e760db2d257873cffdfb40e89bcb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3ZjQyOWYxZTdhMWFhNzczYmVmYjQxZGZiN2ZmMjMxNzQ1ZjY1MWIxMzYyZGUxZGQxYTVlNDU0YTdkMGUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMxMjNhYThlMmY4YTljY2NhYTdhODY5MzU2OGJmYzFjMWVlMjZlZDhhMDhhMmMzNDc0YTZlMzQ3OGIzYzBhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQwYjE3ZjE2MmNmOGQ4YjZkODZiZDVhMzI1MWVkMDY4ODc5ZmZjOTc4YTZlOTI3MDU5OTE2N2I0MzNlZTA5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVmMzZiNjRlYjgyYWNjMGY0MzVlODNkNWFlOGYyODVkZjg5MjE4MThlYzEwZGEyMDlhN2Q3MzlhYzRkMzk3MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf8143fbdd580530cf517c1a17df0ba4",
+      "statement": "Apagar uma sessão chama `forget_unlocked` com os anexos citados por ela, e a limpeza tenta apagar PDFs desbloqueados ou trancados que nenhuma mensagem cita mais; falha só gera aviso.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/agent/bot/fork_session_delete.rs#L30-L34",
+          "version": "repo-lines-v1:sha256:451866b4479c64cf7872943c7f5b0cb83c64332ff78fa824f0a026734eb89df3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU0MDliOTVjNDMwMGM0MTdjOTNmMjhmZmQ5MWUyZmZjMDRkMWRiMGM1MTUzYTM3NzliYWI5MmIwY2RhNWRhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU3NWM3MGQ5NDYzNjI1ZTEwNzlmZDhmYzhlZTYyYWQyZTkyYzQyYmVhYWJmZDg1Yjc4ZDhlMGE0OTc5Yjk0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNlYmY2NWRhZDc0MmYzNzQ1MjE2MDEyYWMwMDk5NzFjODY2Mjc3ODg3ZDliNzk3NTY1MWM1MWYzMzIxNDIzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM1YzU1ODJjNjFhOTIyY2FjODY0MzM2YjAzYTIxZDY1MDU4YThkYTc1NDcyZjc1YWViZDUzYjhmNWMyNjVjOSJ9"
+        },
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L886-L904",
+          "version": "repo-lines-v1:sha256:c42f888c529543e509a45ca0a3a3b64d477621d277f29da1ca01abc8b4c3d894:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZjdiZDY5YjljMDkwYmJlMzY2Y2RiODQ1MzgzMmI0N2Q4MDcwZTI4OTZjNjgzNjEwM2YwNjE3ZmI5ZmE3NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjNzViNDA1MDkxZTdiOThiNTdiOTE5ZTlhODI2NDA2ZDczMWRmMGNiNWFiNmM4YzZjNjc2NDM3MjlkYzczMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YzVhYTFlMDA3OWI3YWI1MjQ2Y2FkMGY1M2IxYWViMDk5N2U5ZWE0YThjYmY2OWEyODA4OGY3NWE0NjlhZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4789ebcb6ea6df23ea0c3904eec0f055",
+      "statement": "Cada prévia desbloqueada tem registro no `kv`: a chave é o prefixo mais a pasta do upload (raiz e id) e o valor é a raiz do bot, para a varredura achá-la mesmo depois de a raiz mudar ou o bot sair.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/chat/fork_attachments.rs#L1030-L1034",
+          "version": "repo-lines-v1:sha256:82079b8163e026ef27454afc2a6425d9a6aa187e501008c2426d02b7fa8091e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFhMzQ3M2VlNTE4ODI0MDE0ZTJkYTNmYjJkMjM5MjBiZGI4ZmFlNDEwNGIxYTRhZjhlN2Y0MjAxM2VkOGM3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRiZmE4MTZiZTdlZDU5MzU3YzZlMzQ1MjgwODg2MjQ0YmRiODQ4MGM4OWZhNTQ5NmI0MjM1MTBiMjA4MjRhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE0OGE4MDFmMThjZGFiMTA4N2E5MDg0ZjczYTY2NDNlNWE0MDQ1MmQwZDE2NjQ2NDE2ZTBiNmExMTlkZDBiMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f3f186e73e80027a577eef26bcdde55",
+      "statement": "Apagar um bot ou grupo sem contexto calcula a raiz de uploads antes do commit e tenta remover essa pasta depois dele.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/hub.rs#L822-L826",
+          "version": "repo-lines-v1:sha256:16b56ef0630b7c79408caef642627411767d03ed2a1d4db528531f28a7c2cacb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZjMzgzNWQ4ZjQyOTI2NTBhYWQ1YjFhNTA0M2I1OTI4ZDlmMGU1N2Q1ZmFiYzhmNDA3OGY3OGE2YWE1NWQwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjIzNDRhMGRhZjQ2ODJkNWNjYjg5OWMxZmE2MmQzMGZjODIzZmU0NGE2NzIxMjE4NjViNjAzNTMxMDI2ZjA2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg5NTA3N2RkZTBlZjZlYjY5YzI4NTIxZmQyOThjOGUyNTcxOGE3OWFhZjY3NWVmMmQ0MTg2YmQwMzNjZGQwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Y4NmYzYjk1MWEzMzNiNmJiYThlOWY3MDdkYjhlM2NlYjMzMjhjNjA1MmU2ZmZlNjhhMDRlMWYzNjg3ZGVhMyJ9"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L828-L841",
+          "version": "repo-lines-v1:sha256:44d3cfc639de372342abb44cf03b6bee8b51dfdadf8d18896790503053060e29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwODcwYzcxYmYxZDdiNWE3NjU1ZGI1ZjIyNDEwMGM4ZmNmYjk3ZWZmOWI4MzkzYWE0NGZkMDMxZGNhMGE4MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNDBhMTlkMjY3ODM2MTJiMzFiNzQxMWQxYzU0NmEyMzc4Njc2NDgxM2E5MzIxZDM5ZWFkODVmNGFlNmY4OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YTExOTk5YzhhZmU3ZjYxYTQzNDliN2I4NjBlMjUxY2FkNzY3MTc3YTI1ZDE1ZmZlYzhlMjhkMjQwMDUxYzUifQ"
+        },
+        {
+          "resource": "repo://host/src/hub.rs#L860-L865",
+          "version": "repo-lines-v1:sha256:1385b330b0f659f8eb0a08a300e6b68903f453c1e70fcde2f31b866079ddc402:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJmMTRlNmQyZTI1NzE2ZDhlMWMyYmEyZjUwODVmYTcyNDUzNWQzZmU4YmJhOGFmYTk0MDIwOWFjNGVmZWNkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE1NDJhNjI4MTFjMmZkZTQ1Y2Q3MGJhNTcxZGJiODE5ZmYzZDFkMGQ1MmYzNTQ1YjY5YjUzN2JlNDNhZTMyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZmMGU2NThmMjM4OWNkODU1NmE2ZDEyMWNkYWZlYmNmY2I0MTc5NWE2YzFjODA4YjYzOTEzYmYxMzlhM2QwNyJ9"
         }
       ]
     }

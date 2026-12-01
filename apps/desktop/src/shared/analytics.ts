@@ -42,6 +42,7 @@ export type AnalyticsEvent =
   | { event: 'link_opened'; link: Link }
   | { event: 'screen_viewed'; screen: Screen }
   | { event: 'voice_call_started'; engine: VoiceCallEngine }
+  | { event: 'voice_call_failed'; engine: VoiceCallEngine }
 
 /** `track`'s body: the event with its properties, from the desktop app. */
 export const trackBody = (event: AnalyticsEvent) => ({ ...event, app: 'desktop' as const })

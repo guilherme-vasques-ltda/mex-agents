@@ -55,7 +55,7 @@ pub(crate) struct Tokens {
     pub invalid: bool,
 }
 impl Tokens {
-    fn from_answer(answer: &Value) -> Self {
+    pub(crate) fn from_answer(answer: &Value) -> Self {
         let u = &answer["usage"];
         let campo = |k: &str| (u.get(k).is_some(), u[k].as_u64().and_then(|n| i64::try_from(n).ok()));
         let (has_in, input) = campo("inputTokens");
@@ -374,6 +374,10 @@ impl Pending {
             self.model = model;
         }
         self
+    }
+
+    pub(crate) fn model(&self) -> Option<&str> {
+        self.model.as_deref()
     }
 
     pub(crate) fn sent(&self) -> bool {

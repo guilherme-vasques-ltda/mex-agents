@@ -61,17 +61,14 @@ fn ficha(
     open: bool,
 ) -> Value {
     let mut v = serde_json::to_value(servico).unwrap_or(Value::Null);
-    let conectavel = if open {
-        let tipos: Vec<_> = servico
-            .tipos
-            .iter()
-            .filter(|t| !t.grupos.iter().any(|g| g.imposicao == Some(catalogo::Imposicao::Filtro)))
-            .collect();
-        v["tipos"] = json!(tipos);
-        tipos.iter().any(|t| t.conectavel())
-    } else {
-        servico.conectavel()
-    };
+    let tipos: Vec<_> = servico
+        .tipos
+        .iter()
+        .filter(|t| !matches!(t.auth, catalogo::Auth::ComposioPropria))
+        .filter(|t| !open || !t.grupos.iter().any(|g| g.imposicao == Some(catalogo::Imposicao::Filtro)))
+        .collect();
+    v["tipos"] = json!(tipos);
+    let conectavel = tipos.iter().any(|t| t.conectavel());
     v["conectavel"] = json!(conectavel && servico.conferencia_vigente(hoje));
     v["conferenciaVigente"] = json!(servico.conferencia_vigente(hoje));
     v["diasDesdeConferencia"] = json!(catalogo::dias_desde_conferencia(servico.conferida_em, hoje));

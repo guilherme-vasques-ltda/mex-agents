@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:243d6e7a8db0f00cd6c9a1cc2d5ea8f5a8c1caa9400fbfcdd1cab8ae805bb905",
+  "pageVersion": "sha256:c8115008cfdfcd333213e8c5c6c0561f03eeec9cc1750ae39903d985bd78b010",
   "claims": [
     {
       "id": "claim_2148630fbbc045c7b3f44568393c63b6",
@@ -25,7 +25,7 @@
       "statement": "Conector stdio roda pelo Hub com mcp local; remoto passa pelo proxy mcp remote; conta sem credencial, login pendente ou OAuth com escopo retido não é entregue ao motor.",
       "evidence": [
         {
-          "resource": "repo://host/src/market/mod.rs#L136-L180",
+          "resource": "repo://host/src/market/mod.rs#L139-L183",
           "version": "repo-lines-v1:sha256:d40a2c3d9fd85039a1e111058f1c4258499875d72c98afa207c1dc5b215877f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YzAyYWJkMjgyY2UzNjQ3Nzc2MGMxMTEzODc0MDk3MGZiNzQzOTY2MDM4NDczNTY4NmMyM2ZlZGIzNjZlMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMmZkMzVmNDFlZjcwZDg5MDAzODA2MjQ0MDhlNTAxOGYwYjkxNDBhNzI3YjQ0ZDM0Nzc1NDg2Nzk2NzI5Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwOGZmNDljYWQ2NTE3ZGY5MTM0M2VjNzc0MjQ0YjdhODdmY2M3YTgyZjI2NWM2ZjBjYzk4ZWMxNTlkZmNiODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYjNjZDM2ZDAxMGU2M2FmNzM2MzVmNTNjZjg4NzdlMGNkOGFlMzY4MmQ3NmFjZWM0YjMwNmIwMmU4NGFhNmMifQ"
         }
       ]
@@ -53,8 +53,8 @@
       "statement": "A lista pública do conector esconde valores de segredo, mostra só nomes das chaves e remove usuário, senha, query e fragmento da URL.",
       "evidence": [
         {
-          "resource": "repo://host/src/market/mod.rs#L181-L215",
-          "version": "repo-lines-v1:sha256:2290657ca9d8d1956f669d24488ad770b996b93b858364265d95bd5b55bf4d8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjVhNGYwYWU2OTgwZDliZTI3MmUzYzFiMTZhNGE4MWQ2MmIzMTQxMTY3MDI3NWQ1MTgyNzNlNDdkOWViOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYzBmZmRmZjQzOWEwN2VhZmU2MDJiN2E2OWVmMmEzODg4ZWIxZWM0ODQ5NzhlNmY4N2RjZjBhMTIwY2M5OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNThhNjUwZDk2MTQ4ODJjMmQ2YWM2MTVkNDFhZWI5YWFhZjdlNDk5ZmRjNzAxY2I4OWIxNDc0NTJlMDdkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NTAwNjAyMTJlMDE3OGUwZWVlYjFmMjkwZDZiM2ZmN2YxMGQyMjU1OTcxOWNmYWFlM2Q1NzNiYjZlOGIwODUifQ"
+          "resource": "repo://host/src/market/mod.rs#L168-L219",
+          "version": "repo-lines-v1:sha256:1b72a24bfa1c1ee30d72de48a7cdfa06c5bbd7d02e7ea0082fd5d125e7642933:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyY2JmODU5OTA3YmE4Njk2MDBkMzdhYjQ2ZWQ5MWIwMWQ3NjQxYjljNmUxMGFmMWEzMDhjNmQ1NTJiOTc5ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYzBmZmRmZjQzOWEwN2VhZmU2MDJiN2E2OWVmMmEzODg4ZWIxZWM0ODQ5NzhlNmY4N2RjZjBhMTIwY2M5OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZjEzYmFmZTU4MjJjZjIwYTE3MWY4YzRlOGFiNDg3MWVhZWViYjkzYmU2NWEwZmVjYjAzZDExY2MwOTIyMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NTAwNjAyMTJlMDE3OGUwZWVlYjFmMjkwZDZiM2ZmN2YxMGQyMjU1OTcxOWNmYWFlM2Q1NzNiYjZlOGIwODUifQ"
         }
       ]
     },
@@ -131,12 +131,26 @@
       "statement": "Conector curado sem a fonte canônica falha fechado com conector_fonte_indisponivel; JSON importado e registro MCP são entrada não confiável, com nomes em slug seguro e registro apenas como proveniência passiva.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/conectores/mod.rs#L44-L70",
+          "resource": "repo://host/src/fork/conectores/mod.rs#L45-L71",
           "version": "repo-lines-v1:sha256:9b359fb68e53087d517286ab7a329bfdeae362cc6decd79a49d7a8ef88c1e2ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NTMwZWZiYzU1YTZmNWRmODA4NzViOWVlZDdhMGQ2YjI1NTU4ZTViNjAzNDgzNTg4MGRjNjk5ZTRlY2RjMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NTA1MDc2YTNjMTk5ZGQ5NmUxYzIwNTgzZWJlZmM4MmY2NzcxNmE3ZjUxZjU3YjA0OTg0Yjk0NGIxYzMzMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OGE3N2IyN2IxNTNjZDVmYjlkMzkxZWIyYWQzYjNhNjc0ZTQyOGExY2ZiNjQ4ZWFhMzRhYjU1OTA2NTZjN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0OWY0Y2JhOTIzYTQ4ZDBlYTYxMWNmNzRhZTMzYmJmZmE2OWFjZjY3ZWUzNjVhYzBiNmRkYmQ5MzFlNGU5YTAifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/mod.rs#L101-L113",
+          "version": "repo-lines-v1:sha256:edbb3eb0717bf19b835dfa78d31262fdf52bbbb8b40887d7e292f780002e2b44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MjVlOGUyMTQ3MzBmNzMwMzFjZmRlZTU4OGE0MTAzMTFkMzlhM2IxZDRiYmEyZTUzMjZlNzMxYTEzNzJlNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMTc3YzQxMzY4M2Q4YjIyODg2NjIyYzUxMDY3MDk4NmY0ZWEyZjA2MGYwNTQ1YWVjZGU2MzYyMzY4YjQ4NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwYjNmZGZmYTA0NmNkNDE4Mzg1ODA5MGQ1MjBkNjkzYzU1MzIwODYwMDg3OWNlNjEyYWI4MDkzZWViNmYyMmEifQ"
         },
         {
           "resource": "repo://host/src/market/mod.rs#L3-L12",
           "version": "repo-lines-v1:sha256:5490e70fb55bf1f483d01a0011e903365c1f8c730f3301d66e12b56589a599ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjU3MzdlMDcxZjlmYmNkZjU0YjhhZDM4ZTY2ZTRiNmYxZjlmYTFjMDFlZDZhZjlkOTY2NGQyMjJhOTY0MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMzllYWM3M2E1ZjMyZjRlMjEwZWEyMTU2OWNmYmY0N2M4N2M4NjljNmUzOTFlNGYxY2Q1MTMzY2JmMTBmYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlNmNiNDRlMzVlOTEzNjcxYzA5ZTgyYTgyZGY2YjY5ZTkzMWQwYTkzNTdkODQ2YjE1M2MyZTQ2NTEyZmI0OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzODQ3YmYyMmU3MTVkY2U2OTdjNjczNzhmYmIzMThiMGEwMTI3YjUzN2EwNzZmODQ0NzYyYTkyMDlmNDRiZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e6892788594400ba3eac1e8ecafc7e6",
+      "statement": "A conta composio.propria que fica fora de mcpServers gera um aviso no log: a sessão dela só existe nas conversas do motor Mexerica.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/spaces/connector_context.rs#L195-L198",
+          "version": "repo-lines-v1:sha256:800e0acc8962920cdd74b8510014e8eb36d49ac07d2d756b2fe9789e327ab114:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzE1YWU5MWEzODI0MjNjZmViMTMwZGJjZmUyYThhNjNjYzg2N2U0N2VkNWY5MjdlYWEyNTE1Y2M1MzM2NDI5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjY5ZThjYzgwNjE5ZjFlMzM2YmIyZjIwY2JhODlhOTYwY2E0YTkwNTU5YTQxNTk5ZjE1YjNiMjZkZGE1N2VlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzE4MGI5OGM2MjA1ZDY2OWM2NGVmNDY1ZDk0Y2FiODMwNjc1NjE0NzVmMTk5ZjYwNjU2YmMzYzA3YWJkNmQwYiJ9"
         }
       ]
     }

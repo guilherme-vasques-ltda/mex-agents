@@ -6,7 +6,8 @@ use std::time::Instant;
 use zeroize::Zeroizing;
 
 mod canal;
-pub(crate) use canal::call;
+pub(crate) mod execucao;
+pub(crate) use canal::{call, call_a2};
 
 const WORKER: &str = "mexerica-composio-enroll-worker-v2";
 const APARELHO: &str = "mexerica-composio-enroll-device-v2";
@@ -224,6 +225,7 @@ impl Pendente {
         caller: &crate::api::devices::Caller,
         obter_chave: impl FnOnce(&[u8; 32]) -> Result<SigningKey>,
         prova_aparelho: &[u8; 64],
+        conferir_contexto: impl FnOnce(&Connection) -> Result<()>,
     ) -> Result<[u8; 64]> {
         use crate::fork::autoridade::Autoridade;
 
@@ -233,6 +235,7 @@ impl Pendente {
         let vinculo = self.vinculo.clone();
         let autoridade = Autoridade::de_requisicao(caller).context("sem pedido pareado")?;
         Autoridade::proprio_with_db(hub, caller, |tx, geracao| {
+            conferir_contexto(tx)?;
             self.consumir_on(
                 tx,
                 |_| Ok((geracao == Some(vinculo.epoca_pareamento)).then_some(vinculo)),
@@ -262,7 +265,8 @@ fn conferir_titular(caller: &crate::api::devices::Caller, chave_pareada: &str, d
     let autoridade = Autoridade::de_requisicao(caller).context("sem pedido pareado")?;
     let sessao = autoridade.sessao().context("sem sessão do titular")?;
     ensure!(
-        matches!(caller, Caller::Device { scopes, .. } if scopes.contains(&Scope::Control))
+        (matches!(caller, Caller::Device { scopes, .. } if scopes.contains(&Scope::Control))
+            || autoridade.inscricao_a2())
             && caller.device_key() == chave_pareada
             && sessao.papel() == Papel::Dono
             && &crypto::sha256(&[b"mexerica-composio-owner-v2\0", sessao.sub().as_bytes()]) == dono,

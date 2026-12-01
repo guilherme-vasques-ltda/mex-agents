@@ -64,6 +64,39 @@ test('troca de época durante aquisição da assinatura impede envio', async () 
   assert.equal(calls, 1)
 })
 
+test('consulta do comprovante usa apenas sessão autenticada e exige HTTP 200 da implantação fixada', async () => {
+  let current = true, status = 200
+  const seen: string[] = []
+  const pending = { context: 'c'.repeat(64), generation: 3 }
+  const principal = { deployment, seal: { epoch: 1, sessionId: 'fixture', userId: 'fixture' }, namespace: 'fixture',
+    current: () => current, token: async () => 'fixture' }
+  const { AccountApi } = loadMainModule<typeof import('../main/fork-cloud/account-api.ts')>('fork-cloud/account-api', {
+    './crypto': {}, './device-keys': { deviceSigner: () => assert.fail('a consulta não usa chave do aparelho') },
+    './pins': { matchesDeployment },
+  }, { URL, Buffer, fetch: async (url: URL, init: { method: string; headers: Record<string, string>; body: Buffer; redirect: string }) => {
+    seen.push(url.pathname)
+    assert.equal(url.origin, deployment.origin)
+    assert.equal(init.redirect, 'error')
+    if (init.method === 'GET') return new Response(JSON.stringify({ ok: true, deployment }))
+    assert.equal(init.method, 'POST')
+    assert.deepEqual(JSON.parse(init.body.toString()), pending)
+    assert.deepEqual(Object.entries(init.headers), [['Authorization', 'Bearer fixture'], ['Content-Type', 'application/json']])
+    return new Response(JSON.stringify({ kind: 'retired', ...pending }), { status })
+  } })
+  const client = new AccountApi(principal)
+  const intent = { kind: 'composioEnrollmentRecovery' as const, ...pending }
+  assert.equal((await client.execute(intent)).kind, 'unavailable')
+  assert.equal((await client.execute({ kind: 'health' })).kind, 'ok')
+  assert.equal((await client.execute({ ...intent, generation: 0 })).kind, 'notSent')
+  assert.equal((await client.execute({ ...intent, context: 'wrong' })).kind, 'notSent')
+  assert.equal((await client.execute(intent)).kind, 'ok')
+  status = 201
+  assert.equal((await client.execute(intent)).kind, 'unknown')
+  current = false
+  assert.equal((await client.execute(intent)).kind, 'notSent')
+  assert.deepEqual(seen, ['/v1/health', '/v1/composio/enrollment/recovery', '/v1/composio/enrollment/recovery'])
+})
+
 test('commit e envios preservam uma captura e leitura não vira registro', async () => {
   let reads = 0, calls = 0
   let keyReadFails = false

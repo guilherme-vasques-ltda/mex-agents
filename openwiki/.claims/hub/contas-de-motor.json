@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:34ff5f7bf2bb136ef2c183c6b7221af079f2613cab4bd6ff53deeece7dab2cbd",
+  "claims": [
+    {
+      "id": "claim_e496c18079a279e5db7583e29ef66678",
+      "statement": "O registro de contas fica no slot `fork.engine-accounts.v1`, não tem credencial por bot e não escolhe nem executa motor.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/mod.rs#L1-L1",
+          "version": "repo-lines-v1:sha256:65058e8818faf8bc1323aec5490096d51d06e3e67ac3741116f8c6c1d27986b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUwNThlODgxOGZhZjhiYzEzMjNhZWM1NDkwMDk2ZDUxZDA2ZTNlNjdhYzM3NDExMTZmOGM2YzFkMjc5ODZiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUwNThlODgxOGZhZjhiYzEzMjNhZWM1NDkwMDk2ZDUxZDA2ZTNlNjdhYzM3NDExMTZmOGM2YzFkMjc5ODZiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVkMmJmN2M4OWJmMDI4YWE1N2VkMzIyNTAwMmFiNmIzY2M4N2RmYTMyMjY5ZTk0ZjY5ZTAxYjQ4NWQ0ZGJhMyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/engine_accounts/mod.rs#L21-L21",
+          "version": "repo-lines-v1:sha256:58e0dd9ceb550b7c1140f53d178f48ecf3e0c624b432e7f790f0ac4c634fff00:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNThlMGRkOWNlYjU1MGI3YzExNDBmNTNkMTc4ZjQ4ZWNmM2UwYzYyNGI0MzJlN2Y3OTBmMGFjNGM2MzRmZmYwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThlMGRkOWNlYjU1MGI3YzExNDBmNTNkMTc4ZjQ4ZWNmM2UwYzYyNGI0MzJlN2Y3OTBmMGFjNGM2MzRmZmYwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTYzNTA3ZmZkNTYzYTJkN2Y5NjJkNmEzMDM5NGZhMzBjNjExNTY3M2JhNGJkM2Y5ZTY4ODcwY2VhOTQ0MzI5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmM3NzQ3OTgyYWQ0OGVlNjYwYmI2NGNjMTgyMDViNWU2MDlhNGM4ZTg0YTM1NTY1M2MyNzMwMzk4MDgxZjlhYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d113af8dbc7767db0d67a8b3ac366ec9",
+      "statement": "`donnaEngineAccounts` é despachado pela API do Hub e tem acesso Leitura na tabela de métodos fixos e Admin na matriz de sessão Clerk.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/api.rs#L133-L133",
+          "version": "repo-lines-v1:sha256:9a4457ed4a3d7fe0c8b91c0d0d38815dfeaacddc4f93885ee5aeff8f80af0f7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE0NDU3ZWQ0YTNkN2ZlMGM4YjkxYzBkMGQzODgxNWRmZWFhY2RkYzRmOTM4ODVlZTVhZWZmOGY4MGFmMGY3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE0NDU3ZWQ0YTNkN2ZlMGM4YjkxYzBkMGQzODgxNWRmZWFhY2RkYzRmOTM4ODVlZTVhZWZmOGY4MGFmMGY3YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGI2ZGRhMmRkZTRlYmEwYmFmZjNmYWU0ZjFjOWJjZWVjYzgyYmI2NWNlN2I0NWU4NTc5Zjc4YTRjMDc3OGVlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRhYjBiOGEwMDBkZjNmZmVhYWFkZjkzNTJhNGFiNjhjYmFkZWExYTg3ZmFkM2QwMzlhMGRmODAwZGUwYWEzNCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/donna_fixa/metodos.rs#L262-L262",
+          "version": "repo-lines-v1:sha256:34b7afc03384330283311343eb5a1da837525c7fbf9e2a0a51e418c9ea074a97:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzRiN2FmYzAzMzg0MzMwMjgzMzExMzQzZWI1YTFkYTgzNzUyNWM3ZmJmOWUyYTBhNTFlNDE4YzllYTA3NGE5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzRiN2FmYzAzMzg0MzMwMjgzMzExMzQzZWI1YTFkYTgzNzUyNWM3ZmJmOWUyYTBhNTFlNDE4YzllYTA3NGE5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVkNzI5NTBhOTgxMThlODA0NmQzNTRiOGJjNzc0MWIyZjA0YTQ3NWEwNzFlMjc5YmY1YTA0NmFjYWMzMzE4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzZkNGY0Zjg4MDU4MTY1ZDFlNThjNzA5NTY2OTQ2Y2FiMWJjYTM0ZjE4ZGNmMTMyNGNmMDFiYTgwYTcxYzYxMCJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/sessao_clerk/matriz.rs#L206-L206",
+          "version": "repo-lines-v1:sha256:c2cd4cf7ffed68f424f4745213e746bcea0f331a39bd8e86343b3b26e8dcafd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzJjZDRjZjdmZmVkNjhmNDI0ZjQ3NDUyMTNlNzQ2YmNlYTBmMzMxYTM5YmQ4ZTg2MzQzYjNiMjZlOGRjYWZkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzJjZDRjZjdmZmVkNjhmNDI0ZjQ3NDUyMTNlNzQ2YmNlYTBmMzMxYTM5YmQ4ZTg2MzQzYjNiMjZlOGRjYWZkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JhMmU1N2FlYmZhOGU4ZDI0YjMyOTMxMDBiY2QzMGU1YzQyNjhmNzYwOTRmNDEwZTVjZjA4Njk1MzRlMDg2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmE1YzIyODRjMzM2OGM1MDcwYmNmMmIyMTI0NzIyZWM4MTc5M2I5YmRiNmE0OGNmZTRjYjk5MjZmNTUzYzFlZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_31f5db09f647b17383bb2befbc89c629",
+      "statement": "Na edição Open, a consulta aceita só chamador local e devolve só as contas da própria edição Open.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/mod.rs#L392-L396",
+          "version": "repo-lines-v1:sha256:793949112d90382be768ced569a50162fa1bf01227af3cc839cb71baab6d3ff1:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI1MDgwNDVjZWVlYTdmZWU3ZDBmNmFiMzhmMjI2MjAzMzBjNzkwYjE4MmJlNzdiNDBhZTJhZTQ3MTM1YTRjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY5MjQ5MTQzOTZiZTI2N2IxYjZmODk0YzJjMDc1ZDdlNDBjNjVmYzhlYWJkZTU0Zjg0NDA4MTlhNjY0OTZiMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZjZDA3YTA5NDY4MDk1ZGM1MTQ2MGI2NGFhNjc2NmU1ZmMzNzVkYWRkOTdiZGFkZjk0OThmZDhmMGEzYTcyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNmMjQ5ZDI1MzhkYTE0ZWU0Y2EwN2E5ZjlmNDQwYWYyNzFlYTRiNmUzNTliNjNjYjc2ZGI3ZGZiZTM1NThlMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a88bbafdf825b4615183f3f601dfe43a",
+      "statement": "Fora da edição Open, a consulta aceita só `refresh` booleano. Falha com `accounts_unavailable` somente quando a sondagem falha, preservando a configuração.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/mod.rs#L390-L391",
+          "version": "repo-lines-v1:sha256:a7e350d6b668d862ca333a3616787b788c517e6c98dd523cf0f72c927174ea84:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFlYTYyNTIyMWY4Yzk5MDA0ZmIzMTgwZjQ2MTNlZTI2Yjk1ZjFiNDE3OWYzMzE3YTEzMmE0YTZjOGNlMzcxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI4NzZmMmUyZmI5Njk0N2NkZmQxYjE0MzFiN2QxYTJjZmQ4NTc4ZDRmZTczZTIxZjkzMGYyMmU5OWUxNzU5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JkZTE0YTYxNDkyNDk4OTFmNmE3NTE4NzVmMzg0OTNjNWQ4YmY2ZDk5ZDk2NmUxODk3Y2FiYjE3NmQ2NTZjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWMxNWU0ODM3MTYzNTJlZjhmNzFkYWY1MjhjYzBkYThkMDk1NDdlNTQzZTczY2U4Zjc2NmEwYTVmMTNiYjA5NyJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/engine_accounts/mod.rs#L400-L400",
+          "version": "repo-lines-v1:sha256:b9e3cd9b4065be00b4135b7b37d110bbed64521eea19d65a494560fb79fb6f74:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjllM2NkOWI0MDY1YmUwMGI0MTM1YjdiMzdkMTEwYmJlZDY0NTIxZWVhMTlkNjVhNDk0NTYwZmI3OWZiNmY3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjllM2NkOWI0MDY1YmUwMGI0MTM1YjdiMzdkMTEwYmJlZDY0NTIxZWVhMTlkNjVhNDk0NTYwZmI3OWZiNmY3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGNmMjQ5ZDI1MzhkYTE0ZWU0Y2EwN2E5ZjlmNDQwYWYyNzFlYTRiNmUzNTliNjNjYjc2ZGI3ZGZiZTM1NThlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWYyNGJmMjQ1M2ZmYTcxN2EwM2E5NmIzY2Y4YzZlZWY2MzBiMjI1YWZiMDA4NzQ3ZjAzNGU2YzMyNzRkMDRlZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa294ba75df83ff7573f577719344d26",
+      "statement": "A sondagem do Codex fala pelo `app-server` e não lê arquivo de autenticação nem pede login.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/probe.rs#L1-L1",
+          "version": "repo-lines-v1:sha256:1160a833dd5759cfa010e74f7316f4af5558baf837bf5a7604473640e4339661:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE2MGE4MzNkZDU3NTljZmEwMTBlNzRmNzMxNmY0YWY1NTU4YmFmODM3YmY1YTc2MDQ0NzM2NDBlNDMzOTY2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE2MGE4MzNkZDU3NTljZmEwMTBlNzRmNzMxNmY0YWY1NTU4YmFmODM3YmY1YTc2MDQ0NzM2NDBlNDMzOTY2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWFlNTdhMWIxNTdjYzM3ODA1OGEyNTE3NTExMjM2YmQ5ODc2NDkzMjllYzdhM2Y4NjBjYmNmMmUwNjllZjNlNiJ9"
+        },
+        {
+          "resource": "repo://host/src/fork/engine_accounts/probe.rs#L325-L332",
+          "version": "repo-lines-v1:sha256:510e181273ef57544ac3575430056814a490d1960fd8b9adff6fcf6fccad8d57:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVlNTEzYzNhZDAyMTM0NDE1MWY3OWFjYWYxODdiNThjNDhhNmIzZmUzZTdhYjFlYWFiZTZiZTY2MTEwZDQ2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWFkNTVjMTZmZmU3M2JhNzQ2Y2MxYzBmNmI5ODQ5ZDNhNjBkNmNhMTI5ODZjYmQ4YzRlZWNlM2Y1MmVmZmU1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzMxN2NhZWZlMmUzZjA2YmM2ZDYyYjZjNDM4YTkzNTFjNThiZDA1YmZjNzNlMTgwNDMxNmIyZGJmNjEzZmVkYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2d4b7fe800784025d74d6c3e3a37549",
+      "statement": "Sem campo `account` na resposta, o estado do Codex vira indisponível; `account` nulo vira desconectado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/probe.rs#L350-L356",
+          "version": "repo-lines-v1:sha256:5ea93e38f977efbed7c0faf700bee509b82731dada4501417abfd16190077098:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAzOWE1NmFlY2M1ODBlMzEwMjNhNTM3MGJmZjEwOGZhNWQwNGZiYjkxZmI0YTgyMzJmYjVhNDdmNzQ0OWFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNkZTQ0ZGM4YTg5NTQyZTA1NzFjMWEyOTUyNzVmNGRlMjRhMDE2ZGYwYTczYTZkMzQzMTE2YmI5OTA1OWNiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNhMTAzN2YwNzE5NjFmYjNiMTNhN2RhZmY2OWFjYzJiYWI4MTBmZThiZGExNmEyYjIyNzE1NTQzNzE0Y2M3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE0YWI3OGVlMzY4MDNkNzZhZjBkOWRlOWVjMGVhNGFjMDJhZWFkMDk0MzViMWQyZDU2ZmEwNzhlOWI0M2MzNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a52ffa614657b1835cd61e564af42a7c",
+      "statement": "A cópia selada do Codex só se aplica em Unix, a conta de perfil de CLI que não é gerenciada nem legada migrada.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L60-L66",
+          "version": "repo-lines-v1:sha256:fb6483d2a0bbf2738d8f9f08f7018bf628d28e6175a7492fee6b99991f618d9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JmN2E5NjQyNzkwZWRhNmZjOThkN2Y2Yjk4ZjFjZTI1OWE4YzUwZTAzYzEyMTU5YzM2YjcxNjcyZWE3MGEyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI4ODAzMGYxZGFjNGUwYmVmMGRkMzhjNDIxYjFkOWNmOTAxMGQzMjY1YWI0Nzk3N2I3MDhhZWMxNjY2Nzg5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUzZmE2MWFkNzVlMDY0NDUzNTJlNTMwYzE0MDk3NzU1NzIyYjk1M2M5NWZkMzYzZjg3ZWQ0NTgyNzA3ZTc0NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cfe22b34edf8a69e594f985b327376fa",
+      "statement": "A publicação da cópia recusa quando o modo de motor separado está configurado nesta máquina.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L323-L323",
+          "version": "repo-lines-v1:sha256:b39617cb45c29ed26b6e4421304d49b7c53fbd5b390d2f947189f3e6d4d0e5bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjM5NjE3Y2I0NWMyOWVkMjZiNmU0NDIxMzA0ZDQ5YjdjNTNmYmQ1YjM5MGQyZjk0NzE4OWYzZTZkNGQwZTViYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjM5NjE3Y2I0NWMyOWVkMjZiNmU0NDIxMzA0ZDQ5YjdjNTNmYmQ1YjM5MGQyZjk0NzE4OWYzZTZkNGQwZTViYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYThhMGRmYTU0MTBjMGI4NGZhODFjYTY4MTBkMDdhNjk0NDg2Y2JhZWQxOGNiY2M4YmQwZjM5OTdjMDdmZWJlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODRjYmQ3MjdmOTMwMzAyN2RiYTE4NGI0ZWVmZmZmY2Y1MDFlZjA0Y2YwZDU4NjM5ODc3MTY1N2M1YzQwYmNkYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_06708d0d04631431ce87f78a72e9b25b",
+      "statement": "Antes da prova, o login só vai a uma pasta de prova apagada ao sair; a cópia definitiva é gravada depois que o Codex confirma, nessa pasta, que o login é a mesma conta do registro.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L338-L349",
+          "version": "repo-lines-v1:sha256:0b6d6f4ee9b1a493289ff9e239487b7fee808f109a905ba672c7e4ff45a2b483:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NmIxY2E5NjdkMTgyNWU5NWE2NmM0MTIwZWMxNWNhMTA1NWQyZTE1NGIxNGY0ODQxNjBiNDk4NDZkODU3MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjOTIyM2FlYjBmZmUzMmE3OTE4MTNkMGI2MjA0ODdhNGI4MGViZTcxNTRhYTk2NDc2NTU1ZmM2NDBkNDc2ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjZWRkZDg5ZDUxZTE0MWM2NzZlNTIxNTFjYTU1NmYxM2MyZmE4ODQ4NDNkYTA1MDJjMjNlMTc1YTRhZTU2YjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_813b77ffa84bbb6e9ad83736d0291fb0",
+      "statement": "A seleção de tarefa de fundo recusa Codex cuja conta não passa por `applies`.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/background_selection.rs#L71-L73",
+          "version": "repo-lines-v1:sha256:89540104059d2a0d65b776fd5c98c625ae8a10f366377fbf49ff5acfd2a9c7a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVlZDIzNjczMWE3OGVjNjlhOTk4YjNlMWM1M2I4NDQzY2VkZWQwNTQzYzJjZTk5MzFkNGMxODViZTY1ZThkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE4Zjc5ZDUxNWU0NGIzOTIwMzYzN2ZjMmZhNmU4NDdmZGNjNjgwZmYyZGFkNzRkOGNjMzAzMmY5ZTEwMDYzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjU0NmYyZDEyZjg3NjQwYWU1ZDJhMTc1MDQ4OWViZGRmZTk0NTVkYTg2N2Y2YmViZTcyZjE4MTVmNGFjODAzNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_07b260ea8afbb8912a3dffc5663d5555",
+      "statement": "A seleção efetiva e a próxima de cada conversa de bot do Pessoal ficam separadas; a próxima só vira efetiva no início de um turno novo.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L7-L10",
+          "version": "repo-lines-v1:sha256:ea9d14c1a187893761316b2f71c6e2a9741b35de282b0d3731c667db3a5bbd4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGIyMTVjNjJjOGVlNWNmZWFmMGRkZTUxNjhiZjdjMjZiZTVhNjZmZjJkMjUyMThjMmEwYWEyNWUwYjgyNzMxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM4YjBiOGRhMTZhODM3NDBhMzRhMGM0ZWY2YTU1YzUwZTZjNjNmYmJiZGIyYzgyYmZjNjc2OGVhMWFmNDMxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNkNTU2NDdlMjdlZWE1Y2ExMjk2MTM2YTBlMjNkODA1NWQ2N2VjNzhmMGMyZjQ5M2NjOGUwNGI4ZjE4ZmU1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTcxNzg3ZDkzYjExOGRmZGQ2NjFiODNlMWQxNWFmYTA1ZTRhNTI3NDIzY2UxYTE4ODYyOWNjZjU2NjY0NWU1NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3bcd8aef72776519f0ba3d4267a10bbc",
+      "statement": "A promoção troca a próxima pela efetiva numa atualização condicionada e limpa a sobreposição de assinatura pessoal do Claude.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/sessoes/engine_choice.rs#L419-L440",
+          "version": "repo-lines-v1:sha256:bcc653e539e8b616408d7b50c75f555551c05c30f75711f456253736a6ad2bbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYThhYzM5NTlhYWI1NmYwMGU0M2FkMTMyZjVkYmI5ZDU2YzY3MmI3OTZjNTU4NjQwZjE2ZjI4YmMwNWE3YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YWI2NTE2YTQ2OWQ3NjZmZDc0Mjc4MjA4ZWJkYWI2NTU2YjY1MWE1ZjA5MjAwOTc4Y2Q1OGZlNDNiMGNkMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ZTkzNTg4ZjY5ZjI2YmQzZTgxZDM5MzMwYjE1ODBhZGJjZjk5N2MyYTcwN2VlZmNjMzEzNGJmZGU1NTc1MDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef80c0e6c8622acb7d65f786377712e6",
+      "statement": "`resolve_for_bot` só devolve conta quando o bot tem `engine_account_id`; sem ele, devolve nada.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/managed.rs#L496-L496",
+          "version": "repo-lines-v1:sha256:a595f5a9e6c96a3606417e305e154d2fa3034d479d9ef3d6869561e461035d84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU5NWY1YTllNmM5NmEzNjA2NDE3ZTMwNWUxNTRkMmZhMzAzNGQ0NzlkOWVmM2Q2ODY5NTYxZTQ2MTAzNWQ4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU5NWY1YTllNmM5NmEzNjA2NDE3ZTMwNWUxNTRkMmZhMzAzNGQ0NzlkOWVmM2Q2ODY5NTYxZTQ2MTAzNWQ4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NmNTgxOWQwYjY1ZmMyOTc2ZTk4NTlhOTI4NTUyZWViZTRlMzZiZDYzZmM1NDQ3ZDVmMTFhZTRiZjY0ZjAyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGFmYjk0M2Q1ZTAwN2Y5Y2NjMmFmYzgxZDE4MDUyOGNhNTQ4MjkwYTJhNmRiMjc2OGVkZTUwNGFjY2NhOTg2NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d81c4ce5bc0703c9248e1d59246a909",
+      "statement": "Uma falha da sondagem de um motor deixa aquele motor como `Unavailable`, sem modelos.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/probe.rs#L96-L99",
+          "version": "repo-lines-v1:sha256:39e195054c3e9f98f1e84c1a5bd5745b5a2c459830bda5928d9dd3ac52859587:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg4ZDQyYjI2MGQ4MmRhMDk1MmZhY2YyYjBmYWJlOGQ5NmNlOWJjYjJjY2UwNWJhZjEzN2M0NmIyMjllY2U0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU4NWYxNjk0ZDNmNmRlNWNiZGRjYzZlMTZmNzJkYzhlOWQyODg0ZGJhNmFhYjFiN2Y5YmQyYTk0YzkyOWUwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmIyOGQ4NGJhNDMzYmQ2MzE1ZGViMWZhOGVmOWY5MmRiZjQ1YjMwYjk4YWMzZDI5ZDBiMWRmNTg3NjQzZGY2ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cdfc206e50df39fc76f53960521899bf",
+      "statement": "A publicação da cópia recusa quando o modo de motor separado está configurado.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/motor_exec.rs#L66-L75",
+          "version": "repo-lines-v1:sha256:7503937202ec3efcc70cf0af8ccbc770d6a9c8cbeccea7957bec60250d62a155:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NDc2MGY2M2RiNjNlNWFhY2M3MjA5NzlhODAyNDgxMzBjMjAwYzhlNzc2MjZlZTQ4NDNlYWFiNmIxMDI1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YjBmYzM3Y2QzMDZkZWM4YzFhM2M4NGRjODQ1Mzk2Mzg0MDJiMTFjY2EzOGEyYmRjYWE5MGMxNzQzNDY0MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3OWFkMTRkMWZiMDcwMDBlOTIzYmUwNjYxMWNjZDA3YTc5ODEzZTFmYWJmODVlZDIzMDFhNzJlMGUwZWUzZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa3bae736e9314e9c4b8a760b791accd",
+      "statement": "Ao sair, o Hub tenta apagar a pasta de prova do login, com ou sem prova; se a remoção falha, só grava aviso.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L362-L369",
+          "version": "repo-lines-v1:sha256:0c9ed8f8e14d4b910fe41aef2a9517a923775c0fe4dccb467cf4fd1d25aba078:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNlMWFiMmY5Y2JkYjkwZDVhYzk4OGE0NjcyNTAyMWRiYzVkOWUyMTg1ZmI0NTI3ZmY5NjM1MjJjOTQxMjNkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIyNTAyZjI1YzVkMDU0ZjM0ODI4NjVhODgxODJhN2Q3MGExOGQyMGYwOTcxNTM5YzVhMTYyZTE5YTljYTI1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNlYmFkNjgyNmY1MjRmMDRmMDlmODA3NGJjOWQ0NTZlYTg1OWFmZmFlZGNiMzkzZTVmZjE2ZWJkODg4MGQzMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f6c2449bdf1b4369fdeb8954dfcd23c",
+      "statement": "Se a cópia definitiva já tem os mesmos bytes, a publicação confere o cadastro e devolve essa cópia sem nova sondagem.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/engine_accounts/copia_selada.rs#L331-L336",
+          "version": "repo-lines-v1:sha256:d7da93d620dba990fee6012ba9f550bfd5809ef47537c544ff0d49c36b81c252:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE5MjIyYmVhZjg1ZmRiODU3ZDQ0N2QxZjNhY2E0MTM4ZGVkNTk5OTg4MDJmZWUwNjUwZTM1ODlmYWQ4NGM2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNjOWMyZWY3ODdmYjgxMmQ2YjJiNzA2ZTA2MThhMGNiZGY0ODFhZjdmMzE1MWU5ZTk5YmU5NjRkZTQyN2Y2OCJ9"
+        }
+      ]
+    }
+  ]
+}

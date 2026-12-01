@@ -34,6 +34,16 @@ O canal é E2E. O aparelho manda `hello` assinado com efêmera X25519; o Hub res
 
 Depois do `welcome`, cada pedido volta a conferir o aparelho antes de executar; mudanças na tabela de dispositivos e fim de concessão também reavaliam o canal. Um aparelho revogado é fechado imediatamente.
 
+### Modo restrito de inscrição
+
+Um aparelho pareado com controle, ou com escopo de sessão A2 pelo relay, pode pedir `composioEnrollmentIdentity` na primeira mensagem cifrada a um Hub vinculado. A resposta traz o `hostId` para `sessionAuthenticate`, que exige o mesmo identificador e prova de posse do canal. O compromisso do A2 oficial é distinto do legado: só após conferir a revelação o Hub pode aprovar o pedido, gravando apenas o escopo de sessão A2. O desktop compara o código antes de gravar o pin; a sessão prova a mesma chave e o grant desse recibo ao Hub. A transação associa o titular verificado à geração vigente, sem conceder acesso geral. No A2 oficial, desafio e confirmação só entram pelo canal dedicado via relay, com sessão do titular, prova de posse, `workspaceEpoch` e contexto administrativo assinado. O caminho com controle continua limitado à sessão, ao desafio e à confirmação. Outros métodos, assinaturas e cancelamentos fecham o canal.
+
+O app oficial para Mac envia o envelope do Worker nas duas chamadas A2. A configuração administrativa do Hub fica fora desse envelope; a confirmação nativa precede as assinaturas, e a inscrição não aumenta o escopo do aparelho. Quando há uma marca local de confirmação pendente, a retomada consulta apenas o Worker e não abre outro canal A2. O app implementa a consulta do comprovante de retirada para o resumo e a geração exatos da marca, mesmo sem a chave pareada. Os testes de canal, confirmação e consulta são separados; o ensaio de ponta a ponta no Mac oficial com Worker ainda falta.
+
+### Modo de atestado do Composio gerenciado
+
+`composioExecutionChallenge` e `composioExecutionAuthorize` ficam fora do despacho geral e da inscrição. A primeira mensagem, com apenas o Space local, abre esse modo somente pelo relay com concessão A2, chave pareada e vínculo pessoal. O Hub usa a época que capturou ao abrir a conexão e a reconfere no desafio e na autorização. A segunda mensagem consome o desafio do próprio canal, verifica a prova do Worker e fecha a conexão. Qualquer outro método ou mensagem com assinatura, cancelamento ou prova de posse é erro de protocolo. O teste de atestado não prova inscrição, emissão de credencial ou execução.
+
 ## Autorização de aparelho
 
 `authorize` distingue dispositivo local de dispositivo de conta. Local continua valendo enquanto não for revogado; aparelho de conta só vale enquanto a nuvem confirmou o estado na conexão atual e a concessão (`lease_until`) não venceu. Uma origem pessoal já possuída não é readmissão de uso: cai em `LeaseExpired`. Posse de workspace bloqueado vira `Revoked`.
@@ -45,6 +55,8 @@ Os escopos são `control`, `screen`, `webChat`, `executor` e `owner.devices`. A 
 O código de pareamento é 16 bytes aleatórios em base64url, mostrado no computador, válido por 10 minutos, com no máximo cinco códigos vivos; o mais antigo cai. O resgate é de uso único e compara em tempo constante com todos os códigos vivos. As tentativas são limitadas a 3 por minuto por origem e 10 por minuto no total.
 
 O canal de pareamento aceita exatamente um `pair`, responde e fecha com `4100`. O pedido exige nome de até 100 caracteres e plataforma `ios`, `macos` ou `android` — `web` só com sessão vinculada —, além do código. O aparelho pareado por QR nasce `local`; sem sessão de nuvem recebe `Control` e `Screen`. A Web recebe só `WebChat`, com concessão de 24 horas, e a reconexão revalida o formato exato dessa concessão.
+
+O cadastro do executor de um computador (`redeem` em `host/src/computers/pairing.rs`) é outro caminho: exige nome de até 100 caracteres e plataforma `macos`, `linux` ou `windows`, e recusa uma chave já cadastrada.
 
 Sem código vivo, o Hub recusa com `PairingClosed` antes de qualquer criptografia. Código expirado, assinatura ruim, versão incompatível e excesso de tentativas têm códigos de recusa e de fechamento próprios; o app mostra uma mensagem fixa para cada um. O código de confirmação de seis dígitos (SAS) é derivado das chaves e nonces e pode ser conferido nas duas telas.
 

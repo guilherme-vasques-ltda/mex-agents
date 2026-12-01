@@ -32,9 +32,9 @@ struct DesafioWire {
     expires_at: i64,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct RegistroWire {
+pub(super) struct RegistroWire {
     environment: String,
     owner_ref: String,
     paired_device_key: String,
@@ -46,22 +46,121 @@ struct RegistroWire {
     signature: String,
 }
 
+impl RegistroWire {
+    pub(super) fn registro(&self) -> Result<RegistroAparelho> {
+        Ok(RegistroAparelho {
+            vinculo: Vinculo {
+                ambiente: self.environment.clone(),
+                titular: self.owner_ref.clone(),
+                aparelho: crypto::unb64_n(&self.device_key)?,
+                geracao_ancora: self.anchor_generation,
+                epoca_pareamento: self.pairing_generation,
+            },
+            chave_pareada: crypto::unb64_n(&self.paired_device_key)?,
+            dono: crypto::unb64_n(&self.owner_digest)?,
+            vence: self.expires_at,
+            assinatura: crypto::unb64_n(&self.signature)?,
+        })
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct ContextoWire {
+    pub(super) deployment_id: String,
+    pub(super) manifest_hash: String,
+    pub(super) computer_id: String,
+    pub(super) grant_id: String,
+    pub(super) host_transport_key: String,
+    pub(super) hub_key: String,
+    worker_root: String,
+    context_signature: String,
+    pub(super) pairing_record: RegistroWire,
+}
+
+impl ContextoWire {
+    fn conferir(
+        &self,
+        tx: &rusqlite::Connection,
+        hub: &Hub,
+        ambiente: &str,
+        (admin, worker): (&[u8; 32], &[u8; 32]),
+        (wire, registro): (&Envelope, &RegistroAparelho),
+    ) -> Result<()> {
+        ensure!(
+            self.pairing_record == wire.pairing_record && self.hub_key == wire.challenge.hub_key,
+            "contexto de inscrição divergente"
+        );
+        self.conferir_instalacao(tx, hub, ambiente, (admin, worker), registro)
+    }
+
+    pub(super) fn conferir_instalacao(
+        &self,
+        tx: &rusqlite::Connection,
+        hub: &Hub,
+        ambiente: &str,
+        (admin, worker): (&[u8; 32], &[u8; 32]),
+        registro: &RegistroAparelho,
+    ) -> Result<()> {
+        let cfg = crate::store::bootstrap::config(tx)?.context("implantação não instalada")?;
+        let dispositivo =
+            crate::store::device_on(tx, &self.pairing_record.paired_device_key)?.context("aparelho sem concessão")?;
+        let transporte = hub.identity.sign_pub();
+        let chave_hub = crypto::unb64_n(&self.hub_key)?;
+        let chaves = [*admin, *worker, transporte, registro.chave_pareada, registro.vinculo.aparelho, chave_hub];
+        ensure!(
+            cfg.env == ambiente
+                && cfg.deployment_id == self.deployment_id
+                && cfg.manifest_hash == self.manifest_hash
+                && cfg.computer_id == self.computer_id
+                && cfg.sign_key == self.host_transport_key
+                && hub.identity.computer_id() == self.computer_id
+                && crypto::b64(&transporte) == self.host_transport_key
+                && crypto::b64(worker) == self.worker_root
+                && crypto::b64(&chave_hub) == self.hub_key
+                && dispositivo.source == crate::store::DeviceSource::Account
+                && dispositivo.platform == "macos"
+                && dispositivo.grant_id.as_deref() == Some(self.grant_id.as_str())
+                && chaves.into_iter().collect::<std::collections::HashSet<_>>().len() == 6,
+            "contexto de inscrição divergente"
+        );
+        let prefixo = [
+            "mexerica-composio-context-v1",
+            &self.deployment_id,
+            &self.manifest_hash,
+            &self.computer_id,
+            &self.grant_id,
+            &self.host_transport_key,
+            &self.hub_key,
+            &self.worker_root,
+        ];
+        let registro_bytes = registro.bytes();
+        let campos =
+            registro_bytes.strip_prefix(b"mexerica-composio-pairing-record-v2\0").context("registro inválido")?;
+        let mut bytes = prefixo.join("\0").into_bytes();
+        bytes.push(0);
+        bytes.extend_from_slice(campos);
+        crypto::verify(admin, &bytes, &crypto::unb64_n(&self.context_signature)?)
+    }
+}
+
 struct Config {
     admin: [u8; 32],
     worker: [u8; 32],
     ambiente: String,
     modo: Inscricao,
     envelope: Envelope,
+    contexto: Option<ContextoWire>,
 }
 
-fn raiz(raw: &str) -> Option<[u8; 32]> {
+pub(super) fn raiz(raw: &str) -> Option<[u8; 32]> {
     let bytes = crypto::unb64_n(raw).ok()?;
     let chave = VerifyingKey::from_bytes(&bytes).ok()?;
     (!chave.is_weak() && crypto::b64(&bytes) == raw).then_some(bytes)
 }
 
 impl Config {
-    fn carregar(env: impl Fn(&str) -> Option<String>) -> Option<Self> {
+    fn carregar(env: impl Fn(&str) -> Option<String>, envelope_a2: Option<&str>) -> Option<Self> {
         let admin = raiz(&env("MEXERICA_COMPOSIO_ADMIN_ROOT_KEY")?)?;
         let worker = raiz(&env("MEXERICA_COMPOSIO_WORKER_ROOT_KEY")?)?;
         if admin == worker {
@@ -72,11 +171,20 @@ impl Config {
             "create" => Inscricao::Criacao,
             s => Inscricao::Reinscricao { geracao_revogada: s.strip_prefix("replace:")?.parse().ok()? },
         };
-        let raw = env("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE")?;
+        let legado;
+        let raw = if let Some(raw) = envelope_a2 {
+            raw
+        } else {
+            legado = env("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE")?;
+            &legado
+        };
         if raw.len() > 4096 {
             return None;
         }
-        Some(Self { admin, worker, ambiente, modo, envelope: serde_json::from_str(&raw).ok()? })
+        let contexto = env("MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT")
+            .filter(|raw| raw.len() <= 4096)
+            .and_then(|raw| serde_json::from_str(&raw).ok());
+        Some(Self { admin, worker, ambiente, modo, envelope: serde_json::from_str(raw).ok()?, contexto })
     }
 
     fn admitir(
@@ -84,24 +192,12 @@ impl Config {
         hub: &Hub,
         caller: &Caller,
         obter_chave: impl FnOnce(&[u8; 32]) -> Result<SigningKey>,
-    ) -> Result<Pendente> {
+    ) -> Result<(Pendente, RegistroAparelho)> {
         let wire = &self.envelope;
         let r = &wire.pairing_record;
         let c = &wire.challenge;
         let chave = crypto::unb64_n(caller.device_key())?;
-        let registro = RegistroAparelho {
-            vinculo: Vinculo {
-                ambiente: r.environment.clone(),
-                titular: r.owner_ref.clone(),
-                aparelho: crypto::unb64_n(&r.device_key)?,
-                geracao_ancora: r.anchor_generation,
-                epoca_pareamento: r.pairing_generation,
-            },
-            chave_pareada: crypto::unb64_n(&r.paired_device_key)?,
-            dono: crypto::unb64_n(&r.owner_digest)?,
-            vence: r.expires_at,
-            assinatura: crypto::unb64_n(&r.signature)?,
-        };
+        let registro = r.registro()?;
         conferir_titular(caller, &r.paired_device_key, &registro.dono)?;
         ensure!(registro.vinculo.ambiente == self.ambiente, "ambiente divergente");
         let desafio = Desafio {
@@ -136,21 +232,63 @@ impl Config {
             &crypto::unb64_n(&wire.worker_signature)?,
             crate::store::now_ms(),
         )?;
-        Autoridade::proprio_with_db(hub, caller, |_, geracao| {
+        Autoridade::proprio_with_db(hub, caller, |tx, geracao| {
             ensure!(geracao == Some(pendente.vinculo.epoca_pareamento), "pareamento divergente");
-            Ok(())
+            self.conferir_contexto(tx, hub, caller, &registro)
         })?;
-        Ok(pendente)
+        Ok((pendente, registro))
+    }
+
+    fn conferir_contexto(
+        &self,
+        tx: &rusqlite::Connection,
+        hub: &Hub,
+        caller: &Caller,
+        registro: &RegistroAparelho,
+    ) -> Result<()> {
+        if Autoridade::de_requisicao(caller).is_some_and(Autoridade::inscricao_a2) {
+            self.contexto.as_ref().context("contexto de inscrição ausente")?.conferir(
+                tx,
+                hub,
+                &self.ambiente,
+                (&self.admin, &self.worker),
+                (&self.envelope, registro),
+            )?;
+        }
+        Ok(())
     }
 }
 
 pub(crate) fn call(hub: &Hub, caller: &Caller, metodo: &str, b: &Value) -> Result<Value> {
+    if Autoridade::de_requisicao(caller).is_some_and(Autoridade::inscricao_a2) {
+        return Err(Forbidden.into());
+    }
+    call_env(hub, caller, metodo, b, None)
+}
+
+pub(crate) fn call_a2(hub: &Hub, caller: &Caller, metodo: &str, b: &Value) -> Result<Value> {
+    if !Autoridade::de_requisicao(caller).is_some_and(Autoridade::inscricao_a2) {
+        return Err(Forbidden.into());
+    }
+    let b = crate::fork::workspace::conferir_pedido(hub, crate::api::origem(caller), b.clone())?;
+    let objeto = b.as_object().ok_or(Forbidden)?;
+    let envelope = objeto.get("envelope").and_then(Value::as_str).ok_or(Forbidden)?;
+    match metodo {
+        "composioEnrollmentChallenge" if objeto.len() == 1 => {}
+        "composioEnrollmentConfirm"
+            if objeto.len() == 3 && objeto.contains_key("nonce") && objeto.contains_key("deviceSignature") => {}
+        _ => return Err(Forbidden.into()),
+    }
+    call_env(hub, caller, metodo, &b, Some(envelope)).map_err(|_| Forbidden.into())
+}
+
+fn call_env(hub: &Hub, caller: &Caller, metodo: &str, b: &Value, envelope_a2: Option<&str>) -> Result<Value> {
     atender(
         hub,
         caller,
         metodo,
         b,
-        || Config::carregar(|nome| std::env::var(nome).ok()),
+        || Config::carregar(|nome| std::env::var(nome).ok(), envelope_a2),
         |esperada| chave_local(hub, esperada),
     )
 }
@@ -167,7 +305,7 @@ fn atender(
         return Err(Forbidden.into());
     }
     let conf = config().context("inscrição Composio indisponível")?;
-    let p = conf.admitir(hub, caller, &obter_chave).map_err(|_| Forbidden)?;
+    let (p, registro) = conf.admitir(hub, caller, &obter_chave).map_err(|_| Forbidden)?;
     if metodo == "composioEnrollmentChallenge" {
         return Ok(serde_json::to_value(conf.envelope)?);
     }
@@ -175,7 +313,11 @@ fn atender(
     let nonce = b["nonce"].as_str().filter(|s| s.len() == 43).context("nonce inválido")?;
     ensure!(crypto::b64(&p.desafio.nonce) == nonce, "nonce divergente");
     let sig = b["deviceSignature"].as_str().filter(|s| s.len() == 86).context("prova inválida")?;
-    let prova = p.confirmar_pareado(hub, caller, obter_chave, &crypto::unb64_n(sig)?).map_err(|_| Forbidden)?;
+    let prova = p
+        .confirmar_pareado(hub, caller, obter_chave, &crypto::unb64_n(sig)?, |tx| {
+            conf.conferir_contexto(tx, hub, caller, &registro)
+        })
+        .map_err(|_| Forbidden)?;
     Ok(json!({"hubSignature": crypto::b64(&prova)}))
 }
 
@@ -198,6 +340,111 @@ mod tests {
         let geracao = original.geracao_capturada().expect("geração do aparelho");
         let autoridade = original.para_requisicao(hub.workspace.atual(), geracao).expect("admissão do pedido");
         Caller::Device { key, scopes, autoridade: Some(Arc::new(autoridade)) }
+    }
+
+    #[test]
+    fn contexto_independente_confere_assinatura_e_implantacao_local() {
+        let dir = tempfile::tempdir().expect("pasta isolada");
+        let store = Store::open(&dir.path().join("teste.db")).expect("SQLite isolado");
+        let identity = Identity::load_or_create(dir.path()).expect("identidade fictícia");
+        let hub = Hub::new(store, "hub-ficticio".into(), identity, "teste".into(), 0);
+        let cenário = super::super::Cenario::novo();
+        let admin = cenário.raiz;
+        let worker = SigningKey::from_bytes(&crypto::random());
+        let pareada = SigningKey::from_bytes(&crypto::random()).verifying_key().to_bytes();
+        let cfg = crate::store::bootstrap::TrustedGeneration {
+            generation: crypto::b64(&crypto::random::<32>()),
+            issuer_key_id: "emissor-ficticio".into(),
+            issuer_key: crypto::b64(admin.verifying_key().as_bytes()),
+            issuer: "https://issuer.example.invalid".into(),
+            deployment_id: "implantacao-ficticia".into(),
+            env: cenário.vinculo.ambiente.clone(),
+            manifest_hash: "a".repeat(64),
+            resource_digest: "b".repeat(64),
+            computer_id: hub.identity.computer_id(),
+            sign_key: hub.identity.sign_pub_b64(),
+            box_key: hub.identity.box_pub_b64(),
+        };
+        hub.store.bootstrap_install_generation(&cfg).expect("instalação isolada");
+        let grant = "grt_ficticia";
+        let device = Device {
+            key: crypto::b64(&pareada),
+            name: "Aparelho fictício".into(),
+            platform: "macos".into(),
+            source: DeviceSource::Account,
+            grant_id: Some(grant.into()),
+            scopes: vec![Scope::A2Session],
+            lease_until: Some(now_ms() + 60_000),
+            created_at: now_ms(),
+            last_seen_at: None,
+        };
+        hub.store.put_device(&device).expect("concessão fictícia");
+        let desafio = cenário.desafio;
+        let mut registro = RegistroAparelho {
+            vinculo: cenário.vinculo,
+            chave_pareada: pareada,
+            dono: [3; 32],
+            vence: desafio.vence,
+            assinatura: [0; 64],
+        };
+        registro.assinatura = crypto::sign(&admin, &registro.bytes());
+        let hub_key = crypto::b64(cenário.hub.verifying_key().as_bytes());
+        let worker_root = crypto::b64(worker.verifying_key().as_bytes());
+        let record = json!({
+            "environment": registro.vinculo.ambiente, "ownerRef": registro.vinculo.titular,
+            "pairedDeviceKey": device.key, "deviceKey": crypto::b64(&registro.vinculo.aparelho),
+            "ownerDigest": crypto::b64(&registro.dono), "anchorGeneration": registro.vinculo.geracao_ancora,
+            "pairingGeneration": registro.vinculo.epoca_pareamento, "expiresAt": registro.vence,
+            "signature": crypto::b64(&registro.assinatura)
+        });
+        let wire: Envelope = serde_json::from_value(json!({
+            "challenge": {"environment": desafio.ambiente, "ownerRef": desafio.titular, "hubKey": hub_key,
+                "deviceKey": crypto::b64(&desafio.aparelho), "anchorGeneration": desafio.geracao_ancora,
+                "pairingGeneration": desafio.epoca_pareamento, "operation": "create", "revokedGeneration": 0,
+                "nonce": crypto::b64(&desafio.nonce), "issuedAt": desafio.emitido, "expiresAt": desafio.vence},
+            "workerSignature": "", "pairingRecord": record
+        }))
+        .expect("envelope sintético");
+        let campos: [&str; 15] = [
+            &cfg.deployment_id,
+            &cfg.manifest_hash,
+            &cfg.computer_id,
+            grant,
+            &cfg.sign_key,
+            &hub_key,
+            &worker_root,
+            &cfg.env,
+            &registro.vinculo.titular,
+            &device.key,
+            record["deviceKey"].as_str().unwrap(),
+            record["ownerDigest"].as_str().unwrap(),
+            &registro.vinculo.geracao_ancora.to_string(),
+            &registro.vinculo.epoca_pareamento.to_string(),
+            &registro.vence.to_string(),
+        ];
+        let mensagem = format!("mexerica-composio-context-v1\0{}", campos.join("\0"));
+        let mut contexto: ContextoWire = serde_json::from_value(json!({
+            "deploymentId": cfg.deployment_id, "manifestHash": cfg.manifest_hash, "computerId": cfg.computer_id,
+            "grantId": grant, "hostTransportKey": cfg.sign_key, "hubKey": hub_key, "workerRoot": worker_root,
+            "contextSignature": crypto::b64(&crypto::sign(&admin, mensagem.as_bytes())), "pairingRecord": record
+        }))
+        .expect("contexto sintético");
+        let db = hub.store.db.locked();
+        let validar = |ctx: &ContextoWire| {
+            ctx.conferir(
+                &db,
+                &hub,
+                &cfg.env,
+                (admin.verifying_key().as_bytes(), worker.verifying_key().as_bytes()),
+                (&wire, &registro),
+            )
+        };
+        assert!(validar(&contexto).is_ok());
+        let assinatura = std::mem::replace(&mut contexto.context_signature, crypto::b64(&registro.assinatura));
+        assert!(validar(&contexto).is_err());
+        contexto.context_signature = assinatura;
+        contexto.grant_id = "grt_outra".into();
+        assert!(validar(&contexto).is_err());
     }
 
     #[test]
@@ -286,7 +533,7 @@ mod tests {
                 caller,
                 metodo,
                 corpo,
-                || Config::carregar(|k| env.get(k).cloned()),
+                || Config::carregar(|k| env.get(k).cloned(), None),
                 |key| chave_do_hub(&entry, key),
             )
         };
@@ -390,14 +637,22 @@ mod tests {
             ("MEXERICA_COMPOSIO_ENROLLMENT_MODE", "create".to_owned()),
             ("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE", envelope.to_string()),
         ]);
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_none());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
         env.insert("MEXERICA_COMPOSIO_ADMIN_ROOT_KEY", env["MEXERICA_COMPOSIO_WORKER_ROOT_KEY"].clone());
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_none());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
         env.insert("MEXERICA_COMPOSIO_ADMIN_ROOT_KEY", admin);
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_some());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_some());
+        for invalid in ["{}".to_owned(), " ".repeat(4097)] {
+            env.insert("MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT", invalid);
+            assert!(Config::carregar(|k| env.get(k).cloned(), None).expect("configuração legada").contexto.is_none());
+        }
+        assert!(Config::carregar(|k| env.get(k).cloned(), Some("{}")).is_none());
+        let raw = env.remove("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE").expect("envelope legado");
+        assert!(Config::carregar(|k| env.get(k).cloned(), Some(&raw)).is_some());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
         let mut v1 = envelope;
         v1["challenge"].as_object_mut().expect("desafio").remove("pairingGeneration");
         env.insert("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE", v1.to_string());
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_none());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
     }
 }

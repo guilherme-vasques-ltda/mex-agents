@@ -107,10 +107,18 @@ impl Report {
     }
 }
 
+pub(super) const MOTIVOS_DO_ELECTRON: [&str; 7] =
+    ["abnormal-exit", "killed", "crashed", "oom", "launch-failed", "integrity-failure", "memory-eviction"];
+
 /// `reportError`: an exception this computer's own app or terminal UI caught.
 pub fn report(hub: &Hub, body: &Value) -> anyhow::Result<()> {
-    let report = Report::deserialize(body)?;
+    let mut report = Report::deserialize(body)?;
     anyhow::ensure!(report.process != Process::Host, "unknown process");
+    // A mensagem de um erro do app pode levar texto do usuário: sai só um dos motivos que o
+    // Electron nomeia em `render-process-gone` e `child-process-gone`, nunca uma frase.
+    if !MOTIVOS_DO_ELECTRON.contains(&report.value.as_str()) {
+        report.value.clear();
+    }
     capture(hub, Event::Exception, report.properties());
     Ok(())
 }

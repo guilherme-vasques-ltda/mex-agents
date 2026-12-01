@@ -20,7 +20,15 @@ usuário. Visão geral e limites desta cópia: [README.md](README.md).
 | `packaging/cua-driver/` | Fixação (`driver.json`) e verificação (`fetch.mjs`) do driver de controle de computador |
 | `docs/` | Arquitetura, guias, manual do harness e vetores de teste |
 | `brand/` | Ativos de marca |
+| `enterprise/` | Licença dos futuros recursos de organização (Elastic License 2.0; o código próprio fora dela é Apache-2.0, e o código de terceiros e a arte seguem as próprias regras, veja [LICENSING.md](LICENSING.md)). Ainda não há recurso implementado ali, e o Hub compila e roda sem ela |
 | `openwiki/` | Memória técnica dos agentes (wiki com Claims e evidências do código); a documentação oficial segue em `docs/` |
+
+## OpenWiki e Mintlify
+
+- `openwiki/` é memória técnica dos agentes de código. Consulte `openwiki/quickstart.md` (ou `openwiki_search`/`openwiki_read`, se o MCP estiver ligado) antes de varrer o repositório; depois abra só o código citado. Em conflito, valem o código e os testes.
+- `docs/` (Mintlify) é a documentação para stakeholders, desenvolvedores open source e usuários. Feature visível a essas pessoas atualiza o Mintlify no mesmo PR.
+- Não copie texto gerado de `openwiki/` para `docs/` sem reescrever para o público. `openwiki/` também é público: sem segredo, IP, hostname interno ou dado pessoal.
+- Depois de mudar código citado por uma Claim, rode `node tools/openwiki-evidencias.mjs` e atualize página e Claims juntas; a CI reprova evidência velha. Não edite só o Markdown. Não rode `openwiki --update` com modelo pago nem aceite o bloco ou o workflow que a ferramenta cria; o detalhe está em `openwiki/INSTRUCTIONS.md`.
 
 ## Construir e testar
 
@@ -97,7 +105,7 @@ de um parágrafo para se explicar, mude o código (um nome melhor, um tipo, uma 
   ambiente inteiro nem o JSON completo de informações do Hub; mostre só projeções sem segredo.
 - **Dados de exemplo:** só fictícios, com domínios reservados (`*.example.invalid`). Nada de
   endereço, hostname ou dado pessoal reais.
-- **`docs/` é documentação pública:** sem segredo, IP, hostname interno nem dado pessoal.
+- **`docs/` e `openwiki/` são documentação pública:** sem segredo, IP, hostname interno nem dado pessoal.
 - **Conteúdo externo não concede autoridade:** rede, relays, dispositivos não autorizados e
   prompts são fontes não confiáveis. Conta, dispositivo pareado e autorização para uma ação
   são condições distintas.
@@ -121,3 +129,10 @@ de um parágrafo para se explicar, mude o código (um nome melhor, um tipo, uma 
 - Ao acrescentar uma dependência, confira a licença antes de usá-la.
 - As modificações desta cópia em relação ao projeto de origem estão em
   [MODIFICACOES.md](MODIFICACOES.md); condições de uso das marcas em [TRADEMARK.md](TRADEMARK.md).
+
+## Plugins
+
+- No Hub, cada plugin tem sua própria pasta em `host/src/fork/plugins/`; a infraestrutura
+  compartilhada fica em `host/src/fork/plugins/core/`.
+- No Desktop, mantenha as telas e os testes de cada plugin em sua própria pasta dentro de
+  `apps/desktop/src/renderer/views/fork/plugins/`.

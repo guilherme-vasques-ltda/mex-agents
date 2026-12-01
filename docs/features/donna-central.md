@@ -74,8 +74,8 @@ de reduzir movimento e fica parada quando o bot precisa de uma resposta sua.
 
 Busca, seções recolhidas e filtros de seção não escondem o cartão. O filtro de
 computador controla quais Hubs aparecem; cada Hub visível tem seu próprio cartão.
-A busca geral também encontra o principal, inclusive em snapshots antigos que
-ainda o marquem como oculto. No trilho compacto, o avatar permanece no topo, com
+A busca da barra lateral não lista o principal entre os resultados, esteja ele
+marcado como oculto ou não; durante a busca, ele segue no cartão fixo. No trilho compacto, o avatar permanece no topo, com
 status, contador e resumo acessível.
 
 O menu **…** oferece **Marcar como lida**, **Editar perfil** e **Recomeçar a principal…** (recomeço legado da
