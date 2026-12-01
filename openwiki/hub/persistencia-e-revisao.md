@@ -32,7 +32,7 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 ## Dono e forma
 
-O Hub guarda estado, bots, conversas e dispositivos em um banco SQLite aberto na pasta de dados; `Store` concentra a conexão (num mutex observado) e as travas de equipe, conector e memória. Toda mutação carimba uma `rev` global monotônica na tabela `kv`: clientes sincronizam com `since: rev` e não precisam de log de eventos separado. As chamadas são síncronas; a única leitura em massa — o catch-up de um cliente novo — é limitada por bot, e a busca de histórico passa por `spawn_blocking`.
+O Hub guarda estado, bots, conversas e dispositivos em um banco SQLite aberto na pasta de dados; `Store` concentra a conexão (num mutex observado) e as travas de equipe, conector e memória. As escritas sincronizadas de bots e entradas usam uma `rev` global monotônica na tabela `kv`: clientes sincronizam com `since: rev` e não precisam de log de eventos separado. As chamadas são síncronas; a única leitura em massa — o catch-up de um cliente novo — é limitada por bot, e a busca de histórico passa por `spawn_blocking`.
 
 ## Pasta de dados e ambientes
 
@@ -44,7 +44,7 @@ Main, Dev e Open têm pastas, portas, rótulos de serviço e cofre distintos (`.
 
 ## Revisão global e sincronização
 
-`next_rev` incrementa `rev` em `kv` na mesma transação da escrita, e bots e entradas recebem a revisão nova. `entries_since` devolve o que mudou depois de `since`; um cliente novo (`since == 0`) recebe só as entradas mais recentes por bot e pagina as antigas com `history`, com teto de 200 por bot no stream. `scoped_events_stream_at` monta o catch-up em ordem de `rev`, começa com `hello` trazendo a `rev` atual, host, Space e grupos, filtra por Space e audiência e segue com os eventos ao vivo; um evento perdido pede `resync`. Duplicatas são inofensivas porque o cliente faz upsert por id/rev.
+`next_rev` incrementa `rev` em `kv` na mesma transação da escrita, e bots e entradas recebem a revisão nova. `entries_since` devolve o que mudou depois de `since`; um cliente novo (`since == 0`) recebe só as entradas mais recentes por bot e pagina as antigas com `history`, com teto de 200 por bot no stream. `scoped_events_stream_at` monta o catch-up em ordem de `rev`, começa com `hello` trazendo a `rev` atual, host, Space e grupos, filtra por Space e audiência e segue com os eventos ao vivo; um evento perdido pede `resync`. Duplicatas são inofensivas porque o cliente faz upsert por id/rev. O vínculo interno do Composio não publica eventos nem incrementa a revisão global.
 
 ## Invariantes de escrita e integridade do arquivo
 

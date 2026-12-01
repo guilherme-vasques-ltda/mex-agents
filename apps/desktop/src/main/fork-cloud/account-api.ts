@@ -1,3 +1,4 @@
+import { parseComposioSpaceProof } from './fork-composio-space-proof'
 import { signatureHeader, unb64url, type DeviceSigner } from './crypto'
 import { deviceSigner } from './device-keys'
 import { matchesDeployment } from './pins'
@@ -28,9 +29,10 @@ export type AccountIntent =
   | { kind: 'composioEnrollmentChallenge'; operation: 'create' | 'replace'; hubKey: string }
   | { kind: 'composioEnrollmentConfirm'; nonce: string; deviceSignature: string; hubSignature: string }
   | ({ kind: 'composioExecutionAuthorization'; signature: string } & ComposioExecutionChallenge)
+  | { kind: 'composioExecutionSpace'; localSpaceKey: string; hubProof: string; deadline: number; signature: string }
 export type AccountResult = { kind: 'ok'; value: Record<string, unknown> } | { kind: 'notSent' | 'unknown' | 'unavailable' } | { kind: 'refused'; status: number; code: string }
 
-type Route = { method: 'GET' | 'POST' | 'DELETE'; path: string; body?: object; signed?: 'sign' | 'register'; composioSignature?: string }
+type Route = { method: 'GET' | 'POST' | 'DELETE'; path: string; body?: object; signed?: 'sign' | 'register'; composioSignature?: string; hubProof?: string; deadline?: number }
 const id = (value: unknown, prefix: string) => typeof value === 'string' && new RegExp(`^${prefix}[A-Za-z0-9_-]{1,60}$`).test(value)
 const computer = (value: unknown) => typeof value === 'string' && unb64url(value, 16) !== null
 const bytes = (value: unknown, count: number) => unb64url(value, count) !== null
@@ -86,7 +88,15 @@ function route(intent: AccountIntent): Route | null {
       if (!keys(intent, ['kind', 'challenge', 'localSpaceKey', 'hubKey', 'hubGeneration', 'deadline', 'signature']) ||
           !bytes(challenge, 32) || !bytes(localSpaceKey, 32) || !bytes(hubKey, 32) || !bytes(signature, 64) ||
           !Number.isSafeInteger(hubGeneration) || hubGeneration <= 0 || !Number.isSafeInteger(deadline) || deadline <= Date.now()) return null
-      return { method: 'POST', path: '/v1/composio/execution-authorizations', body: { challenge, localSpaceKey, hubKey, hubGeneration, deadline }, composioSignature: signature }
+      return { method: 'POST', path: '/v1/composio/execution-authorizations', body: { challenge, localSpaceKey, hubKey, hubGeneration, deadline }, composioSignature: signature, deadline }
+    }
+    case 'composioExecutionSpace': {
+      const { localSpaceKey, hubProof, deadline, signature } = intent
+      const proof = parseComposioSpaceProof(hubProof, Date.now())
+      if (!keys(intent, ['kind', 'localSpaceKey', 'hubProof', 'deadline', 'signature']) ||
+          !proof || proof.deadline !== deadline || !bytes(localSpaceKey, 32) || !bytes(signature, 64)) return null
+      return { method: 'POST', path: '/v1/composio/execution-spaces', body: { localSpaceKey },
+        hubProof, composioSignature: signature, deadline }
     }
     default: return null
   }
@@ -139,12 +149,13 @@ export class AccountApi {
       }
       if (payload) headers['Content-Type'] = 'application/json'
       if (route.composioSignature) headers['Mexerica-Composio-Device'] = route.composioSignature
+      if (route.hubProof) headers['Mexerica-Hub-Proof'] = route.hubProof
       if (route.signed) {
         const signer = await this.signerFor(route.signed)
         if (!this.principal.current()) return { kind: 'notSent' }
         headers['Codync-Sig'] = signatureHeader(signer, route.method, url, payload)
       }
-      if (!this.principal.current() || (intent.kind === 'composioExecutionAuthorization' && intent.deadline <= Date.now())) return { kind: 'notSent' }
+      if (!this.principal.current() || (route.deadline !== undefined && route.deadline <= Date.now())) return { kind: 'notSent' }
       sent = true
       const response = await fetch(url, { method: route.method, headers, body: payload, redirect: 'error', signal: AbortSignal.timeout(20_000) })
       if (!this.principal.current()) return { kind: 'unknown' }

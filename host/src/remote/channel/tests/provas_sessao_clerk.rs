@@ -201,6 +201,10 @@ async fn atestado_gerenciado_nao_entra_pela_via_direta_nem_pela_inscricao() {
     sem_desafio.send(json!({"id": 1, "m": "composioExecutionAuthorize", "b": {}})).await;
     assert_eq!(fim(&mut sem_desafio).await, (close::PROTOCOL, Value::Null));
 
+    let mut sem_autorizacao = conectado_via(&hub, key.clone(), Via::Relay).await;
+    sem_autorizacao.send(json!({"id": 1, "m": "composioExecutionBindSpace", "b": {}})).await;
+    assert_eq!(fim(&mut sem_autorizacao).await, (close::PROTOCOL, Value::Null));
+
     let mut inscricao = conectado_via(&hub, key, Via::Relay).await;
     assert!(inscricao.call(1, "composioEnrollmentIdentity", json!({})).await["ok"].is_object());
     inscricao.send(json!({"id": 2, "m": "composioExecutionChallenge", "b": corpo})).await;

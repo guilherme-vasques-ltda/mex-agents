@@ -1,4 +1,5 @@
-import type { AccountApi, ComposioExecutionChallenge } from './account-api.ts'
+import { parseComposioSpaceProof } from './fork-composio-space-proof.ts'
+import type { AccountApi, AccountResult, ComposioExecutionChallenge } from './account-api.ts'
 import type { Channel } from './channel.ts'
 import { b64url, unb64url, type DeviceSigner } from './crypto.ts'
 import { verifyEnrollmentContext, type EnrollmentInstallation } from './fork-composio-enrollment-proof.ts'
@@ -40,7 +41,22 @@ export async function readActiveComposioContext(api: Pick<AccountApi, 'execute'>
   return { context, hubGeneration }
 }
 
-export async function attestComposioExecutionChannel({ api, channel, current, signer, context, hubGeneration, localSpaceId }: Run): Promise<boolean> {
+function attestation(response: AccountResult, expected: ComposioExecutionChallenge, kind: 'channel' | 'space',
+  challenge: string): Record<string, unknown> | null {
+  if (response.kind !== 'ok' || Object.keys(response.value).length !== 1 || !Object.hasOwn(response.value, 'attestation')) return null
+  const raw = response.value.attestation
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || Object.keys(raw).length !== attestationFields.length ||
+      attestationFields.some(key => !Object.hasOwn(raw, key))) return null
+  const fields = raw as Record<string, unknown>
+  if (fields.kind !== kind || fields.challenge !== challenge || fields.localSpaceKey !== expected.localSpaceKey ||
+      fields.hubKey !== expected.hubKey || fields.hubGeneration !== expected.hubGeneration || fields.credentialDigest !== '' ||
+      !unb64url(fields.signature, 64)) return null
+  if (kind === 'channel' ? fields.spaceId !== '' : typeof fields.spaceId !== 'string' ||
+      !fields.spaceId.startsWith('sp_') || !unb64url(fields.spaceId.slice(3), 16)) return null
+  return fields
+}
+
+export async function bindComposioExecutionSpace({ api, channel, current, signer, context, hubGeneration, localSpaceId }: Run): Promise<boolean> {
   const live = () => current() && channel.isOpen
   try {
     if (!live() || b64url(signer.publicKey) !== context.pairedDeviceKey) return false
@@ -56,16 +72,29 @@ export async function attestComposioExecutionChannel({ api, channel, current, si
     const signature = b64url(signer.sign(proof))
     if (!valid()) return false
     const response = await api.execute({ kind: 'composioExecutionAuthorization', ...parsed, signature })
-    if (!valid() || response.kind !== 'ok' || Object.keys(response.value).length !== 1 || !Object.hasOwn(response.value, 'attestation')) return false
-    const raw = response.value.attestation
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || Object.keys(raw).length !== attestationFields.length ||
-        attestationFields.some(key => !Object.hasOwn(raw, key))) return false
-    const proofFields = raw as Record<string, unknown>
-    if (proofFields.kind !== 'channel' || proofFields.challenge !== challenge || proofFields.localSpaceKey !== localSpaceKey ||
-        proofFields.hubKey !== hubKey || proofFields.hubGeneration !== hubGeneration || proofFields.spaceId !== '' ||
-        proofFields.credentialDigest !== '' || !unb64url(proofFields.signature, 64)) return false
-    const ack = await channel.call('composioExecutionAuthorize', { attestation: raw }, 10_000, valid, undefined, 'local')
-    return current() && Date.now() < deadline && ack.kind === 'ok' && !!ack.value && typeof ack.value === 'object' &&
+    if (!valid()) return false
+    const channelProof = attestation(response, parsed, 'channel', challenge)
+    if (!channelProof) return false
+    const request = await channel.call('composioExecutionAuthorize', { attestation: channelProof }, 10_000, valid, undefined, 'local')
+    if (!valid() || request.kind !== 'ok' || !request.value || typeof request.value !== 'object' ||
+        Array.isArray(request.value) || Object.keys(request.value).length !== 2) return false
+    const body = request.value as Record<string, unknown>
+    if (body.localSpaceKey !== localSpaceKey || typeof body.hubProof !== 'string') return false
+    const hubProof = body.hubProof
+    const spaceProof = parseComposioSpaceProof(hubProof, Date.now())
+    if (!spaceProof || spaceProof.deadline > deadline) return false
+    const requestLive = () => valid() && Date.now() < spaceProof.deadline
+    if (!requestLive()) return false
+    const deviceSignature = b64url(signer.sign(Buffer.from(
+      ['mexerica-composio-execution-device-v1', context.environment, hubProof].join('\0'))))
+    if (!requestLive()) return false
+    const space = await api.execute({ kind: 'composioExecutionSpace', localSpaceKey, hubProof,
+      deadline: spaceProof.deadline, signature: deviceSignature })
+    if (!requestLive()) return false
+    const spaceAttestation = attestation(space, parsed, 'space', spaceProof.requestId)
+    if (!spaceAttestation) return false
+    const ack = await channel.call('composioExecutionBindSpace', { attestation: spaceAttestation }, 10_000, requestLive, undefined, 'local')
+    return current() && Date.now() < spaceProof.deadline && ack.kind === 'ok' && !!ack.value && typeof ack.value === 'object' &&
       !Array.isArray(ack.value) && Object.keys(ack.value).length === 0
   } catch { return false }
 }
