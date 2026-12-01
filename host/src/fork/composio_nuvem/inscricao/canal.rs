@@ -34,7 +34,7 @@ struct DesafioWire {
 
 #[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct RegistroWire {
+pub(super) struct RegistroWire {
     environment: String,
     owner_ref: String,
     paired_device_key: String,
@@ -46,18 +46,36 @@ struct RegistroWire {
     signature: String,
 }
 
+impl RegistroWire {
+    pub(super) fn registro(&self) -> Result<RegistroAparelho> {
+        Ok(RegistroAparelho {
+            vinculo: Vinculo {
+                ambiente: self.environment.clone(),
+                titular: self.owner_ref.clone(),
+                aparelho: crypto::unb64_n(&self.device_key)?,
+                geracao_ancora: self.anchor_generation,
+                epoca_pareamento: self.pairing_generation,
+            },
+            chave_pareada: crypto::unb64_n(&self.paired_device_key)?,
+            dono: crypto::unb64_n(&self.owner_digest)?,
+            vence: self.expires_at,
+            assinatura: crypto::unb64_n(&self.signature)?,
+        })
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct ContextoWire {
-    deployment_id: String,
-    manifest_hash: String,
-    computer_id: String,
-    grant_id: String,
-    host_transport_key: String,
-    hub_key: String,
+pub(super) struct ContextoWire {
+    pub(super) deployment_id: String,
+    pub(super) manifest_hash: String,
+    pub(super) computer_id: String,
+    pub(super) grant_id: String,
+    pub(super) host_transport_key: String,
+    pub(super) hub_key: String,
     worker_root: String,
     context_signature: String,
-    pairing_record: RegistroWire,
+    pub(super) pairing_record: RegistroWire,
 }
 
 impl ContextoWire {
@@ -69,15 +87,29 @@ impl ContextoWire {
         (admin, worker): (&[u8; 32], &[u8; 32]),
         (wire, registro): (&Envelope, &RegistroAparelho),
     ) -> Result<()> {
+        ensure!(
+            self.pairing_record == wire.pairing_record && self.hub_key == wire.challenge.hub_key,
+            "contexto de inscrição divergente"
+        );
+        self.conferir_instalacao(tx, hub, ambiente, (admin, worker), registro)
+    }
+
+    pub(super) fn conferir_instalacao(
+        &self,
+        tx: &rusqlite::Connection,
+        hub: &Hub,
+        ambiente: &str,
+        (admin, worker): (&[u8; 32], &[u8; 32]),
+        registro: &RegistroAparelho,
+    ) -> Result<()> {
         let cfg = crate::store::bootstrap::config(tx)?.context("implantação não instalada")?;
         let dispositivo =
-            crate::store::device_on(tx, &wire.pairing_record.paired_device_key)?.context("aparelho sem concessão")?;
+            crate::store::device_on(tx, &self.pairing_record.paired_device_key)?.context("aparelho sem concessão")?;
         let transporte = hub.identity.sign_pub();
-        let chave_hub = crypto::unb64_n(&wire.challenge.hub_key)?;
+        let chave_hub = crypto::unb64_n(&self.hub_key)?;
         let chaves = [*admin, *worker, transporte, registro.chave_pareada, registro.vinculo.aparelho, chave_hub];
         ensure!(
-            self.pairing_record == wire.pairing_record
-                && cfg.env == ambiente
+            cfg.env == ambiente
                 && cfg.deployment_id == self.deployment_id
                 && cfg.manifest_hash == self.manifest_hash
                 && cfg.computer_id == self.computer_id
@@ -86,7 +118,6 @@ impl ContextoWire {
                 && crypto::b64(&transporte) == self.host_transport_key
                 && crypto::b64(worker) == self.worker_root
                 && crypto::b64(&chave_hub) == self.hub_key
-                && self.hub_key == wire.challenge.hub_key
                 && dispositivo.source == crate::store::DeviceSource::Account
                 && dispositivo.platform == "macos"
                 && dispositivo.grant_id.as_deref() == Some(self.grant_id.as_str())
@@ -122,7 +153,7 @@ struct Config {
     contexto: Option<ContextoWire>,
 }
 
-fn raiz(raw: &str) -> Option<[u8; 32]> {
+pub(super) fn raiz(raw: &str) -> Option<[u8; 32]> {
     let bytes = crypto::unb64_n(raw).ok()?;
     let chave = VerifyingKey::from_bytes(&bytes).ok()?;
     (!chave.is_weak() && crypto::b64(&bytes) == raw).then_some(bytes)
@@ -166,19 +197,7 @@ impl Config {
         let r = &wire.pairing_record;
         let c = &wire.challenge;
         let chave = crypto::unb64_n(caller.device_key())?;
-        let registro = RegistroAparelho {
-            vinculo: Vinculo {
-                ambiente: r.environment.clone(),
-                titular: r.owner_ref.clone(),
-                aparelho: crypto::unb64_n(&r.device_key)?,
-                geracao_ancora: r.anchor_generation,
-                epoca_pareamento: r.pairing_generation,
-            },
-            chave_pareada: crypto::unb64_n(&r.paired_device_key)?,
-            dono: crypto::unb64_n(&r.owner_digest)?,
-            vence: r.expires_at,
-            assinatura: crypto::unb64_n(&r.signature)?,
-        };
+        let registro = r.registro()?;
         conferir_titular(caller, &r.paired_device_key, &registro.dono)?;
         ensure!(registro.vinculo.ambiente == self.ambiente, "ambiente divergente");
         let desafio = Desafio {

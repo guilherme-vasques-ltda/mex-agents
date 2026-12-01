@@ -6,6 +6,7 @@ use std::time::Instant;
 use zeroize::Zeroizing;
 
 mod canal;
+pub(crate) mod execucao;
 pub(crate) use canal::{call, call_a2};
 
 const WORKER: &str = "mexerica-composio-enroll-worker-v2";

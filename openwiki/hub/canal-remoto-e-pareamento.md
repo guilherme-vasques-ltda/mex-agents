@@ -40,6 +40,10 @@ Um aparelho pareado com controle, ou com escopo de sessão A2 pelo relay, pode p
 
 O app oficial para Mac envia o envelope do Worker nas duas chamadas A2. A configuração administrativa do Hub fica fora desse envelope; a confirmação nativa precede as assinaturas, e a inscrição não aumenta o escopo do aparelho. Quando há uma marca local de confirmação pendente, a retomada consulta apenas o Worker e não abre outro canal A2. O app implementa a consulta do comprovante de retirada para o resumo e a geração exatos da marca, mesmo sem a chave pareada. Os testes de canal, confirmação e consulta são separados; o ensaio de ponta a ponta no Mac oficial com Worker ainda falta.
 
+### Modo de atestado do Composio gerenciado
+
+`composioExecutionChallenge` e `composioExecutionAuthorize` ficam fora do despacho geral e da inscrição. A primeira mensagem abre esse modo somente pelo relay com a concessão A2 do Mac e vínculo pessoal. A segunda consome o desafio do próprio canal, verifica a prova do Worker e fecha a conexão. Qualquer outro método ou mensagem com assinatura, cancelamento ou prova de posse é erro de protocolo. O teste de atestado não prova inscrição, emissão de credencial ou execução.
+
 ## Autorização de aparelho
 
 `authorize` distingue dispositivo local de dispositivo de conta. Local continua valendo enquanto não for revogado; aparelho de conta só vale enquanto a nuvem confirmou o estado na conexão atual e a concessão (`lease_until`) não venceu. Uma origem pessoal já possuída não é readmissão de uso: cai em `LeaseExpired`. Posse de workspace bloqueado vira `Revoked`.
