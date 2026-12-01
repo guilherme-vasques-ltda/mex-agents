@@ -12,3 +12,4 @@
 - [Modelos, roteamento e consumo](roteamento-e-consumo.md) - Escolha fixa de modelo no Hub, checkpoint de roteamento no despacho do turno, leitura local de uso e teto de gasto fail-closed antes do envio do prompt.
 - [Rotinas, agenda e heartbeat](rotinas-e-heartbeat.md) - Criação e execução de rotinas no Hub, gatilhos e agendador, desfecho por report_routine_result, entrega de webhook e checagem silenciosa de heartbeat.
 - [Sessões por bot](sessoes-por-bot.md) - Catálogo de sessões, sessão principal, título e admissão do turno na transação do permit.
+- [Telemetria](telemetria.md) - O que o Hub envia ao PostHog em cada modo, erros só por categoria e atividade por conta.

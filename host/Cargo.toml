@@ -43,7 +43,7 @@ path = "src/bin/codync-hostw.rs"
 
 # The memory crate builds here and is mirrored to its own repository (docs/reference/memoria/bot-memory.md#packaging).
 [workspace]
-members = ["crates/memory", "crates/mail-read"]
+members = ["crates/memory", "src/fork/plugins/mail_manager/mail-read"]
 
 [target.'cfg(target_os = "macos")'.build-dependencies]
 cc = "1"

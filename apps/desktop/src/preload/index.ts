@@ -181,7 +181,7 @@ const bridge: CodyncBridge = {
     set: (id) => ipcRenderer.invoke('appIcon:set', id),
   },
   app: {
-    reportError: (_report) => {},
+    reportError: (report) => ipcRenderer.send('app:reportError', report),
     openExternal: (url) => ipcRenderer.send('app:openExternal', url),
     openMemoryFile: (path) => ipcRenderer.send('app:openMemoryFile', path),
     copy: (text) => ipcRenderer.send('app:copy', text),

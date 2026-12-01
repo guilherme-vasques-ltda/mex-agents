@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio::sync::Notify;
 
 fn fixture(name: &str) -> Value {
-    let data: Value = serde_json::from_str(include_str!("../../../fixtures/mail_read_offline_vectors.json")).unwrap();
+    let data: Value = serde_json::from_str(include_str!("../fixtures/mail_read_offline_vectors.json")).unwrap();
     data["vectors"].as_array().unwrap().iter().find(|v| v["name"] == name).unwrap().clone()
 }
 

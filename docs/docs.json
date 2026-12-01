@@ -114,7 +114,8 @@
           {
             "group": "Privacidade",
             "pages": [
-              "usuarios/privacidade"
+              "usuarios/privacidade",
+              "usuarios/telemetria"
             ]
           }
         ]
