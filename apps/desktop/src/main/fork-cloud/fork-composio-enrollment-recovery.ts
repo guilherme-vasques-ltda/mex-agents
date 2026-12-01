@@ -12,7 +12,8 @@ export async function recoverRetiredEnrollment(api: Pick<AccountApi, 'execute'>,
         proof.value.kind !== 'retired' || proof.value.context !== pending.context || proof.value.generation !== pending.generation) return 'unknown'
     const unchanged = await journal.read()
     if (!current() || unchanged?.context !== pending.context || unchanged.generation !== pending.generation) return 'unknown'
-    await journal.resolve()
+    try { await journal.resolve() }
+    catch { if (await journal.read() !== null) return 'unknown' }
     return 'retired'
   } catch {
     return 'unknown'

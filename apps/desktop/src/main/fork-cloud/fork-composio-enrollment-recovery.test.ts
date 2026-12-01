@@ -99,6 +99,34 @@ test('a retirada já gravada permanece conclusiva se a janela ficar indisponíve
   assert.equal(await journal.read(), null)
 })
 
+test('após falha de sincronização pós-unlink, só a ausência sincronizada encerra a retirada', async t => {
+  const root = await fs.mkdtemp(join(tmpdir(), 'enrollment-recovery-'))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const journal = enrollmentJournal(root, 'a'.repeat(64))
+  const open = fs.open.bind(fs)
+  for (const failures of [1, 2]) {
+    await journal.begin(pending)
+    let syncAttempts = 0
+    const patch = t.mock.method(fs, 'open', async (...args: Parameters<typeof open>) => {
+      const handle = await open(...args)
+      if (args[0] === root) {
+        const sync = handle.sync.bind(handle)
+        handle.sync = async () => {
+          if (++syncAttempts <= failures) throw new Error('fixture: fsync')
+          await sync()
+        }
+      }
+      return handle
+    })
+    try {
+      assert.equal(await recoverRetiredEnrollment({ execute: async () => ok(receipt) }, journal, () => true),
+        failures === 1 ? 'retired' : 'unknown')
+      assert.equal(syncAttempts, 2)
+    } finally { patch.mock.restore() }
+    assert.equal(await journal.read(), null)
+  }
+})
+
 test('o Main consulta sem custódia e não confunde recuperação com inscrição ativa', async t => {
   const root = await fs.mkdtemp(join(tmpdir(), 'enrollment-recovery-'))
   t.after(() => fs.rm(root, { recursive: true, force: true }))

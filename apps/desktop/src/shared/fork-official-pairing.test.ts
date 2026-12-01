@@ -96,7 +96,8 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
     const frame = { url: 'file:///fixture/index.html?window=chat' }
     const navigation = new Map<string, () => void>()
     const sender = { mainFrame: frame, isDestroyed: () => false, send() {}, on(name: string, fn: () => void) { navigation.set(name, fn) } }
-    let calledEnrollment = 0, minimized = false, minimizeAfterRetirement = false
+    let calledEnrollment = 0, minimized = false
+    let retirementFence: 'none' | 'minimize' | 'navigate' = 'none'
     let statusRead: 'interrupted' | 'unregistered' | 'active' | 'retired' = 'unregistered'
     const launch = () => registerForkCloudService(account as never, {} as never, {} as never,
       () => [{ isDestroyed: () => false, isVisible: () => true, isMinimized: () => minimized, webContents: sender }] as never, [frame.url], undefined,
@@ -113,7 +114,10 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
           assert.equal(live(), false)
           return 'unregistered'
         }
-        if (intent.kind === 'composioStatus' && statusRead === 'retired' && minimizeAfterRetirement) minimized = true
+        if (intent.kind === 'composioStatus' && statusRead === 'retired') {
+          if (retirementFence === 'minimize') minimized = true
+          if (retirementFence === 'navigate') navigation.get('did-start-navigation')!()
+        }
         return statusRead === 'interrupted' ? 'unregistered' : statusRead
       } : undefined)
     let service = launch()
@@ -188,7 +192,7 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
         assert.equal((await invoke({ kind: 'composioStatus', context: 'fixture', generation: 1 })).state.kind, 'notSent')
         assert.equal((await invoke({ kind: 'composioConfirm' })).state.kind, 'notSent')
         assert.equal(calledEnrollment, 7)
-        minimizeAfterRetirement = true
+        retirementFence = 'minimize'
         assert.equal((await invoke({ kind: 'composioStatus' })).composioEnrollment, 'refused')
         minimized = false
         assert.equal((await invoke({ kind: 'composioPrepare', computerId: x.cid })).composioEnrollment, 'unknown')
@@ -199,6 +203,11 @@ for (const outcome of ['success', 'wrongOwner', 'lostReply', 'wrongDeployment', 
         assert.equal(calledEnrollment, 8)
         assert.equal((await invoke({ kind: 'composioPrepare', computerId: x.cid })).composioEnrollment, 'refused')
         assert.equal(calledEnrollment, 9)
+        retirementFence = 'navigate'
+        assert.equal((await invoke({ kind: 'composioStatus' })).composioEnrollment, 'refused')
+        navigation.get('did-navigate')!()
+        assert.equal((await invoke({ kind: 'composioStatus' })).composioEnrollment, 'retired')
+        assert.equal(calledEnrollment, 10)
       } else {
         assert.equal((await invoke({ kind: 'composioStatus', computerId: x.cid })).composioEnrollment, 'refused')
         assert.equal(calledEnrollment, 0)
