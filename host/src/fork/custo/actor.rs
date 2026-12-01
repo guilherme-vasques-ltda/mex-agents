@@ -36,9 +36,19 @@ impl Actor {
     }
 
     pub(super) fn cost_finish(&mut self, done: &Done) {
-        if let Some(pending) = self.cost_turn.take()
-            && let Err(error) = pending.finish(&self.hub.store, done.as_ref().ok())
+        let Some(pending) = self.cost_turn.take() else { return };
+        if pending.sent()
+            && let Ok(answer) = done.as_ref()
         {
+            let tokens = crate::fork::custo::Tokens::from_answer(answer);
+            crate::analytics::fork_telemetria::tokens_processados(
+                &self.hub,
+                &self.cfg.backend,
+                pending.model(),
+                &tokens,
+            );
+        }
+        if let Err(error) = pending.finish(&self.hub.store, done.as_ref().ok()) {
             tracing::warn!(%error, "não foi possível gravar o uso do turno");
         }
     }

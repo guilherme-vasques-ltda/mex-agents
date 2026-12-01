@@ -27,9 +27,9 @@ O catálogo só lista as fichas `outlook` e `microsoft-365` quando o pedido é d
 
 ## Inscrição do dispositivo
 
-A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnrollmentConfirm`. O despacho da API os entrega a `composio_nuvem::inscricao::call` depois da checagem de permissão do dispositivo, e os dois constam da lista de métodos de `acesso_rpc`. A janela de uma inscrição é de 120 segundos.
+A inscrição usa dois métodos, `composioEnrollmentChallenge` e `composioEnrollmentConfirm`. Na via de controle, o despacho da API os entrega a `composio_nuvem::inscricao::call` depois da checagem de permissão do dispositivo, e os dois constam da lista de métodos de `acesso_rpc`. A janela de uma inscrição é de 120 segundos.
 
-O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. O artefato oficial com configuração de relay pode concluir o vínculo A2 com a sessão verificada do titular. Isso não inscreve o dispositivo no Composio: o desktop não envia desafio ou confirmação, e o Hub recusa ambos nessa via.
+O [modo restrito do canal remoto](canal-remoto-e-pareamento.md#modo-restrito-de-inscrição) é iniciado na primeira mensagem cifrada. O artefato oficial com configuração de relay pode concluir o vínculo A2 com a sessão verificada do titular. Isso não inscreve o Hub no Composio. O Hub aceita desafio e confirmação A2 apenas no canal dedicado via relay, sem passar pelo despacho geral. Exige `MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT`, assinado e separado do desafio, e confere o contexto também na transação de consumo do nonce. O desktop ainda não envia essas chamadas.
 
 ## Chave própria por Space
 
@@ -45,5 +45,5 @@ Essa conta abre uma sessão MCP servida pelo próprio Hub (transporte `hub`), se
 
 ## Lacunas
 
-- **Google e Microsoft 100% pelo Composio, conectores próprios congelados.** É decisão de produto. O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados. Para a Microsoft, o código não mostra trava nem bandeira que desligue o conector próprio, e o repositório não prova como o congelamento é aplicado: o conector aparece no catálogo nas condições da seção anterior, e todos os escopos declarados são de leitura. Para o Google, esta página não descreve o conector próprio.
+- **Conectores de Google e Microsoft.** O código prova a lista de substituições e que o worker está desligado; não prova que os fluxos próprios de Google e Microsoft estão bloqueados. Para a Microsoft, o código não mostra trava nem bandeira que desligue o conector próprio, e o repositório não prova como o congelamento é aplicado: o conector aparece no catálogo nas condições da seção anterior, e todos os escopos declarados são de leitura. Para o Google, esta página não descreve o conector próprio.
 - **Conexão pelo catálogo.** Sem worker, nenhum serviço é conectado por aqui; o que o worker real fará não está neste repositório.

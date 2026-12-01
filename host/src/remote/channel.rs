@@ -981,12 +981,6 @@ impl Channel {
             self.send(resposta).await;
             return Ok(None);
         }
-        if self.via == Via::InscricaoComposio
-            && matches!(self.caller.as_ref(), Caller::Device { autoridade: Some(a), .. } if a.inscricao_a2())
-        {
-            self.send(sessao::erro_canal(id, sessao::Recusa::RoleInsufficient)).await;
-            return Ok(None);
-        }
         let posse = Posse { th: &self.th, nonces: &mut self.nonces };
         if let Err(recusa) =
             sessao::conferir_pedido(&self.hub, &self.key, posse, self.sessao.as_ref(), &metodo, &v["pop"])
@@ -1144,10 +1138,13 @@ impl Channel {
             return;
         };
         let (hub, jobs, tx) = (self.hub.clone(), self.jobs.clone(), self.tx.clone());
+        let inscricao_a2 = self.relay
+            && self.via == Via::InscricaoComposio
+            && autoridade::Autoridade::de_requisicao(&caller).is_some_and(autoridade::Autoridade::inscricao_a2);
         let mut list = self.jobs.locked();
         let task = tokio::spawn(async move {
             let _slot = slot;
-            requisicao_autorizada::executar(id, method, b, hub, caller, jobs, (tx, admissao)).await;
+            requisicao_autorizada::executar(id, method, b, hub, caller, jobs, (tx, admissao, inscricao_a2)).await;
         });
         list.insert(id, Job::Request(task.abort_handle(), admissao));
     }

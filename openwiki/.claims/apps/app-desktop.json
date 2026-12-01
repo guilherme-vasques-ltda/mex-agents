@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1c47ca9e1416fcf5f64651550ecd4b8188073badacc489821549d7ba78cf9522",
+  "pageVersion": "sha256:b5f3d708318dddf34a12e2652d39c4f76a1f326784c2e181027cbe1ec51de196",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -17,11 +17,11 @@
       "statement": "As janelas do chat são criadas com sandbox e contextIsolation ativos e usam o preload como única ponte entre renderer e Electron.",
       "evidence": [
         {
-          "resource": "repo://apps/desktop/src/main/index.ts#L155-L155",
+          "resource": "repo://apps/desktop/src/main/index.ts#L165-L165",
           "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWYxN2I2MWMwNTBjZTVjMDMwZDIzOGI2ZTMzODZlZDhlNzVkYTNjMDFkZDRmNGUxZThjZTZkY2M1MjMyYTVjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY0ZmVhMTAyMmUzNWMyODkyNzUzN2I3YzA2YTI1NDAzMmYxYjcxOWVjZGFiMDk3OTBjMTc2MmZmODAxZjQ1MSJ9"
         },
         {
-          "resource": "repo://apps/desktop/src/main/index.ts#L196-L196",
+          "resource": "repo://apps/desktop/src/main/index.ts#L206-L206",
           "version": "repo-lines-v1:sha256:efaad807600fa19b4ff8730dd410f10762f990fb5b3724d647ff989e32bb5a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZhYWQ4MDc2MDBmYTE5YjRmZjg3MzBkZDQxMGYxMDc2MmY5OTBmYjViMzcyNGQ2NDdmZjk4OWUzMmJiNWE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk5ZTBhNDdlZWJhNjYwNTczNjljODFjZjAyZDkxZTA1YzQ2ZGM4NGYzNWRiNzQ2OWRjNmJmNWI1YzhlNGQyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU4YzAzMmI5NDlmYjliZWU4OTEzMjVmMGYxZmJjN2E3ZThmOWZhZjMyNWZlMDZmMmU2ZmM0NTk1MWVjZWRhMyJ9"
         },
         {
@@ -101,8 +101,22 @@
           "version": "repo-lines-v1:sha256:2b8bebd8dcdf01af5f8d4625d4f608053cd432a8f2e0f6d56f7e6339fae73319:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU1NGJjNjdiNGViY2Q1M2I0M2VhZDExYWI3OTlmNDBkMTU1N2VhNGM1YTRiY2RhMWE0ZjU5MDQ0MDkyNWZjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk0NTdiOTZmODQzOWU3MjhhMDI0YzRmZGFiMWUyZWM5MzMwMjE0YzZlN2I0MGU5NDA5ZWI0NGEyZGY2Nzc3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWY0ZmM0MDZhYzEzNDc5NzcwOTUzNjljNmM2MWZmYzc5ZGJhYzI0MzM4ZjhlOGMyNDQ3ZTYyMWEwZTY0MTRlMSJ9"
         },
         {
-          "resource": "repo://host/src/remote/cloud.rs#L949-L969",
+          "resource": "repo://host/src/remote/cloud.rs#L950-L970",
           "version": "repo-lines-v1:sha256:b85397f22339755f463085e8c941022795a4c031eed0b6154ee4e0aeb8d3d0a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0YTlhZTBlZTc3MDQxZTFkNjBhMjM0ODlmZWM1NGFlZmUxYjFjMTVlOTE2MGU0MmRmYTIzODMyOGJjZmY3N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhZjYzNWJlMThlOTk0ZDRhZDdiNTA3ZTAxODU4Y2I4MzFjYjU0MWE1YzIwYzFjNTRhZThhYzg1M2Q5ODI4YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhM2RhYjY2MjNhMTRkMmFhMWM1YjdkN2U4ODBjZTg5Y2RhMGUyOWQ3MDVhYjc5NzY5ZjBkYmFmZDI1ZDNjNGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_060e8afc26748a7743061ca93713698e",
+      "statement": "O app não pede desafio ou confirmação da inscrição ao vincular o titular. O Hub só encaminha a inscrição A2 pelo canal dedicado via relay.",
+      "evidence": [
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L37-L44",
+          "version": "repo-lines-v1:sha256:448c8332e75b144978b5832bda72f6584392dd672b91eae19c39a332d37b3bff:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVmZGRjZDkzMTNjMTk4NjlmNWFlZmU2OGFiYzc2YWEyZTA5YTkxYzk4ZmIwNjA3OTZlZWI3MjI3YmZlNjQxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M4NjA1MWI4OGU1NjY0MWNkNTExODAyNDhkYTg5NjI1MGY5MDgzNTFmYmY1YTE0NTZjZDk3MzZlMmJmN2JjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTBlODBmMTEzNjM2NTJlMGFkZWViNmEzZmE4NWMxOTU3NzZhZmZhZmUyYTNjYzc4ODU0MTRjODgyZWZjNWQ1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDdiYzI3ZWI4ZTgwN2Q0NmY1Y2IyYjI1ODQxNzk3MTg2ZDlmNzUyNmUyZDVjNWM4ZWEwMzA4YWUyNjgyMDgzMSJ9"
+        },
+        {
+          "resource": "repo://host/src/remote/channel.rs#L1141-L1148",
+          "version": "repo-lines-v1:sha256:9de16a494efaadddfe8c37c062fe85ccf327473670d56ff58954ce5406abd9f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdmZjliMmU0NTIyODNjNWQwMWEzYTZmMDIyODM3Yzg2NGQ0MTRjNWZkZTY4MTNiOGIyMGU1NTQ1MmJiNTQ3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljMTM1OTA2NjU2MzIzZDFjNWVhNDE2NTRlZTY2YWZiNTg1YWNkY2ZhZWFjYTEyMWQ1ZTMwYmYxOTNlZWRkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxY2ZlZDgzODc4N2E3NWI4Yzk5NjBhZmNhNzBjMTQyY2UwNjZkNDg3Y2EzNTI0Y2I1Zjk4ZWY2YjFmMzdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UzNGRiZTBlZWQyZGVjZTA4Njk5NDljZTQ4MjU0NTRlN2YzNTJhNTNlNDFhMjg1ODVkYjYwZmEwMjEzNzViZCJ9"
         }
       ]
     }

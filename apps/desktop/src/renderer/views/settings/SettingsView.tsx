@@ -275,7 +275,6 @@ export function GeneralSettings() {
 function AjudaESobre() {
   const app = useApp()
   const t = useT()
-  const open = window.codync.appScheme === 'mexerica-open'
   const store = app.selectedStore ?? app.local
   return (
     <CardForm>
@@ -287,7 +286,7 @@ function AjudaESobre() {
         </Superficie>
       )}
       {store ? <Superficie><EspacoUsado source={store} /></Superficie> : null}
-      {!open && forkFeatures.analytics && <PrivacySettings />}
+      {forkFeatures.analytics && <PrivacySettings />}
     </CardForm>
   )
 }
@@ -341,7 +340,7 @@ function TeamAutonomy({ store: source }: { store: BotStore }) {
   )
 }
 
-/** Product analytics on this computer's host; only the computer itself may change it. */
+/** O interruptor da telemetria completa do Hub deste computador; a regra do que sai fica no Hub. */
 function PrivacySettings() {
   const app = useApp()
   const local = useModel(app.local)

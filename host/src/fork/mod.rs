@@ -109,6 +109,7 @@ pub(crate) mod instalacao_script;
 pub(crate) mod instrucao_geral;
 pub(crate) mod lider_canal;
 #[allow(dead_code, reason = "Base de permissões publicada antes do painel e do transporte; sem runtime novo.")]
+#[path = "plugins/mail_manager/mod.rs"]
 pub(crate) mod mail_manager;
 pub(crate) mod mailbox;
 pub(crate) mod memory;
