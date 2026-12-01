@@ -23,7 +23,7 @@ A Mexerica é feita de três partes: o app (este repositório), o site e o servi
 ## Plugins do Hub
 
 O núcleo compartilhado (registro e persistência) fica em `host/src/fork/plugins/core/`.
-A implementação do WhatsApp fica em `host/src/fork/plugins/whatsapp/`.
+O WhatsApp fica em `host/src/fork/plugins/whatsapp/`. O Gerente de e-mail fica em `host/src/fork/plugins/mail_manager/`, junto da crate independente de leitura `mail-read/`.
 
 ## O que é público
 
