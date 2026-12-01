@@ -129,7 +129,7 @@ fn raiz(raw: &str) -> Option<[u8; 32]> {
 }
 
 impl Config {
-    fn carregar(env: impl Fn(&str) -> Option<String>) -> Option<Self> {
+    fn carregar(env: impl Fn(&str) -> Option<String>, envelope_a2: Option<&str>) -> Option<Self> {
         let admin = raiz(&env("MEXERICA_COMPOSIO_ADMIN_ROOT_KEY")?)?;
         let worker = raiz(&env("MEXERICA_COMPOSIO_WORKER_ROOT_KEY")?)?;
         if admin == worker {
@@ -140,14 +140,20 @@ impl Config {
             "create" => Inscricao::Criacao,
             s => Inscricao::Reinscricao { geracao_revogada: s.strip_prefix("replace:")?.parse().ok()? },
         };
-        let raw = env("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE")?;
+        let legado;
+        let raw = if let Some(raw) = envelope_a2 {
+            raw
+        } else {
+            legado = env("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE")?;
+            &legado
+        };
         if raw.len() > 4096 {
             return None;
         }
         let contexto = env("MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT")
             .filter(|raw| raw.len() <= 4096)
             .and_then(|raw| serde_json::from_str(&raw).ok());
-        Some(Self { admin, worker, ambiente, modo, envelope: serde_json::from_str(&raw).ok()?, contexto })
+        Some(Self { admin, worker, ambiente, modo, envelope: serde_json::from_str(raw).ok()?, contexto })
     }
 
     fn admitir(
@@ -238,7 +244,7 @@ pub(crate) fn call(hub: &Hub, caller: &Caller, metodo: &str, b: &Value) -> Resul
     if Autoridade::de_requisicao(caller).is_some_and(Autoridade::inscricao_a2) {
         return Err(Forbidden.into());
     }
-    call_env(hub, caller, metodo, b)
+    call_env(hub, caller, metodo, b, None)
 }
 
 pub(crate) fn call_a2(hub: &Hub, caller: &Caller, metodo: &str, b: &Value) -> Result<Value> {
@@ -247,22 +253,23 @@ pub(crate) fn call_a2(hub: &Hub, caller: &Caller, metodo: &str, b: &Value) -> Re
     }
     let b = crate::fork::workspace::conferir_pedido(hub, crate::api::origem(caller), b.clone())?;
     let objeto = b.as_object().ok_or(Forbidden)?;
+    let envelope = objeto.get("envelope").and_then(Value::as_str).ok_or(Forbidden)?;
     match metodo {
-        "composioEnrollmentChallenge" if objeto.is_empty() => {}
+        "composioEnrollmentChallenge" if objeto.len() == 1 => {}
         "composioEnrollmentConfirm"
-            if objeto.len() == 2 && objeto.contains_key("nonce") && objeto.contains_key("deviceSignature") => {}
+            if objeto.len() == 3 && objeto.contains_key("nonce") && objeto.contains_key("deviceSignature") => {}
         _ => return Err(Forbidden.into()),
     }
-    call_env(hub, caller, metodo, &b).map_err(|_| Forbidden.into())
+    call_env(hub, caller, metodo, &b, Some(envelope)).map_err(|_| Forbidden.into())
 }
 
-fn call_env(hub: &Hub, caller: &Caller, metodo: &str, b: &Value) -> Result<Value> {
+fn call_env(hub: &Hub, caller: &Caller, metodo: &str, b: &Value, envelope_a2: Option<&str>) -> Result<Value> {
     atender(
         hub,
         caller,
         metodo,
         b,
-        || Config::carregar(|nome| std::env::var(nome).ok()),
+        || Config::carregar(|nome| std::env::var(nome).ok(), envelope_a2),
         |esperada| chave_local(hub, esperada),
     )
 }
@@ -507,7 +514,7 @@ mod tests {
                 caller,
                 metodo,
                 corpo,
-                || Config::carregar(|k| env.get(k).cloned()),
+                || Config::carregar(|k| env.get(k).cloned(), None),
                 |key| chave_do_hub(&entry, key),
             )
         };
@@ -611,18 +618,22 @@ mod tests {
             ("MEXERICA_COMPOSIO_ENROLLMENT_MODE", "create".to_owned()),
             ("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE", envelope.to_string()),
         ]);
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_none());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
         env.insert("MEXERICA_COMPOSIO_ADMIN_ROOT_KEY", env["MEXERICA_COMPOSIO_WORKER_ROOT_KEY"].clone());
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_none());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
         env.insert("MEXERICA_COMPOSIO_ADMIN_ROOT_KEY", admin);
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_some());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_some());
         for invalid in ["{}".to_owned(), " ".repeat(4097)] {
             env.insert("MEXERICA_COMPOSIO_ENROLLMENT_CONTEXT", invalid);
-            assert!(Config::carregar(|k| env.get(k).cloned()).expect("configuração legada").contexto.is_none());
+            assert!(Config::carregar(|k| env.get(k).cloned(), None).expect("configuração legada").contexto.is_none());
         }
+        assert!(Config::carregar(|k| env.get(k).cloned(), Some("{}")).is_none());
+        let raw = env.remove("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE").expect("envelope legado");
+        assert!(Config::carregar(|k| env.get(k).cloned(), Some(&raw)).is_some());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
         let mut v1 = envelope;
         v1["challenge"].as_object_mut().expect("desafio").remove("pairingGeneration");
         env.insert("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE", v1.to_string());
-        assert!(Config::carregar(|k| env.get(k).cloned()).is_none());
+        assert!(Config::carregar(|k| env.get(k).cloned(), None).is_none());
     }
 }

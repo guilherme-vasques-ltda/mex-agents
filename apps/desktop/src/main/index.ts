@@ -467,7 +467,10 @@ if (yieldsToInstall()) {
       if (factory) registerForkCloudService(account, factory, { captureLocal: () => null }, () => chat ? [chat] : [], [rendererURL('chat')], undefined, async (...args) => {
         const { bindOfficialPairing } = await import('./fork-cloud/fork-official-pairing')
         return bindOfficialPairing(...args)
-      })
+      }, process.platform === 'darwin' && officialLoginConfig?.composioAdminRoot && officialLoginConfig.composioWorkerRoot ? async (...args) => {
+        const { officialComposioEnrollment } = await import('./fork-cloud/fork-composio-enrollment-main')
+        return officialComposioEnrollment(...args)
+      } : undefined)
     } else if (forkFeatures.cloudAccess) {
       const factory = registerForkCloud(account)
       if (factory) registerForkCloudService(account, factory, localSSH, generalWindows, [rendererURL('chat'), rendererURL('pairing'), rendererURL('island')], () => [chat, pairing].some(w => !!w && !w.isDestroyed() && w.isVisible() && !w.isMinimized()))

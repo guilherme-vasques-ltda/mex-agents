@@ -157,8 +157,9 @@ O pareamento não libera acesso geral ao Hub nem inscreve o Hub no Composio.
 O Hub aceita desafio e confirmação A2 apenas pelo canal de inscrição no relay,
 com a sessão do titular, a prova de posse do canal, a geração e a concessão
 vigentes, e um contexto administrativo assinado entregue fora do desafio.
-Sem contexto válido, o Hub recusa. O desktop ainda não envia essas chamadas,
-e o caminho existente dos aparelhos locais não muda.
+Sem contexto válido, o Hub recusa. O app oficial para Mac envia o envelope
+assinado pelo Worker nesse canal, sem usar o envelope para escolher raízes
+ou conceder controle. O caminho dos aparelhos locais não muda.
 O A2 anterior conserva os escopos legados; a prova de sessão A2 não converte
 concessões antigas. Antes de voltar a um Hub sem suporte ao escopo de sessão
 A2, revogue essas concessões pelo Hub que as concedeu.
