@@ -1,5 +1,3 @@
-// Mail Manager: a tela do plugin aberto em Extensões → Plugins, no mesmo desenho limpo da do WhatsApp.
-// A lista fechada é fork/plugins/PaginaPlugins.tsx, que só mostra esta tela depois do clique na linha.
 import { avatarDoBot, normalizarAvatarDoBot } from '@shared/fork-avatar-config'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { Button, CardForm, CardSection, Pill, Switch } from '../../../components/Controls'

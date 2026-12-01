@@ -1,4 +1,3 @@
-// Fatia 6 (D454): whatsapp/estados (registro.ts), estados do plugin, do número e do envio, erros do Hub e desconectar (fork/plugins/whatsapp). Chaves completas; docs/guides/idiomas.md.
 export const textos = {
   "whatsapp.estados.avisoFixo": "O WhatsApp pode banir o número. Não mande mensagens em massa. Recomendamos um número só para o bot; no seu número, o risco de bloqueio é seu.",
   "whatsapp.estados.aviso14": "Abra o WhatsApp no celular do chip pelo menos a cada 14 dias, senão o número desconecta.",
