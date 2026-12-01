@@ -46,7 +46,7 @@
     },
     {
       "id": "claim_a88bbafdf825b4615183f3f601dfe43a",
-      "statement": "Fora da edição Open, a consulta aceita só `refresh` booleano; se a leitura autorizada falha, a resposta é `accounts_unavailable` e a configuração fica preservada.",
+      "statement": "Fora da edição Open, a consulta aceita só `refresh` booleano. Falha com `accounts_unavailable` somente quando a sondagem falha, preservando a configuração.",
       "evidence": [
         {
           "resource": "repo://host/src/fork/engine_accounts/mod.rs#L390-L391",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ee7c390dd293c38b8be185a96ad3a17d42eaee1a2045cc229a5f42ff68810ddb",
+  "pageVersion": "sha256:8d7b98c8972393c2e905dec2b3f338d27643d55208f758a6797971a4fd31afdf",
   "claims": [
     {
       "id": "claim_acf6b7dd6e5051b2612d09755674bd6f",
@@ -170,7 +170,7 @@
     },
     {
       "id": "claim_8f70bd4d2de879dc63e43a26e45b947c",
-      "statement": "O RPC `unlockUpload` recebe `botId`, `uploadId` e `password`, responde `{code, needsPassword}` e zera a senha ao sair do escopo sem levá-la ao motor, ao log ou ao disco.",
+      "statement": "O RPC `unlockUpload` recebe `botId`, `uploadId` e `password`, responde `{code, needsPassword}` e zera a senha ao sair do escopo e só a envia ao processo que prepara o anexo.",
       "evidence": [
         {
           "resource": "repo://host/src/api/bots.rs#L321-L328",
@@ -230,7 +230,7 @@
     },
     {
       "id": "claim_b70d6988e2f3b03f8a31e2fe65614f14",
-      "statement": "`save_unlocked` segura a barreira da exclusão de bot, só grava para bot vivo e recusa pasta que não seja a raiz de uploads do bot.",
+      "statement": "`save_unlocked` segura a barreira da exclusão de bot, só grava para bot vivo e recusa pasta de upload que não seja filha direta da raiz de uploads do bot.",
       "evidence": [
         {
           "resource": "repo://host/src/chat/fork_attachments.rs#L1156-L1160",

@@ -23,11 +23,11 @@ A varredura e o envio não se atropelam: o `send` confere os anexos e grava a me
 
 ## Desbloqueio com senha (`unlockUpload`)
 
-O app envia a senha de um PDF pendente ao Hub pelo RPC `unlockUpload`, com `botId`, `uploadId` e `password`, e recebe `{code, needsPassword}`. A senha é zerada ao sair do escopo e não vai ao motor, ao modelo, ao log nem ao disco.
+O app envia a senha de um PDF pendente ao Hub pelo RPC `unlockUpload`, com `botId`, `uploadId` e `password`, e recebe `{code, needsPassword}`. A senha é zerada ao sair do escopo e só vai ao processo que prepara o anexo.
 
 Antes de ler o arquivo, o RPC confere que o bot está vivo, que `uploadId` é um UUID e que a autoridade de quem chamou vale naquele momento. Só um anexo com senha pendente é aceito, e cada upload tem no máximo 5 tentativas a cada 10 minutos. A contagem fica na memória do processo: um reinício a zera, então ela não barra força bruta durável.
 
-Se o PDF abre, o Hub grava a prévia desbloqueada com `save_unlocked`, marcada com `unlocked: true`. A gravação segura a mesma barreira da exclusão de bot e só aceita a pasta que é a raiz de uploads do bot. Se a senha não abre o PDF (o código não é `lido`, `parcial`, `paginas_nao_lidas` nem `sem_texto`), nada é gravado e a resposta é `needsPassword: true`.
+Se o PDF abre, o Hub grava a prévia desbloqueada com `save_unlocked`, marcada com `unlocked: true`. A gravação segura a mesma barreira da exclusão de bot e só aceita a pasta do upload como filha direta da raiz de uploads do bot. Se a senha não abre o PDF (o código não é `lido`, `parcial`, `paginas_nao_lidas` nem `sem_texto`), nada é gravado e a resposta é `needsPassword: true`.
 
 A limpeza tem dois caminhos, ambos de melhor esforço. Ao apagar uma sessão, `forget_unlocked` tenta apagar os PDFs desbloqueados ou ainda trancados que a sessão citava e que nenhuma outra mensagem cita mais. Ao apagar um bot ou grupo sem contexto, a pasta de uploads dele é removida depois do commit da exclusão. Falha em qualquer um dos dois só gera aviso no log. Cada prévia desbloqueada tem um registro no `kv`: a chave é o prefixo mais a pasta do upload (raiz e id) e o valor é a raiz, para a varredura achar a prévia mesmo depois de a raiz mudar ou o bot sair.
 
