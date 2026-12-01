@@ -27,27 +27,27 @@ impl<'a> Session<'a> {
     }
 
     pub(super) async fn exchange(&mut self, frame: Value) -> Result<Option<Value>> {
-        let method = http::method(&frame)?.to_owned();
-        let (generation, ()) = self.mediation.authorize_send(&frame, &method, || ())?;
+        let mcp_method = http::method(&frame)?.to_owned();
+        let (generation, ()) = self.mediation.authorize_send(&frame, &mcp_method, || ())?;
         self.mediation.intent.validate_live(self.mediation.hub)?;
-        self.mediation.record_send(&method, generation);
-        if method == "notifications/initialized" {
+        self.mediation.record_send(&mcp_method, generation);
+        if mcp_method == "notifications/initialized" {
             return Ok(None);
         }
-        let result = if method == "initialize" {
+        let result = if mcp_method == "initialize" {
             json!({
                 "protocolVersion": mcp_version::PREFERIDA.as_str(), "capabilities": {"tools": {}},
                 "serverInfo": {"name": "composio", "version": "1"}
             })
-        } else if method == "tools/list" {
+        } else if mcp_method == "tools/list" {
             json!({"tools": self.fonte.listar(&self.app).await?})
-        } else if method == "tools/call" {
+        } else if mcp_method == "tools/call" {
             let ferramenta = frame["params"]["name"].as_str().context("Ferramenta MCP inválida")?;
             self.fonte.executar(&self.app, ferramenta, &frame["params"]["arguments"]).await?
         } else {
             bail!("Método MCP indisponível no Composio")
         };
         let response = json!({"jsonrpc": "2.0", "id": frame["id"], "result": result});
-        self.mediation.observe(response, &method).await
+        self.mediation.observe(response, &mcp_method).await
     }
 }
