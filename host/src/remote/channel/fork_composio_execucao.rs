@@ -1,11 +1,14 @@
 use super::{Channel, CloseWith, Via, close};
 use serde_json::{Value, json};
 
-pub(super) use crate::fork::composio_nuvem::inscricao::execucao::Pendente;
+pub(super) use crate::fork::composio_nuvem::inscricao::execucao::{Pendente, VinculoPendente};
 
 pub(super) fn destino(via: &Via, v: &Value) -> bool {
-    matches!(via, Via::ExecucaoComposio(_))
-        || matches!(v["m"].as_str(), Some("composioExecutionChallenge" | "composioExecutionAuthorize"))
+    matches!(via, Via::ExecucaoComposio(_) | Via::VinculoComposio(_))
+        || matches!(
+            v["m"].as_str(),
+            Some("composioExecutionChallenge" | "composioExecutionAuthorize" | "composioExecutionBindSpace")
+        )
 }
 
 impl Channel {
@@ -29,7 +32,16 @@ impl Channel {
                 let Via::ExecucaoComposio(pendente) = std::mem::replace(&mut self.via, Via::Inicial) else {
                     return Err(protocolo);
                 };
-                pendente.autorizar(&self.hub, v["b"].take()).map_err(|_| negado)?;
+                let (pendente, resposta) = pendente.autorizar(&self.hub, v["b"].take()).map_err(|_| negado)?;
+                self.via = Via::VinculoComposio(Box::new(pendente));
+                self.send(json!({"id": id, "ok": resposta})).await;
+                Ok(())
+            }
+            Some("composioExecutionBindSpace") => {
+                let Via::VinculoComposio(pendente) = std::mem::replace(&mut self.via, Via::Inicial) else {
+                    return Err(protocolo);
+                };
+                pendente.confirmar(&self.hub, v["b"].take()).map_err(|_| negado)?;
                 self.send(json!({"id": id, "ok": {}})).await;
                 Err((close::NORMAL, ""))
             }

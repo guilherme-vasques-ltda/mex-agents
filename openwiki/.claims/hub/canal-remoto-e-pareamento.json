@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:091ccc8c35c78dbe4ff43982c0d504e545e6a4bbeb2c76841a3cd98e05152723",
+  "pageVersion": "sha256:854fe3b9a5650f5735c36363d8acfd22d3f4d6030756ec028606b64e12d4f62e",
   "claims": [
     {
       "id": "claim_881541880bfc4075978de79634d2e751",
@@ -85,7 +85,7 @@
       "statement": "O canal de pareamento aceita exatamente um pair, responde e fecha; exige nome de até 100 caracteres, plataforma ios/macos/android (web só com sessão) e código válido; QR nasce local, sem nuvem recebe Control e Screen, Web recebe só WebChat com 24h.",
       "evidence": [
         {
-          "resource": "repo://host/src/remote/channel.rs#L1316-L1441",
+          "resource": "repo://host/src/remote/channel.rs#L1317-L1442",
           "version": "repo-lines-v1:sha256:e5b30889a61ab95ff4039b9e4ba8a363647ea88146eb4452087353f79b689faa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNDc5ODY1MzkxYTJhMjNmOGZmYzdiNGFkNDQ2ZTI3NzY3ZGJhMDI1MjlhN2RkMzE0YTM1ZThkYjQ2YjBkNzVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhODQ5YTIwNGMxYjcxNjgyN2I2NmY0NWVlYzdkOGVkNmEwZDI3YzNiZjU3NzIwY2EzMjI4NmIxZmUwY2ViMzE3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZGM3NDM5MmJjZjViY2MxZGY3MjZmYzFiNzIxZTQ2MTNkZWQzNDQxNjU4MjVlMTUyMzVmNDQ4NzNkMDg1NjJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNWM3Y2MyMDAwMDY0NWIxOWY4MGIwNDE0YjhmYWUxZmFhZTM3ZDM2NGUxN2E5MDQ1ZTFhZmJhYzMwMjEzYjQ5In0"
         }
       ]
@@ -131,7 +131,7 @@
           "version": "repo-lines-v1:sha256:405f0ab9ca0e84af967896e7e3d12034c511be0b76061469843a7a5d169feb74:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNjVlMjA0ODZjMTY3NWMzNjA1MzlhY2QyM2Q1MWRmZTE5NDY0ZmE5ZDJmZmUyMjM5ZGFjYjg4Y2Q5MGI5MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNGE2MDMxYjI2OTQ0NGExYTY3ZDMzYTFlNGE2ZjEyMDJiM2I4NTJhYzBjMWIzZThlNDIzNTc1MmNlM2UzZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5N2Q1MjRmN2ZhZDEwZjc0NzU2ZWY2YTg0Mzk4OTAzYWEwNjM3MDgyNWI2ZWRiNGRlZjgxNzcyOGZlMmM2NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNDU0MGEzYWRlZmM5Y2U5M2FkMTUxNmI4OTUzOWU0NDg1MmM2NDc5ZjYwNWI0ODdkOGJmMGFhYzI0NGM5YjQifQ"
         },
         {
-          "resource": "repo://host/src/remote/channel.rs#L964-L975",
+          "resource": "repo://host/src/remote/channel.rs#L965-L976",
           "version": "repo-lines-v1:sha256:3b9ebff2afff0f46029770469fde913deeca648d2eaf9c0dd360beab4d7ddf21:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzOGEwYWM5MjRiNGQ3NTBkN2U3ZDQ4ZWNiZDVjOGFmNTg2OTdlMzhlNmI5ZTVhNjI4NWQwYzc1Yzg4ODRjM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNTU2NTBmYWJlNjg4MmRhMzIwMzQ4ZGZjNDcxZDUwOTM2NmJmNWI5N2ZiNGU0ZGQzYzUxZmQ3Nzk3NGE1ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NjFhY2Q3ZjMwN2MwOGRkZTZlYjZkYmMwOGY4NTA5MDQ0NjMxMTcxNTUxZTIyZTliNTVjZTNjZTI3NmY5N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NWJlODg0YzA3Y2ZlNTIyMjFhZWZmYWE1Y2IzN2FmZmIyYjNkYzk0NDRkMmMzZmFmYzY3MGJhNDYxZGI2NjcifQ"
         },
         {
@@ -161,7 +161,7 @@
       "statement": "O Hub exige contexto administrativo válido para desafio e confirmação na via A2, admitida apenas pelo relay no canal dedicado. O desktop envia o envelope em ambas as chamadas após autenticar o titular; só assina após a confirmação nativa. Para retomar uma confirmação que ficou pendente, o app só consulta o Worker; não abre outro canal A2. A consulta de retirada no Worker usa o resumo e a geração exatos da marca e não abre o canal A2.",
       "evidence": [
         {
-          "resource": "repo://host/src/remote/channel.rs#L1148-L1155",
+          "resource": "repo://host/src/remote/channel.rs#L1149-L1156",
           "version": "repo-lines-v1:sha256:aa0a5daa4cfd6b5bf7afcca2ec397cd2a6d41fc3808b72497aa912db53c1bac0:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM4NGU3MmQzODg2Y2RhOGU5NzkwZWMxN2EwNzczM2ZjMzVlYjBhM2YxNzljMTExZTk5ODkzYTRiOWEwMDJlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjE4MzIyY2I3MDVlZDc4NjI3MTM4YzBmYTY1ZGQ4MmI2ZDRhYjg5ZjYyZmJiZjZhYTFhMzI5OWY4ZTM0YTRkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWE4NWQ5ZGM4MjE5ZDM3ZDliYjM4MTg0ZmJmMmU3NTlkMjE4MGViNGQ1NTQxMDhjYjE0ZGQ2NzUwNTMwNGYwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQxYTNmYzA5ODA3OGFlMDNlMmY0OWRjNGQ2ODVhMDlmZjUzZTI4N2E3ZWU1YjMxYTg5OGVmODljYTg1MzdiNCJ9"
         },
         {
@@ -202,15 +202,15 @@
     },
     {
       "id": "claim_9e5681e9c6d95d31c7484c943a101e26",
-      "statement": "O Hub aceita a via de atestado do Composio apenas no relay com concessão A2, chave pareada e vínculo pessoal. Ele reconfere a época capturada pelo canal antes de emitir o desafio do Space local e de aceitar o atestado do Worker; a via não recebe sessão Clerk nem métodos gerais.",
+      "statement": "No relay com A2, chave pareada e vínculo pessoal, o Hub usa a época do próprio canal. Emite o desafio para o Space, verifica o atestado do canal antes de assinar a prova de vínculo com identificador novo e prazo e verifica o atestado do Space antes de gravar e fechar. A via não recebe sessão Clerk nem métodos gerais.",
       "evidence": [
         {
-          "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L6-L39",
-          "version": "repo-lines-v1:sha256:1fd6e4895b7e0cfe75153098b74fd63c687fa9ba44f4f37079a91ebd1add5bce:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NGEzZTA2YWM3OWFkZmQ4NjliNjQwY2EyNzk4MzgwMzA0NDYwYTE4Y2U1OWM2OTQzZjg1MWQ1OTA1ODA3MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NjYwYWI4MzExYjM1NThlYzNmM2E4MTc1NzYyNDdkODI0YTFhYzgyODZmMDdkNDI0MjU3ZmYwYjhlYWY0NjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L6-L51",
+          "version": "repo-lines-v1:sha256:ea6ead3758eda68a86e94075b39dbeca67b31cd3a04022f0a4077fe730dfbf4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NGEzZTA2YWM3OWFkZmQ4NjliNjQwY2EyNzk4MzgwMzA0NDYwYTE4Y2U1OWM2OTQzZjg1MWQ1OTA1ODA3MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjY2JjZDUxMjEzZjg1YmNlMzI2M2YwNjI5NTBlZThkNTVlZjg3Njk1YTYzY2I1ZTNlMTg4M2ZiZGUxNGI0ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L169-L258",
-          "version": "repo-lines-v1:sha256:922050ac74d8f4c4bd39bff094d379dfed0e7488e7801c8fbe6f5f677e79d7f0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMmM3NTc3ZjVhYTIyNTQyMjFmMDI0MGIyYjdmOGIxZDAwYmVmZmM2ZjAzNjdkNzcxMjI2YWQ1ODZiOGVlMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L197-L336",
+          "version": "repo-lines-v1:sha256:cb29b634756b4a313731da634aafeceae2be903b6da6e2ca051f79c7693fb66d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MmJjN2ZkZDdkMzY5ZDBlMThjM2VkMDViNGVmYjMzM2U1NDRkY2YyNThlYTY4MzRjYzllZjY0Y2ZhNzA3YzVkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://host/src/remote/channel.rs#L317-L329",

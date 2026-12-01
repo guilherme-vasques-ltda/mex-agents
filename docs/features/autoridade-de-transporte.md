@@ -190,8 +190,17 @@ Ainda não há ação de interface nem ligação com a fonte de ferramentas.
 
 `composioExecutionAuthorize` aceita só o objeto `attestation` do Worker,
 assinado para o desafio desse canal. O Hub consome o desafio mesmo se a prova
-for inválida. Antes de responder, reconfere a autoridade de transporte que
-abriu o desafio, a época do workspace e o Space. O modo fecha depois dessa
-mensagem e não aceita JWT Clerk, métodos gerais, assinaturas de eventos nem
-cancelamentos. A resposta de sucesso indica só que a prova foi conferida:
-não concede sessão, não cria vínculo de Space e não libera execução.
+for inválida. Antes de responder, reconfere a autoridade de transporte, a época
+e o Space. Se a prova for válida, responde com `localSpaceKey` e `hubProof`,
+um pedido de uso único assinado para a rota fixa de vínculo, sem Space remoto
+ou concessão de escrita.
+
+O Main envia a chave opaca no corpo e a prova do Hub nos cabeçalhos HTTPS,
+junto com a sessão Clerk e a assinatura da chave A2 sobre a prova. Pelo contrato
+do serviço, a resposta deve conter o identificador remoto em um atestado do Space;
+os testes deste repositório simulam essa resposta. `composioExecutionBindSpace`
+aceita apenas esse atestado, no canal original e dentro da janela do pedido.
+O Hub reconfere a autoridade e grava o [vínculo local](../reference/spaces.md#vínculo-do-composio-gerenciado)
+numa transação antes de responder e fechar o canal. O modo não aceita JWT
+Clerk, métodos gerais, assinaturas de eventos nem cancelamentos. Nenhuma
+resposta concede sessão, credencial ou liberação para executar ferramentas.

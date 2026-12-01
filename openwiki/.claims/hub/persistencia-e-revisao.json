@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:14fd314396ec4c357c19cc556ef9fbc959130b9013fe8fbde077eff47bf2ce5f",
+  "pageVersion": "sha256:29a5c22bf10fbce0b9e891a3d260838193444a4c7944a45fb43df1746e99af46",
   "claims": [
     {
       "id": "claim_4260bc9b926a4068a09b9aa70bc617a2",
-      "statement": "O Hub persiste estado em SQLite; `Store` guarda a conexão e as travas, toda mutação carimba uma `rev` global monotônica em `kv`, clientes sincronizam com `since: rev` sem log de eventos separado, e o catch-up é limitado por bot.",
+      "statement": "O Hub persiste estado em SQLite; `Store` guarda a conexão e as travas, escritas sincronizadas de bots e entradas usam uma `rev` global monotônica em `kv`, clientes sincronizam com `since: rev` sem log de eventos separado, e o catch-up é limitado por bot.",
       "evidence": [
         {
           "resource": "repo://host/src/store/mod.rs#L1-L8",
@@ -111,8 +111,8 @@
       "statement": "Depois das migrações base rodam as de cada módulo — memória, computadores, guardas, sessões, Spaces, conectores e outras —, cada um responsável pelo próprio esquema.",
       "evidence": [
         {
-          "resource": "repo://host/src/store/schema.rs#L240-L261",
-          "version": "repo-lines-v1:sha256:7f6e0c021e61a69f8049917f931af503a1075d7afe5e6c8f26411e51db5f914d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMTI1Mzc1MmI5NDQxMTM3YTRkZjJhOGMzNjgxM2ViMzAxMWY3OGM4OTlhYzg3YjMyOWEzM2FlZTVkOTc5NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZTQ1Y2YxNzM5M2E3NjZhODU4ZTgzNGQ1OWQ0ODU5M2ExMTI3MjVmODVlY2M2ODFjNDUwMmMxY2E1ZTVhMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYjU5ZDE1NzJhYWVmZDQ1NTA0MDAzMmEzYjhmNWE3ZGRlMDZjNmUzNzc5Y2E3MjUzNDdkOGNmNzNhMGI3ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4ODQ2NjBmNGQzMWZhNTczZDM0ZmNiZjkyZTY2MzRkZWQ0Mzg4OWE5MjY4MGQ1YTEyYjIxMDA2NjQ0ZGU5YTMifQ"
+          "resource": "repo://host/src/store/schema.rs#L240-L262",
+          "version": "repo-lines-v1:sha256:c32032a4f89a5c911431de067eaa3dc55cf92822202d3bd6e678099736cda1a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMTI1Mzc1MmI5NDQxMTM3YTRkZjJhOGMzNjgxM2ViMzAxMWY3OGM4OTlhYzg3YjMyOWEzM2FlZTVkOTc5NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZTQ1Y2YxNzM5M2E3NjZhODU4ZTgzNGQ1OWQ0ODU5M2ExMTI3MjVmODVlY2M2ODFjNDUwMmMxY2E1ZTVhMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYjU5ZDE1NzJhYWVmZDQ1NTA0MDAzMmEzYjhmNWE3ZGRlMDZjNmUzNzc5Y2E3MjUzNDdkOGNmNzNhMGI3ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4ODQ2NjBmNGQzMWZhNTczZDM0ZmNiZjkyZTY2MzRkZWQ0Mzg4OWE5MjY4MGQ1YTEyYjIxMDA2NjQ0ZGU5YTMifQ"
         }
       ]
     },
@@ -211,6 +211,20 @@
         {
           "resource": "repo://host/src/service/mod.rs#L111-L114",
           "version": "repo-lines-v1:sha256:a2c4b6f995b2a5926aafee1f60ff22548e6ef82f4f7ae0efd9dfdfa0eb620350:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk3MDg0OWQwNmQzN2E5ZGNhMzJjYzZhZDk1NjA5ZjdiNDlkNDBhOTdjMWU3YzdmYTkzNGI3MzZjYmIwZGFiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRlNzA0NmRlZjIzOGNmNDdjYzNiNThmZjk2NDBhYmQ2ZDI4YjI5NmQ0OGVlZTY2ZjYyMzIxZjc5ZDNlNDMwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzVmNmY0NjZlNTljZmMzMDcwM2M0NWY3MmFmNjVkZTU0YWMzNjNkMzU0Y2MxYTMzMzAzNTBhY2Q0NTI0MzRjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDc5NjFmNDg4ZDE0ZTUyMzY4NjNmMTRkNzhhNmQ4MjI2ODQyMzVlNDY5NzkxOGIzNDZjZTA0NGM5MjhlODAxMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_85c9d260d415b705d317608aabe669be",
+      "statement": "A escrita interna do vínculo do Composio não emite evento nem incrementa a revisão global.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L324-L335",
+          "version": "repo-lines-v1:sha256:20fe176d95dace5f0e79bab759e5a76b0893f5539df94b95c34c01e44e14e99f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NGYzNWQ5OTU5Yzg4ZDk3MzdiZDliZTlmY2FiYTM5MDBhN2NmNzIwOTFjNzVlMTM3ZjUzOTFmZDMwYzU2MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao/vinculo_space.rs#L75-L93",
+          "version": "repo-lines-v1:sha256:bbaa69af3d9f532b228d0ea9b3dff9d7882ea754940a14d7bfdc1001421c3c6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNDM2MzQwZDQ3YzZlOTlkOTlkYjQ2ZTg2ZTY0OTQ5NTFmZDU3Mzc1YmVjYTU5ODhlOTdhYWIxNWYzODljMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGQ5YWZkZjdlNjhmODEyOWRhODE3MTRmMDI0YWVjNjYwMjhhM2E4NzNjNzA0ZjE1OGQ2ZGM2N2Y5NWYwZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }

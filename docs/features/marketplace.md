@@ -69,13 +69,13 @@ No iOS, a chave de confirmação de software fica no Chaveiro, sem sincronizaç�
 
 ### Usar a sua própria conta do Composio
 
-Se você já tem uma conta no Composio, a Mexerica pode ler os apps que você conectou nela. Abra **Extensões → Conectores**, entre na ficha de qualquer app do Composio e, no cartão **Usar a minha conta do Composio**, cole a chave de API do seu projeto e toque em **Salvar e conferir**.
+Se você já tem uma conta no Composio, a Mexerica pode ler os apps que você conectou nela. Abra **Extensões → Conectores**, entre na ficha do Composio, no bloco **Em breve**, e, no cartão **Usar a minha conta do Composio**, cole a chave de API do seu projeto e toque em **Salvar e conferir**.
 
-- A chave vale só para o Space aberto. Outro Space continua com a conta da Mexerica até você colar uma chave nele também.
+- A chave vale só para o Space aberto. Cada outro Space precisa da própria chave colada nele.
 - O Hub confere a chave na hora, perguntando ao Composio quais contas o seu projeto já tem. Se o Composio recusar, nada é guardado.
 - Com a chave salva, o cartão mostra o final dela (os quatro últimos caracteres) e os apps conectados no seu projeto, com quantas contas estão ativas e quantas precisam ser reconectadas.
-- Se a sua chave falha ou é revogada, o cartão mostra o erro e não troca para a conta da Mexerica. A conexão pela conta da Mexerica, no cartão de cima, continua separada e funciona como antes.
-- **Voltar para a conta da Mexerica** apaga a chave do cofre e a lista de conexões guardada. Excluir o Space também apaga a chave dele.
+- Se a sua chave falha ou é revogada, o cartão mostra o erro e não troca para a conta da Mexerica. Enquanto a conexão gerenciada pela conta da Mexerica estiver desligada, não há outro caminho para os apps do Composio sem uma chave válida.
+- **Voltar para a conta da Mexerica** apaga a chave do cofre e a lista de conexões guardada; com a conexão gerenciada desligada, o Space fica sem acesso ao Composio. Excluir o Space também apaga a chave dele.
 
 A chave vai cifrada para o cofre do Hub e nunca volta para a tela, para os bots, para o log ou para a conversa.
 

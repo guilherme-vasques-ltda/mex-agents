@@ -44,6 +44,8 @@ A guarda de Space exige `require_space` para `spaceId` informado; ausência no p
 
 Conversas adicionais e a conversa canônica vivem em `donna_space_conversations`, com `space_id` e `bot_id`. A migração do legado copia bots e conversas para Pessoal preservando IDs; reabrir o banco não duplica dados. Memória explícita da mesma identidade pode atender conversas do Space, mas não atravessa Spaces. O Berga do Pessoal chamado a um Space estrangeiro atua sem Alma, conectores, skills, logins, computador, gestão, memória pessoal ou ferramentas.
 
+O Hub grava o vínculo local do Composio gerenciado só depois de validar o atestado do Space no canal dedicado. A associação é exclusiva e não liga conta nem ferramenta.
+
 ## Principal do Space
 
 O Space de trabalho pode ganhar um **Berga** próprio, com nome e persona fixos (`BASE_SPACE`), aparência do Space e conta de IA escolhida no Hub. Gatilhos de SQLite protegem esse vínculo: o principal do Space não pode ser apagado, renomeado, trocar de Space, deixar de ser agente nem ser removido do snapshot, salvo pelo caminho da exclusão inteira do Space. O nome "Berga" fica reservado ao principal daquele Space.
@@ -52,7 +54,7 @@ O Space de trabalho pode ganhar um **Berga** próprio, com nome e persona fixos 
 
 `donnaSpaceDelete` existe só no app do computador (a plataforma do dispositivo é macos, linux ou windows) e recusa o Pessoal. Exige a mesma autoridade do nascimento, revisão esperada e confirmação com o nome exato do Space, sem trim.
 
-Se algum bot ou conversa do Space estiver trabalhando, a resposta é `space_busy` e traz apenas `{botId, name}`; nada é apagado. Sem trabalho vivo, uma transação apaga bots, conversas, uploads, dados do Space, rotinas e vínculos, reindexa a posição dos Spaces restantes e só depois encerra atores e emite eventos. Contas de IA, logins do cofre e outros Spaces ficam intactos.
+Se algum bot ou conversa do Space estiver trabalhando, a resposta é `space_busy` e traz apenas `{botId, name}`; nada é apagado. Sem trabalho vivo, uma transação apaga bots, conversas, uploads, dados do Space, rotinas e vínculos, reindexa a posição dos Spaces restantes e só depois encerra atores e emite eventos. O vínculo local do Composio gerenciado sai na mesma transação, sem chamada ao Worker. Contas de IA, logins do cofre e outros Spaces ficam intactos.
 
 ## Lacunas
 

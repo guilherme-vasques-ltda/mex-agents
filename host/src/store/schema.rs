@@ -249,6 +249,7 @@ impl Store {
         crate::fork::skill_selection::migrate(&c)?;
         crate::fork_avatars::migrate(&c)?;
         crate::fork::spaces::migrate(&c)?;
+        crate::fork::composio_nuvem::inscricao::execucao::migrate(&c)?;
         super::bot_groups::legado::migrate(&c)?;
         crate::fork::tela_por_computador::migrate(&c)?;
         crate::fork::atividades::revisao::estado::migrate(&c)?;
