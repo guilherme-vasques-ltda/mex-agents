@@ -49,7 +49,7 @@ Esta página separa o que o código prova do que é regra de produto. O Hub é a
 **Computadores usam o mesmo Hub, não criam outro.** Os caminhos suportados apontam para um Hub existente:
 
 - **App desktop por SSH:** o app abre um túnel `-L 127.0.0.1:<porta local>:127.0.0.1:<porta remota>` para o Host da outra máquina e fala com ele por loopback. É o mesmo Hub remoto, com a identidade dele.
-- **Aparelho pareado:** o aparelho resgata um código de pareamento de uso único, mostrado no computador, e entra pelo canal criptografado. O código de 6 dígitos é outro fluxo: ele acompanha um pedido de acesso pela conta e é digitado à mão na folha de aprovação do Hub. O pareamento autoriza um dispositivo, não cria um Hub.
+- **Aparelho pareado:** o aparelho resgata um código de pareamento de uso único, mostrado no computador, e entra pelo canal criptografado. O código de 6 dígitos é outro fluxo: ele acompanha um pedido de acesso pela conta e é digitado à mão na folha de aprovação do Hub. No A2 do desktop oficial, o Hub liga a geração da chave do aparelho ao titular verificado pelo Clerk, sem alterar o vínculo entre o Hub e a conta, criar outro Hub ou dar acesso geral.
 - **Web local:** o próprio Hub serve a interface na mesma origem `http://127.0.0.1:<porta>`; é a mesma instalação, não uma segunda cópia.
 
 **Space é contexto, não Hub.** Spaces são contextos persistidos do mesmo dono. As RPCs contextuais carregam `hubId`, conferido contra o `host_id` do Hub antes de consultar o contexto; um ID de outro Space nunca redireciona a intenção. Memória e conversas não atravessam Spaces. Um Space de trabalho pode ter seu próprio principal chamado Berga, mas continua dentro do mesmo Hub.

@@ -35,10 +35,6 @@ const bridge: CodyncBridge = {
     onEstado: (cb) => listen('fork-cofre-seguro:estado', cb),
   },
   voz: vozBridge,
-  spark: {
-    version: () => ipcRenderer.invoke('spark:version'),
-    openDesktop: () => ipcRenderer.invoke('spark:openDesktop'),
-  },
   accountProfile: accountProfileBridge,
   platform: process.platform as CodyncBridge['platform'],
   appName: ipcRenderer.sendSync('app:name') as string,

@@ -20,6 +20,11 @@ A Mexerica é feita de três partes: o app (este repositório), o site e o servi
 | Site mexerica.app (páginas, páginas legais e blog) | repositório [mexerica-web](https://github.com/guilherme-vasques-ltda/mexerica-web) |
 | Serviço gerenciado (nuvem e contas) | fechado; nada dele está neste repositório, e ainda não há serviço hospedado aberto ao público |
 
+## Plugins do Hub
+
+O núcleo compartilhado (registro e persistência) fica em `host/src/fork/plugins/core/`.
+A implementação do WhatsApp fica em `host/src/fork/plugins/whatsapp/`.
+
 ## O que é público
 
 - **mexerica-agents** (este repositório) é público, com licença Apache-2.0. A pasta `enterprise/` segue a Elastic License 2.0, a arte própria (em `brand/` e nas pastas de arte do app) tem direitos reservados e o código de terceiros mantém a própria licença.

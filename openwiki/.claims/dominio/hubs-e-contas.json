@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cd0ddb0033d345ad1f23263f0d49f8115116ee03b703bdbb1a1687540612dd6b",
+  "pageVersion": "sha256:ddac77f6016f356e54048b7028892875de990e0f6b68d01d1d389ce0d6c9f235",
   "claims": [
     {
       "id": "claim_c328f7d9785c45d1a695e1500005e65a",
@@ -57,26 +57,34 @@
           "version": "repo-lines-v1:sha256:424d07296ff5b4c8d408e1d48a4ff232f11ceaf9519cacd9a4d5aa28cbecfe71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3OWNlYzczOWYzOWFkNTk5YTgzMDdjOTRhZWRhZjMzMTE5MWQ4MjcwZTVjN2UzM2Y3MTg3MGFkNjljM2M5N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OWJhNzA0MDk3ZDM5MGRlOTczNjI2YWI1ZDk2OTRhNWM1NGUyNTdiZmY3MzRiNWQzY2IyNDAzYjEwN2I1ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNWQ0NDEzYjRkNTQ4ZDFlOTEwMzBmNGFjMTllM2MwMGRmZGY1MzQ0MzlhY2M5ZTRlMjE5OTJhMmVhYTAzYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAifQ"
         },
         {
-          "resource": "repo://docs/guides/accounts-and-ssh.md#L65-L93",
-          "version": "repo-lines-v1:sha256:53af1a0746b315a9e55b101d4df2a89c37f107b21c099d790b24bdbae0da4e52:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYmEwODZhOTg3NGY5N2UxMjI5MzFlMWE2ZTQzNDcyNmI2ZWNiMTA4YTA1MzQ1ZGRhYmEyNGNiYWI2MGM0NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NTI4OTk0Yjk5ZWQ5ODc2NWQ3ZWM0Mjc3MGY0ZTNmYWRkN2U5Njk2ZDBjNTFmYWI1MGUxMWM2ZmU5OGI0NGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZjVkNTMyMzk5NWJhYzBjMTRiNTQwYTQ2ZDliMDc1NTk3OTQ3YzkzZTlmYWJlMzdhZjE4NWI3MDhlZTBkYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYTUzMmE4NWNlOTI2YWM1ODRiYjBiZDE4NGEwNmVlZGY3MDA2OThiOGYzNWQ2ZjEyYjIzMzljNTIxNTczZjQifQ"
+          "resource": "repo://docs/guides/accounts-and-ssh.md#L65-L97",
+          "version": "repo-lines-v1:sha256:e47ea31dd2074a4af6c67a42c39f7d029c4e23bc2e6e67bca9f9b818e657b63d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYmEwODZhOTg3NGY5N2UxMjI5MzFlMWE2ZTQzNDcyNmI2ZWNiMTA4YTA1MzQ1ZGRhYmEyNGNiYWI2MGM0NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NTI4OTk0Yjk5ZWQ5ODc2NWQ3ZWM0Mjc3MGY0ZTNmYWRkN2U5Njk2ZDBjNTFmYWI1MGUxMWM2ZmU5OGI0NGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZjVkNTMyMzk5NWJhYzBjMTRiNTQwYTQ2ZDliMDc1NTk3OTQ3YzkzZTlmYWJlMzdhZjE4NWI3MDhlZTBkYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYTUzMmE4NWNlOTI2YWM1ODRiYjBiZDE4NGEwNmVlZGY3MDA2OThiOGYzNWQ2ZjEyYjIzMzljNTIxNTczZjQifQ"
         }
       ]
     },
     {
       "id": "claim_0734188569bb4231b91b0a5d39093cf2",
-      "statement": "O pareamento resgata um código de uso único mostrado no computador; o código de 6 dígitos pertence ao pedido de acesso pela conta, digitado à mão na folha de aprovação, e o pareamento autoriza um dispositivo sem criar Hub.",
+      "statement": "O pareamento resgata um código de uso único mostrado no computador; o código de 6 dígitos pertence ao pedido de acesso pela conta, digitado à mão na folha de aprovação, e o pareamento autoriza um dispositivo sem criar Hub. O A2 oficial liga a chave do aparelho ao titular Clerk sem alterar o vínculo do Hub à conta nem conceder acesso geral.",
       "evidence": [
         {
-          "resource": "repo://docs/guides/accounts-and-ssh.md#L74-L82",
+          "resource": "repo://docs/guides/accounts-and-ssh.md#L78-L86",
           "version": "repo-lines-v1:sha256:6ce76df394c0597d38cff9aee1c9791e0423d6bb3fdff0bf95ab23f3b8204440:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZlMmIzYjUxNmNiODAzNWNiNGI2MjYwZTg1NmQxMTY4ZWExZTk3NjIxYmI4NjZkZTEyMzc1MDUxNWZkYjVmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZThkNzRmODA1MTllOTQ0OTExMTUzY2IxYTY3MTY2OTkwNWJkNDA3OWNkYTkxYjMzODIyNjA1MDViYzA1NDhmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzlmMGFjZmQwMzZhNWFiZmI1Nzc3MzNmNjhkZjI4ODdmZjJlMTY4YjZjMmM5OWY5ZTNkMDRiYjNkZDExMDNhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTc3ZDQzYjE1M2YxZGI0MDU2OGNlNDcxNWU2ZDA3N2Y0Yzk2MmQzN2YwZDJkNDYxZjc4YWE2N2M2M2FmZTQ3OCJ9"
         },
         {
-          "resource": "repo://host/src/remote/channel.rs#L1366-L1380",
+          "resource": "repo://host/src/remote/channel.rs#L1387-L1401",
           "version": "repo-lines-v1:sha256:75c37fe2df84733003505d59f9ac7e3285bb0debb1910cfa839a76ed94dfd422:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMDhkODUzNGUzY2I0ZTdiODNkMzhiYmY0NmJkMDI1MWRkYzBjMDlmZTc1NTI4NzU0ZTE4MmUyNDY0YmJiMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1Y2ExNjg5ZjJhM2Q0NTQ0YmE5YTc0MTY4YzgwNTQ4YmM5MWU2MDM3NTA4ZDE5NTRiYTE3ODg2ZGU2YzQzOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNzdlNWQzMjFiZTkwMjUwNDlkOGExZGMxYmRmMTVmNDdhY2I1MGZiMDhkYmI3ZDllYzRmMGRjZTcxMjFjYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ZTAwNDA5YWNiM2EzNGE0ZmJiZTBiNjFmNDIyZmEyNzk4MjI5NzJhYTBjZjg4YTIzMjJiNjQ1ZGJlZGEwODUifQ"
         },
         {
-          "resource": "repo://host/src/remote/channel.rs#L1381-L1402",
+          "resource": "repo://host/src/remote/channel.rs#L1402-L1423",
           "version": "repo-lines-v1:sha256:c90f534d2ca945f63549b10e5d93b520df1416960c647581b88425397883baf5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMDIwN2JmNGYzMGZkMTgwODU2MDQzMTI5ZDQxOGYyZTQwZDU4ZjBiOWQ0MDBmOTY2ZTA2OTRjMmUzOTFlZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiYmNlNzk2YTA1M2ZkZTY5N2I0Y2EyYjk1NzRjMTRlMmQxYmE5ZThkNmJjYTFiMzFhMzFhMWEwOTgwMzk5NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2Y2MzNzc1ZTdjODg0M2EwYTRhMzQ1OTAwYmVjMGZmMGE5MDVkYTY0OGY4YTc0MGU4NjcyZjE5OTE0ODU3ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/sessao_clerk/mod.rs#L295-L337",
+          "version": "repo-lines-v1:sha256:ca357c6d7381ce32fe75cf7f1f75e2efd9b0780c8549a33f02d1bf85eef29fe2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYmQzYmVjM2FmMThjZTdiNGU3Zjc5ZGM1NmY0ZGRlYWJkNzBkODU3NWExM2E3YjY2MTc2MmEyMDRjMTk3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkY2EzMDJmMDUyYjlmZGU2NDZhN2VlMDE5MDhiNDRlNmQ1NzJkZmVlOGU5MGZhOTBkZGYyNjY1MzBmMDAxMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNzZiYzQ5MDVkOWQ3OTNmZTAzNjcwMTZiZDNlM2EzZjZmYjE4MDM0Nzk4NjIwOTkyMGM1Y2QyYzcwMTU1ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NzhkZGQ4YzZlZmIyNDk0MjUxZmEzMmJkMjdiN2JjMjI4YTNhZWVhZTcxNTAxYmQyY2ZiNzNmMDFmM2JkYjgifQ"
+        },
+        {
+          "resource": "repo://host/src/remote/cloud.rs#L949-L969",
+          "version": "repo-lines-v1:sha256:b85397f22339755f463085e8c941022795a4c031eed0b6154ee4e0aeb8d3d0a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0YTlhZTBlZTc3MDQxZTFkNjBhMjM0ODlmZWM1NGFlZmUxYjFjMTVlOTE2MGU0MmRmYTIzODMyOGJjZmY3N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhZjYzNWJlMThlOTk0ZDRhZDdiNTA3ZTAxODU4Y2I4MzFjYjU0MWE1YzIwYzFjNTRhZThhYzg1M2Q5ODI4YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhM2RhYjY2MjNhMTRkMmFhMWM1YjdkN2U4ODBjZTg5Y2RhMGUyOWQ3MDVhYjc5NzY5ZjBkYmFmZDI1ZDNjNGMifQ"
         }
       ]
     },

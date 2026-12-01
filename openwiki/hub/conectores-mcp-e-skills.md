@@ -54,7 +54,7 @@ Cada bot recebe só os ids de skill habilitados no próprio perfil; o bloco entr
 
 ## Fronteira
 
-Conectores curados dependem do contrato canônico de fonte do Hub. Enquanto essa fonte não existe, o código falha fechado (`conector_fonte_indisponivel`) em vez de inventar seleção, conta ou orçamento de motor. A importação de JSON e o registro histórico do MCP são tratados como entrada não confiável: nomes viram slugs seguros e o registro é proveniência passiva, nunca descoberta ou atualização automática.
+Conectores curados dependem do contrato canônico de fonte do Hub. A função `source` retorna `conector_fonte_indisponivel` quando essa fonte está ausente, sem presumir seleção, conta ou orçamento de motor. A importação de JSON e o registro histórico do MCP são tratados como entrada não confiável: nomes viram slugs seguros e o registro é proveniência passiva, nunca descoberta ou atualização automática.
 
 ## Lacunas
 

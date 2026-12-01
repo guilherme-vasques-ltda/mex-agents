@@ -12,6 +12,7 @@ export type AccountIntent =
   | { kind: 'listDevices' }
   | { kind: 'revokeDevice'; deviceId: string }
   | { kind: 'listComputers' }
+  | { kind: 'listGrants'; computerId: string }
   | { kind: 'createClaim' }
   | { kind: 'completeClaim'; claimId: string; proof: ClaimProof }
   | { kind: 'requestAccess'; computerId: string; commit: string }
@@ -41,6 +42,7 @@ function route(intent: AccountIntent): Route | null {
     case 'listDevices': return keys(intent, ['kind']) ? { method: 'GET', path: '/v1/devices' } : null
     case 'revokeDevice': return keys(intent, ['kind', 'deviceId']) && id(intent.deviceId, 'dev_') ? { method: 'DELETE', path: `/v1/devices/${intent.deviceId}` } : null
     case 'listComputers': return keys(intent, ['kind']) ? { method: 'GET', path: '/v1/computers', signed: 'sign' } : null
+    case 'listGrants': return keys(intent, ['kind', 'computerId']) && computer(intent.computerId) ? { method: 'GET', path: `/v1/computers/${intent.computerId}/grants` } : null
     case 'createClaim': return keys(intent, ['kind']) ? { method: 'POST', path: '/v1/claims', body: {} } : null
     case 'completeClaim': {
       const p = intent.proof

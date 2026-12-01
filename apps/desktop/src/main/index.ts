@@ -257,16 +257,6 @@ function registerIPC(tray: Tray) {
   registerMexeriquinhaProtocol(host)
   if (appIcon) registerAppIconIPC(appIcon, () => chat, rendererURL('chat'))
   registerVozIPC(() => chat, rendererURL('chat'), (comando) => send(comando))
-  ipcMain.handle('spark:version', async (event) => {
-    if (!desktopSessionAllows() || !pedidoDoChat(event)) return null
-    const { sparkVersion } = await import('./fork-spark')
-    return sparkVersion()
-  })
-  ipcMain.handle('spark:openDesktop', async (event) => {
-    if (!desktopSessionAllows() || !pedidoDoChat(event)) return false
-    const { openSparkDesktop } = await import('./fork-spark')
-    return openSparkDesktop()
-  })
   ipcMain.on('app:hostPort', (e) => (e.returnValue = identity.port))
   ipcMain.on('app:name', (e) => (e.returnValue = app.getName()))
   ipcMain.on('app:scheme', (e) => (e.returnValue = identity.scheme))
@@ -462,7 +452,13 @@ if (yieldsToInstall()) {
     // MX-209: o cartão seguro (janela própria, módulo do fork); o main resolve o Hub e busca a entrada.
     // SSH usa a captura com guardas do túnel (nunca o anexo cru); nuvem/relay não entra.
     registrarCofreSeguro({ pai: () => chat, gerais: generalWindows, hubs: { local: () => host.local, ssh: (computerId, current) => localSSH.captureRequest(computerId, current) }, url: rendererURL('cofre-seguro') })
-    if (forkFeatures.cloudAccess) {
+    if (officialDesktop) {
+      const factory = officialLoginConfig?.cloudURL ? registerForkCloud(account) : null
+      if (factory) registerForkCloudService(account, factory, { captureLocal: () => null }, () => chat ? [chat] : [], [rendererURL('chat')], undefined, async (...args) => {
+        const { bindOfficialPairing } = await import('./fork-cloud/fork-official-pairing')
+        return bindOfficialPairing(...args)
+      })
+    } else if (forkFeatures.cloudAccess) {
       const factory = registerForkCloud(account)
       if (factory) registerForkCloudService(account, factory, localSSH, generalWindows, [rendererURL('chat'), rendererURL('pairing'), rendererURL('island')], () => [chat, pairing].some(w => !!w && !w.isDestroyed() && w.isVisible() && !w.isMinimized()))
     }

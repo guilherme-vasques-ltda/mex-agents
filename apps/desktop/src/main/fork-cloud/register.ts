@@ -1,8 +1,8 @@
-import { forkFeatures } from '../../shared/fork-features'
+import { forkFeatures, officialDesktop } from '../../shared/fork-features'
 import type { AccountService, CloudSeal, DeviceBinding, DeviceRevocation } from '../fork-account/service'
-import { accountConfig } from '../fork-account/config'
+import { accountConfig, officialRelayConfig } from '../fork-account/config'
 import { deviceIdentity, verifyDeviceGeneration } from '../fork-account/device-key'
-import { buildConfig } from '../environment'
+import { buildConfig, officialLoginConfig } from '../environment'
 import { AccountApi } from './account-api'
 import { b64url, signatureHeader, signerFromKey, unb64url } from './crypto'
 import { deviceSigner, retireCapturedDevice, discardCapturedDevice } from './device-keys'
@@ -17,9 +17,9 @@ const sameBinding = (a: DeviceBinding, b: DeviceBinding) => (['version', 'userId
 const sameSeal = (a: CloudSeal, b: CloudSeal) => a.epoch === b.epoch && a.sessionId === b.sessionId && a.userId === b.userId
 
 /** Só uma fábrica interna; não instala IPC nem inicia registro ou rede. */
-export function registerForkCloud(account: AccountService): { registerDevice(name: string, platform: Platform): Promise<RegisterResult>; reconcileRegistration(): Promise<RegisterResult> } | null {
-  const config = accountConfig(buildConfig)
-  if (!forkFeatures.cloudAccess || config.kind !== 'configured' || account.state.cloudURL !== config.cloudOrigin) return null
+export function registerForkCloud(account: AccountService): { registerDevice(name: string, platform: Platform, captured?: Principal): Promise<RegisterResult>; reconcileRegistration(captured?: Principal): Promise<RegisterResult> } | null {
+  const config = officialDesktop ? officialRelayConfig(officialLoginConfig) : accountConfig(buildConfig)
+  if (!(officialDesktop || forkFeatures.cloudAccess) || config.kind !== 'configured' || account.state.cloudURL !== config.cloudOrigin) return null
   const deployment: Deployment = Object.freeze({ deploymentId: config.deploymentId, env: config.env, issuer: config.issuer, origin: config.cloudOrigin, manifestHash: config.manifestHash })
   const scope = { origin: deployment.origin, issuer: deployment.issuer, deploymentId: deployment.deploymentId, manifestHash: deployment.manifestHash }
   let registered: Registered | null = null
@@ -157,9 +157,9 @@ export function registerForkCloud(account: AccountService): { registerDevice(nam
     try { await retireCapturedDevice(binding, deployment, allowed); if (!allowed()) return false; if (retirementProof === proof) retirementProof = null; return true } catch { return false }
   })
 
-  return { async registerDevice(name, platform) {
+  return { async registerDevice(name, platform, captured) {
     if (registering) return { kind: 'notSent' }
-    const principal = capturePrincipal(account)
+    const principal = officialDesktop ? captured : capturePrincipal(account)
     if (!principal) return { kind: 'unavailable' }
     registering = true
     try {
@@ -186,9 +186,9 @@ export function registerForkCloud(account: AccountService): { registerDevice(nam
       if (pendingRegistrations.get(principal.namespace) === pending) pendingRegistrations.delete(principal.namespace)
       return { kind: 'registered' }
     } catch { return { kind: 'unknown' } } finally { registering = false }
-  }, async reconcileRegistration() {
+  }, async reconcileRegistration(captured) {
     if (registering) return { kind: 'notSent' }
-    const principal = capturePrincipal(account)
+    const principal = officialDesktop ? captured : capturePrincipal(account)
     if (!principal) return { kind: 'unavailable' }
     registering = true
     const hadPending = pendingRegistrations.has(principal.namespace)
@@ -219,4 +219,3 @@ export function registerForkCloud(account: AccountService): { registerDevice(nam
     } catch (error) { return { kind: !hadPending && (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'notSent' : 'unknown' } } finally { registering = false }
   } }
 }
-

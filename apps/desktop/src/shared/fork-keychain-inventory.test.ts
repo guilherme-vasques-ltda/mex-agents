@@ -37,7 +37,7 @@ const codecUses: Record<string, [number, number]> = {
   'fork-cloud/personal-pin-main.ts': [2, 2],
   'fork-cloud/personal-pin-storage.ts': [3, 3],
   'fork-cloud/personal-pin-store.ts': [4, 3],
-  'fork-cloud/pins.ts': [0, 2],
+  'fork-cloud/pins.ts': [0, 3],
   'fork-keychain/generation.ts': [2, 3],
   'fork-voz/cofre.ts': [2, 2],
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:243d6e7a8db0f00cd6c9a1cc2d5ea8f5a8c1caa9400fbfcdd1cab8ae805bb905",
+  "pageVersion": "sha256:d52391211815bdfff28a1baae98fc0b87be3a6d54de3c4daa40831e47a2b5085",
   "claims": [
     {
       "id": "claim_2148630fbbc045c7b3f44568393c63b6",
@@ -131,8 +131,12 @@
       "statement": "Conector curado sem a fonte canônica falha fechado com conector_fonte_indisponivel; JSON importado e registro MCP são entrada não confiável, com nomes em slug seguro e registro apenas como proveniência passiva.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/conectores/mod.rs#L44-L70",
+          "resource": "repo://host/src/fork/conectores/mod.rs#L45-L71",
           "version": "repo-lines-v1:sha256:9b359fb68e53087d517286ab7a329bfdeae362cc6decd79a49d7a8ef88c1e2ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NTMwZWZiYzU1YTZmNWRmODA4NzViOWVlZDdhMGQ2YjI1NTU4ZTViNjAzNDgzNTg4MGRjNjk5ZTRlY2RjMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NTA1MDc2YTNjMTk5ZGQ5NmUxYzIwNTgzZWJlZmM4MmY2NzcxNmE3ZjUxZjU3YjA0OTg0Yjk0NGIxYzMzMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OGE3N2IyN2IxNTNjZDVmYjlkMzkxZWIyYWQzYjNhNjc0ZTQyOGExY2ZiNjQ4ZWFhMzRhYjU1OTA2NTZjN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0OWY0Y2JhOTIzYTQ4ZDBlYTYxMWNmNzRhZTMzYmJmZmE2OWFjZjY3ZWUzNjVhYzBiNmRkYmQ5MzFlNGU5YTAifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/conectores/mod.rs#L101-L113",
+          "version": "repo-lines-v1:sha256:edbb3eb0717bf19b835dfa78d31262fdf52bbbb8b40887d7e292f780002e2b44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MjVlOGUyMTQ3MzBmNzMwMzFjZmRlZTU4OGE0MTAzMTFkMzlhM2IxZDRiYmEyZTUzMjZlNzMxYTEzNzJlNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMTc3YzQxMzY4M2Q4YjIyODg2NjIyYzUxMDY3MDk4NmY0ZWEyZjA2MGYwNTQ1YWVjZGU2MzYyMzY4YjQ4NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwYjNmZGZmYTA0NmNkNDE4Mzg1ODA5MGQ1MjBkNjkzYzU1MzIwODYwMDg3OWNlNjEyYWI4MDkzZWViNmYyMmEifQ"
         },
         {
           "resource": "repo://host/src/market/mod.rs#L3-L12",

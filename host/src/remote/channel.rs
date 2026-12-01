@@ -359,6 +359,7 @@ pub async fn run(hub: Arc<Hub>, t: Transport, kind: ChannelKind) {
         browser: None,
         sessao: None,
         via: Via::Inicial,
+        relay: matches!(kind, ChannelKind::Relay { pair: false, .. }),
         prazo,
         th: hs.th,
         epoch,
@@ -523,7 +524,11 @@ async fn handshake(
     } else {
         use autoridade::RecusaHello::{Codigo, SemLinha};
         match autoridade::autenticar_hello(hub, &dk) {
-            Ok(d) if matches!(kind, ChannelKind::DirectBrowser { .. }) && d.0.platform != "web" => {
+            Ok(d)
+                if (matches!(kind, ChannelKind::DirectBrowser { .. }) && d.0.platform != "web")
+                    || (d.0.scopes.contains(&Scope::A2Session)
+                        && !matches!(kind, ChannelKind::Relay { pair: false, .. })) =>
+            {
                 recusa_generica = true;
                 None
             }
@@ -678,6 +683,7 @@ struct Channel {
     /// Sessão Clerk verificada (Hub com vínculo).
     sessao: Option<crate::fork::sessao_clerk::Sessao>,
     via: Via,
+    relay: bool,
     /// Fim da sessão, lido pela barreira do escritor e pelas assinaturas.
     prazo: tokio::sync::watch::Sender<Option<crate::fork::sessao_clerk::Limite>>,
     th: [u8; 32],
@@ -826,7 +832,8 @@ impl Channel {
                 return Err(protocol);
             }
             self.recheck().await?;
-            if !matches!(self.caller.as_ref(), Caller::Device { scopes, autoridade: Some(_), .. } if scopes.contains(&Scope::Control))
+            if !matches!(self.caller.as_ref(), Caller::Device { scopes, autoridade: Some(a), .. }
+                if scopes.contains(&Scope::Control) || self.relay && a.inscricao_a2())
                 || !matches!(
                     crate::fork::sessao_clerk::exigencia(&self.hub),
                     crate::fork::sessao_clerk::Exigencia::Sessao(_)
@@ -839,6 +846,9 @@ impl Channel {
             return Ok(());
         }
         if self.via == Via::Inicial {
+            if matches!(self.caller.as_ref(), Caller::Device { scopes, .. } if scopes.contains(&Scope::A2Session)) {
+                return Err(protocol);
+            }
             self.via = Via::Geral;
         }
         if self.via == Via::InscricaoComposio
@@ -947,7 +957,12 @@ impl Channel {
                 self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
                 return Ok(None);
             };
-            let canal = sessao::Canal { chave: &self.key, original, epoch: self.epoch };
+            let conta_composio = self.relay && self.via == Via::InscricaoComposio && original.inscricao_a2();
+            if self.via == Via::InscricaoComposio && !conta_composio && v["b"].get("grantId").is_some() {
+                self.send(sessao::erro_canal(id, sessao::Recusa::DeviceUnpaired)).await;
+                return Ok(None);
+            }
+            let canal = sessao::Canal { chave: &self.key, original, epoch: self.epoch, conta_composio };
             let posse = Posse { th: &self.th, nonces: &mut self.nonces };
             let resposta = match sessao::autenticar(&self.hub, &vinculo, &canal, posse, self.sessao.as_ref(), v).await {
                 Ok(nova) => {
@@ -964,6 +979,12 @@ impl Channel {
                 Err(recusa) => sessao::erro_canal(id, recusa),
             };
             self.send(resposta).await;
+            return Ok(None);
+        }
+        if self.via == Via::InscricaoComposio
+            && matches!(self.caller.as_ref(), Caller::Device { autoridade: Some(a), .. } if a.inscricao_a2())
+        {
+            self.send(sessao::erro_canal(id, sessao::Recusa::RoleInsufficient)).await;
             return Ok(None);
         }
         let posse = Posse { th: &self.th, nonces: &mut self.nonces };

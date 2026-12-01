@@ -465,7 +465,7 @@ fn result(hub: &Hub, caller: &Caller, b: &Value) -> Result<Value> {
         }
     }
     j.result = Some(clean);
-    if j.kind == "fs.read" || j.kind == "fs.list" || (j.kind == "program" && j.spec["program"] == "spark") {
+    if j.kind == "fs.read" || j.kind == "fs.list" {
         hub.computers.mark_external(&j.bot_id);
     }
     jobs::save(hub, &j)?;

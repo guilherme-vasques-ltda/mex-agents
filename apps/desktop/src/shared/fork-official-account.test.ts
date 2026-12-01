@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { officialAccount, officialAccountPlist, officialConfigHash } from './fork-official-account.ts'
+import { officialRelayConfig } from '../main/fork-account/config.ts'
 
 const fields = {
   clerkPublishableKey: `pk_live_${Buffer.from('clerk.example.invalid$').toString('base64')}`,
@@ -13,6 +14,23 @@ const fields = {
   clerkTokenOrigin: 'https://app.example.invalid',
 }
 const plist = (values: Record<string, string>) => `<plist version="1.0"><dict>${Object.entries(values).map(([key, value]) => `<key>${key}</key><string>${value}</string>`).join('')}</dict></plist>`
+const relay = { cloudURL: 'https://relay.example.invalid', deploymentId: 'main-fixture', manifestHash: 'a'.repeat(64) }
+
+test('login oficial não habilita pareamento sem os três campos do relay no artefato', () => {
+  const login = officialAccountPlist(plist(fields))!
+  assert.equal(officialRelayConfig(login).kind, 'unavailable')
+  for (const key of Object.keys(relay)) {
+    const incomplete = { ...fields, ...Object.fromEntries(Object.entries(relay).filter(([field]) => field !== key)) }
+    assert.equal(officialAccountPlist(plist(incomplete)), null)
+  }
+  assert.equal(officialAccountPlist(plist({ ...fields, ...relay, cloudURL: 'https://relay.example.invalid/path' })), null)
+  assert.equal(officialAccountPlist(plist({ ...fields, ...relay, manifestHash: 'invalid' })), null)
+  const config = officialAccountPlist(plist({ ...fields, ...relay }))!
+  const qualified = officialRelayConfig(config)
+  assert.equal(qualified.kind, 'configured')
+  assert.equal(qualified.issuer, fields.clerkFrontendOrigin)
+  assert.notEqual(officialConfigHash(config), officialConfigHash(login))
+})
 
 test('official configuration contains only public account inputs and produces a canonical pin', () => {
   const config = officialAccountPlist(plist(fields))
@@ -47,6 +65,10 @@ test('official packaging rejects mismatched compilation and missing native stagi
   await writeFile(join(stage, 'account-config.json'), JSON.stringify(config))
   await writeFile(hash, '0'.repeat(64))
   await assert.rejects(builder.beforePack(context), /configuration does not match/)
+  await writeFile(hash, officialConfigHash(config))
+  await writeFile(join(stage, 'account-config.json'), JSON.stringify({ ...config, ...relay }))
+  await assert.rejects(builder.beforePack(context), /configuration does not match/)
+  await writeFile(join(stage, 'account-config.json'), JSON.stringify(config))
   await writeFile(hash, officialConfigHash(config))
   await assert.rejects(builder.beforePack(context), /build\/native\/donnabot-host/)
   await mkdir(join(dir, 'build/native'))
