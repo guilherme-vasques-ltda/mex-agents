@@ -1,6 +1,7 @@
 import type { AccountApi } from './account-api.ts'
 import type { openEnrollmentSession } from './fork-composio-enrollment-channel.ts'
 import { confirmEnrollment, type EnrollmentConfirmation } from './fork-composio-enrollment-confirmation.ts'
+import { enrollmentContextCommitment, type enrollmentJournal } from './fork-composio-enrollment-journal.ts'
 import { verifyEnrollmentChallenge, verifyEnrollmentContext, type EnrollmentInstallation } from './fork-composio-enrollment-proof.ts'
 
 type Session = NonNullable<Awaited<ReturnType<typeof openEnrollmentSession>>>
@@ -12,6 +13,7 @@ type Outcome = { kind: 'refused' | 'cancelled' | 'unknown' | 'unregistered' | 'r
 type Run = {
   api: Api
   installed: EnrollmentInstallation
+  journal: ReturnType<typeof enrollmentJournal>
   current: () => boolean
   recheckKey: () => Promise<string>
   confirmNative: (operation: Proof['operation'], hubKey: string) => Promise<boolean>
@@ -32,19 +34,33 @@ function stateOf(value: unknown): State | null {
 }
 
 export async function enrollManagedHub(run: Run, action: 'status' | 'confirm'): Promise<Outcome> {
-  const { api, installed, current, now = Date.now } = run
+  const { api, installed, current, journal, now = Date.now } = run
   const safe = async () => current() && await run.recheckKey() === installed.deviceKey && current()
   const read = async () => {
     const result = await api.execute({ kind: 'composioEnrollmentContext' })
     if (result.kind !== 'ok' || !current()) return null
     const context = verifyEnrollmentContext(result.value.context, installed, now())
     const state = stateOf(result.value.state)
-    return context && state ? { context, state } : null
+    if (!context || !state) return null
+    const commitment = enrollmentContextCommitment([installed.adminRoot, installed.deploymentId, installed.manifestHash,
+      installed.computerId, installed.grantId, installed.hostTransportKey, context.environment, context.ownerRef, context.ownerDigest,
+      context.workerRoot, context.pairedDeviceKey, context.deviceKey, context.hubKey, context.anchorGeneration, context.pairingGeneration])
+    return { context, state, commitment }
   }
-  let attempted = false
+  const recover = async (observed: Awaited<ReturnType<typeof read>>, pending: NonNullable<Awaited<ReturnType<typeof journal.read>>>): Promise<Outcome> => {
+    if (!observed || observed.state.kind !== 'active' || observed.state.hubKey !== observed.context.hubKey ||
+        observed.state.hubGeneration !== pending.generation || observed.commitment !== pending.context || !await safe()) return { kind: 'unknown' }
+    await journal.resolve()
+    return current() ? { kind: 'active', hubGeneration: pending.generation } : { kind: 'unknown' }
+  }
+  let uncertain = true
   try {
-    if (!await safe() || (await api.execute({ kind: 'health' })).kind !== 'ok' || !current()) return { kind: 'refused' }
+    const pending = await journal.read()
+    uncertain = pending !== null
+    if (pending && action === 'confirm') return { kind: 'unknown' }
+    if (!await safe() || (await api.execute({ kind: 'health' })).kind !== 'ok' || !current()) return { kind: uncertain ? 'unknown' : 'refused' }
     const prior = await read()
+    if (pending) return await recover(prior, pending)
     if (!prior) return { kind: 'refused' }
     const { context, state } = prior
     if (state.kind === 'active') return state.hubKey === context.hubKey && await safe()
@@ -60,28 +76,24 @@ export async function enrollManagedHub(run: Run, action: 'status' | 'confirm'): 
     const generation = revokedGeneration + 1
     if (!proof || proof.operation !== operation || proof.revokedGeneration !== revokedGeneration ||
         !Number.isSafeInteger(generation) || !await safe()) return { kind: 'refused' }
-    const result = await run.withChannel(JSON.stringify(envelope.value), session => confirmEnrollment({
-      ...session,
-      confirm: (nonce, signature) => {
-        attempted = true
-        return session.confirm(nonce, signature)
-      },
-    }, context, run.confirmNative, run.sign, now, proof.nonce))
+    const marker = { context: prior.commitment, generation }
+    let recorded = false
+    const result = await run.withChannel(JSON.stringify(envelope.value), session => confirmEnrollment(
+      session, context, run.confirmNative, async challenge => {
+        uncertain = true
+        await journal.begin(marker)
+        recorded = true
+        if (!session.authorized() || !await safe()) throw new Error('enrollment_session_changed')
+        return run.sign(challenge)
+      }, now, proof.nonce))
     if (result?.kind === 'cancelled') return { kind: 'cancelled' }
     if (result?.kind === 'confirmed' && await safe()) {
-      const reply = await api.execute({ kind: 'composioEnrollmentConfirm', nonce: result.nonce, deviceSignature: result.deviceSignature,
+      await api.execute({ kind: 'composioEnrollmentConfirm', nonce: result.nonce, deviceSignature: result.deviceSignature,
         hubSignature: result.hubSignature })
-      if (reply.kind === 'ok' && Object.keys(reply.value).length === 1 && reply.value.hubGeneration === generation && await safe())
-        return { kind: 'active', hubGeneration: generation }
     }
-    if (!attempted && result?.kind !== 'unknown') return { kind: 'refused' }
-    if (await safe()) {
-      const observed = await read()
-      if (observed?.state.kind === 'active' && observed.state.hubKey === context.hubKey && observed.state.hubGeneration === generation &&
-          observed.context.signature === context.signature && await safe()) return { kind: 'active', hubGeneration: generation }
-    }
-    return { kind: 'unknown' }
+    if (!recorded) return { kind: uncertain && await journal.read() ? 'unknown' : 'refused' }
+    return await safe() ? await recover(await read(), marker) : { kind: 'unknown' }
   } catch {
-    return { kind: attempted ? 'unknown' : 'refused' }
+    return { kind: uncertain ? 'unknown' : 'refused' }
   }
 }

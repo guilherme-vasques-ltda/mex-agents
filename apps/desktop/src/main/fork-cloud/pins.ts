@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path'
 import { app, safeStorage } from 'electron'
 import { b64url, computerIdOf, officialA2Commit, sasCode, sasCommit, unb64url, verifyEd25519 } from './crypto'
 import { deviceSigner } from './device-keys'
+import { readPrivateBytes as readPinBytes } from './fork-private-file'
 import type { Principal } from './principal'
 import type { AccountApi } from './account-api'
 
@@ -68,16 +69,7 @@ export async function verifyPin(principal: Principal, computerId: string, value:
   if (b64url(signer.publicKey) !== r.deviceKey) throw new Error('Different device generation.')
   return Object.freeze({ computerId, signKey: r.signKey, source: r.source, grantId: r.grantId, ...(officialA2 ? { officialA2: true } as const : {}) })
 }
-/** O_NOFOLLOW and handle metadata keep a symbolic link out of the pin store.
- * This does not defend against the same OS account controlling the whole app. */
-export async function readPinBytes(path: string, limit = 16_384): Promise<Buffer> {
-  const handle = await fs.open(path, constants.O_RDONLY | constants.O_NOFOLLOW)
-  try {
-    const st = await handle.stat()
-    if (!st.isFile() || st.size > limit || (process.getuid && (st.uid !== process.getuid() || (st.mode & 0o077) !== 0))) throw new Error('Unsafe pin storage.')
-    return await handle.readFile()
-  } finally { await handle.close() }
-}
+export { readPinBytes }
 /** Legacy labels are not promoted. A pending publication must be reconciled
  * explicitly, never treated as committed by a reconnect or a restart. */
 export async function readPin(principal: Principal, computerId: string): Promise<HubPin | null> {

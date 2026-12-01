@@ -247,8 +247,7 @@
    "Pending pin changed.": 1,
    "Pin publication unconfirmed.": 2,
    "Secure pin storage unavailable.": 2,
-   "Stored publication changed.": 1,
-   "Unsafe pin storage.": 1
+   "Stored publication changed.": 1
   },
   "src/main/fork-cloud/principal.ts": {
    "Account session changed.": 2
