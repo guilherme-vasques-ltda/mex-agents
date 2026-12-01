@@ -1,4 +1,4 @@
-import type { Tradutor } from '../../../lib/fork-i18n/estado.ts'
+import type { Tradutor } from '../../../../lib/fork-i18n/estado.ts'
 import { nomeDa, pareceTelefone, remetente, telefoneDaConversa, type ConversaWa } from './caixa.ts'
 import { finalDoTelefone, mascararTelefone } from './numero-bot.ts'
 

@@ -1,5 +1,5 @@
 import { NumeroBot } from './NumeroBot'
-import { useT } from '../../../lib/fork-i18n/estado'
+import { useT } from '../../../../lib/fork-i18n/estado'
 import { nomeDa, pareceTelefone, remetente, telefoneDaConversa, type ConversaWa } from './caixa'
 export { nomeEscondido, rotuloConversa, rotuloPrevia } from './contato-rotulos'
 

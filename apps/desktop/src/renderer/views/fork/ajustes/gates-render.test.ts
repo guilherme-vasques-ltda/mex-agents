@@ -42,8 +42,8 @@ const bundle = await build({
       export { BotSettingsPage } from './views/fork/bot-settings/BotSettingsPage';
       export { Catalogo } from './views/fork/mercado/Catalogo';
       export { Ficha } from './views/fork/mercado/Ficha';
-      export { LinhaWacli } from './views/fork/whatsapp/PluginsPage';
-      export { EstadoWhatsapp } from './views/fork/whatsapp/estado';
+      export { LinhaWacli } from './views/fork/plugins/whatsapp/WhatsappPluginPage';
+      export { EstadoWhatsapp } from './views/fork/plugins/whatsapp/estado';
       export { idiomaAtual, idiomaPref } from './lib/fork-i18n/estado';
       export { AppContext, StoreContext } from './store/context';
       export { account } from './store/account';
@@ -89,8 +89,8 @@ const m = module.exports as {
   BotSettingsPage: typeof import('../bot-settings/BotSettingsPage').BotSettingsPage
   Catalogo: typeof import('../mercado/Catalogo').Catalogo
   Ficha: typeof import('../mercado/Ficha').Ficha
-  LinhaWacli: typeof import('../whatsapp/PluginsPage').LinhaWacli
-  EstadoWhatsapp: typeof import('../whatsapp/estado').EstadoWhatsapp
+  LinhaWacli: typeof import('../plugins/whatsapp/WhatsappPluginPage').LinhaWacli
+  EstadoWhatsapp: typeof import('../plugins/whatsapp/estado').EstadoWhatsapp
   idiomaAtual: typeof import('../../../lib/fork-i18n/estado').idiomaAtual
   idiomaPref: typeof import('../../../lib/fork-i18n/estado').idiomaPref
   AppContext: typeof import('../../../store/context').AppContext

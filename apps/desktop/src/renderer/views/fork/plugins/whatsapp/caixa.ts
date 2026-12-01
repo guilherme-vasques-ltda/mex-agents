@@ -2,8 +2,8 @@
 // (R3, #321: `donnaWhatsappChats`, `donnaWhatsappMessages`, `donnaWhatsappMarkRead`) e dos campos do #372 (fixada,
 // chamada, tipo de mídia, contato salvo). Puro, sem React nem I/O, para testar sem DOM.
 
-import type { AppLanguage } from '../../../../shared/fork-idioma.ts'
-import { formatarData, traduzir, type ChaveTexto, type Tradutor } from '../../../lib/fork-i18n/index.ts'
+import type { AppLanguage } from '../../../../../shared/fork-idioma.ts'
+import { formatarData, traduzir, type ChaveTexto, type Tradutor } from '../../../../lib/fork-i18n/index.ts'
 import type { BotWhatsapp } from './regras.ts'
 
 export interface UltimaMensagem {

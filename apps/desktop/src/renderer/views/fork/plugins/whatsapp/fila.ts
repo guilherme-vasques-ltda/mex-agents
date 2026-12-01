@@ -1,7 +1,7 @@
 // MX-18: a fila de saída do WhatsApp como o app mostra (donnaWhatsappQueue / donnaWhatsappQueueDecide).
 // Puro, sem React nem I/O: o que o Hub manda vira dado; a view traduz estado e motivo.
 
-import type { ChaveTexto } from '../../../lib/fork-i18n/index.ts'
+import type { ChaveTexto } from '../../../../lib/fork-i18n/index.ts'
 
 export type EstadoFila = 'pending' | 'held' | 'sent' | 'uncertain' | 'expired' | 'cancelled' | (string & {})
 export type OrigemFila = 'owner_card' | 'bot_human' | 'bot_routine' | (string & {})

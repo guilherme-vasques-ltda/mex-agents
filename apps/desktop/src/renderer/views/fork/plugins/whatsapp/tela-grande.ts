@@ -1,7 +1,7 @@
 // whatsapp R5c: Expandir e Recolher animam só a moldura (fundo, borda e sombra) de um retângulo ao outro, com
 // `transform`; o texto nunca estica. Puro, para testar sem DOM.
 
-import { PANEL_EASE } from '../painel-direito/curva.ts'
+import { PANEL_EASE } from '../../painel-direito/curva.ts'
 
 export interface Retangulo { left: number; top: number; width: number; height: number }
 

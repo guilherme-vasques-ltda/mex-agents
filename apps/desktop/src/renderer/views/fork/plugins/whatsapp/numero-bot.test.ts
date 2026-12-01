@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { build } from 'esbuild'
 import { ESCONDER_APOS_MS, finalDoTelefone, mascararTelefone, numeroAMostra, revelar, vigiarRevelado, type Revelacao } from './numero-bot.ts'
-import { traduzir } from '../../../lib/fork-i18n/index.ts'
+import { traduzir } from '../../../../lib/fork-i18n/index.ts'
 import { estadoNumero } from './caixa.ts'
 import type { BotWhatsapp } from './regras.ts'
 
@@ -73,10 +73,10 @@ test('o texto do estado nunca leva o número; aba, tela grande e aviso de vazio 
 test('render real do NumeroBot: escondido por padrão, sem o número real no HTML nem no aria-label', async () => {
   const bundle = await build({
     stdin: {
-      contents: `export { NumeroBot } from './views/fork/whatsapp/NumeroBot';
+      contents: `export { NumeroBot } from './views/fork/plugins/whatsapp/NumeroBot';
         export { createElement } from 'react';
         export { renderToStaticMarkup } from 'react-dom/server';`,
-      resolveDir: new URL('../../../', import.meta.url).pathname, loader: 'ts',
+      resolveDir: new URL('../../../../', import.meta.url).pathname, loader: 'ts',
     },
     bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic',
     plugins: [{ name: 'icone', setup(b) {
@@ -87,7 +87,7 @@ test('render real do NumeroBot: escondido por padrão, sem o número real no HTM
       b.onResolve({ filter: /fork-i18n\/estado$/ }, () => ({ path: 'idioma', namespace: 'idioma' }))
       b.onLoad({ filter: /.*/, namespace: 'idioma' }, () => ({
         contents: `import { traduzir } from './lib/fork-i18n/index.ts'; export function useT() { return (k, p) => traduzir('pt-BR', k, p) }`,
-        loader: 'ts', resolveDir: new URL('../../../', import.meta.url).pathname,
+        loader: 'ts', resolveDir: new URL('../../../../', import.meta.url).pathname,
       }))
     } }],
     loader: { '.css': 'empty' },

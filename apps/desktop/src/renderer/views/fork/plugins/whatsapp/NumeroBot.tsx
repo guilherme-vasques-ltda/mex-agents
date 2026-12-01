@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from 'react'
-import { Icon } from '../../../components/Icon'
+import { Icon } from '../../../../components/Icon'
 import { formatarTelefone } from './caixa'
 import { finalDoTelefone, mascararTelefone, numeroAMostra, numeroAtivo, revelar, vigiarRevelado, type Revelacao } from './numero-bot'
-import { useT } from '../../../lib/fork-i18n/estado'
+import { useT } from '../../../../lib/fork-i18n/estado'
 import { SuperficieAVista } from './superficie'
 
 // D374: o número conectado do bot, sempre por aqui (aba do painel, tela grande, avisos). Escondido por padrão.

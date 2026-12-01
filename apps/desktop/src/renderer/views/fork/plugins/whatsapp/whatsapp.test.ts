@@ -3,8 +3,8 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { EstadoWhatsapp, type Chamador } from './estado.ts'
 import type { ItemFila } from './fila.ts'
-import { tradutor, type ChaveTexto } from '../../../lib/fork-i18n/index.ts'
-import { textoDaMensagem, type Mensagem } from '../bot-settings/mensagem.ts'
+import { tradutor, type ChaveTexto } from '../../../../lib/fork-i18n/index.ts'
+import { textoDaMensagem, type Mensagem } from '../../bot-settings/mensagem.ts'
 import { acoesDoNumero, avisoWacli, computadorPessoal, numeroNoComputador, relerEmMs, bloqueioConectar, bloqueioDoBot, clamp, codigoFormatado, conferirLeitura, erroDoHub, ESPERA, horaDeMinutos, LIMITE, LIMITE_DIA, LIMITE_DIA_PADRAO, limiteDiaDe, minutosDeHora, numeroTexto, oQueOBotPode, oQuePode, patchVer, quatroEstados, silencioDe, SILENCIO_PADRAO, telefoneParece, type AjustesBot, type LeituraWhatsapp } from './regras.ts'
 
 // D70: só as regras que a tela repete do Hub e o estado de leitura/erro. Fatia 6 (D454): as regras devolvem chaves
@@ -303,7 +303,7 @@ test('fila de saída: leitura vira itens; formato errado é erro; decisão atual
 test('R1-02 do #587: carregando, erro e a seção ficam na superfície do idioma (todos os retornos)', () => {
   const fonte = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8')
   assert.match(fonte('./SecaoWhatsapp.tsx'), /export function SecaoWhatsapp\(props[^)]*\) \{\n  return <Superficie><ConteudoWhatsapp \{\.\.\.props\} \/><\/Superficie>/)
-  const plugins = fonte('./PluginsPage.tsx')
-  const raiz = plugins.slice(plugins.indexOf('export function PluginsPage'), plugins.indexOf('function WhatsappPlugin'))
+  const plugins = fonte('./WhatsappPluginPage.tsx')
+  const raiz = plugins.slice(plugins.indexOf('export function WhatsappPluginPage('), plugins.indexOf('function WhatsappPlugin('))
   assert.match(raiz, /<Superficie>[\s\S]*<WhatsappPlugin[\s\S]*semComputador[\s\S]*<\/Superficie>/)
 })

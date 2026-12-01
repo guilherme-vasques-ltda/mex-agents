@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { conferirFila, decisoesDoItem, estadoFila, motivoFila, resumoFila, type ItemFila } from './fila.ts'
-import { tradutor, type ChaveTexto } from '../../../lib/fork-i18n/index.ts'
+import { tradutor, type ChaveTexto } from '../../../../lib/fork-i18n/index.ts'
 
 const semParametros = (tr: ReturnType<typeof tradutor>) => tr as unknown as (chave: ChaveTexto) => string
 
