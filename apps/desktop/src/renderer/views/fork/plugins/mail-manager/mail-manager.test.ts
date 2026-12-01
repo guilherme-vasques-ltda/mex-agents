@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { EstadoMailManager, type Chamador } from './estado.ts'
-import { tradutor } from '../../../lib/fork-i18n/index.ts'
-import { textoDaMensagem, type Mensagem } from '../bot-settings/mensagem.ts'
+import { tradutor } from '../../../../lib/fork-i18n/index.ts'
+import { textoDaMensagem, type Mensagem } from '../../bot-settings/mensagem.ts'
 import { CAIXAS_PREVIA, caixasPreviaFaltantes, conferirLeitura, contagemAutorizados, erroDoHub, parseAddressesInput, permissoesDoBot, type CaixaMail, type LeituraMailManager, type PermissaoMail } from './regras.ts'
 
 // Mail Manager: as regras que a tela repete do Hub e o estado de leitura/erro. As mensagens são dado; o teste

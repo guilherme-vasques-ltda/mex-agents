@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { FixtureMailInboxGateway, inboxErrorFixtures, inboxFixtures, inboxStatusFixtures, MailInboxReadState, mayUseMailReadMcpTool, mailReadMcpAllowlist, type MailInboxGateway } from './mail-inbox-fixtures.ts'
-import { tradutor } from '../../../lib/fork-i18n/index.ts'
+import { tradutor } from '../../../../lib/fork-i18n/index.ts'
 
 const t = tradutor('pt-BR')
 const fixtureText = (key: 'mailInbox.fixtureMailbox' | 'mailInbox.fixtureSubject' | 'mailInbox.fixtureSender' | 'mailInbox.fixtureBody') => t(key)

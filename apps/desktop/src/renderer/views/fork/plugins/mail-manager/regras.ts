@@ -2,7 +2,7 @@
 // para não oferecer o que o Hub recusaria. Quem decide continua sendo o Hub; aqui é só leitura, texto e limite
 // de controle. Fail-closed: formato inesperado é erro, nunca lista vazia. Sem React nem I/O.
 
-import type { Mensagem } from '../bot-settings/mensagem.ts'
+import type { Mensagem } from '../../bot-settings/mensagem.ts'
 
 /** As três permissões independentes de uma caixa, por participante. */
 export type PermissaoMail = 'view' | 'send' | 'delete'
