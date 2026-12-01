@@ -190,7 +190,7 @@ impl Cenario {
 fn transcrito(v: &Value, campos: &[&str]) -> String {
     campos
         .iter()
-        .map(|campo| v[campo].as_str().map(str::to_owned).unwrap_or_else(|| v[campo].as_i64().unwrap().to_string()))
+        .map(|campo| v[campo].as_str().map_or_else(|| v[campo].as_i64().unwrap().to_string(), str::to_owned))
         .collect::<Vec<_>>()
         .join("\0")
 }
@@ -285,7 +285,7 @@ fn canal_nao_sobrevive_a_revogacao_ou_troca_de_titular() {
         let prova = c.prova(&p, |_| {});
         if trocar_titular {
             cloud::update_status(&c.hub, |s| {
-                s.owner = Some(cloud::Owner { user_id: "outro_ficticio".into(), email: None })
+                s.owner = Some(cloud::Owner { user_id: "outro_ficticio".into(), email: None });
             });
         } else {
             assert!(c.hub.revoke_device(&pub_b64(&c.mac)).unwrap());
