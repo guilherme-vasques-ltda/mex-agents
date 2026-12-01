@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7351e238cefced6fd436cd746b59b8e8f98d70ee98f03e3adcc18ec383ff49a4",
+  "pageVersion": "sha256:4ada464f5cb67f55e58a1262569b5cc74b6bf0593ffc19d41dd3334b42127975",
   "claims": [
     {
       "id": "claim_26ddee84280e44269029d3192175b6e7",
@@ -108,7 +108,7 @@
     },
     {
       "id": "claim_060e8afc26748a7743061ca93713698e",
-      "statement": "O app não pede desafio ou confirmação da inscrição ao vincular o titular. O Hub só encaminha a inscrição A2 pelo canal dedicado via relay.",
+      "statement": "O app não pede desafio ou confirmação da inscrição ao vincular o titular. O Hub só encaminha a inscrição A2 pelo canal dedicado via relay. No fluxo separado, o Main consulta o contexto antes do desafio, exige confirmação nativa antes da assinatura e pode consultar o estado após resposta incerta, sem reenviar a confirmação.",
       "evidence": [
         {
           "resource": "repo://apps/desktop/src/main/fork-cloud/fork-official-pairing.ts#L13-L16",
@@ -117,6 +117,14 @@
         {
           "resource": "repo://host/src/remote/channel.rs#L1141-L1148",
           "version": "repo-lines-v1:sha256:9de16a494efaadddfe8c37c062fe85ccf327473670d56ff58954ce5406abd9f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdmZjliMmU0NTIyODNjNWQwMWEzYTZmMDIyODM3Yzg2NGQ0MTRjNWZkZTY4MTNiOGIyMGU1NTQ1MmJiNTQ3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljMTM1OTA2NjU2MzIzZDFjNWVhNDE2NTRlZTY2YWZiNTg1YWNkY2ZhZWFjYTEyMWQ1ZTMwYmYxOTNlZWRkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxY2ZlZDgzODc4N2E3NWI4Yzk5NjBhZmNhNzBjMTQyY2UwNjZkNDg3Y2EzNTI0Y2I1Zjk4ZWY2YjFmMzdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UzNGRiZTBlZWQyZGVjZTA4Njk5NDljZTQ4MjU0NTRlN2YzNTJhNTNlNDFhMjg1ODVkYjYwZmEwMjEzNzViZCJ9"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-flow.ts#L34-L83",
+          "version": "repo-lines-v1:sha256:d601980ad33ffc3619f273107263a0eaf935850b32735a5b9c70c5d50cf5760c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODZlZGIwN2U3MjkwZTlkYWYzMGQ5MWU0YzIzZjA1NWJiNzBjNWZmMzU3OTI2MzFkNTRkZWU5OGZkNDkzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNDk0NjA2NzFiZDQ1NzJiZWFjNzkzOGRiYzJkYzU0N2MyZjI5ZTk0YWM0ZDc3MzNmMmMyNmIzMGMxYWFjMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmYTVhOTg1MDNmYTFlOTc0MWUyMGE2OTllZTM1ZmI5NTMzNzNkMjUyMTE1OTc0MTZkZGRiZmMyY2M4M2UxNTMifQ"
+        },
+        {
+          "resource": "repo://apps/desktop/src/main/fork-cloud/fork-composio-enrollment-confirmation.ts#L25-L35",
+          "version": "repo-lines-v1:sha256:4833d9d6fde98cfc77679dc33b91a9c7f861d1d7cd827a7f69a6bb411083b23a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ODcwNzk3ZjU1MmY1MGZmNTU5ZDdjMzNjZmU5NjZhY2JmMmI3NjhhYWExMjdiNzMzNDZiMTRhNWM1ODdhYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZGJmN2FkYjY0YWMxZWVjZjg4M2RlZDBlZjRjYTE2MmQxNzY4MDE3ZDMyMGY5MDc4NmFkOTNjYmZhNmY4MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyOWVlOWQyY2RhMjJhYjQwZWVmN2I4ZDc0Y2Y5YjU2ZjBmYjI1MmNlMmRlMDZiZDJiZWYzMDk3OWJkYTk4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MTAzYzZjZmNkNzkxNjhiY2ZlNjBiZGU3Y2U5YTcxN2UxZGExOWU5ODFhZjA2YzNiZmZjYWY1ODQ0OGQzNDYifQ"
         }
       ]
     }

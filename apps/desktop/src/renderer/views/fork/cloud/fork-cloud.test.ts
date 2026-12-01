@@ -66,6 +66,49 @@ test('sem clique só há leitura: nada é registrado nem reivindicado no login o
   assert.equal(cloud.registration, 'unregistered')
 })
 
+test('falhas de consulta e preparo não travam a inscrição como uma confirmação incerta', async () => {
+  const { ForkCloudModel } = await load()
+  const b = bridge(), account = accountFake()
+  const cloud = new ForkCloudModel(b.api, account, () => 'Mac')
+  cloud.start()
+  b.answers[0].resolve(result(state('linked', 1, { computerId: HUB }), { composioAvailable: true }))
+  await settle()
+  const read = cloud.sendComposio('composioStatus', HUB)
+  b.answers[1].reject(new Error('disconnected'))
+  await read
+  assert.equal(cloud.composioStatusOf(HUB), 'refused')
+  const prepare = cloud.sendComposio('composioPrepare', HUB)
+  b.answers[2].resolve(result(state('notSent', 1)))
+  await prepare
+  assert.equal(cloud.composioStatusOf(HUB), 'refused')
+  const retry = cloud.sendComposio('composioStatus', HUB)
+  b.answers[3].resolve(result(state('notSent', 1), { composioEnrollment: 'unregistered' }))
+  await retry
+  assert.equal(cloud.composioStatusOf(HUB), 'unregistered')
+  const confirm = cloud.sendComposio('composioConfirm', HUB)
+  b.answers[4].resolve(result(state('notSent', 1), { composioEnrollment: 'cancelled' }))
+  await confirm
+  assert.deepEqual(b.sent.map(i => i.kind), ['state', 'composioStatus', 'composioPrepare', 'composioStatus', 'composioConfirm'])
+})
+
+test('o Mac já vinculado pode descobrir o único Hub que passou a constar na conta', async () => {
+  const { ForkCloudModel } = await load()
+  const b = bridge(), account = accountFake()
+  const cloud = new ForkCloudModel(b.api, account, () => 'Mac')
+  const replacement = { computerId: 'CCCCCCCCCCCCCCCCCCCCCC', name: 'Hub B' }
+  cloud.start()
+  b.answers[0].resolve(result(state('linked', 1, { computerId: HUB }), { composioAvailable: true }))
+  await settle()
+  const discover = cloud.discover()
+  assert.deepEqual(b.sent[1], { kind: 'discover' })
+  b.answers[1].resolve(result(state('needsLink', 1), { computers: [replacement], composioAvailable: true }))
+  assert.equal(await discover, 'accepted')
+  assert.equal(cloud.state?.kind, 'needsLink')
+  assert.deepEqual(cloud.computers, [replacement])
+  await cloud.sendComposio('composioStatus', HUB)
+  assert.equal(b.sent.length, 2)
+})
+
 test('a inscrição incerta só permite consulta e a resposta anterior some ao trocar de conta', async () => {
   const { ForkCloudModel } = await load()
   const b = bridge(), account = accountFake()

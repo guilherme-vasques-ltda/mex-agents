@@ -168,11 +168,12 @@ export class ForkCloudModel extends Observable {
     const revision = this.account.sessionRevision
     this.busy = kind
     this.changed()
+    const unavailable = kind === 'composioConfirm' ? 'unknown' : 'refused'
     let status: ComposioEnrollmentStatus
     try {
-      status = (await this.bridge.invoke({ kind, computerId })).composioEnrollment ?? 'unknown'
+      status = (await this.bridge.invoke({ kind, computerId })).composioEnrollment ?? unavailable
     } catch {
-      status = 'unknown'
+      status = unavailable
     }
     if (this.turn !== turn || this.account.sessionRevision !== revision) return
     this.busy = null

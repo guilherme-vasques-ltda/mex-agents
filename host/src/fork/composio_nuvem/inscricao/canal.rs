@@ -141,12 +141,11 @@ impl Config {
             s => Inscricao::Reinscricao { geracao_revogada: s.strip_prefix("replace:")?.parse().ok()? },
         };
         let legado;
-        let raw = match envelope_a2 {
-            Some(raw) => raw,
-            None => {
-                legado = env("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE")?;
-                &legado
-            }
+        let raw = if let Some(raw) = envelope_a2 {
+            raw
+        } else {
+            legado = env("MEXERICA_COMPOSIO_ENROLLMENT_CHALLENGE")?;
+            &legado
         };
         if raw.len() > 4096 {
             return None;

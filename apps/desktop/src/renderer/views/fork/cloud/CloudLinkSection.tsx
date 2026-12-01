@@ -312,7 +312,12 @@ function EnrollmentCard({ cloud }: { cloud: ForkCloudModel }) {
     body = (
       <>
         <StatusText line={{ text: t(`nuvem.vinculo.gravado.${aparelho}`, { nome }), tone: 'secondary' }} />
-        {officialDesktop ? cloud.composioAvailable && s.computerId ? <ManagedEnrollment cloud={cloud} computerId={s.computerId} /> : null : <HStack>
+        {officialDesktop ? <>
+          {cloud.composioAvailable && s.computerId ? <ManagedEnrollment cloud={cloud} computerId={s.computerId} /> : null}
+          <HStack>
+            <Button kind="secondary" onClick={() => void cloud.discover()} disabled={busy}>{t('nuvem.hubs.procurar')}</Button>
+          </HStack>
+        </> : <HStack>
           <Button onClick={() => s.computerId && void cloud.connect(s.computerId, cloud.nameOf(s.computerId))} disabled={busy || !s.computerId}>
             {cloud.busy === 'connect' ? t('nuvem.conectando') : t('nuvem.conectar')}
           </Button>

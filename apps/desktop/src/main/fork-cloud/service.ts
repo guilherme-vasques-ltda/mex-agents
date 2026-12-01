@@ -824,11 +824,13 @@ export function registerForkCloudService(account: AccountService, factory: Facto
       try {
         const status = await enrollComposio(account, window, intent, stillCurrent)
         if (status === 'unknown' && intent.kind === 'composioConfirm') uncertain = { epoch, computerId: intent.computerId }
-        if (status === 'active' && stillCurrent() && unresolved) uncertain = null
-        return { ...denied(), composioEnrollment: stillCurrent() ? status : 'unknown' }
+        const live = stillCurrent()
+        if (status === 'active' && live && unresolved) uncertain = null
+        if (unresolved && uncertain) return { ...denied(), composioEnrollment: 'unknown' }
+        return { ...denied(), composioEnrollment: live ? status : intent.kind === 'composioConfirm' ? 'unknown' : 'refused' }
       } catch {
         if (intent.kind === 'composioConfirm') uncertain = { epoch, computerId: intent.computerId }
-        return { ...denied(), composioEnrollment: intent.kind === 'composioConfirm' ? 'unknown' : 'refused' }
+        return { ...denied(), composioEnrollment: unresolved || intent.kind === 'composioConfirm' ? 'unknown' : 'refused' }
       } finally { enrollingComposio = false }
     }
     if (intent?.kind === 'disconnect') enrollmentTurn++
