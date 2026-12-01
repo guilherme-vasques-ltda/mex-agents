@@ -7,11 +7,11 @@
       "statement": "As três permissões do Mail Manager (Ver, Enviar, Excluir) são independentes; responder no fio exige Ver e Enviar, e Excluir só move para a lixeira.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/model.rs#L31-L39",
+          "resource": "repo://host/src/fork/plugins/mail_manager/model.rs#L31-L39",
           "version": "repo-lines-v1:sha256:1272ee363481c484c3ca50e038d7b90e3577a94bba4047ec1d55a7a36f124466:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNmNmFjZTJiZTMwODVjMGNjMjZkZGY2MTA4NzQ0MjJjMzQzODY2ODliNjAzZjIyNGQwZTQzYmY1ZTJkYzQ0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNhNzI0MDM4ZDM2ZDk5NjFiYjI3YjVkY2RiYjgxMDY4MGY3ZjJmN2YwYTI3NjYzODg1MzIyMzY2YTNkNGQ0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzYzNTVjZjExOTk0ODBjM2Y5OTgzNmIxNDg2Yzg0MWQ4OTFmYWFkOTA0YzYwOGUwOTMwMjJkMzc1N2FlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg2YjY4M2I1ZTk1NmU0MThlMTc3NWRhN2RmZDEwODY0NTk1NjMwYTMxNWM4NmVhZTI0NDFmYzIwMGJkYzNlZiJ9"
         },
         {
-          "resource": "repo://host/src/fork/mail_manager/mod.rs#L3-L6",
+          "resource": "repo://host/src/fork/plugins/mail_manager/mod.rs#L3-L6",
           "version": "repo-lines-v1:sha256:26d3f86f7a84fbafd9c7966904293c63a290fec67e4e03c1505693e45733b462:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY2YjE5MWVjOGNhYmRlNDA3OTU2YmY5YzdjNzM2NDI1NmRiOTlkMDU2ZDQzMmQyYTM4YjZkNzEyNGUyNjBjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVjYTczZDI0ZDg5ZTJmZTNmNjNmZmY1NzNkYTEwNTIyMmFlNmJjNjIzOGRmYjI4YjNjZTc0YjJkNGFkYzgyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWY4MDcxNWYyZjAyMDZlMTFlNzA0M2IzNGVjNGQzMzU0MmU5NDEwNzY3ZmUxZmIzMTg0NzA1N2Y4NTc0NjY1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjM0YWFjYTllOTc0NTMxM2ZiNTFmODg5MDJkNTE3YzdmZmY5MzVkYmMwNDViZWQyYWZlYmRlYzFmMTZhNzcxYSJ9"
         }
       ]
@@ -21,7 +21,7 @@
       "statement": "Tudo é negado até alguém conceder, administrar uma caixa não dá leitura, revogar vale para a próxima operação e repetir um efeito com a mesma chave não o repete.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/mod.rs#L6-L8",
+          "resource": "repo://host/src/fork/plugins/mail_manager/mod.rs#L6-L8",
           "version": "repo-lines-v1:sha256:efed88a0ae62923188c43dbc3056538cc0a0db8ceb0cbf983b21732bb1c98d73:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVjYTczZDI0ZDg5ZTJmZTNmNjNmZmY1NzNkYTEwNTIyMmFlNmJjNjIzOGRmYjI4YjNjZTc0YjJkNGFkYzgyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM5NTkwZGQyNDZjNTY4Mjg5ZTVkZWYyNDA4ZjY3NWI3MGNhYTE0ODhkMWY2MTQzYTViZDYwNjJkYTEwYTgxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFlNzBlMjE2ZmExYjU2M2I0NjJjYjRhN2NiNGY3OTE2N2FjNjU4MjQ0MGU2ZDg2NjYwMzJiMjNkOGVlNTJiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdjZDg2ZDE0NDU1NzA3YzU4MzEwOTE1ZGQ5Mzg5M2I4YWFkN2I1ZTE5YjMyZTQzODRhMWEwYjNmYTM3ODcwMyJ9"
         }
       ]
@@ -31,7 +31,7 @@
       "statement": "Mensagens e anexos são citados por referências opacas emitidas pelo Hub e presas à caixa, sem autoridade própria.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/model.rs#L61-L70",
+          "resource": "repo://host/src/fork/plugins/mail_manager/model.rs#L61-L70",
           "version": "repo-lines-v1:sha256:0021cac6e2b71ccd96ed8b0787a5012e28f0addb83c53bc72fb84e51804b4d7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmZlODc5OWRkZTA4N2Q1ZWNiNDU1NDVhODNmNDllZWIyMTIzZWZlODM4NGY2ODQzMWViNzc5NzNkMDkzMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNjY1NjdhNmVhMzdhNGE1NGQyMzFkYjA5OGYzNmExMzFlNmU3ZDY1MWNkYmMxOTE1MTc5ZmVmNzc3ZjUxZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiNGU5Yzg0YjRiZWQzNmFhNDNjNzcxYzI3OTQ3MjM1OTAxODY4ZGI5MDk4MzU0Y2ZlNjJlZjgyNTZiMTc3YTAifQ"
         }
       ]
@@ -41,11 +41,11 @@
       "statement": "O Mail Manager não tem transporte real neste recorte: as operações falam com um MailBackend, e concessão a pessoa é recusada até o Hub ter identidade de pessoa.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/mail_manager/mod.rs#L10-L13",
+          "resource": "repo://host/src/fork/plugins/mail_manager/mod.rs#L10-L13",
           "version": "repo-lines-v1:sha256:f8bfe4676b1618dbb77d6264542f423a3049a7bde85c8889498a12193298f2d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVjOWM3NWVkMWNlZmU5MTc1YmIxYTIwZmM2MjllMmM4YTQ0MTIwMzQwMWRkYTM4NTllNmIwM2U2Yzk2ZmI3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkxN2E5NWEzNTMyM2U1OWM1ZTA5NWY5M2UxMDc1MjhjMzkxMWM2MGI2ZDhmYzJmY2NmZDM4ZWRjMjRhN2UyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM0YWFjYTllOTc0NTMxM2ZiNTFmODg5MDJkNTE3YzdmZmY5MzVkYmMwNDViZWQyYWZlYmRlYzFmMTZhNzcxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDI3MWEyNzEzODE3YTFkYWJjYTRjMjE1OTljMjc2ZWY0MTU5MDA4YzdlNzA4NjkxNzc0OTMwMDUwNzE3OWUzNSJ9"
         },
         {
-          "resource": "repo://host/src/fork/mail_manager/model.rs#L6-L13",
+          "resource": "repo://host/src/fork/plugins/mail_manager/model.rs#L6-L13",
           "version": "repo-lines-v1:sha256:45b9c4656abbce913dfe2bde955bd1e33cc36e9c876da972d8b980f81aa3670c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZiMmI1NDdlMGEwZDMzMTM1NWFhOTlmYzcwM2U1NTY4M2RkNDYyNjM3NDkzNzIzMWY2ZTgyZGU3YjViMDczNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIxNjJmYjQzNjEzNTA1ZmYyNGJiYzU1NmRhOGIzOTUzY2RjMjY3Y2ZkMzIxODZmY2I3NmJkOTJjZDgxYTZhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU3Y2UzMWVjZGUwZGViMzlkYTMzNTljNWZlYWU4NDA1MjkyYTgzMmIzNmQ2MTZiMzFiMDk5YjFhYTE3M2RlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQxNzdkN2NmZDMzZmUzY2JiMGI0OWE0OTcxN2E5M2I4ODcwYjM3MGZkOWFkYzAwMWNiMjcyM2JlMTk2ZjgxNyJ9"
         }
       ]
