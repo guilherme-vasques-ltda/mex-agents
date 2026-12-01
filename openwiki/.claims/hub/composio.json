@@ -305,8 +305,8 @@
       "statement": "A fonte de ferramentas é a interface Fonte com listar, conexao e executar; sem chave própria a conta dá erro composio_sem_chave, sem volta para a gerenciada; a lista vai até 56 KiB e o resultado até 30 KiB.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_ferramentas/mod.rs#L16-L37",
-          "version": "repo-lines-v1:sha256:f348e7584986ede1433a528b0e78ae47f95072b72a2d657002f8bdc802d64a86:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYWUzN2I2YjdmMTkwMGNiM2ZlOTk0MDZlM2ZmYzgyYTg2M2U5MTIyZDVmOTJiZDZkNTE0NmM1NGViYjI1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZGQyNjA0NTE1NTFiODk3ZmUwNzgwZmFiM2RhZjE1NTAyMTUwNDQ0MzUxMWU4NTA3MGQyYjA1ODQ0MDU3ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNjY3OWU1NmUzMDMwNjFiNThiZmY3MmM3MjZhNzliZjhjODkwOWQzNmE5ZTM1YWE5Mzg2Y2M1ZGFiNWVmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjNGU2NTU1NDM1ODA2ZDkyOGMzY2ZkYWE5NDRmNzRmNzcwMzYwMjUxNmY1YTY3NjVlNTAyYjkyZDE1ZmU1MmQifQ"
+          "resource": "repo://host/src/fork/composio_ferramentas/mod.rs#L16-L42",
+          "version": "repo-lines-v1:sha256:3828c80d83845ca9366cbcf4954fcfa17f4ac2de0b96f155f7c039bb3155c4ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYWUzN2I2YjdmMTkwMGNiM2ZlOTk0MDZlM2ZmYzgyYTg2M2U5MTIyZDVmOTJiZDZkNTE0NmM1NGViYjI1N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNjY3OWU1NmUzMDMwNjFiNThiZmY3MmM3MjZhNzliZjhjODkwOWQzNmE5ZTM1YWE5Mzg2Y2M1ZGFiNWVmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ZGZlZGViZDBmZDNkNzIzZDAyM2FiYjRkMTQzMWJjYjA5ODMwMDc4YjhmNDlhZjFhNWJhZGQ0YzZmZDc0YTIifQ"
         }
       ]
     },
