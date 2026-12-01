@@ -40,6 +40,8 @@ export const mercadoApi = {
     c.call<ComposioPropria>('composioPropriaSalvar', { chave, ...(spaceId ? { spaceId } : {}) }, s(30)),
   composioPropriaRemover: (c: HostClient, spaceId?: string) =>
     c.call<ComposioPropria>('composioPropriaRemover', spaceId ? { spaceId } : {}, s(30)),
+  composioPropriaConectar: (c: HostClient, app: string, spaceId?: string) =>
+    c.call<{ connector: Conta; proximoPasso: ProximoPasso }>('composioPropriaConectar', { app, ...(spaceId ? { spaceId } : {}) }, s(30)),
   catalogo: (c: HostClient) => c.call<Catalogo>('marketCatalogo', {}, s(30)),
   contas: async (c: HostClient) => (await c.call<{ items: Conta[] }>('marketContas', {}, s(30))).items,
   conectar: (c: HostClient, pedido: PedidoConectar) =>

@@ -108,7 +108,7 @@ import { normalizeBot, unavailableRuntime, type Bot } from './models.ts'
 // Schema 91: o cartão de permissão traz `escrita` (conta, ação e campos da escrita de uso único).
 // Schema 93: a falha de preparo ganha os códigos `account_token_expired` e `account_identity_unproven` em `reason` (login
 // do Codex deste computador vencido ou trocado); cache anterior não sabe a frase desses códigos e cairia no texto genérico.
-export const MIRROR_SCHEMA = 93
+export const MIRROR_SCHEMA = 94
 
 export const mirrorCacheStamp = (appVersion: string, hostVersion: string): string =>
   `donnabot-mirror-v${MIRROR_SCHEMA}/${appVersion}/${hostVersion}`

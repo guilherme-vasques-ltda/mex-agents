@@ -34,7 +34,7 @@ generated: { by: "coding-agent", at: "2026-11-30T03:22:14.857Z" }
 
 Um conector é um servidor MCP configurado por URL, comando ou JSON importado, instalado uma vez por computador e habilitado por bot em `BotConfig.connectors`. Ao abrir a sessão, o Hub monta `mcpServers` com apenas os conectores habilitados daquele bot, e a conta do conector precisa ser do mesmo Space. Conector de outro Space nunca vira servidor MCP, mesmo citado na lista.
 
-Servidores stdio rodam pelo próprio binário do Hub (`mcp local`); servidores remotos passam pelo proxy do Hub (`mcp remote`), que mantém o login e funciona com motores que só falam stdio. Conta remota sem credencial, login pendente ou OAuth com escopo retido não é entregue ao motor: o Hub não chama o fornecedor sem credencial.
+Servidores stdio rodam pelo próprio binário do Hub (`mcp local`); servidores remotos passam pelo proxy do Hub (`mcp remote`), que mantém o login e funciona com motores que só falam stdio. Conta remota sem credencial, login pendente ou OAuth com escopo retido não é entregue ao motor: o Hub não chama o fornecedor sem credencial. A conta `composio.propria` não tem URL nem comando: a sessão MCP é servida pelo próprio Hub e só existe nas conversas do motor Mexerica; nos outros motores ela fica fora de `mcpServers` com um aviso no log.
 
 O Hub também oferece servidores internos (`chat`, `team`, `manage`, `computer`, `computers`, `routines`, `memory`, `tasks`) por stdio autenticado em loopback. Cada definição leva o bot e a sessão, e cada chamada passa pela Ponte com binding. O servidor `memory` anuncia a mudança de catálogo uma vez quando o navegador é negociado.
 
