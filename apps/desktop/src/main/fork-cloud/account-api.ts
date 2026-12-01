@@ -22,6 +22,9 @@ export type AccountIntent =
   | { kind: 'bootstrapCreate'; bootstrapId: string; nonceApp: string }
   | { kind: 'bootstrapRead'; bootstrapId: string }
   | { kind: 'bootstrapReconcile'; bootstrapId: string }
+  | { kind: 'composioEnrollmentContext' }
+  | { kind: 'composioEnrollmentChallenge'; operation: 'create' | 'replace'; hubKey: string }
+  | { kind: 'composioEnrollmentConfirm'; nonce: string; deviceSignature: string; hubSignature: string }
 export type AccountResult = { kind: 'ok'; value: Record<string, unknown> } | { kind: 'notSent' | 'unknown' | 'unavailable' } | { kind: 'refused'; status: number; code: string }
 
 type Route = { method: 'GET' | 'POST' | 'DELETE'; path: string; body?: object; signed?: 'sign' | 'register' }
@@ -62,6 +65,15 @@ function route(intent: AccountIntent): Route | null {
     case 'bootstrapReconcile':
       return keys(intent, ['kind', 'bootstrapId']) && typeof intent.bootstrapId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(intent.bootstrapId)
         ? { method: 'POST', path: `/v1/bootstrap/intents/${intent.bootstrapId}/reconcile`, signed: 'sign' } : null
+    case 'composioEnrollmentContext':
+      return keys(intent, ['kind']) ? { method: 'GET', path: '/v1/composio/enrollment/context' } : null
+    case 'composioEnrollmentChallenge':
+      return keys(intent, ['kind', 'operation', 'hubKey']) && ['create', 'replace'].includes(intent.operation) && bytes(intent.hubKey, 32)
+        ? { method: 'POST', path: '/v1/composio/enrollment/challenge', body: { operation: intent.operation, hubKey: intent.hubKey } } : null
+    case 'composioEnrollmentConfirm':
+      return keys(intent, ['kind', 'nonce', 'deviceSignature', 'hubSignature']) && bytes(intent.nonce, 32) &&
+        bytes(intent.deviceSignature, 64) && bytes(intent.hubSignature, 64)
+        ? { method: 'POST', path: '/v1/composio/enrollment', body: { nonce: intent.nonce, deviceSignature: intent.deviceSignature, hubSignature: intent.hubSignature } } : null
     default: return null
   }
 }

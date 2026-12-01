@@ -4,17 +4,21 @@ const fields = ['clerkPublishableKey', 'clerkFrontendOrigin', 'clerkProxyOrigin'
 type PublicAccount = Record<typeof fields[number], string>
 const relayFields = ['cloudURL', 'deploymentId', 'manifestHash'] as const
 type PublicRelay = Record<typeof relayFields[number], string>
+const enrollmentFields = ['composioAdminRoot', 'composioWorkerRoot'] as const
+type PublicEnrollment = Record<typeof enrollmentFields[number], string>
 
 function httpsOrigin(value: string) {
   if (!/^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*$/.test(value)) return false
   try { return new URL(value).origin === value } catch { return false }
 }
 
-export function officialAccount(input: unknown): (PublicAccount & Partial<PublicRelay> & { environment: 'main' }) | null {
+export function officialAccount(input: unknown): (PublicAccount & Partial<PublicRelay & PublicEnrollment> & { environment: 'main' }) | null {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null
   const config = input as Record<string, unknown>
   const withRelay = relayFields.some(key => Object.hasOwn(config, key))
-  if (config.environment !== 'main' || Object.keys(config).length !== fields.length + 1 + (withRelay ? relayFields.length : 0) ||
+  const withEnrollment = enrollmentFields.some(key => Object.hasOwn(config, key))
+  if (config.environment !== 'main' || (withEnrollment && !withRelay) ||
+      Object.keys(config).length !== fields.length + 1 + (withRelay ? relayFields.length : 0) + (withEnrollment ? enrollmentFields.length : 0) ||
       !fields.every(key => Object.hasOwn(config, key) && typeof config[key] === 'string')) return null
   const { clerkPublishableKey, clerkFrontendOrigin, clerkProxyOrigin, clerkTokenOrigin } = config as PublicAccount
   if (![clerkFrontendOrigin, clerkProxyOrigin, clerkTokenOrigin].every(httpsOrigin) || !clerkPublishableKey.startsWith('pk_live_')) return null
@@ -25,7 +29,13 @@ export function officialAccount(input: unknown): (PublicAccount & Partial<Public
   if (!relayFields.every(key => Object.hasOwn(config, key) && typeof config[key] === 'string')) return null
   const { cloudURL, deploymentId, manifestHash } = config as PublicRelay
   if (!httpsOrigin(cloudURL) || !/^[A-Za-z0-9_-]{1,128}$/.test(deploymentId) || !/^[a-f0-9]{64}$/.test(manifestHash)) return null
-  return { ...login, cloudURL, deploymentId, manifestHash }
+  const relay = { ...login, cloudURL, deploymentId, manifestHash }
+  if (!withEnrollment) return relay
+  const { composioAdminRoot, composioWorkerRoot } = config
+  const key = (raw: unknown): raw is string => typeof raw === 'string' && /^[A-Za-z0-9_-]{43}$/.test(raw) &&
+    Buffer.from(raw, 'base64url').toString('base64url') === raw
+  if (!key(composioAdminRoot) || !key(composioWorkerRoot) || composioAdminRoot === composioWorkerRoot) return null
+  return { ...relay, composioAdminRoot, composioWorkerRoot }
 }
 
 export function officialConfigHash(config: NonNullable<ReturnType<typeof officialAccount>>): string {
@@ -41,7 +51,7 @@ export function officialAccountPlist(plist: string) {
     const pair = /^<key>(\w+)<\/key>\s*<string>([^<]*)<\/string>\s*/.exec(remaining)
     if (!pair) return null
     const [, field, value] = pair
-    if (![...fields, ...relayFields].some(key => key === field) || Object.hasOwn(values, field)) return null
+    if (![...fields, ...relayFields, ...enrollmentFields].some(key => key === field) || Object.hasOwn(values, field)) return null
     values[field] = value.trim()
     remaining = remaining.slice(pair[0].length)
   }

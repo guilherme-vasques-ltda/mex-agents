@@ -38,6 +38,8 @@ Depois do `welcome`, cada pedido volta a conferir o aparelho antes de executar; 
 
 Um aparelho pareado com controle, ou com escopo de sessão A2 pelo relay, pode pedir `composioEnrollmentIdentity` na primeira mensagem cifrada a um Hub vinculado. A resposta traz o `hostId` para `sessionAuthenticate`, que exige o mesmo identificador e prova de posse do canal. O compromisso do A2 oficial é distinto do legado: só após conferir a revelação o Hub pode aprovar o pedido, gravando apenas o escopo de sessão A2. O desktop compara o código antes de gravar o pin; a sessão prova a mesma chave e o grant desse recibo ao Hub. A transação associa o titular verificado à geração vigente, sem conceder acesso geral. No A2 oficial, desafio e confirmação só entram pelo canal dedicado via relay, com sessão do titular, prova de posse, `workspaceEpoch` e contexto administrativo assinado. O caminho com controle continua limitado à sessão, ao desafio e à confirmação. Outros métodos, assinaturas e cancelamentos fecham o canal.
 
+O app oficial para Mac envia o envelope do Worker nas duas chamadas A2. A configuração administrativa do Hub fica fora desse envelope; a confirmação nativa precede as assinaturas, e a inscrição não aumenta o escopo do aparelho. Os testes de canal e confirmação atuais são separados; falta comprovar a confirmação positiva no canal real de ponta a ponta.
+
 ## Autorização de aparelho
 
 `authorize` distingue dispositivo local de dispositivo de conta. Local continua valendo enquanto não for revogado; aparelho de conta só vale enquanto a nuvem confirmou o estado na conexão atual e a concessão (`lease_until`) não venceu. Uma origem pessoal já possuída não é readmissão de uso: cai em `LeaseExpired`. Posse de workspace bloqueado vira `Revoked`.

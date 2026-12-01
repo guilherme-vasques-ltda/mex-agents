@@ -12,6 +12,7 @@ A Mexerica é feita de três partes: o app (este repositório), o site e o servi
 | Hub (guarda conversas e regras) | `host/`, neste repositório |
 | Motor (laço do agente) | `motor/`, neste repositório |
 | App do Mac | `apps/desktop/` e `apps/screen-macos/`, neste repositório |
+| Plugins no desktop | A lista fica em `apps/desktop/src/renderer/views/fork/plugins/`; as telas e os testes de cada plugin ficam em sua subpasta: `whatsapp/` ou `mail-manager/`. O Gerente de e-mail não tem rota no app |
 | App para iOS e Android | `apps/mobile/`, neste repositório |
 | Lado do app do Composio | neste repositório |
 | Esta documentação | `docs/`, neste repositório |
