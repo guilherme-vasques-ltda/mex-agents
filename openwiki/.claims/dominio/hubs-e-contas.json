@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ddac77f6016f356e54048b7028892875de990e0f6b68d01d1d389ce0d6c9f235",
+  "pageVersion": "sha256:e974e0e552030cd39a54a8b1847e192e9a0abf4a9b4bf54abd49489258762e9a",
   "claims": [
     {
       "id": "claim_c328f7d9785c45d1a695e1500005e65a",
@@ -104,7 +104,7 @@
     },
     {
       "id": "claim_294aa6f06eb04b21806b1a8f993f6e47",
-      "statement": "Spaces são contextos persistidos do mesmo dono; RPCs contextuais conferem o hubId contra o host_id do Hub antes de consultar o contexto e nunca redirecionam para outro Space.",
+      "statement": "Spaces são contextos persistidos do mesmo dono; RPCs contextuais do despacho geral conferem o hubId contra o host_id do Hub antes de consultar o contexto e nunca redirecionam para outro Space.",
       "evidence": [
         {
           "resource": "repo://docs/reference/spaces.md#L5-L9",

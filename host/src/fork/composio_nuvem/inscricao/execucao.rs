@@ -14,8 +14,6 @@ use serde_json::Value;
 use std::sync::Arc;
 use std::time::Instant;
 
-pub(crate) const DESAFIAR: &str = "composioExecutionChallenge";
-pub(crate) const AUTORIZAR: &str = "composioExecutionAuthorize";
 const TTL: i64 = 30_000;
 
 #[cfg(test)]
@@ -198,15 +196,22 @@ fn conferir_local(
 }
 
 impl Pendente {
-    pub(crate) fn iniciar(hub: &Hub, caller: &Caller, epoch: u64, corpo: Value) -> Result<(Self, Value)> {
+    pub(crate) fn iniciar(
+        hub: &Hub,
+        caller: &Caller,
+        epoch: u64,
+        prazo_canal: i64,
+        corpo: Value,
+    ) -> Result<(Self, Value)> {
         let config = Config::carregar(|nome| std::env::var(nome).ok()).context("execução não configurada")?;
-        Self::iniciar_com(hub, caller, epoch, corpo, config, |chave| chave_local(hub, chave))
+        Self::iniciar_com(hub, caller, epoch, prazo_canal, corpo, config, |chave| chave_local(hub, chave))
     }
 
     fn iniciar_com(
         hub: &Hub,
         caller: &Caller,
         epoch: u64,
+        prazo_canal: i64,
         corpo: Value,
         config: Config,
         chave_local: impl FnOnce(&[u8; 32]) -> Result<ed25519_dalek::SigningKey>,
@@ -235,7 +240,7 @@ impl Pendente {
             local_space_key: crypto::b64(&crypto::sha256(&[&opaca])),
             hub_key: config.contexto.hub_key.clone(),
             hub_generation: config.geracao,
-            deadline: (emitido + TTL).min(config.registro.vence),
+            deadline: (emitido + TTL).min(config.registro.vence).min(prazo_canal),
         };
         ensure!(desafio.deadline > emitido, "registro expirado");
         let resposta = serde_json::to_value(&desafio)?;

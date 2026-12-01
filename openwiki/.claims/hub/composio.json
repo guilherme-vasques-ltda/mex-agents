@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:dcf5760656ab8b1c3dfe42aa94358b9adddbfcba9a3dea2fb7900ce3368d9dbc",
+  "pageVersion": "sha256:e458064b8b64f75a668dfbe6b82ed4093b0257f2b2a0124a420a3909a02d0606",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -83,7 +83,7 @@
           "version": "repo-lines-v1:sha256:3f9df2e32686230c652ba89425c243210b8adf9433f5b3a900220df2db42b04f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk3ZGVjZWE5OThmNWQ4NTc4MDhiNTczZTI1YTkxZTgyMTQwZGFiNzliN2UxZTFkZWU4M2RiYzY2Y2Q5MGZkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThiYTVkNTY5NDk0NmMwMjdkOGU4OWQxZTQ5YmIxNmFjNDQwMjZkYTdjYzBmZjk3N2UyZTRiMTc4MjUyYTYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ1ZjQzNzRhZDE3ODA3ZDJjOWNhYzRjOGRjYWMyMjgxYjllZDM4MzQwY2Q5MmQ2MjM2NDdmZjUzZjgwYzhkMSJ9"
         },
         {
-          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L314-L315",
+          "resource": "repo://host/src/fork/acesso_rpc/mod.rs#L317-L318",
           "version": "repo-lines-v1:sha256:328b4f7e2be4f018eaf6b13fd46c8ea419deb961fcb833f60cee72441b3676c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYyMWY4MGViNDM4YzhmYzc0ZTY3NzE1ZTgxZGVjNmQ2ZmEzNjU3YjRlYjQyOGY0N2RiNTk2YmIxN2JjNTUxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUyMDI0NmJiNzRhZWRjM2JkZTI3NmQ5NDc1NjQ1YmYyNzY3YzQ1OWVlZmMxOGY2OTNmMWYzZDdlNDZiODYxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThhZDlkMTg1NDgwZTdhOTA5YjBkZWQzNjE5YzgwNTdiOGRlYzRjZWY4YWUzYzVmNmRmOTFjNzcyYjhjNWFjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzcyNmMzZWVlZmY3M2E2M2M3MTFmYTMyMzg2NjFiZWM4Mjc5MjNmN2EwYzEwODc3OGMxNTMzNzczYzQ3NGJkMiJ9"
         }
       ]
@@ -364,11 +364,11 @@
     },
     {
       "id": "claim_89a32bc8719cb0c3f1d10e567e14b8d2",
-      "statement": "O serviço gerenciado mantém um registro de inscrição por titular e não aceita a mesma chave de Hub em mais de um registro.",
+      "statement": "O contrato do serviço gerenciado exige um registro de inscrição por titular e unicidade da chave do Hub; a persistência não é implementada neste repositório.",
       "evidence": [
         {
-          "resource": "repo://docs/features/autoridade-de-transporte.md#L160-L161",
-          "version": "repo-lines-v1:sha256:470cb789c680ae8f3009d470e5bc4da40ef63434eebf5a9ba9359703f7abb82a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVlNTQ4OGVlODkzNjEwYTY3Mzc4ZDNhN2E0ZGRjMWU4MTA1OTcwYzFlZTg5MmI4N2JhODUyMTgyZTA0MmVmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAyM2Y4NWE4YzUyNDJiOWUxNWRlMmZhZjcyYTE0NTA2NWIzNDlmNGRiNDg2OTllYzhiNjM4NGIyODE1YTY3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmUxYWRmMWE2MDYzOTU5YzdkOTljMGJjMTdlYjFlY2I2MTFlNGYxZTQ4ODMzMmNhN2M1OGVhZjM0ZWIwYjFiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzFhMjcxNjI3ZTU5ZjQ0ZTY3MDEwOTE2ODNhMTk0Yjc3OTljOWU3OGY4OWRlMTY3M2IwOTJiMDNiNGIzYjA5ZCJ9"
+          "resource": "repo://docs/features/autoridade-de-transporte.md#L167-L169",
+          "version": "repo-lines-v1:sha256:51fac8b34a85499856adb51a1eac3d84d7b600a83dc8b48f562ef9671c59b9e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzkxYTRhYjJjYzA4M2JkZWIyOWE2ZTgyOTMyMDEzM2U2YWIwNzZhYzQ4ZjVmYWFmN2QwNmU4NjEyYThjMjA4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk0YWFjMWEyOGY4YWJlNjdhOTI4MTRhMjg2NWNmNDRlZTk2NmI1Y2QxNzVkZDE2NWJhZjI5MTE2MWYwODQyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U4ZGM2MTllYmJiOTk0NTIwMDU5ZTQxNjBkNjcwMGY5YTFkMDM1ZmJmNWE3YjFhNmYyYWUwMDgzY2FkOTgyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGUyZDkxN2NlMWMxYjNjYjNhY2RlMWY4MTk3YWJjMGZlNWE3ZTNlZWRiYjBmYWY3MDE5ZGU0OTMwYzc4Yjc3OCJ9"
         }
       ]
     },
@@ -399,16 +399,16 @@
       "statement": "O Hub confere o atestado channel do Worker contra a instalação autorizada, a autoridade original do Mac e o nonce de uso único do Space local.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L115-L198",
-          "version": "repo-lines-v1:sha256:30ed5ba595e9a1e551ea54b341a5c15199eec42faafa75b8983fe5172404e7d9:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZTZiZmY0ZWJjZTBhMzNlZDZmZjc5ODJjZGZjM2ZjZjhhNWQzYTM3NmUzZDk1MTA0ZTIyMzcyZjg0MGUxY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NjM3MTZmOTVjNWJkNjJmYzVmMDFkNWQ4Yzg4MmJiNDE5ODAyNDQ1NDJjNzg4NDg0MDhjYWM3YzkxNGQwYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyODZmOGIzNWJhZmJmOTgyZWVjNDgzYTVhMjBiNDM1ZmJkYzc0ZDNlZDBmOTQ0MjcwYjk4NGIwOTMzMDQ3OGEifQ"
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L113-L196",
+          "version": "repo-lines-v1:sha256:30ed5ba595e9a1e551ea54b341a5c15199eec42faafa75b8983fe5172404e7d9:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZTZiZmY0ZWJjZTBhMzNlZDZmZjc5ODJjZGZjM2ZjZjhhNWQzYTM3NmUzZDk1MTA0ZTIyMzcyZjg0MGUxY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NjM3MTZmOTVjNWJkNjJmYzVmMDFkNWQ4Yzg4MmJiNDE5ODAyNDQ1NDJjNzg4NDg0MDhjYWM3YzkxNGQwYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NzY5NWRkYTA2ZWFiNzZkZDk4YTBlZDVkZDI0MWFjNTI1NGI4MmJmMDAzZGZhN2U1ZmQwNTUwZDA1NTVjM2UifQ"
         },
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L200-L253",
-          "version": "repo-lines-v1:sha256:20d3b4ec73f3b466fb24b8d280f36f5a070e3b999bb57b099445c9f38f5ac33c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNTYzMjc0MTk1NzI2NzY1M2EzZjVlYWQ4YTkxOWViMDJhNThjYzI4MjQ0ODkxMzY1M2MzNWNkODI1Mjk1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L198-L258",
+          "version": "repo-lines-v1:sha256:c9ddb884ada6f18e9add6de41e64c969b6f44b23a2535e5a4658229629c6e340:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNTYzMjc0MTk1NzI2NzY1M2EzZjVlYWQ4YTkxOWViMDJhNThjYzI4MjQ0ODkxMzY1M2MzNWNkODI1Mjk1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNjNjNGQxYWY4Y2Q4OWJiMGJkZDc2NTdmZmNiZjY4MDZhNjEwZDc5ZDZjOGQ0YzMwN2MyNDFkZjM5MDA1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L18-L34",
-          "version": "repo-lines-v1:sha256:7eb576e60bdd545e87e845745276f326f0c4b9ea9182149740966ec453c6e6d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMTZjZDAwYzZmNTJlMjJhYmRhNjNhNWZhYWRmMzc2YTBiNTY4OWZkY2I0MjQ1MWFiNzgxNjJkMGNjNGZhNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2MTRkNjk3ZDAxNWU1NDg0OTU0ZTIyNGE2MGYzNzRiNGY5MmQyNDdmMGIwNWJkZGZjMzdlOTg5YTNiZDdkOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMDEwMTEyMzA4ZDE5MWQ3MjgyN2FmNGVhM2FiYzIxY2MyM2E1Y2M4Mzg5MzYwMjkxZDRjMzU5OWEwMWE3MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
+          "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L18-L39",
+          "version": "repo-lines-v1:sha256:264b4f94cc50d726888c39b0841f73dd097688bb9e11267adc49b36b64fa8748:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMTZjZDAwYzZmNTJlMjJhYmRhNjNhNWZhYWRmMzc2YTBiNTY4OWZkY2I0MjQ1MWFiNzgxNjJkMGNjNGZhNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMDEwMTEyMzA4ZDE5MWQ3MjgyN2FmNGVhM2FiYzIxY2MyM2E1Y2M4Mzg5MzYwMjkxZDRjMzU5OWEwMWE3MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }

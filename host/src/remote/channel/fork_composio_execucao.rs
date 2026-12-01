@@ -1,11 +1,11 @@
 use super::{Channel, CloseWith, Via, close};
-use crate::fork::composio_nuvem::inscricao::execucao::{AUTORIZAR, DESAFIAR};
 use serde_json::{Value, json};
 
 pub(super) use crate::fork::composio_nuvem::inscricao::execucao::Pendente;
 
 pub(super) fn destino(via: &Via, v: &Value) -> bool {
-    matches!(via, Via::ExecucaoComposio(_)) || matches!(v["m"].as_str(), Some(DESAFIAR | AUTORIZAR))
+    matches!(via, Via::ExecucaoComposio(_))
+        || matches!(v["m"].as_str(), Some("composioExecutionChallenge" | "composioExecutionAuthorize"))
 }
 
 impl Channel {
@@ -16,14 +16,16 @@ impl Channel {
             return Err(protocolo);
         }
         match v["m"].as_str() {
-            Some(DESAFIAR) if matches!(self.via, Via::Inicial) => {
+            Some("composioExecutionChallenge") if matches!(self.via, Via::Inicial) => {
+                let limite = (*self.prazo.borrow()).ok_or(negado)?;
                 let (pendente, resposta) =
-                    Pendente::iniciar(&self.hub, &self.caller, self.epoch, v["b"].take()).map_err(|_| negado)?;
+                    Pendente::iniciar(&self.hub, &self.caller, self.epoch, limite.expira_em_ms(), v["b"].take())
+                        .map_err(|_| negado)?;
                 self.via = Via::ExecucaoComposio(Box::new(pendente));
                 self.send(json!({"id": id, "ok": resposta})).await;
                 Ok(())
             }
-            Some(AUTORIZAR) => {
+            Some("composioExecutionAuthorize") => {
                 let Via::ExecucaoComposio(pendente) = std::mem::replace(&mut self.via, Via::Inicial) else {
                     return Err(protocolo);
                 };

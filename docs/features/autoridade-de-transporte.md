@@ -157,9 +157,17 @@ O pareamento não libera acesso geral ao Hub nem inscreve o Hub no Composio.
 O Hub aceita desafio e confirmação A2 apenas pelo canal de inscrição no relay,
 com a sessão do titular, a prova de posse do canal, a geração e a concessão
 vigentes, e um contexto administrativo assinado entregue fora do desafio.
-O serviço gerenciado mantém um registro de inscrição por titular e não aceita
-uma chave do Hub em mais de um registro. Para reinscrever, o desafio deve
-trazer a geração revogada exata da configuração do Hub.
+Sem contexto válido, o Hub recusa. O app oficial para Mac envia o envelope
+assinado pelo Worker nesse canal, sem usar o envelope para escolher raízes
+ou conceder controle. O caminho dos aparelhos locais não muda.
+O A2 anterior conserva os escopos legados; a prova de sessão A2 não converte
+concessões antigas. Antes de voltar a um Hub sem suporte ao escopo de sessão
+A2, revogue essas concessões pelo Hub que as concedeu.
+
+O contrato do serviço gerenciado exige um registro de inscrição por titular
+e que cada chave do Hub apareça em no máximo um registro. A persistência
+dessa regra fica no serviço externo. Para reinscrever, o desafio deve trazer
+a geração revogada exata da configuração do Hub.
 
 ## Validação de autorização para Composio gerenciado
 
@@ -169,7 +177,9 @@ relay oficial. O Mac precisa ter a concessão A2 vigente, e o Hub precisa estar
 vinculado ao mesmo titular de um workspace pessoal. O Hub confere o contexto
 administrativo, a chave já existente no chaveiro e o Space local. A resposta
 contém um desafio aleatório, a chave pública e a geração do Hub, uma chave
-opaca para o Space e um prazo de até 30 segundos.
+opaca para o Space e um prazo de até 30 segundos, limitado pelo tempo que
+resta do canal aberto. Este modo não usa `hubId` no corpo: a identidade do
+Hub vem do handshake cifrado. O app ainda não chama essa via.
 
 `composioExecutionAuthorize` aceita só o objeto `attestation` do Worker,
 assinado para o desafio desse canal. O Hub consome o desafio mesmo se a prova
@@ -178,9 +188,3 @@ abriu o desafio, a época do workspace e o Space. O modo fecha depois dessa
 mensagem e não aceita JWT Clerk, métodos gerais, assinaturas de eventos nem
 cancelamentos. A resposta de sucesso indica só que a prova foi conferida:
 não concede sessão, não cria vínculo de Space e não libera execução.
-Sem contexto válido, o Hub recusa. O app oficial para Mac envia o envelope
-assinado pelo Worker nesse canal, sem usar o envelope para escolher raízes
-ou conceder controle. O caminho dos aparelhos locais não muda.
-O A2 anterior conserva os escopos legados; a prova de sessão A2 não converte
-concessões antigas. Antes de voltar a um Hub sem suporte ao escopo de sessão
-A2, revogue essas concessões pelo Hub que as concedeu.

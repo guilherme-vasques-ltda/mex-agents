@@ -131,10 +131,18 @@ impl Cenario {
     }
 
     fn iniciar(&self, config: Config, b: Value) -> Result<(Pendente, Value)> {
-        Pendente::iniciar_com(&self.hub, &self.caller, self.hub.workspace.atual(), b, config, |esperada| {
-            assert_eq!(esperada, self.hub_key.verifying_key().as_bytes());
-            Ok(self.hub_key.clone())
-        })
+        Pendente::iniciar_com(
+            &self.hub,
+            &self.caller,
+            self.hub.workspace.atual(),
+            now_ms() + TTL / 2,
+            b,
+            config,
+            |esperada| {
+                assert_eq!(esperada, self.hub_key.verifying_key().as_bytes());
+                Ok(self.hub_key.clone())
+            },
+        )
     }
 
     fn desafio(&self) -> (Pendente, Value) {
@@ -199,6 +207,7 @@ fn transcrito(v: &Value, campos: &[&str]) -> String {
 fn prova_serve_so_ao_proprio_desafio_e_nao_carrega_sessao() {
     let c = Cenario::novo();
     let (p, d) = c.desafio();
+    assert!(p.desafio.deadline - p.emitido <= TTL / 2);
     let (outro, d2) = c.desafio();
     assert_ne!(d["challenge"], d2["challenge"]);
     assert_eq!(d["localSpaceKey"], d2["localSpaceKey"]);
