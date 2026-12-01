@@ -1,5 +1,5 @@
-import { Observable } from '../../../lib/observable.ts'
-import type { Mensagem } from '../bot-settings/mensagem.ts'
+import { Observable } from '../../../../lib/observable.ts'
+import type { Mensagem } from '../../bot-settings/mensagem.ts'
 import { conferirFila, type ItemFila } from './fila.ts'
 import { conferirLeitura, erroDoHub, LOGOUT_FALHOU, SEM_CONEXAO_MSG, type LeituraWhatsapp, type Logout, type Modo, type PatchBot } from './regras.ts'
 

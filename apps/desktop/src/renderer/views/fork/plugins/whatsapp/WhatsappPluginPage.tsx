@@ -1,21 +1,21 @@
 import { avatarDoBot, normalizarAvatarDoBot } from '@shared/fork-avatar-config'
-import { semParametros, Superficie } from '../../settings/rotulo'
-import { Button, CardForm, CardSection, Pill, SegmentedChoice, Switch } from '../../../components/Controls'
-import { Icon } from '../../../components/Icon'
-import { DonnabotAvatar } from '../../../fork/avatars/Avatar'
-import type { BotStore } from '../../../store/bot-store'
+import { semParametros, Superficie } from '../../../settings/rotulo'
+import { Button, CardForm, CardSection, Pill, SegmentedChoice, Switch } from '../../../../components/Controls'
+import { Icon } from '../../../../components/Icon'
+import { DonnabotAvatar } from '../../../../fork/avatars/Avatar'
+import type { BotStore } from '../../../../store/bot-store'
 import { AvisoNaoOficial, ErroWhatsapp, MarcaW, QuatroEstados, useWhatsapp } from './partes'
 import type { EstadoWhatsapp } from './estado'
 import { ConectarNumero, EstadoDoNumero } from './Numero'
 import { avisoWacli, computadorPessoal, MODO_TEXTO, oQueOBotPode, quatroEstados, transcricaoTexto, type BotWhatsapp, type LeituraWhatsapp, type Modo } from './regras'
-import { superficieIdioma, useIdioma, useT } from '../../../lib/fork-i18n/estado'
+import { superficieIdioma, useIdioma, useT } from '../../../../lib/fork-i18n/estado'
 import { ltr } from '@shared/bidi'
 
 // D544: Agenda é trabalho interno dos bots em Rotinas; Plugins conserva o WhatsApp.
 // Revisão do app (Entrega 2): esta é a tela do plugin WhatsApp ABERTO. A lista de plugins, fechada, é
-// fork/extensoes/PaginaPlugins.tsx (Extensões → Plugins), que só mostra esta tela depois do clique na linha.
+// fork/plugins/PaginaPlugins.tsx (Extensões → Plugins), que só mostra esta tela depois do clique na linha.
 
-export function PluginsPage({ store, openVoice }: { store: BotStore | null; openVoice: () => void }) {
+export function WhatsappPluginPage({ store, openVoice }: { store: BotStore | null; openVoice: () => void }) {
   // R1-02 do #587: todos os retornos (sem computador, carregando, erro e a tela) ficam na superfície do idioma do app.
   return (
     <CardForm>

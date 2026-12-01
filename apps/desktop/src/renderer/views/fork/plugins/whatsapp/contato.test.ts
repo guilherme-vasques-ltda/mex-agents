@@ -7,7 +7,7 @@ import { build } from 'esbuild'
 import { pareceTelefone, telefoneDaConversa, type ConversaWa } from './caixa.ts'
 import { numeroAtivo } from './numero-bot.ts'
 import { nomeEscondido, rotuloConversa, rotuloPrevia } from './contato-rotulos.ts'
-import { traduzir } from '../../../lib/fork-i18n/index.ts'
+import { traduzir } from '../../../../lib/fork-i18n/index.ts'
 
 // D387 (D70): contatos e grupos sem nome salvo e a conta de saída do cartão passam pelo NumeroBot. Escondido = sem o
 // número real no HTML, no nome acessível e no texto copiável; fora de vista, nada revelado. Números fictícios.
@@ -61,21 +61,21 @@ test('a ligação: lista, cabeçalho, remetente, prévia, cartão e a conversa e
   assert.match(mini, /onVoltar=\{voltar\} ativo=\{controle\.painelVisivel\} \/>/)
   assert.doesNotMatch(mini, /nomeDa\(|remetente\(m\.from/, 'nenhum nome ou remetente cru na tela')
   assert.match(mini, /\{ nome: nomeEscondido\(t, conversa\) \}/, 'confirmação de apagar conversa')
-  assert.match(fonte('../conector-card/ConectorCard.tsx'), /<IdentidadeConta identidade=\{apresentacao\.conta\.identidade\} \/>/)
-  assert.match(fonte('../../thread/ThreadView.tsx'), /<SuperficieAVista\.Provider value=\{!telaOn\}>/)
+  assert.match(fonte('../../conector-card/ConectorCard.tsx'), /<IdentidadeConta identidade=\{apresentacao\.conta\.identidade\} \/>/)
+  assert.match(fonte('../../../thread/ThreadView.tsx'), /<SuperficieAVista\.Provider value=\{!telaOn\}>/)
   assert.match(fonte('./TelaGrande.tsx'), /<SuperficieAVista\.Provider value>/)
 })
 
 test('render real: sem nome, remetente só número, prévia e conta de saída escondidos; e-mail como veio', async () => {
   const bundle = await build({
     stdin: {
-      contents: `export { NomeConversa, Remetente, Previa, IdentidadeConta } from './views/fork/whatsapp/contato';
-        export { Linha } from './views/fork/whatsapp/MiniWhatsapp';
-        export { PluginsPage } from './views/fork/whatsapp/PluginsPage';
-        export { SuperficieAVista } from './views/fork/whatsapp/superficie';
+      contents: `export { NomeConversa, Remetente, Previa, IdentidadeConta } from './views/fork/plugins/whatsapp/contato';
+        export { Linha } from './views/fork/plugins/whatsapp/MiniWhatsapp';
+        export { WhatsappPluginPage } from './views/fork/plugins/whatsapp/WhatsappPluginPage';
+        export { SuperficieAVista } from './views/fork/plugins/whatsapp/superficie';
         export { createElement } from 'react';
         export { renderToStaticMarkup } from 'react-dom/server';`,
-      resolveDir: new URL('../../../', import.meta.url).pathname, loader: 'ts',
+      resolveDir: new URL('../../../../', import.meta.url).pathname, loader: 'ts',
     },
     bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic',
     plugins: [{ name: 'icone', setup(b) {
@@ -86,7 +86,7 @@ test('render real: sem nome, remetente só número, prévia e conta de saída es
       b.onResolve({ filter: /fork-i18n\/estado$/ }, () => ({ path: 'idioma', namespace: 'idioma' }))
       b.onLoad({ filter: /.*/, namespace: 'idioma' }, () => ({
         contents: `import { traduzir, traduzirPlural, superficieIdioma } from './lib/fork-i18n/index.ts'; export { superficieIdioma }; export const useIdioma = () => 'pt-BR'; export function useT() { const t = (k, p) => traduzir('pt-BR', k, p); t.plural = (b, n, p) => traduzirPlural('pt-BR', b, n, p); return t }`,
-        loader: 'ts', resolveDir: new URL('../../../', import.meta.url).pathname,
+        loader: 'ts', resolveDir: new URL('../../../../', import.meta.url).pathname,
       }))
     } }],
     loader: { '.css': 'empty', '.jpg': 'empty', '.png': 'empty', '.svg': 'empty', '.webp': 'empty' },
@@ -134,7 +134,7 @@ test('render real: sem nome, remetente só número, prévia e conta de saída es
     for (const phone of [SEM_NOME, '+5511900000102', REMETENTE]) assert.deepEqual(vaza(row, phone), [], `${phone} em ${row}`)
   }
   // R1-02 do #587: sem computador, o erro sai dentro da superfície do idioma do app (o <body> é o limite pt-BR/LTR).
-  const semComputador = html('PluginsPage', { store: null, openVoice() {} })
+  const semComputador = html('WhatsappPluginPage', { store: null, openVoice() {} })
   assert.match(semComputador, /<div class="idioma-superficie" lang="pt-BR" dir="ltr"[^>]*>[\s\S]*Nenhum computador conectado/)
   // Conversa escondida pela tela grande: também só a máscara.
   const oculta = m.renderToStaticMarkup(m.createElement((m.SuperficieAVista as { Provider: never }).Provider, { value: false } as never, m.createElement(m.IdentidadeConta as never, { identidade: '+55 11 90000-0001' } as never)))

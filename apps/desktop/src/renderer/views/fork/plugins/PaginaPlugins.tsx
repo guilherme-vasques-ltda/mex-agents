@@ -9,8 +9,8 @@ import { useT } from '../../../lib/fork-i18n/estado'
 import type { ChaveTexto } from '../../../lib/fork-i18n/index.ts'
 import type { BotStore } from '../../../store/bot-store'
 import { semParametros, Superficie } from '../../settings/rotulo'
-import { PluginsPage as DetalheWhatsapp } from '../whatsapp/PluginsPage'
-import { MarcaW, useWhatsapp } from '../whatsapp/partes'
+import { WhatsappPluginPage as DetalheWhatsapp } from './whatsapp/WhatsappPluginPage'
+import { MarcaW, useWhatsapp } from './whatsapp/partes'
 
 export const PLUGIN_WHATSAPP = 'whatsapp'
 

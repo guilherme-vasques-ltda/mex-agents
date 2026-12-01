@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
-import { tradutor } from '../../../lib/fork-i18n/index.ts'
-import { textoDaMensagem } from '../bot-settings/mensagem.ts'
+import { tradutor } from '../../../../lib/fork-i18n/index.ts'
+import { textoDaMensagem } from '../../bot-settings/mensagem.ts'
 import test from 'node:test'
 import { ALVO_AO_ABRIR, seletorDaLinha, contagens, mostraAba, transcricao, duracao, estadoNumero, filtrar, formatarTelefone, iconeDa, iniciais, itensConversa, nomeDa, previa, temNumero, verLigado, type ConversaWa, type MensagemWa } from './caixa.ts'
 import { CaixaWhatsapp, caixaDe } from './caixa-estado.ts'
 import { estadoDe } from './estado.ts'
 import { origemDoVoo, podeFocar, seguraTecla, recuo, SELETOR_FOCO, teclaTelaGrande, tempoDoToken, tempoDoVoo, transformeMoldura } from './tela-grande.ts'
-import { PANEL_EASE } from '../painel-direito/curva.ts'
+import { PANEL_EASE } from '../../painel-direito/curva.ts'
 import { readFileSync } from 'node:fs'
-import { traduzir, traduzirPlural } from '../../../lib/fork-i18n/index.ts'
+import { traduzir, traduzirPlural } from '../../../../lib/fork-i18n/index.ts'
 import { prazoDe, PRAZOS, type AjustesBot, type BotWhatsapp } from './regras.ts'
 
 const last = (o: Partial<ConversaWa['last']> = {}): ConversaWa['last'] => ({ senderName: 'Paulo', senderContact: true, body: 'oi', media: null, call: null, sentAt: 1, offline: false, ...o })
@@ -179,7 +179,7 @@ test('A2: o foco vai ao controle de cada lado quando a troca termina, com e sem 
 test('A4: o voo dura o --layout (0,3 s) com a curva do fixar do painel #352, um valor só', () => {
   assert.deepEqual(tempoDoVoo(' 0.3s linear(0, 0.0712, 1)'), { ms: 300, curva: 'cubic-bezier(0.32, 0.72, 0, 1)' })
   assert.equal(tempoDoVoo('0.3s linear(0, 1)').curva, PANEL_EASE)
-  const painel = readFileSync(new URL('../painel-direito/PainelDireito.tsx', import.meta.url), 'utf8')
+  const painel = readFileSync(new URL('../../painel-direito/PainelDireito.tsx', import.meta.url), 'utf8')
   assert.match(painel, /const ease = PANEL_EASE/)
   assert.doesNotMatch(painel, /cubic-bezier\(0\.32, 0\.72, 0, 1\)/)
 })

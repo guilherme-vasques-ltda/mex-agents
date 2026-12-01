@@ -1,7 +1,7 @@
-import { Observable } from '../../../lib/observable.ts'
+import { Observable } from '../../../../lib/observable.ts'
 import { conferirConversas, conferirPagina, juntar, type ConversaWa, type MensagemWa } from './caixa.ts'
 import { EstadoWhatsapp, estadoDe, type Chamador } from './estado.ts'
-import type { Mensagem } from '../bot-settings/mensagem.ts'
+import type { Mensagem } from '../../bot-settings/mensagem.ts'
 import { erroDoHub, SEM_CONEXAO_MSG } from './regras.ts'
 
 // whatsapp R5c: a leitura da caixa do bot pelo app (só o dono). Uma instância por Hub, compartilhada pela aba do

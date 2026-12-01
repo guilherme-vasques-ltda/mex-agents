@@ -10,8 +10,8 @@ import type { LeituraWhatsapp } from './regras.ts'
 // como função, com os ganchos do React trocados por um executor mínimo; os botões são os do JSX real.
 const bundle = await build({
   stdin: {
-    contents: `export { Pareamento } from './views/fork/whatsapp/Pareamento'; export { Sheet } from './components/Overlay';`,
-    resolveDir: new URL('../../../', import.meta.url).pathname, loader: 'ts',
+    contents: `export { Pareamento } from './views/fork/plugins/whatsapp/Pareamento'; export { Sheet } from './components/Overlay';`,
+    resolveDir: new URL('../../../../', import.meta.url).pathname, loader: 'ts',
   },
   bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic',
   plugins: [{ name: 'ganchos', setup(b) {
@@ -19,7 +19,7 @@ const bundle = await build({
     b.onResolve({ filter: /^react$/ }, (a) => a.importer.endsWith('Pareamento.tsx') ? { path: 'ganchos', namespace: 'ganchos' } : undefined)
     b.onResolve({ filter: /^react-real$/ }, (a) => b.resolve('react', { resolveDir: a.resolveDir, kind: 'import-statement' }))
     b.onLoad({ filter: /.*/, namespace: 'ganchos' }, () => ({
-      resolveDir: new URL('../../../', import.meta.url).pathname, loader: 'js',
+      resolveDir: new URL('../../../../', import.meta.url).pathname, loader: 'js',
       contents: `export * from 'react-real'
         export const useState = (v) => ganchos.useState(v)
         export const useEffect = () => {}
@@ -28,7 +28,7 @@ const bundle = await build({
     // Fatia 6 (D454): o idioma do app vem do estado do app; aqui, fixo em pt-BR (o teste procura os botões pelo texto).
     b.onResolve({ filter: /\/fork-i18n\/estado$/ }, () => ({ path: 'idioma', namespace: 'idioma' }))
     b.onLoad({ filter: /.*/, namespace: 'idioma' }, () => ({
-      resolveDir: new URL('../../../', import.meta.url).pathname, loader: 'js',
+      resolveDir: new URL('../../../../', import.meta.url).pathname, loader: 'js',
       contents: `import { tradutor, superficieIdioma } from './lib/fork-i18n/index.ts'
         export { superficieIdioma }
         export const useIdioma = () => 'pt-BR'

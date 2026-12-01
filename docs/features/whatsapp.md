@@ -544,7 +544,7 @@ dono, como os outros ajustes). A tela mostra isso em Ajustes → Plugins (veja "
 - **Desconectar** e **Desconectar e apagar** pedem confirmação. Se o aviso ao WhatsApp falhar,
   a tela pede para tirar o aparelho em "Aparelhos conectados" no celular.
 - Erro do computador (sem conexão, versão antiga sem o WhatsApp, recusa) aparece como erro com
-  "Tentar de novo", nunca como lista vazia. Código: `apps/desktop/src/renderer/views/fork/whatsapp/`.
+  "Tentar de novo", nunca como lista vazia. Código: `apps/desktop/src/renderer/views/fork/plugins/whatsapp/`.
 
 ## Mini WhatsApp no painel direito
 
