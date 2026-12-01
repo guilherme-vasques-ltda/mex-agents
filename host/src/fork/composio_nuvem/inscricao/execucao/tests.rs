@@ -455,5 +455,5 @@ fn migracao_limpa_vinculo_de_space_removido_por_versao_anterior() {
         .unwrap()
         .collect::<rusqlite::Result<Vec<_>>>()
         .unwrap();
-    assert_eq!(ids, [c.space.clone()]);
+    assert_eq!(ids.as_slice(), std::slice::from_ref(&c.space));
 }
