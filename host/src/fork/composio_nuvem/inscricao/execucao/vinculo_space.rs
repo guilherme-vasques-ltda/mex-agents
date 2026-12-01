@@ -1,4 +1,5 @@
 use super::{Atestado, Config, Desafio, Pedido};
+use crate::fork::spaces::store as spaces;
 use crate::remote::crypto;
 use anyhow::{Result, ensure};
 use ed25519_dalek::SigningKey;
@@ -6,7 +7,8 @@ use rusqlite::{Connection, params};
 use serde_json::{Value, json};
 
 pub(crate) fn migrate(db: &Connection) -> Result<()> {
-    db.execute_batch(
+    let tx = db.unchecked_transaction()?;
+    tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS fork_composio_space_binding(
             local_id TEXT NOT NULL PRIMARY KEY,
             remote_id TEXT NOT NULL UNIQUE,
@@ -16,6 +18,19 @@ pub(crate) fn migrate(db: &Connection) -> Result<()> {
             hub_generation INTEGER NOT NULL
         );",
     )?;
+    let ids = {
+        let mut stmt = tx.prepare("SELECT local_id FROM fork_composio_space_binding")?;
+        stmt.query_map([], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    if !ids.is_empty() {
+        let snapshot = spaces::read(&tx)?;
+        for id in ids {
+            if !snapshot.spaces.iter().any(|space| space.id == id) {
+                apagar_do_space(&tx, &id)?;
+            }
+        }
+    }
+    tx.commit()?;
     Ok(())
 }
 

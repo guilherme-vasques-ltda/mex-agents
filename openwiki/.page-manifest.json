@@ -26,11 +26,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/dominio/spaces.md": {
-      "pageVersion": "sha256:9cd3099d65c7b5381d218605e53d9dde55b12e6814582eb13bd29818d9814723",
-      "completedBy": "coding-agent",
-      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
-      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
-      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+      "pageVersion": "sha256:1ce0d46ca7d5e41496a801c214ed9b0f3134ee69ee2211745fb69db451771502"
     },
     "/openwiki/hub/api-local-e-autorizacao.md": {
       "pageVersion": "sha256:87aec7bd449e182f5a650ff504cc557ff81ef65f6a33164aadd287006379bb9b",
@@ -47,7 +43,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/canal-remoto-e-pareamento.md": {
-      "pageVersion": "sha256:5dd77e19b32dc1e1ae694165205c09d7efcaa2ef19d897930ccc68f9dd2d66a1"
+      "pageVersion": "sha256:854fe3b9a5650f5735c36363d8acfd22d3f4d6030756ec028606b64e12d4f62e"
     },
     "/openwiki/hub/conectores-mcp-e-skills.md": {
       "pageVersion": "sha256:c8115008cfdfcd333213e8c5c6c0561f03eeec9cc1750ae39903d985bd78b010",
@@ -71,11 +67,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/persistencia-e-revisao.md": {
-      "pageVersion": "sha256:14fd314396ec4c357c19cc556ef9fbc959130b9013fe8fbde077eff47bf2ce5f",
-      "completedBy": "coding-agent",
-      "completedRunId": "972eb794-458e-4361-8452-4f796d4c6f0c",
-      "gitHead": "1f614976ffc5451c9e6c53ca4c2b2250bf84e53b",
-      "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
+      "pageVersion": "sha256:29a5c22bf10fbce0b9e891a3d260838193444a4c7944a45fb43df1746e99af46"
     },
     "/openwiki/hub/roteamento-e-consumo.md": {
       "pageVersion": "sha256:529b5829e54db789d39bc5ecba5bae99c6e168689d0483dfad72426d183872b1",
@@ -134,7 +126,7 @@
       "sourceFingerprint": "sha256:c2d18c4f123c8539749fab614cfccb10bd9334c69a880c7b9cc323f77af019bd"
     },
     "/openwiki/hub/composio.md": {
-      "pageVersion": "sha256:a8288efe4c424d8fdc5cbb2022a9d3d943c3c113acf7a2114e16c4031a1ae6c4"
+      "pageVersion": "sha256:88080cb61602e485002f76d05aa5671f2c0acf2e18753c59f8a9eb6d9164bc65"
     },
     "/openwiki/hub/mail-manager-e-anexos.md": {
       "pageVersion": "sha256:4d4645e5204a02bfa2bfe6a4fccafbca2c35d332b73125db8be890740a245c6d"

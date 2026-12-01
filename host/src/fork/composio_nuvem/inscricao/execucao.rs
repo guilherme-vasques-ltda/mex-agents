@@ -89,6 +89,7 @@ pub(crate) struct VinculoPendente {
     vence: i64,
 }
 
+#[derive(Clone, Copy)]
 enum ProvaEsperada<'a> {
     Canal,
     Space(&'a str),

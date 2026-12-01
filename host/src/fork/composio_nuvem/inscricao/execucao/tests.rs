@@ -433,3 +433,27 @@ fn grava_so_o_vinculo_exato_e_nega_reapresentacao_troca_e_epoca_obsoleta() {
     let total: i64 = db.query_row("SELECT count(*) FROM fork_composio_space_binding", [], |r| r.get(0)).unwrap();
     assert_eq!(total, 0);
 }
+
+#[test]
+fn migracao_limpa_vinculo_de_space_removido_por_versao_anterior() {
+    let c = Cenario::novo();
+    let remoto = format!("sp_{}", crypto::b64(&[3; 16]));
+    let (p, _) = c.autoriza_space();
+    let prova = c.prova_space(&p, &remoto, |_| {});
+    p.confirmar(&c.hub, prova).unwrap();
+
+    let db = c.hub.store.db.locked();
+    db.execute(
+        "INSERT INTO fork_composio_space_binding VALUES ('removido','sp_fixture','opaca-fixture','dono-fixture','hub-fixture',1)",
+        [],
+    ).unwrap();
+    migrate(&db).unwrap();
+    let ids = db
+        .prepare("SELECT local_id FROM fork_composio_space_binding")
+        .unwrap()
+        .query_map([], |r| r.get::<_, String>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(ids, [c.space.clone()]);
+}

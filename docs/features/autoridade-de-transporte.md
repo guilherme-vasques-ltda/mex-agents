@@ -196,8 +196,9 @@ um pedido de uso único assinado para a rota fixa de vínculo, sem Space remoto
 ou concessão de escrita.
 
 O Main envia a chave opaca no corpo e a prova do Hub nos cabeçalhos HTTPS,
-junto com a sessão Clerk e a assinatura da chave A2 sobre a prova. O Worker emite
-o identificador remoto e devolve um atestado do Space. `composioExecutionBindSpace`
+junto com a sessão Clerk e a assinatura da chave A2 sobre a prova. Pelo contrato
+do serviço, a resposta deve conter o identificador remoto em um atestado do Space;
+os testes deste repositório simulam essa resposta. `composioExecutionBindSpace`
 aceita apenas esse atestado, no canal original e dentro da janela do pedido.
 O Hub reconfere a autoridade e grava o [vínculo local](../reference/spaces.md#vínculo-do-composio-gerenciado)
 numa transação antes de responder e fechar o canal. O modo não aceita JWT

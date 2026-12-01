@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9cd3099d65c7b5381d218605e53d9dde55b12e6814582eb13bd29818d9814723",
+  "pageVersion": "sha256:1ce0d46ca7d5e41496a801c214ed9b0f3134ee69ee2211745fb69db451771502",
   "claims": [
     {
       "id": "claim_7d7394cc6d68477b883c1d31e9ef3830",
@@ -107,6 +107,24 @@
         {
           "resource": "repo://host/src/fork/bot_deletion/store.rs#L155-L205",
           "version": "repo-lines-v1:sha256:634de85383bd084ea05f36620504e72d845ab2a0e9b9eed6ecf9c3a167ebc069:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMzlhNjg2ZGExNGI2YzUyZDVmZGE5YzQ2MDc3NGVmNGIwY2YwZWE0ODNjNzJkMmFjYThjODgzZTU5YjI1OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYmNhODQ2OTgyMzczNDFiODg2YjhkNGI0MmYwODgwOTRjOTk2ZTRlNjdkOWU5MGMwMDUwYzllNDhlMGU3NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4OGZmNzQwNDNhMjdkYTg4NjEyNzhmNGQwZTIwZmIzNzMxODJiYTE0N2Y4NDdlYTQwNDg3MDU2NjkzZGIwMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5OWZkNmYyZWM3NWQ0MTI0ZGZiYzkwNmZhMjQwN2JiNWZlODk4OWJkNDY3ZjYzMjZiZWM2ZmJhMTgxNzZmYjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_08d4f98ac6b0aad1134a09738b91f8b9",
+      "statement": "O Hub valida o atestado do Space antes de gravar uma associação exclusiva. A exclusão remove o vínculo local na mesma transação.",
+      "evidence": [
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L324-L335",
+          "version": "repo-lines-v1:sha256:20fe176d95dace5f0e79bab759e5a76b0893f5539df94b95c34c01e44e14e99f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NGYzNWQ5OTU5Yzg4ZDk3MzdiZDliZTlmY2FiYTM5MDBhN2NmNzIwOTFjNzVlMTM3ZjUzOTFmZDMwYzU2MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao/vinculo_space.rs#L75-L93",
+          "version": "repo-lines-v1:sha256:bbaa69af3d9f532b228d0ea9b3dff9d7882ea754940a14d7bfdc1001421c3c6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNDM2MzQwZDQ3YzZlOTlkOTlkYjQ2ZTg2ZTY0OTQ5NTFmZDU3Mzc1YmVjYTU5ODhlOTdhYWIxNWYzODljMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGQ5YWZkZjdlNjhmODEyOWRhODE3MTRmMDI0YWVjNjYwMjhhM2E4NzNjNzA0ZjE1OGQ2ZGM2N2Y5NWYwZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://host/src/fork/bot_deletion/store.rs#L503-L509",
+          "version": "repo-lines-v1:sha256:6859cb01c9293048eeac822140a88638c0631b2ab7d183b745fa37fb2aa4a1af:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FiYWFhMDM3MGNjYTFkZjM1Y2RlYzAxNWQ4NzVlZDBjODA1OTU4ZTI2ZTdjNzlkZjg4YWFlODJjNDBiZWE3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE1ZDA5MTg1MmIzZjIxZDFkZjQ0MmRlYTI0YmI2NTQ0MTNmNzEyZjIxMzBmYmIxOWNiNGY1YmFjOTYzODU3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhlZmFjODgyZGRiYTdmMjRlNjYyZTY2ZWM1Y2QyOTExMjllMzc2ODU4ZGZjZWZjOGNhYjc1NWY1NWZmNDc3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTUyMTYwNGIzNWZjNDBhZjAwY2JhNGVlYTJmZDVlMmMzYWYxODYzYjM5MTE4NWQ3YmY0YmIwOWU3MmQwYzhiMyJ9"
         }
       ]
     }

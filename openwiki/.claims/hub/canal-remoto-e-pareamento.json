@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5dd77e19b32dc1e1ae694165205c09d7efcaa2ef19d897930ccc68f9dd2d66a1",
+  "pageVersion": "sha256:854fe3b9a5650f5735c36363d8acfd22d3f4d6030756ec028606b64e12d4f62e",
   "claims": [
     {
       "id": "claim_881541880bfc4075978de79634d2e751",
@@ -202,14 +202,14 @@
     },
     {
       "id": "claim_9e5681e9c6d95d31c7484c943a101e26",
-      "statement": "No relay com A2, chave pareada e vínculo pessoal, o Hub usa a época do próprio canal. Emite o desafio para o Space, verifica o atestado do canal antes de assinar a prova de vínculo e verifica o atestado do Space antes de gravar e fechar. A via não recebe sessão Clerk nem métodos gerais.",
+      "statement": "No relay com A2, chave pareada e vínculo pessoal, o Hub usa a época do próprio canal. Emite o desafio para o Space, verifica o atestado do canal antes de assinar a prova de vínculo com identificador novo e prazo e verifica o atestado do Space antes de gravar e fechar. A via não recebe sessão Clerk nem métodos gerais.",
       "evidence": [
         {
           "resource": "repo://host/src/remote/channel/fork_composio_execucao.rs#L6-L51",
           "version": "repo-lines-v1:sha256:ea6ead3758eda68a86e94075b39dbeca67b31cd3a04022f0a4077fe730dfbf4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NGEzZTA2YWM3OWFkZmQ4NjliNjQwY2EyNzk4MzgwMzA0NDYwYTE4Y2U1OWM2OTQzZjg1MWQ1OTA1ODA3MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjY2JjZDUxMjEzZjg1YmNlMzI2M2YwNjI5NTBlZThkNTVlZjg3Njk1YTYzY2I1ZTNlMTg4M2ZiZGUxNGI0ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L196-L335",
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L197-L336",
           "version": "repo-lines-v1:sha256:cb29b634756b4a313731da634aafeceae2be903b6da6e2ca051f79c7693fb66d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MmJjN2ZkZDdkMzY5ZDBlMThjM2VkMDViNGVmYjMzM2U1NDRkY2YyNThlYTY4MzRjYzllZjY0Y2ZhNzA3YzVkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {

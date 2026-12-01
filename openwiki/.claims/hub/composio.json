@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a8288efe4c424d8fdc5cbb2022a9d3d943c3c113acf7a2114e16c4031a1ae6c4",
+  "pageVersion": "sha256:88080cb61602e485002f76d05aa5671f2c0acf2e18753c59f8a9eb6d9164bc65",
   "claims": [
     {
       "id": "claim_9c65b24e7dbb3ddd68aaac7d9485ff31",
@@ -396,14 +396,14 @@
     },
     {
       "id": "claim_d92e955586974a5aad32dd346cc99edd",
-      "statement": "A via dedicada do Hub confere o atestado channel contra a instalação, a autoridade original e o nonce do Space local. Emite um pedido de vínculo de uso único e só grava a associação depois de conferir o atestado space contra o pedido, sob as mesmas guardas.",
+      "statement": "A via dedicada do Hub confere o atestado channel contra a instalação, a autoridade original e o nonce do Space local. Emite um pedido de vínculo com identificador novo e prazo e só grava a associação depois de conferir o atestado space contra o pedido, sob as mesmas guardas.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L105-L194",
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L106-L195",
           "version": "repo-lines-v1:sha256:3abb072c4f0224ea09b1f4eb84a8910a30e398d1a5a7f787b239f61cd2216168:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZmIzNzhmMTc2YWM1MGJiODkzMWM4OWNjMjgwMjI5ZThiODk5NTI2NGEwMzUxNmJjMjkzOTgyMjQ2NjllYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmZGM1NjNmODE5NTU1ZjliZThhYTMxOGY4Mjc1N2QxM2UyZTVjNTcxNjU3ZGU5ZTZkNzdmODdjMGE0Njk1ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2NDNkZDVlOGY0NGQwMzY1ZDFmN2NlZmQ2OWJhODM4MmVlM2MwMzg5NDA5OTdhYTYxOTE2NjU5NmRhYjUwMTIifQ"
         },
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L196-L335",
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao.rs#L197-L336",
           "version": "repo-lines-v1:sha256:cb29b634756b4a313731da634aafeceae2be903b6da6e2ca051f79c7693fb66d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MmJjN2ZkZDdkMzY5ZDBlMThjM2VkMDViNGVmYjMzM2U1NDRkY2YyNThlYTY4MzRjYzllZjY0Y2ZhNzA3YzVkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
@@ -444,14 +444,14 @@
     },
     {
       "id": "claim_9f1a8654efedfeeb7c13caf5fcafd809",
-      "statement": "O Hub guarda vínculo exclusivo entre o Space local e o remoto. A mesma associação é idempotente, mas substituição de Space, titular, chave ou geração não é aceita. A exclusão do Space remove o vínculo local na mesma transação.",
+      "statement": "O Hub guarda vínculo exclusivo entre o Space local e o remoto. A mesma associação é idempotente, mas substituição de Space, titular, chave ou geração não é aceita. A exclusão do Space remove o vínculo local na mesma transação. Na abertura, o Hub limpa vínculos locais cujo Space não existe mais.",
       "evidence": [
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao/vinculo_space.rs#L8-L24",
-          "version": "repo-lines-v1:sha256:9a0a8c670b48be08956893b835665c09a57c5696f584f31c59ea38dd7bea2613:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNzg3ZDRhZmYwM2M0MzhiZjc4MDMwOWNmNDVhNDlmZTg5ODU0YmM5N2QzNzEwNGJhZGM4NTMyMmUxNzMyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTc3MWZlMWI2NjI4ODc1YWEyM2U3ZGJlNGFhNzE0NjFkMDBjZGZiNjZkZGYxMWI5ZDgyMGFjNTg5N2ZkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4Y2YwNTJiMjQ1NGE0NWI4ZDRiODdiZTE4YzgzNWIzMThjNGNhNjg4NTY2N2I0M2ZjN2MyYzU0OTAyYjY1NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNjkwNTkyMGE2ODdjNGMyOGQxM2I5YTk2MjI0ZTVjYjQwZjY5YWNjMDNlYzUyZWI2ZGM1MjFkYjAzNzVhMzgifQ"
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao/vinculo_space.rs#L9-L39",
+          "version": "repo-lines-v1:sha256:25c3dd8fe833b3a51dffd35d12ff38f893cd607fc6f4930c96d0b0010cec4fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNzg3ZDRhZmYwM2M0MzhiZjc4MDMwOWNmNDVhNDlmZTg5ODU0YmM5N2QzNzEwNGJhZGM4NTMyMmUxNzMyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTc3MWZlMWI2NjI4ODc1YWEyM2U3ZGJlNGFhNzE0NjFkMDBjZGZiNjZkZGYxMWI5ZDgyMGFjNTg5N2ZkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4Y2YwNTJiMjQ1NGE0NWI4ZDRiODdiZTE4YzgzNWIzMThjNGNhNjg4NTY2N2I0M2ZjN2MyYzU0OTAyYjY1NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNjkwNTkyMGE2ODdjNGMyOGQxM2I5YTk2MjI0ZTVjYjQwZjY5YWNjMDNlYzUyZWI2ZGM1MjFkYjAzNzVhMzgifQ"
         },
         {
-          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao/vinculo_space.rs#L60-L78",
+          "resource": "repo://host/src/fork/composio_nuvem/inscricao/execucao/vinculo_space.rs#L75-L93",
           "version": "repo-lines-v1:sha256:bbaa69af3d9f532b228d0ea9b3dff9d7882ea754940a14d7bfdc1001421c3c6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNDM2MzQwZDQ3YzZlOTlkOTlkYjQ2ZTg2ZTY0OTQ5NTFmZDU3Mzc1YmVjYTU5ODhlOTdhYWIxNWYzODljMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGQ5YWZkZjdlNjhmODEyOWRhODE3MTRmMDI0YWVjNjYwMjhhM2E4NzNjNzA0ZjE1OGQ2ZGM2N2Y5NWYwZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
